@@ -57,19 +57,7 @@
 <div class="cat-main-card p-3 mb-3">
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
     <div class="d-flex align-items-center gap-2.5 flex-wrap">
-      <span class="fs-12 fw-bold text-dark text-uppercase font-jost" style="letter-spacing: 0.5px;">Select Branch Store:</span>
-      @if (isBranchLocked) {
-        <div class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fs-12 fw-bold d-inline-flex align-items-center gap-1.5">
-          <iconify-icon icon="solar:lock-keyhole-bold" class="fs-14"></iconify-icon>
-          <span>{{ selectedBranch?.name }} (Assigned Store)</span>
-        </div>
-      } @else {
-        <select appThemedDropdown [(ngModel)]="selectedBranchCode" (ngModelChange)="onSelectBranch($event)" class="form-select form-select-sm shadow-none" style="min-width: 320px; font-weight: 600;">
-          @for (b of branches; track b.branchCode) {
-            <option [value]="b.branchCode">{{ b.name }} ({{ b.branchCode }} &bull; {{ b.city }})</option>
-          }
-        </select>
-      }
+      <span class="fs-12 fw-bold text-dark">{{ selectedBranch?.name }}</span>
     </div>
 
     <!-- Quick Branch Status Pills -->

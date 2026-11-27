@@ -304,29 +304,9 @@
         </select>
       </div>
 
-      <!-- Branch Filter -->
-      <div class="col-lg-3 col-md-4">
-        @if (isBranchLocked) {
-          <div class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 bg-light border rounded text-dark fs-12 fw-semibold w-100">
-            <iconify-icon icon="solar:lock-keyhole-bold" class="text-primary fs-14"></iconify-icon>
-            <span>Rainbow Valencia (Assigned)</span>
-          </div>
-        } @else {
-          <select appThemedDropdown class="form-select form-select-sm bg-light" [(ngModel)]="selectedBranch" (ngModelChange)="currentPage = 1">
-            <option value="all">All Branches</option>
-            <option value="Clifton">Rainbow Clifton</option>
-            <option value="Valencia">Rainbow Valencia</option>
-            <option value="Wapda Town">Rainbow Wapda Town</option>
-            <option value="Gulshan">Rainbow Gulshan</option>
-            <option value="DHA Phase 6">Rainbow DHA Phase 6</option>
-            <option value="Canal Road">Rainbow Canal Road</option>
-          </select>
-        }
-      </div>
-
       <!-- Action Buttons -->
       <div class="col-lg-2 col-md-3 d-flex justify-content-end gap-2">
-        <button *ngIf="searchTerm || selectedSegment !== 'all' || selectedBranch !== 'all'"
+        <button *ngIf="searchTerm || selectedSegment !== 'all'"
                 class="btn btn-sm btn-outline-secondary" (click)="resetFilters()" title="Reset Filters">
           <iconify-icon icon="solar:restart-bold" class="align-middle"></iconify-icon> Reset
         </button>
@@ -545,7 +525,7 @@
             <td colspan="7" class="text-center py-5">
               <iconify-icon icon="solar:users-group-two-rounded-bold" class="fs-48 text-muted mb-2"></iconify-icon>
               <h5 class="text-dark">No customers found</h5>
-              <p class="text-muted small mb-3">Try adjusting your search criteria, branch filter, or smart segments.</p>
+              <p class="text-muted small mb-3">Try adjusting your search criteria or smart segments.</p>
               <button class="btn btn-sm btn-primary" (click)="resetFilters()">Clear Filters</button>
             </td>
           </tr>

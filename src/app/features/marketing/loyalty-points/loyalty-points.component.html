@@ -358,19 +358,6 @@
   <!-- Secondary Filter Strip -->
   <div class="filter-bar-strip d-flex flex-wrap align-items-center justify-content-between gap-3">
     <div class="d-flex flex-wrap align-items-center gap-3">
-      <!-- Branch Filter -->
-      <div class="filter-control-wrap">
-        <span class="filter-title">Branch:</span>
-        <select appThemedDropdown class="filter-dropdown" [(ngModel)]="selectedBranch" (change)="currentPage = 1">
-          <option value="all">All Branches</option>
-          <option value="Clifton">Clifton Superstore</option>
-          <option value="Valencia">Valencia Cash &amp; Carry</option>
-          <option value="Wapda Town">Wapda Town</option>
-          <option value="Gulshan">Gulshan</option>
-          <option value="DHA Phase 6">DHA Phase 6</option>
-          <option value="Canal Road">Canal Road</option>
-        </select>
-      </div>
     </div>
 
     <!-- Active Filter Counter & Reset -->
@@ -378,7 +365,7 @@
       <span class="text-muted fs-11">
         Found <strong>{{ filteredCustomers.length }}</strong> customers
       </span>
-      @if (searchTerm || selectedBranch !== 'all') {
+      @if (searchTerm) {
         <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 fs-11 text-danger d-inline-flex align-items-center gap-1"
                 (click)="resetFilters()">
           <iconify-icon icon="solar:trash-bin-minimalistic-linear"></iconify-icon>
@@ -527,7 +514,7 @@
             <td colspan="7" class="text-center py-5">
               <iconify-icon icon="solar:medal-star-bold" class="fs-36 text-muted mb-2"></iconify-icon>
               <h6 class="text-dark font-jost fs-14 fw-bold">No customers match criteria</h6>
-              <p class="text-muted fs-12 mb-0">Try clearing your search keyword or relaxing branch filter.</p>
+              <p class="text-muted fs-12 mb-0">Try clearing your search keyword.</p>
             </td>
           </tr>
         }

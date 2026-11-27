@@ -290,17 +290,6 @@
           }
         </div>
 
-        <!-- Branch Filter -->
-        <div class="filter-control-wrap">
-          <span class="filter-title">Branch:</span>
-          <select appThemedDropdown [(ngModel)]="userFilterBranch" class="filter-dropdown" (change)="userCurrentPage = 1">
-            <option value="all">All Branches</option>
-            @for (b of branches; track b.id) {
-              <option [value]="b.name">{{ b.name }}</option>
-            }
-          </select>
-        </div>
-
         <!-- Role Filter -->
         <div class="filter-control-wrap">
           <span class="filter-title">Role:</span>
@@ -318,7 +307,7 @@
         <span class="text-muted fs-11">
           Found <strong>{{ filteredUsers.length }}</strong> personnel
         </span>
-        @if (userSearchTerm || userFilterBranch !== 'all' || userFilterRole !== 'all') {
+        @if (userSearchTerm || userFilterRole !== 'all') {
           <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 fs-11 text-danger d-inline-flex align-items-center gap-1"
                   (click)="resetUserFilters()">
             <iconify-icon icon="solar:trash-bin-minimalistic-linear"></iconify-icon>
@@ -469,7 +458,7 @@
               <td colspan="6" class="text-center py-5">
                 <iconify-icon icon="solar:users-group-two-rounded-broken" class="fs-36 text-muted mb-2"></iconify-icon>
                 <h6 class="text-dark font-jost fs-14 fw-bold">No personnel match current criteria</h6>
-                <p class="text-muted fs-12 mb-0">Try clearing your search keyword or relaxing branch and role filters.</p>
+                <p class="text-muted fs-12 mb-0">Try clearing your search keyword or relaxing role filters.</p>
               </td>
             </tr>
           }

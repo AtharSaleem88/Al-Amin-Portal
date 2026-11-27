@@ -151,20 +151,9 @@
 
     </div>
 
-    <!-- Secondary Filter Strip: Branch, Discount Type & Reset -->
+    <!-- Secondary Filter Strip: Discount Type & Reset -->
     <div class="filter-bar-strip d-flex flex-wrap align-items-center gap-3 mt-3 rounded-2">
       
-      <!-- Branch Selector -->
-      <div class="filter-control-wrap">
-        <span class="filter-title">Branch:</span>
-        <select appThemedDropdown [(ngModel)]="selectedBranch" (change)="onSearchChange()" class="form-select filter-dropdown shadow-none" style="min-width: 230px; max-width: 280px;">
-          <option value="all">Consolidated (All 10 Superstores)</option>
-          @for (b of branches; track b.id) {
-            <option [value]="b.id">{{ b.name }}</option>
-          }
-        </select>
-      </div>
-
       <!-- Discount Type Filter -->
       <div class="filter-control-wrap">
         <span class="filter-title">Discount Type:</span>
@@ -402,7 +391,7 @@
                   <iconify-icon icon="solar:tag-price-bold-duotone" class="fs-32"></iconify-icon>
                 </div>
                 <h6 class="fw-bold text-dark mb-1">No Promotions Found</h6>
-                <p class="text-muted fs-12 mb-3">No promotional campaigns match the selected branch, scope, or status filters.</p>
+                <p class="text-muted fs-12 mb-3">No promotional campaigns match the selected scope or status filters.</p>
                 <button type="button" class="btn btn-sm btn-outline-primary fs-12 cursor-pointer" (click)="resetFilters()">
                   Reset All Filters
                 </button>

@@ -38,7 +38,7 @@ import { StoreCapacity } from '@core/models/workflow.model';
 
     .dashboard-controls {
       display: grid;
-      grid-template-columns: minmax(230px, 1fr) max-content max-content max-content;
+      grid-template-columns: minmax(0, 1fr) max-content max-content;
       align-items: center;
       gap: 12px;
       padding: 18px 22px;

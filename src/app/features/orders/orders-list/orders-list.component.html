@@ -166,26 +166,9 @@
     </div>
   </div>
 
-  <!-- Secondary Filter Strip: Branch & Priority Tiers Filter -->
+  <!-- Secondary Filter Strip: Priority Tiers Filter -->
   <div class="filter-bar-strip d-flex flex-wrap align-items-center justify-content-between gap-3">
     <div class="d-flex flex-wrap align-items-center gap-3">
-      <!-- Branch Filter -->
-      <div class="filter-control-wrap">
-        <span class="filter-title">Store Branch:</span>
-        @if (isBranchLocked) {
-          <div class="d-inline-flex align-items-center gap-1 px-2.5 py-1 bg-white border rounded text-dark fs-12 fw-semibold">
-            <iconify-icon icon="solar:lock-keyhole-bold" class="text-primary fs-14"></iconify-icon>
-            <span>{{ currentBranchDisplayName }}</span>
-          </div>
-        } @else {
-          <select appThemedDropdown [(ngModel)]="selectedBranch" class="filter-dropdown" (change)="currentPage = 1">
-            @for (b of branches; track b.id) {
-              <option [value]="b.id">{{ b.name }}</option>
-            }
-          </select>
-        }
-      </div>
-
       <!-- Priority Filter Segmented Control -->
       <div class="filter-segmented-control flex-wrap">
         <button type="button" class="segment-btn" [class.active]="selectedPriority === 'all'" (click)="setPriorityTab('all')">
@@ -220,7 +203,7 @@
       <span class="text-muted fs-11">
         Found <strong>{{ filteredOrders.length }}</strong> orders
       </span>
-      @if (searchTerm || (!isBranchLocked && selectedBranch !== 'all') || selectedStatus !== 'all' || selectedPriority !== 'all') {
+      @if (searchTerm || selectedStatus !== 'all' || selectedPriority !== 'all') {
         <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 fs-11 text-danger d-inline-flex align-items-center gap-1"
                 (click)="resetFilters()">
           <iconify-icon icon="solar:trash-bin-minimalistic-linear"></iconify-icon>

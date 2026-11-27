@@ -104,14 +104,9 @@
 
     </div>
 
-    <!-- Secondary Filter Bar: Branch, Category, Sub Category, Brand, Sort & Reset -->
+    <!-- Secondary Filter Bar: Category, Sub Category, Brand, Sort & Reset -->
     <div class="filter-bar-strip product-filter-bar mt-3 rounded-2">
       
-      <!-- Branch Selector -->
-      <div class="filter-control-wrap">
-        <app-themed-select ariaLabel="Branch" [options]="branchOptions" [(ngModel)]="selectedBranchId" (ngModelChange)="onFilterChange()" />
-      </div>
-
       <!-- Category Selector -->
       <div class="filter-control-wrap">
         <app-themed-select ariaLabel="Category" [options]="categoryOptions" [(ngModel)]="selectedCategory" (ngModelChange)="onCategoryChange()" />
@@ -377,7 +372,7 @@
                   <iconify-icon icon="solar:box-minimalistic-linear" class="fs-32"></iconify-icon>
                 </div>
                 <h6 class="fw-bold text-dark mb-1">No Supermarket Products Found</h6>
-                <p class="text-muted fs-12 mb-3">No products match your search query or selected branch/category filters.</p>
+                <p class="text-muted fs-12 mb-3">No products match your search query or selected catalog filters.</p>
                 <button type="button" class="btn btn-sm btn-outline-primary fs-12 cursor-pointer" 
                         (click)="resetAllFilters()">
                   Reset All Filters

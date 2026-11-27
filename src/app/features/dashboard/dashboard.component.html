@@ -1,57 +1,10 @@
 <div class="container-fluid px-0">
 
   <!-- ========================================================
-       Top Operations Control Bar: Branch & Date Range Filter
+       Top Operations Control Bar: Date Range Filter
        ======================================================== -->
   <div class="op-card dashboard-controls mb-4">
     <div class="dashboard-controls-top">
-      <div class="dashboard-branch-section">
-      <div class="dashboard-field-label">Branch</div>
-      @if(isBranchLocked){
-        <div class="btn-branch-pill d-flex align-items-center gap-2 bg-light">
-          <iconify-icon icon="solar:lock-keyhole-bold" class="text-primary fs-17 flex-shrink-0"></iconify-icon>
-          <span class="text-truncate">{{ currentBranchDisplayName }}</span>
-          <span class="badge bg-primary-subtle text-primary fs-10 ms-1 flex-shrink-0">Branch Scoped</span>
-        </div>
-      } @else {
-        <div class="dropdown" ngbDropdown>
-          <button type="button" class="btn btn-branch-pill d-flex align-items-center justify-content-between px-3.5" 
-                  ngbDropdownToggle id="branchSelectDropdown">
-            <div class="d-flex align-items-center gap-2.5 overflow-hidden text-truncate me-2">
-              <iconify-icon [icon]="selectedBranchId === 'all' ? 'solar:buildings-2-bold' : 'solar:shop-2-bold'" class="fs-18 text-primary flex-shrink-0"></iconify-icon>
-              <span class="text-truncate">{{ currentSelectedBranch.name }}</span>
-            </div>
-            <iconify-icon icon="solar:alt-arrow-down-linear" class="fs-14 text-muted flex-shrink-0 ms-2"></iconify-icon>
-          </button>
-
-          <div ngbDropdownMenu aria-labelledby="branchSelectDropdown" class="branch-dropdown-menu shadow-lg border-0 py-2">
-            <div class="px-3 py-2 mb-1 border-bottom d-flex align-items-center justify-content-between">
-              <span class="fs-11 fw-bold text-uppercase text-muted">Select Superstore Branch</span>
-              <span class="badge bg-primary-subtle text-primary fs-10">{{ branches.length - 1 }} Outlets</span>
-            </div>
-            @for (branch of branches; track branch.id) {
-              <button type="button" ngbDropdownItem 
-                      class="dropdown-item d-flex align-items-center justify-content-between gap-2"
-                      [class.active-branch]="selectedBranchId === branch.id"
-                      (click)="selectBranch(branch.id)">
-                <div class="d-flex align-items-center gap-2 text-start overflow-hidden">
-                  <iconify-icon [icon]="branch.id === 'all' ? 'solar:buildings-2-bold' : 'solar:shop-2-bold'" [class.text-primary]="selectedBranchId === branch.id" class="fs-16 text-muted flex-shrink-0"></iconify-icon>
-                  <div class="overflow-hidden">
-                    <div class="fs-13 fw-semibold text-dark text-truncate">{{ branch.name }}</div>
-                    <small class="text-muted fs-11 d-block">{{ branch.address }} &bull; {{ branch.city }}</small>
-                  </div>
-                </div>
-                @if (selectedBranchId === branch.id) {
-                  <iconify-icon icon="solar:check-circle-bold" class="text-primary fs-16 flex-shrink-0 ms-2"></iconify-icon>
-                } @else {
-                  <span class="badge bg-light text-muted border fs-10 flex-shrink-0 ms-2">{{ branch.activeOrders }} orders</span>
-                }
-              </button>
-            }
-          </div>
-        </div>
-      }
-      </div>
       <button type="button" class="btn refresh-btn dashboard-refresh-top"
               (click)="refreshStats()" [class.refreshing]="isRefreshing"
               ngbTooltip="Reload real-time store metrics">

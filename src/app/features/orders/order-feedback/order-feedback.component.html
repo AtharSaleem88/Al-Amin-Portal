@@ -105,23 +105,6 @@
   <!-- Secondary Filter Strip -->
   <div class="filter-bar-strip d-flex flex-wrap align-items-center justify-content-between gap-3">
     <div class="d-flex flex-wrap align-items-center gap-3">
-      <!-- Branch Filter -->
-      <div class="filter-control-wrap">
-        <span class="filter-title">Store Branch:</span>
-        @if (isBranchLocked) {
-          <div class="d-inline-flex align-items-center gap-1 px-2.5 py-1 bg-white border rounded text-dark fs-12 fw-semibold">
-            <iconify-icon icon="solar:lock-keyhole-bold" class="text-primary fs-14"></iconify-icon>
-            <span>{{ currentBranchDisplayName }}</span>
-          </div>
-        } @else {
-          <select appThemedDropdown [(ngModel)]="selectedBranch" class="filter-dropdown" (change)="currentPage = 1">
-            @for (b of branches; track b.id) {
-              <option [value]="b.id">{{ b.name }}</option>
-            }
-          </select>
-        }
-      </div>
-
       <!-- Rating Filter -->
       <div class="filter-control-wrap">
         <span class="filter-title">Star Rating:</span>
@@ -141,7 +124,7 @@
       <span class="text-muted fs-11">
         Found <strong>{{ filteredFeedbacks.length }}</strong> reviews
       </span>
-      @if (searchTerm || (!isBranchLocked && selectedBranch !== 'all') || selectedStatus !== 'all' || selectedRating !== 'all') {
+      @if (searchTerm || selectedStatus !== 'all' || selectedRating !== 'all') {
         <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 fs-11 text-danger d-inline-flex align-items-center gap-1"
                 (click)="resetFilters()">
           <iconify-icon icon="solar:trash-bin-minimalistic-linear"></iconify-icon>
@@ -326,7 +309,7 @@
             <td colspan="7" class="text-center py-5">
               <iconify-icon icon="solar:chat-square-like-bold" class="fs-36 text-muted mb-2"></iconify-icon>
               <h6 class="text-dark font-jost fs-14 fw-bold">No customer reviews match current criteria</h6>
-              <p class="text-muted fs-12 mb-0">Try clearing your search keyword or relaxing rating and branch filters.</p>
+              <p class="text-muted fs-12 mb-0">Try clearing your search keyword or relaxing rating filters.</p>
             </td>
           </tr>
         }

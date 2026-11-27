@@ -431,17 +431,6 @@
         </select>
       </div>
 
-      <!-- Branch Filter -->
-      <div class="filter-control-wrap">
-        <span class="filter-title">Branch:</span>
-        <select appThemedDropdown class="filter-dropdown" [(ngModel)]="filterBranch" (change)="currentPage = 1">
-          <option value="all">All Branches</option>
-          <option value="Clifton">Clifton, Karachi</option>
-          <option value="Valencia">Valencia, Lahore</option>
-          <option value="Wapda Town">Wapda Town, Lahore</option>
-          <option value="Gulshan">Gulshan-e-Iqbal, Karachi</option>
-        </select>
-      </div>
     </div>
 
     <!-- Active Filter Counter & Reset -->
@@ -449,7 +438,7 @@
       <span class="text-muted fs-11">
         Found <strong>{{ filteredNotifications.length }}</strong> campaigns
       </span>
-      @if (searchTerm || filterAudience !== 'all' || filterBranch !== 'all' || filterStatus !== 'all') {
+      @if (searchTerm || filterAudience !== 'all' || filterStatus !== 'all') {
         <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 fs-11 text-danger d-inline-flex align-items-center gap-1"
                 (click)="resetFilters()">
           <iconify-icon icon="solar:trash-bin-minimalistic-linear"></iconify-icon>
