@@ -1,7 +1,5 @@
 import { Route } from '@angular/router';
-import { PushNotificationsComponent } from './push-notifications/push-notifications.component';
-import { LoyaltyPointsComponent } from './loyalty-points/loyalty-points.component';
-import { CustomerWalletsComponent } from './wallets/wallets.component';
+import { backendUnavailable } from '@shared/ui/backend-unavailable/backend-unavailable.route';
 
 export const MARKETING_ROUTES: Route[] = [
   {
@@ -11,18 +9,10 @@ export const MARKETING_ROUTES: Route[] = [
   },
   {
     path: 'push-notifications',
-    component: PushNotificationsComponent,
+    loadComponent: () => import('./pages/notification-send.component').then(module => module.NotificationSendComponent),
     data: { title: 'Push Notifications' },
   },
-  {
-    path: 'loyalty-points',
-    component: LoyaltyPointsComponent,
-    data: { title: 'Customer Loyalty Points' },
-  },
-  {
-    path: 'wallets',
-    component: CustomerWalletsComponent,
-    data: { title: 'Customer Wallets Management' },
-  },
+  backendUnavailable('loyalty-points', 'Customer Loyalty Points', 'The backend does not yet expose the loyalty ledger.'),
+  backendUnavailable('wallets', 'Customer Wallets Management', 'The backend does not yet expose the wallet ledger.'),
 ];
 
