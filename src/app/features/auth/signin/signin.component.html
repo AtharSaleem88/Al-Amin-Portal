@@ -17,47 +17,23 @@
       <!-- Heading -->
       <h2 class="rainbow-auth-title text-center mb-3">Admin Portal</h2>
 
-      <!-- Sleek Role Selector Pills (1-Click Switcher for Admin, Manager, Moderator) -->
-      <div class="role-selector-container mb-4">
-        <div class="role-pill-group">
-          
-          <button type="button" 
-                  class="role-pill-btn" 
-                  [class.active]="selectedRole === 'admin'"
-                  (click)="selectRole('admin')">
-            <iconify-icon icon="solar:shield-star-bold" class="role-pill-icon"></iconify-icon>
-            <span>Admin</span>
-          </button>
-
-          <button type="button" 
-                  class="role-pill-btn" 
-                  [class.active]="selectedRole === 'manager'"
-                  (click)="selectRole('manager')">
-            <iconify-icon icon="solar:shop-2-bold" class="role-pill-icon"></iconify-icon>
-            <span>Manager</span>
-          </button>
-
-          <button type="button" 
-                  class="role-pill-btn" 
-                  [class.active]="selectedRole === 'moderator'"
-                  (click)="selectRole('moderator')">
-            <iconify-icon icon="solar:scooter-bold" class="role-pill-icon"></iconify-icon>
-            <span>Moderator</span>
-          </button>
-
-        </div>
-      </div>
+      @if (sessionExpired) {
+        <p role="status">Your session expired. Sign in again to continue.</p>
+      }
+      @if (error()) {
+        <p role="alert" class="text-danger">{{ error() }}</p>
+      }
 
       <!-- Login Form -->
       <form [formGroup]="signInForm" (ngSubmit)="login()">
         
         <!-- Email address -->
         <div class="form-group mb-3">
-          <label class="rainbow-form-label">Email address</label>
+          <label class="rainbow-form-label" for="signin-email">Email address</label>
           <div class="rainbow-input-wrapper">
             <iconify-icon icon="solar:letter-linear" class="input-leading-icon"></iconify-icon>
             <input type="email" 
-                   formControlName="email" 
+                   id="signin-email" autocomplete="username" formControlName="email"
                    class="form-control rainbow-form-control" 
                    placeholder="Enter Your Email Address"
                    [class.is-invalid]="submitted && formValues['email'].errors" />
@@ -69,18 +45,17 @@
 
         <!-- Password -->
         <div class="form-group mb-3">
-          <label class="rainbow-form-label">Password</label>
+          <label class="rainbow-form-label" for="signin-password">Password</label>
           <div class="rainbow-input-wrapper">
             <iconify-icon icon="solar:lock-password-linear" class="input-leading-icon"></iconify-icon>
             <input [type]="showPassword ? 'text' : 'password'" 
-                   formControlName="password" 
+                   id="signin-password" autocomplete="current-password" formControlName="password"
                    class="form-control rainbow-form-control pe-5" 
                    placeholder="Enter Your Password"
                    [class.is-invalid]="submitted && formValues['password'].errors" />
             <button type="button" 
                     class="password-eye-btn" 
                     (click)="togglePasswordVisibility()" 
-                    tabindex="-1"
                     aria-label="Toggle password visibility">
               <iconify-icon [icon]="showPassword ? 'solar:eye-closed-linear' : 'solar:eye-linear'"></iconify-icon>
             </button>
@@ -88,17 +63,6 @@
           <div *ngIf="submitted && formValues['password'].errors" class="text-danger fs-12 mt-1">
             Password is required.
           </div>
-        </div>
-
-        <!-- Remember Me & Forgot Password -->
-        <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
-          <div class="form-check rainbow-check mb-0">
-            <input class="form-check-input" type="checkbox" id="rememberMe" checked>
-            <label class="form-check-label rainbow-check-label" for="rememberMe">
-              Remember Me
-            </label>
-          </div>
-          <a href="javascript:void(0);" class="rainbow-forgot-link">Forgot password?</a>
         </div>
 
         <!-- Submit Button (Hover changes to Secondary Sky-Blue color) -->

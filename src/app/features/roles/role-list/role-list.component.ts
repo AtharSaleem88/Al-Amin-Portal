@@ -7,7 +7,7 @@ import { RouterLink } from '@angular/router';
 import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { BranchStaff, RAINBOW_STAFF_MEMBERS, StaffRole } from './data';
 import { RAINBOW_BRANCH_OPTIONS, BranchOption } from '../../promotions/data';
-import { AuthenticationService } from '@core/services/auth.service';
+import { AuthenticationService } from '@core/auth/auth.service';
 import { TimeLogService } from '@core/services/time-log.service';
 import { TimeLogRecord, TimeLogEventType } from '@core/models/workflow.model';
 import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';

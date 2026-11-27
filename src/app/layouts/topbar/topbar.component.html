@@ -96,28 +96,14 @@
                   {{ currentUser?.role || 'Admin' }}
                 </span>
               </div>
-              <small class="text-muted text-truncate d-block">{{ currentUser?.email || 'admin@rainbow.com' }}</small>
-              <small class="text-primary fw-medium d-block mt-1">{{ currentUser?.title || 'Portal Administrator' }}</small>
+              <small class="text-muted text-truncate d-block">{{ currentUser?.email }}</small>
+              <small class="text-primary fw-medium d-block mt-1">{{ currentUser?.role }}</small>
               <span class="badge bg-light text-muted border mt-2 fs-11 d-block text-truncate">
                 <iconify-icon icon="solar:shop-linear" class="align-middle me-1"></iconify-icon>
                 {{ currentUser?.branchName || 'All Branches' }}
               </span>
             </div>
             
-            <!-- Role Persona Switcher for Quick Simulation -->
-            <div class="px-3 py-2 bg-light bg-opacity-75 border-bottom">
-              <div class="d-flex align-items-center justify-content-between mb-1">
-                <small class="text-muted text-uppercase fw-bold" style="font-size: 9.5px; letter-spacing: 0.5px;">Switch Persona</small>
-                <small class="text-muted" style="font-size: 9.5px;">Role Demo</small>
-              </div>
-              <div class="btn-group btn-group-sm w-100" role="group">
-                <button type="button" class="btn btn-xs py-0.5 px-1 fs-10" [ngClass]="currentUser?.role === 'Admin' ? 'btn-primary' : 'btn-outline-secondary'" (click)="switchRole('Admin')">Admin</button>
-                <button type="button" class="btn btn-xs py-0.5 px-1 fs-10" [ngClass]="currentUser?.role === 'Moderator' ? 'btn-warning text-dark fw-bold' : 'btn-outline-secondary'" (click)="switchRole('Moderator')">Mod</button>
-                <button type="button" class="btn btn-xs py-0.5 px-1 fs-10" [ngClass]="currentUser?.role === 'Branch Manager' ? 'btn-success text-white fw-bold' : 'btn-outline-secondary'" (click)="switchRole('Branch Manager')">Manager</button>
-                <button type="button" class="btn btn-xs py-0.5 px-1 fs-10" [ngClass]="currentUser?.role === 'Dispatcher' ? 'btn-info text-white fw-bold' : 'btn-outline-secondary'" (click)="switchRole('Dispatcher')">Dispatcher</button>
-              </div>
-            </div>
-
             @if(currentUser?.role === 'Admin' || currentUser?.role === 'Branch Manager' || currentUser?.role === 'Moderator'){
             <a class="dropdown-item py-2" routerLink="/index">
               <i class="bx bx-tachometer text-muted fs-18 align-middle me-2"></i><span class="align-middle">Dashboard & Operations</span>

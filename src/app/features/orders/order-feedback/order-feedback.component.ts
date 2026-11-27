@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { RAINBOW_FEEDBACK, RainbowOrderFeedback } from '../data';
-import { AuthenticationService } from '@core/services/auth.service';
+import { AuthenticationService } from '@core/auth/auth.service';
 import { FeedbackMetricsComponent } from './components/feedback-metrics/feedback-metrics.component';
 import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';
 

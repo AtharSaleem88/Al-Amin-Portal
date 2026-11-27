@@ -1,0 +1,4 @@
+# Backend gaps
+
+- Session refresh and revocation. `POST /api/Account/Login` returns an access token and expiry. No refresh cookie or refresh endpoint is implemented. Proposed contract: login sets a Secure, HttpOnly refresh cookie. `POST /api/Account/Refresh` rotates that cookie and returns `{ accessToken, expires }` or `401`. `POST /api/Account/Logout` revokes the refresh session, clears the cookie, and returns `204`. Until then, sign in again after expiry or a page reload.
+- Current-user permissions. The backend evaluates moderator grants for the authenticated staff member, but the existing moderator permissions read route is keyed by staff ID. Proposed contract: `GET /api/Account/Permissions` derives the staff member from the JWT and returns `{ isAdmin: boolean, permissions: string[] }` for the current principal. The portal should drive route and action visibility from that response.

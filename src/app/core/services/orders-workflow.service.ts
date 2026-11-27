@@ -11,7 +11,7 @@ import {
 import { WorkflowConfigService } from './workflow-config.service';
 import { AuditService } from './audit.service';
 import { TimeLogService } from './time-log.service';
-import { AuthenticationService } from './auth.service';
+import { AuthenticationService } from '@core/auth/auth.service';
 
 @Injectable({
   providedIn: 'root'

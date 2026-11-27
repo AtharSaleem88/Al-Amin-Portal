@@ -10,7 +10,7 @@ import { DecimalPipe } from '@angular/common'
 import {
   provideHttpClient,
   withFetch,
-  withInterceptorsFromDi,
+  withInterceptors,
 } from '@angular/common/http'
 import { BrowserModule } from '@angular/platform-browser'
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations'
@@ -21,21 +21,19 @@ import { CalendarEffects } from '@store/calendar/calendar.effects'
 import { localStorageSyncReducer } from '@store/layout/layout-reducers'
 import { provideToastr } from 'ngx-toastr'
 import { routes } from './app.routes'
-import { FakeBackendProvider } from '@core/interceptors/fake-backend.interceptor'
+import { authInterceptor } from '@core/http/auth.interceptor'
 import { rootReducer } from './store'
-import { AuthenticationEffects } from '@store/authentication/authentication.effects'
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    FakeBackendProvider,
     DecimalPipe,
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
     provideStore(rootReducer, { metaReducers: [localStorageSyncReducer] }),
     provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() }),
-    provideEffects(CalendarEffects, AuthenticationEffects),
+    provideEffects(CalendarEffects),
     importProvidersFrom(BrowserAnimationsModule, BrowserModule),
-    provideHttpClient(withFetch(), withInterceptorsFromDi()),
+    provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     provideToastr({}),
   ],
 }

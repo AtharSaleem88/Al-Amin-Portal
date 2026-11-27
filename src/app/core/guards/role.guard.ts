@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Router, type CanActivateFn } from '@angular/router';
-import { AuthenticationService } from '@core/services/auth.service';
+import { AuthenticationService } from '@core/auth/auth.service';
 
 export const roleGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
@@ -20,7 +20,7 @@ export const roleGuard: CanActivateFn = (route, state) => {
     return true;
   }
 
-  const userRole = currentUser.role || 'Admin';
+  const userRole = currentUser.role;
 
   if (expectedRoles.includes(userRole)) {
     return true;

@@ -1,7 +1,7 @@
 import { confirmAction } from '@shared/utils/confirmation';
 import { showSaveSuccess } from '@shared/utils/save-alert';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject } from '@angular/core';
-import { AuthenticationService } from '@core/services/auth.service';
+import { AuthenticationService } from '@core/auth/auth.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductList, ProductType, RAINBOW_SUPERSTORE_BRANCHES, BranchStock } from '../data';

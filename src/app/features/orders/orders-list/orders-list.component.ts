@@ -7,7 +7,7 @@ import { RAINBOW_ORDERS, RainbowOrder, RainbowOrderItem, SpecificReplacementChoi
 import { RAINBOW_STAFF_MEMBERS, BranchStaff } from '../../roles/role-list/data';
 import { ProductList, ProductType } from '../../products/data';
 import Swal from 'sweetalert2';
-import { AuthenticationService } from '@core/services/auth.service';
+import { AuthenticationService } from '@core/auth/auth.service';
 import { OrdersWorkflowService } from '@core/services/orders-workflow.service';
 import { WorkflowConfigService } from '@core/services/workflow-config.service';
 import { TimeLogService, DerivedProductivityMetrics } from '@core/services/time-log.service';

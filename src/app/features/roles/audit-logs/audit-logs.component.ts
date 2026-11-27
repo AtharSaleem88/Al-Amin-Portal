@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { AuditService } from '@core/services/audit.service';
-import { AuthenticationService } from '@core/services/auth.service';
+import { AuthenticationService } from '@core/auth/auth.service';
 import { AuditLogEntry } from '@core/models/workflow.model';
 import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';
 

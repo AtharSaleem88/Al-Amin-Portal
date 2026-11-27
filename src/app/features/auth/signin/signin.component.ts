@@ -1,33 +1,35 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule, UntypedFormBuilder, Validators, type UntypedFormGroup } from '@angular/forms';
-import { Store } from '@ngrx/store';
-import { login } from '@store/authentication/authentication.actions';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs';
+import { AuthenticationService } from '@core/auth/auth.service';
 
 @Component({
   selector: 'app-signin',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, CommonModule],
+  imports: [ReactiveFormsModule, CommonModule],
   templateUrl: './signin.component.html',
   styleUrls: ['./signin.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class SigninComponent implements OnInit {
-  signInForm!: UntypedFormGroup;
-  submitted: boolean = false;
-  showPassword: boolean = false;
-  isAuthenticating: boolean = false;
-  selectedRole: 'admin' | 'manager' | 'moderator' = 'admin';
+export class SigninComponent {
+  private readonly fb = inject(FormBuilder);
+  private readonly auth = inject(AuthenticationService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
-  public fb = inject(UntypedFormBuilder);
-  public store = inject(Store);
-
-  ngOnInit(): void {
-    this.signInForm = this.fb.group({
-      email: ['admin@rainbow.com', [Validators.required, Validators.email]],
-      password: ['123456', [Validators.required]],
-    });
-  }
+  readonly signInForm = this.fb.nonNullable.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', Validators.required],
+  });
+  readonly error = signal('');
+  readonly sessionExpired = this.route.snapshot.queryParamMap.get('expired') === 'true';
+  submitted = false;
+  showPassword = false;
+  isAuthenticating = false;
 
   get formValues() {
     return this.signInForm.controls;
@@ -37,52 +39,32 @@ export class SigninComponent implements OnInit {
     this.showPassword = !this.showPassword;
   }
 
-  selectRole(role: 'admin' | 'manager' | 'moderator') {
-    this.selectedRole = role;
-    if (role === 'admin') {
-      this.fillAdmin();
-    } else if (role === 'manager') {
-      this.fillBranchManager();
-    } else {
-      this.fillModerator();
-    }
-  }
-
-  fillAdmin() {
-    this.selectedRole = 'admin';
-    this.signInForm.patchValue({
-      email: 'admin@rainbow.com',
-      password: '123456',
-    });
-  }
-
-  fillBranchManager() {
-    this.selectedRole = 'manager';
-    this.signInForm.patchValue({
-      email: 'manager.valencia@rainbow.com',
-      password: '123456',
-    });
-  }
-
-  fillModerator() {
-    this.selectedRole = 'moderator';
-    this.signInForm.patchValue({
-      email: 'moderator.valencia@rainbow.com',
-      password: '123456',
-    });
-  }
-
-  login() {
+  login(): void {
+    if (this.isAuthenticating) return;
     this.submitted = true;
-    if (this.signInForm.valid) {
-      this.isAuthenticating = true;
-      const email = this.formValues['email'].value;
-      const password = this.formValues['password'].value;
+    this.error.set('');
+    if (this.signInForm.invalid) return;
 
-      setTimeout(() => {
-        this.store.dispatch(login({ email: email, password: password }));
-      }, 400);
-    }
+    this.isAuthenticating = true;
+    const { email, password } = this.signInForm.getRawValue();
+    this.auth.login(email, password).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { this.isAuthenticating = false; }),
+    ).subscribe({
+      next: user => {
+        const requestedUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        const landingUrl = user.role === 'Moderator' ? '/orders/list' : '/index';
+        const safeReturnUrl = requestedUrl && /^\/(?![\/\\])/.test(requestedUrl) &&
+          !requestedUrl.startsWith('/auth/');
+        void this.router.navigateByUrl(safeReturnUrl ? requestedUrl : landingUrl);
+      },
+      error: (error: unknown) => {
+        const status = typeof error === 'object' && error && 'status' in error ? error.status : undefined;
+        this.error.set(status === 0 ? 'Unable to reach the sign-in service. Try again.' :
+          status === 401 || status === 404 ? 'Sign-in failed. Check your email and password.' :
+          'Unable to sign in to the portal with this account.');
+      },
+    });
   }
 }
 

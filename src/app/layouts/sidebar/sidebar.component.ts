@@ -14,7 +14,7 @@ import { changesidebarsize } from '@store/layout/layout-action';
 import { getSidebarsize } from '@store/layout/layout-selector';
 import { SimplebarAngularModule } from 'simplebar-angular';
 
-import { AuthenticationService } from '@core/services/auth.service';
+import { AuthenticationService } from '@core/auth/auth.service';
 
 @Component({
   selector: 'app-sidebar',

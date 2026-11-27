@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { WorkflowConfigService } from '@core/services/workflow-config.service';
-import { AuthenticationService } from '@core/services/auth.service';
+import { AuthenticationService } from '@core/auth/auth.service';
 import { BranchAutomationRule, RainbowBranch } from '@core/models/workflow.model';
 import { showSaveSuccess, showSaveValidation } from '@shared/utils/save-alert';
 import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';

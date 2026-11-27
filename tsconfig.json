@@ -26,6 +26,8 @@
     "paths": {
       "@lib/*": ["./src/lib/*"],
       "@environment/*": ["./src/environments/*"],
+      "@data/*": ["./src/app/data-access/*"],
+      "@env/*": ["./src/environments/*"],
       "@features/*": ["./src/app/features/*"],
       "@views/*": ["./src/app/features/*"],
       "@shared": ["./src/app/shared/index.ts"],

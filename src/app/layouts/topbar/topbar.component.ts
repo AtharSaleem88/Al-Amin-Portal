@@ -14,13 +14,10 @@ import {
   NgbOffcanvas,
   NgbOffcanvasModule,
 } from '@ng-bootstrap/ng-bootstrap';
-import { Store } from '@ngrx/store';
 import { SimplebarAngularModule } from 'simplebar-angular';
 import { notificationsData } from './data';
-import { logout } from '@store/authentication/authentication.actions';
 
-import { AuthenticationService } from '@core/services/auth.service';
-import { getUser } from '@store/authentication/authentication.selector';
+import { AuthenticationService } from '@core/auth/auth.service';
 
 @Component({
   selector: 'app-topbar',
@@ -42,26 +39,11 @@ export class TopbarComponent {
   @Output() mobileMenuButtonClicked = new EventEmitter();
 
   router = inject(Router);
-  store = inject(Store);
   offcanvasService = inject(NgbOffcanvas);
   authService = inject(AuthenticationService);
 
-  currentUser: any = this.authService.user;
+  get currentUser() { return this.authService.user; }
   notificationList = notificationsData;
-
-  ngOnInit(): void {
-    this.store.select(getUser).subscribe((user) => {
-      if (user) {
-        this.currentUser = user;
-      }
-    });
-
-    this.authService.currentUser$.subscribe((user: any) => {
-      if (user) {
-        this.currentUser = user;
-      }
-    });
-  }
 
   settingMenu() {
     this.settingsButtonClicked.emit();
@@ -71,13 +53,9 @@ export class TopbarComponent {
     this.mobileMenuButtonClicked.emit();
   }
 
-  switchRole(role: any) {
-    this.authService.switchUserRole(role, 'VAL-01');
-    this.currentUser = this.authService.user;
-  }
-
   logout() {
-    this.store.dispatch(logout())
+    this.authService.logout();
+    void this.router.navigate(['/auth/signin']);
   }
 }
 

@@ -8,7 +8,7 @@ import { NgApexchartsModule } from 'ng-apexcharts';
 import { Branch, RAINBOW_BRANCHES } from './data';
 import { MASTER_CATEGORIES } from '../category/data';
 import { RAINBOW_ORDERS, RainbowOrder } from '../orders/data';
-import { AuthenticationService } from '@core/services/auth.service';
+import { AuthenticationService } from '@core/auth/auth.service';
 import { WorkflowConfigService } from '@core/services/workflow-config.service';
 import { OrdersWorkflowService } from '@core/services/orders-workflow.service';
 import { StoreCapacity } from '@core/models/workflow.model';
