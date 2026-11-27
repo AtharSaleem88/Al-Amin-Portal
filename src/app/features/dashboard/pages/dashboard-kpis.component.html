@@ -1,0 +1,33 @@
+<section class="container-fluid py-3">
+  <h1 class="h3">Dashboard</h1>
+  <form class="d-flex flex-wrap gap-3 align-items-end mb-3" [formGroup]="range" (ngSubmit)="load()">
+    <div>
+      <label for="kpi-start" class="form-label">From (UTC)</label>
+      <input id="kpi-start" class="form-control" type="date" formControlName="start" required>
+    </div>
+    <div>
+      <label for="kpi-end" class="form-label">To (UTC)</label>
+      <input id="kpi-end" class="form-control" type="date" formControlName="end" required>
+    </div>
+    <button class="btn btn-primary" type="submit"
+      [disabled]="range.invalid || range.controls.start.value > range.controls.end.value">Apply</button>
+  </form>
+
+  @if (state(); as view) {
+    @switch (view.status) {
+      @case ('loading') { <p role="status">Loading dashboard totals…</p> }
+      @case ('error') { <p role="alert">Dashboard totals could not be loaded.</p> }
+      @case ('forbidden') { <p role="alert">This account does not have dashboard access.</p> }
+      @case ('ready') {
+        <dl class="row g-2">
+          <dt class="col-sm-6">Customers</dt><dd class="col-sm-6">{{ view.metrics.totalCustomers | number }}</dd>
+          <dt class="col-sm-6">Orders</dt><dd class="col-sm-6">{{ view.metrics.totalOrders | number }}</dd>
+          <dt class="col-sm-6">Accepted orders</dt><dd class="col-sm-6">{{ view.metrics.acceptedOrders | number }}</dd>
+          <dt class="col-sm-6">Completed orders</dt><dd class="col-sm-6">{{ view.metrics.completedOrders | number }}</dd>
+          <dt class="col-sm-6">Cancelled orders</dt><dd class="col-sm-6">{{ view.metrics.cancelOrders | number }}</dd>
+          <dt class="col-sm-6">Sales (PKR)</dt><dd class="col-sm-6">{{ view.metrics.totalSales | number:'1.2-2' }}</dd>
+        </dl>
+      }
+    }
+  }
+</section>

@@ -1,11 +1,10 @@
 import { Route } from '@angular/router';
-import { DashboardComponent } from './dashboard/dashboard.component';
 import { roleGuard } from '@core/guards/role.guard';
 
 export const FEATURES_ROUTES: Route[] = [
   {
     path: 'index',
-    component: DashboardComponent,
+    loadComponent: () => import('./dashboard/pages/dashboard-kpis.component').then(module => module.DashboardKpisComponent),
     canActivate: [roleGuard],
     data: { title: 'Dashboard', roles: ['Admin', 'Branch Manager', 'Moderator'] },
   },
