@@ -1,0 +1,97 @@
+<section class="container-fluid py-3">
+  <h1 class="h3">{{ id ? 'Edit product' : 'Add product' }}</h1>
+  @if (error()) {
+    <p class="text-danger" role="alert">{{ error() }}</p>
+  }
+  @if (loading()) {
+    <p role="status">Loading product…</p>
+  }
+  @if (loaded()) {
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <fieldset [disabled]="saving()" class="row g-3">
+        <div class="col-md-6">
+          <label for="editor-name" class="form-label">Name</label>
+          <input id="editor-name" class="form-control" formControlName="name" required>
+        </div>
+        <div class="col-md-6">
+          <label for="editor-code" class="form-label">SKU</label>
+          <input id="editor-code" class="form-control" formControlName="productCode" required>
+        </div>
+        <div class="col-12">
+          <label for="editor-description" class="form-label">Description</label>
+          <textarea id="editor-description" class="form-control" formControlName="description" required></textarea>
+        </div>
+        <div class="col-md-6">
+          <label for="editor-price" class="form-label">Price (PKR)</label>
+          <input id="editor-price" class="form-control" type="number" step="any" formControlName="price">
+        </div>
+        <div class="col-md-6">
+          <label for="editor-stock" class="form-label">Quantity</label>
+          <input id="editor-stock" class="form-control" type="number" min="0" step="1" formControlName="quantity" required>
+        </div>
+        @if (choices(); as catalog) {
+          <div class="col-md-4">
+            <label for="editor-category" class="form-label">Category</label>
+            <select id="editor-category" class="form-select" formControlName="categoryId">
+              <option [ngValue]="null">Unassigned</option>
+              @for (category of catalog.categories; track category.id) {
+                <option [ngValue]="category.id">{{ category.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="editor-department" class="form-label">Department</label>
+            <select id="editor-department" class="form-select" formControlName="departmentId">
+              <option [ngValue]="null">Unassigned</option>
+              @for (department of catalog.departments; track department.id) {
+                <option [ngValue]="department.id">{{ department.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="editor-brand" class="form-label">Brand</label>
+            <select id="editor-brand" class="form-select" formControlName="brandId">
+              <option [ngValue]="null">Unassigned</option>
+              @for (brand of catalog.brands; track brand.id) {
+                <option [ngValue]="brand.id">{{ brand.name }}</option>
+              }
+            </select>
+          </div>
+        }
+        <div class="col-12">
+          <label for="editor-barcodes" class="form-label">Alternate barcodes (one per line)</label>
+          <textarea id="editor-barcodes" class="form-control" formControlName="barcodes"></textarea>
+        </div>
+        <div class="col-12 d-flex gap-3 flex-wrap">
+          <label><input class="form-check-input" type="checkbox" formControlName="isActive"> Active</label>
+          <label><input class="form-check-input" type="checkbox" formControlName="isTopSelling"> Top selling</label>
+          <label><input class="form-check-input" type="checkbox" formControlName="isLandingPage"> Show on landing page</label>
+        </div>
+        @if (form.invalid && form.touched) {
+          <p class="text-danger" role="alert">Enter a name, SKU, description, and whole-number quantity.</p>
+        }
+        <div class="col-12 d-flex gap-2">
+          <button class="btn btn-primary" type="submit">{{ saving() ? 'Saving…' : 'Save product' }}</button>
+          @if (id) {
+            <button class="btn btn-outline-danger" type="button" (click)="remove()">Delete product</button>
+          }
+          <a class="btn btn-link" routerLink="/product/list">Back to products</a>
+        </div>
+      </fieldset>
+    </form>
+    @if (id; as productId) {
+      <section class="mt-4">
+        <h2 class="h5">Product images</h2>
+        <div class="d-flex flex-wrap gap-2 mb-2">
+          @for (path of gallery(); track path) {
+            <app-cdn-image [basePath]="path" [alt]="form.controls.name.value" [width]="600" [height]="600" />
+          }
+        </div>
+        <app-image-upload [ownerId]="productId" [ownerType]="productOwnerType"
+          (uploaded)="refreshGallery(productId)" />
+      </section>
+    }
+  } @else {
+    <a routerLink="/product/list">Back to products</a>
+  }
+</section>

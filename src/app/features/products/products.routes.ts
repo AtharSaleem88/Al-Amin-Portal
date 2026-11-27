@@ -1,26 +1,33 @@
-import { Route } from '@angular/router';
-import { ProductListComponent } from './list/product-list.component';
-import { ManageProductComponent } from './manage-product/manage-product.component';
+import type { CanDeactivateFn, Route } from '@angular/router';
+import type { ProductEditorComponent } from './pages/product-editor.component';
+
+const confirmProductDiscard: CanDeactivateFn<ProductEditorComponent> = component =>
+  !component.form.dirty || window.confirm('Discard unsaved product changes?');
+
+const loadEditor = () => import('./pages/product-editor.component').then(module => module.ProductEditorComponent);
 
 export const PRODUCT_ROUTES: Route[] = [
   {
     path: 'list',
-    component: ProductListComponent,
+    loadComponent: () => import('./pages/product-search.component').then(module => module.ProductSearchComponent),
     data: { title: 'Product Inventory & Stock' },
   },
   {
     path: 'manage',
-    component: ManageProductComponent,
+    loadComponent: loadEditor,
+    canDeactivate: [confirmProductDiscard],
     data: { title: 'Manage Product' },
   },
   {
     path: 'add',
-    component: ManageProductComponent,
+    loadComponent: loadEditor,
+    canDeactivate: [confirmProductDiscard],
     data: { title: 'Add Product' },
   },
   {
     path: 'edit',
-    component: ManageProductComponent,
+    loadComponent: loadEditor,
+    canDeactivate: [confirmProductDiscard],
     data: { title: 'Edit Product' },
   },
   {

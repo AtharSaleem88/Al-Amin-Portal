@@ -1,0 +1,58 @@
+<section class="container-fluid py-3">
+  <div class="d-flex justify-content-between align-items-start">
+    <h1 class="h3">Products</h1>
+    <a class="btn btn-primary" routerLink="/product/add">Add product</a>
+  </div>
+  <label for="product-search" class="form-label">Search active products by name or SKU</label>
+  <input id="product-search" type="search" class="form-control mb-3" [formControl]="search">
+
+  @if (state(); as view) {
+    @switch (view.status) {
+      @case ('idle') {
+        <p>Enter a product name or SKU to start searching.</p>
+      }
+      @case ('loading') {
+        <p role="status" class="placeholder-glow">
+          <span class="placeholder col-6" aria-hidden="true"></span>
+          <span class="visually-hidden">Searching products</span>
+        </p>
+      }
+      @case ('error') {
+        <p role="alert">Products could not be loaded.</p>
+        <button type="button" class="btn btn-outline-primary" (click)="retry()">Retry</button>
+      }
+      @case ('ready') {
+        <p role="status">{{ view.result.total }} matching products</p>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr><th scope="col">Image</th><th scope="col">Name</th><th scope="col">SKU</th><th scope="col">Price (PKR)</th><th scope="col">Stock</th></tr>
+            </thead>
+            <tbody>
+              @for (product of view.result.data; track product.id) {
+                <tr>
+                  <td><app-cdn-image [basePath]="product.imageBasePath" [width]="48" [height]="48" /></td>
+                  <td><a routerLink="/product/manage" [queryParams]="{ id: product.id }">{{ product.name }}</a></td>
+                  <td>{{ product.productCode }}</td>
+                  <td>{{ product.price === null ? '—' : (product.price | number:'1.2-2') }}</td>
+                  <td>{{ product.quantity }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5">No products on this page.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <nav aria-label="Product pages" class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-outline-primary"
+            [disabled]="view.result.page <= 1" (click)="changePage(view.result.page - 1)">Previous</button>
+          @if (view.result.totalPages > 0) {
+            <span>Page {{ view.result.page }} of {{ view.result.totalPages }}</span>
+          }
+          <button type="button" class="btn btn-outline-primary"
+            [disabled]="view.result.page >= view.result.totalPages" (click)="changePage(view.result.page + 1)">Next</button>
+        </nav>
+      }
+    }
+  }
+</section>
