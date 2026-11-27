@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { UIExamplesList } from './ui-examples-list'
+import { UIExamplesList } from './ui-examples-list.component'
 
 describe('UIExamplesList', () => {
   let component: UIExamplesList

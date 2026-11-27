@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CouponsList } from './coupons-list';
+import { CouponsList } from './coupons-list.component';
 
 describe('CouponsList', () => {
   let component: CouponsList;

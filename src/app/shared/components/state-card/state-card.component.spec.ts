@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
-import { StateCard } from './state-card'
+import { StateCard } from './state-card.component'
 
 describe('StateCard', () => {
   let component: StateCard
@@ -13,6 +13,7 @@ describe('StateCard', () => {
 
     fixture = TestBed.createComponent(StateCard)
     component = fixture.componentInstance
+    fixture.componentRef.setInput('data', { title: 'Orders', value: 5, icon: '' });
     fixture.detectChanges()
   })
 

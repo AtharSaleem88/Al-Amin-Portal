@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Performance } from './performance';
+import { Performance } from './performance.component';
 
 describe('Performance', () => {
   let component: Performance;

@@ -1,6 +1,7 @@
+import { portalSmokeProviders } from '../../../testing/portal-smoke-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Sidebar } from './sidebar';
+import { Sidebar } from './sidebar.component';
 
 describe('Sidebar', () => {
   let component: Sidebar;
@@ -8,6 +9,7 @@ describe('Sidebar', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: portalSmokeProviders,
       imports: [Sidebar]
     })
     .compileComponents();

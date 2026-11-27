@@ -1,9 +1,11 @@
+import { portalSmokeProviders } from '../testing/portal-smoke-providers';
 import { TestBed } from '@angular/core/testing'
 import { AppComponent } from './app.component'
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: portalSmokeProviders,
       imports: [AppComponent],
     }).compileComponents()
   })

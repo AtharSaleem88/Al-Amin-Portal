@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { State } from './state';
+import { State } from './state.component';
 
 describe('State', () => {
   let component: State;

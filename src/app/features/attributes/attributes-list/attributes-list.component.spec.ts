@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AttributesList } from './attributes-list';
+import { AttributesList } from './attributes-list.component';
 
 describe('AttributesList', () => {
   let component: AttributesList;

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AttributesEdit } from './attributes-edit';
+import { AttributesEdit } from './attributes-edit.component';
 
 describe('AttributesEdit', () => {
   let component: AttributesEdit;

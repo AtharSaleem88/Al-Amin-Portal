@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { RoleEdit } from './role-edit';
+import { RoleEdit } from './role-edit.component';
 
 describe('RoleEdit', () => {
   let component: RoleEdit;

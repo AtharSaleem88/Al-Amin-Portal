@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SessionsCountry } from './sessions-country';
+import { SessionsCountry } from './sessions-country.component';
 
 describe('SessionsCountry', () => {
   let component: SessionsCountry;

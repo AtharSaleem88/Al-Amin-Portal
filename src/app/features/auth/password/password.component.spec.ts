@@ -1,6 +1,7 @@
+import { portalSmokeProviders } from '../../../../testing/portal-smoke-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Password } from './password';
+import { Password } from './password.component';
 
 describe('Password', () => {
   let component: Password;
@@ -8,6 +9,7 @@ describe('Password', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: portalSmokeProviders,
       imports: [Password]
     })
     .compileComponents();

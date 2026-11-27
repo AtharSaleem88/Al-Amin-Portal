@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AuthLayout } from './auth-layout';
+import { AuthLayout } from './auth-layout.component';
 
 describe('AuthLayout', () => {
   let component: AuthLayout;

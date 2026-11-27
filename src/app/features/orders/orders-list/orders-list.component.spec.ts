@@ -1,6 +1,7 @@
+import { portalSmokeProviders } from '../../../../testing/portal-smoke-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { OrdersList } from './orders-list';
+import { OrdersList } from './orders-list.component';
 
 describe('OrdersList', () => {
   let component: OrdersList;
@@ -8,6 +9,7 @@ describe('OrdersList', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: portalSmokeProviders,
       imports: [OrdersList]
     })
     .compileComponents();
