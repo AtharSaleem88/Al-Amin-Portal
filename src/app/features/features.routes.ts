@@ -4,7 +4,7 @@ import { roleGuard } from '@core/guards/role.guard';
 export const FEATURES_ROUTES: Route[] = [
   {
     path: 'index',
-    loadComponent: () => import('./dashboard/pages/dashboard-kpis.component').then(module => module.DashboardKpisComponent),
+    loadComponent: () => import('./dashboard/dashboard.component').then(module => module.DashboardComponent),
     canActivate: [roleGuard],
     data: { title: 'Dashboard', roles: ['Admin', 'Branch Manager', 'Moderator'] },
   },

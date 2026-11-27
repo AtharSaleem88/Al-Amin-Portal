@@ -1,14 +1,24 @@
 import { Route } from '@angular/router';
-import { backendUnavailable } from '@shared/ui/backend-unavailable/backend-unavailable.route';
+import { OrdersListComponent } from './orders-list/orders-list.component';
+import { OrderReturnsComponent } from './order-returns/order-returns.component';
+import { OrderFeedbackComponent } from './order-feedback/order-feedback.component';
 
 export const ORDER_ROUTES: Route[] = [
   {
     path: 'list',
-    loadComponent: () => import('./pages/order-lookup.component').then(module => module.OrderLookupComponent),
+    component: OrdersListComponent,
     data: { title: 'Customer Orders' },
   },
-  backendUnavailable('returns', 'Order Returns', 'The backend does not yet expose return management.'),
-  backendUnavailable('feedback', 'Customer Feedback & Reviews', 'The backend does not yet expose feedback moderation.'),
+  {
+    path: 'returns',
+    component: OrderReturnsComponent,
+    data: { title: 'Order Returns' },
+  },
+  {
+    path: 'feedback',
+    component: OrderFeedbackComponent,
+    data: { title: 'Customer Feedback & Reviews' },
+  },
   {
     path: 'detail',
     redirectTo: 'list',

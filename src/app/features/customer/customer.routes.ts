@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { backendUnavailable } from '@shared/ui/backend-unavailable/backend-unavailable.route';
+import { CustomerListComponent } from './customer-list/customer-list.component';
 
 export const CUSTOMERS_ROUTES: Route[] = [
   {
@@ -7,7 +7,11 @@ export const CUSTOMERS_ROUTES: Route[] = [
     redirectTo: 'list',
     pathMatch: 'full',
   },
-  backendUnavailable('list', 'Customers', 'The customer list requires a paged admin API.'),
+  {
+    path: 'list',
+    component: CustomerListComponent,
+    data: { title: 'Customer List' },
+  },
   {
     path: 'detail',
     redirectTo: 'list',

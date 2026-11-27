@@ -2,6 +2,7 @@ import { Route } from '@angular/router';
 import { RoleListComponent } from './role-list/role-list.component';
 import { RoleEditComponent } from './role-edit/role-edit.component';
 import { RoleAddComponent } from './role-add/role-add.component';
+import { PermissionsComponent } from './permissions/permissions.component';
 import { roleGuard } from '@core/guards/role.guard';
 import { AutomationRulesComponent } from './automation-rules/automation-rules.component';
 import { AuditLogsComponent } from './audit-logs/audit-logs.component';
@@ -25,9 +26,9 @@ export const ROLE_ROUTES: Route[] = [
   },
   {
     path: 'permissions',
-    loadComponent: () => import('./pages/moderator-permissions.component').then(module => module.ModeratorPermissionsComponent),
+    component: PermissionsComponent,
     canActivate: [roleGuard],
-    data: { title: 'Moderator permissions', roles: ['Admin'] },
+    data: { title: 'Roles & Staff Permissions Matrix', roles: ['Admin'] },
   },
   {
     path: 'automation',
