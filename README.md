@@ -35,7 +35,7 @@ The portal uses standalone Angular features. Cross-feature dependencies belong i
 - `src/app/features` contains lazy routes and screens. Migrated catalog and product pages are in their feature's `pages` folder.
 - `src/app/shared` holds cross-feature UI and utilities.
 
-Run the backend with its HTTPS launch profile on port 7035, run `npm ci`, then run `npm start`. Angular proxies `/api` to the local backend. Use a backend admin account for testing. The access token is in memory and a page reload requires sign-in. The backend enforces access. UI role checks control visibility only.
+Start the backend with your local HTTPS profile, run `npm ci`, then run `npm start`. Angular proxies `/api` to the HTTPS target in `proxy.conf.json`. Use port 44360 with the current local profile, or change the proxy to port 7035 when using the backend project HTTPS profile. Use a backend admin account for testing. The access token is in memory and a page reload requires sign-in. The backend enforces access. UI role checks control visibility only.
 
 Run `npm run build:staging` or `npm run build:prod`. Set `apiBaseUrl` (including the API path) and `cdnBaseUrl` in the deployed `app-config.json`. For cross-origin API deployment, add the exact portal origin to the backend CORS allowlist. For a same-origin deployment, serve or reverse proxy `/api` on the portal origin. Keep credentials out of runtime configuration.
 
