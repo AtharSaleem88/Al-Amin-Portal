@@ -1,0 +1,52 @@
+<section class="container-fluid py-3">
+  <h1 class="h3">{{ title }}</h1>
+
+  @if (state(); as view) {
+    @switch (view.status) {
+      @case ('unavailable') {
+        <p>The backend catalog currently supports categories and departments. A third level is unavailable.</p>
+      }
+      @case ('loading') {
+        <p role="status" class="placeholder-glow">
+          <span class="placeholder col-4" aria-hidden="true"></span>
+          <span class="visually-hidden">Loading catalog</span>
+        </p>
+      }
+      @case ('error') {
+        <p role="alert">The catalog could not be loaded.</p>
+        <button class="btn btn-outline-primary" type="button" (click)="retry()">Retry</button>
+      }
+      @case ('ready') {
+        <p>Catalog management is read-only until the admin API supports edits.</p>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead><tr><th scope="col">Name</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+              @for (row of view.rows; track row.id) {
+                <tr>
+                  <td>
+                    @if (row.departments?.length) {
+                      <details>
+                        <summary>{{ row.name }}</summary>
+                        <ul class="mb-0">
+                          @for (department of row.departments; track department.id) {
+                            <li>{{ department.name }}</li>
+                          }
+                        </ul>
+                      </details>
+                    } @else {
+                      {{ row.name }}
+                    }
+                  </td>
+                  <td>{{ row.isActive ? 'Active' : 'Inactive' }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="2">No results.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+</section>

@@ -1,48 +1,19 @@
-import { Route } from '@angular/router';
-import { CategoryListComponent } from './category-list/category-list.component';
-import { CategoryEditComponent } from './category-edit/category-edit.component';
-import { CategoryAddComponent } from './category-add/category-add.component';
-import { SubCategoryComponent } from './sub-category/sub-category.component';
-import { SubSubCategoryComponent } from './sub-sub-category/sub-sub-category.component';
-import { BrandsComponent } from './brands/brands.component';
-import { LandingSectionsComponent } from './landing-sections/landing-sections.component';
+import type { Routes } from '@angular/router';
 
-export const CATEGORY_ROUTES: Route[] = [
-  {
-    path: 'list',
-    component: CategoryListComponent,
-    data: { title: 'Master Categories' },
-  },
-  {
-    path: 'sub-category',
-    component: SubCategoryComponent,
-    data: { title: 'Sub Categories' },
-  },
-  {
-    path: 'sub-sub-category',
-    component: SubSubCategoryComponent,
-    data: { title: 'Sub-Sub Categories & Tags' },
-  },
-  {
-    path: 'brands',
-    component: BrandsComponent,
-    data: { title: 'Supermarket Brands' },
-  },
+const loadCatalog = () => import('./pages/catalog-browser.component').then(module => module.CatalogBrowserComponent);
+
+export const CATEGORY_ROUTES: Routes = [
+  { path: 'list', loadComponent: loadCatalog, data: { title: 'Categories', view: 'categories' } },
+  { path: 'sub-category', loadComponent: loadCatalog, data: { title: 'Departments', view: 'departments' } },
+  { path: 'sub-sub-category', loadComponent: loadCatalog, data: { title: 'Sub-subcategories', view: 'unavailable' } },
+  { path: 'brands', loadComponent: loadCatalog, data: { title: 'Brands', view: 'brands' } },
   {
     path: 'landing-sections',
-    component: LandingSectionsComponent,
+    loadComponent: () => import('./landing-sections/landing-sections.component').then(module => module.LandingSectionsComponent),
     data: { title: 'Landing Page Sections' },
   },
-  {
-    path: 'edit',
-    component: CategoryEditComponent,
-    data: { title: 'Category Edit' },
-  },
-  {
-    path: 'add',
-    component: CategoryAddComponent,
-    data: { title: 'Create Category' },
-  },
+  { path: 'edit', redirectTo: 'list' },
+  { path: 'add', redirectTo: 'list' },
 ];
 
 export const CATEGORIES_ROUTES = CATEGORY_ROUTES;
