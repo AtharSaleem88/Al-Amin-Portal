@@ -6,7 +6,7 @@ export const FEATURES_ROUTES: Route[] = [
     path: 'index',
     loadComponent: () => import('./dashboard/dashboard.component').then(module => module.DashboardComponent),
     canActivate: [roleGuard],
-    data: { title: 'Dashboard', roles: ['Admin', 'Branch Manager', 'Moderator'] },
+    data: { title: 'Dashboard', roles: ['Admin', 'Moderator'] },
   },
   {
     path: 'product',
@@ -30,7 +30,7 @@ export const FEATURES_ROUTES: Route[] = [
   {
     path: 'orders',
     canActivate: [roleGuard],
-    data: { roles: ['Admin', 'Branch Manager', 'Moderator'] },
+    data: { roles: ['Admin', 'Moderator'] },
     loadChildren: () =>
       import('./orders/orders.routes').then((mod) => mod.ORDER_ROUTES),
   },
@@ -44,28 +44,28 @@ export const FEATURES_ROUTES: Route[] = [
   {
     path: 'role',
     canActivate: [roleGuard],
-    data: { roles: ['Admin', 'Branch Manager', 'Moderator'] },
+    data: { roles: ['Admin', 'Moderator'] },
     loadChildren: () =>
       import('./roles/roles.routes').then((mod) => mod.ROLE_ROUTES),
   },
   {
     path: 'customer',
     canActivate: [roleGuard],
-    data: { roles: ['Admin', 'Branch Manager'] },
+    data: { roles: ['Admin'] },
     loadChildren: () =>
       import('./customer/customer.routes').then((mod) => mod.CUSTOMERS_ROUTES),
   },
   {
     path: 'promotions',
     canActivate: [roleGuard],
-    data: { roles: ['Admin', 'Branch Manager'] },
+    data: { roles: ['Admin'] },
     loadChildren: () =>
       import('./promotions/promotions.routes').then((mod) => mod.PROMOTION_ROUTES),
   },
   {
     path: 'coupons',
     canActivate: [roleGuard],
-    data: { roles: ['Admin', 'Branch Manager'] },
+    data: { roles: ['Admin'] },
     loadChildren: () =>
       import('./coupons/coupons.routes').then((mod) => mod.COUPON_ROUTES),
   },
@@ -79,7 +79,7 @@ export const FEATURES_ROUTES: Route[] = [
   {
     path: 'charts',
     canActivate: [roleGuard],
-    data: { roles: ['Admin', 'Branch Manager'] },
+    data: { roles: ['Admin'] },
     loadChildren: () =>
       import('./charts/charts.routes').then((mod) => mod.CHART_ROUTES),
   },

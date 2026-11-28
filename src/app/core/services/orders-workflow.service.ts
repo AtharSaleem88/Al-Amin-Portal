@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { RAINBOW_ORDERS, RainbowOrder, RainbowOrderItem, AssignedRider } from '@/app/features/orders/data';
-import { RAINBOW_STAFF_MEMBERS, BranchStaff } from '@/app/features/roles/role-list/data';
+import { BranchStaff } from '@/app/features/roles/role-list/data';
 import {
   OrderLifecycleStatus,
   OrderPriorityDetails,
@@ -280,7 +280,7 @@ export class OrdersWorkflowService {
     };
 
     order.assignedRider = assignedRider;
-    if (order.status === 'Pending' || order.status === 'Placed' || order.status === 'Confirmed' || order.status === 'Packed') {
+    if (order.status === 'Accepted' || order.status === 'Confirmed' || order.status === 'Packed') {
       order.status = 'Rider assigned';
     }
 
@@ -317,235 +317,6 @@ export class OrdersWorkflowService {
     return true;
   }
 
-  /**
-   * Get Dispatchers for a given branch
-   */
-  getStoreDispatchers(branchCode: string): BranchStaff[] {
-    const list = RAINBOW_STAFF_MEMBERS.filter(s => s.role === 'Dispatcher');
-    if (!branchCode || branchCode === 'all') {
-      return list;
-    }
-    const branchSpecific = list.filter(s => s.branchCode === branchCode || s.branchId === branchCode);
-    return branchSpecific.length > 0 ? branchSpecific : list;
-  }
-
-  /**
-   * Get Fleet Riders for a given branch
-   */
-  getStoreRiders(branchCode: string): BranchStaff[] {
-    const list = RAINBOW_STAFF_MEMBERS.filter(s => s.role === 'Rider');
-    if (!branchCode || branchCode === 'all') {
-      return list;
-    }
-    const branchSpecific = list.filter(s => s.branchCode === branchCode || s.branchId === branchCode);
-    return branchSpecific.length > 0 ? branchSpecific : list;
-  }
-
-  /**
-   * Step 1: Accept/Verify Order from Customer -> Automatically Enters Store Dispatcher Queue
-   * Governed by Dispatcher Queue Threshold settling in store automation.
-   */
-  confirmAndQueueOrder(orderId: string, actor: any, note?: string): { success: boolean; message: string; autoRerouted?: boolean } {
-    const currentOrders = [...this.ordersSubject.value];
-    const order = currentOrders.find(o => o.id === orderId);
-    if (!order) return { success: false, message: 'Order not found.' };
-
-    const oldStatus = order.status;
-    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-    // Automation Queue Threshold & Dispatcher assignment
-    const branchRule = this.configService.getBranchRule(order.branchCode);
-    const maxDispatcherOrders = branchRule.dispatcherMaxOrdersThreshold || 10;
-
-    // Pick store dispatcher
-    const dispatchers = this.getStoreDispatchers(order.branchCode);
-    const chosenDispatcher = dispatchers.find(d => d.status === 'Active') || dispatchers[0] || {
-      id: 'DSP-VAL-01',
-      name: 'Haris Mehmood',
-      phone: '+92 301 5559812',
-      dispatcherDetails: { stagingBay: 'Staging Bay 1' }
-    };
-    order.status = 'Confirmed';
-    order.verifiedAt = nowTime;
-    order.dispatcherQueueStatus = 'In Dispatcher Queue';
-    order.queueEntryTime = nowTime;
-    order.assignedDispatcher = {
-      id: chosenDispatcher.id,
-      name: chosenDispatcher.name,
-      bayNumber: '',
-      assignedAt: nowTime,
-      phone: chosenDispatcher.phone,
-      avatar: chosenDispatcher.avatar,
-      status: 'Queued'
-    };
-
-    const isPriority = order.urgency === 'Urgent' || order.priorityTier === 'P1' || order.priorityTier === 'P2';
-
-    this.ordersSubject.next(currentOrders);
-    this.saveOrders(currentOrders);
-
-    // Record authoritative time log event for dispatcher staging
-    this.timeLogService.recordEvent({
-      orderId: order.id,
-      orderCode: order.uniqueCode,
-      staffId: chosenDispatcher.id,
-      staffName: `${chosenDispatcher.name} (Dispatcher)`,
-      branchCode: order.branchCode,
-      branchName: order.branch,
-      eventType: 'pick_started',
-      source: 'manual',
-      notes: `Order verified from customer and queued to dispatcher ${chosenDispatcher.name} (Threshold: ${maxDispatcherOrders} active orders). ${isPriority ? '[PRIORITY FAST-TRACK]' : ''} ${note || ''}`.trim()
-    });
-
-    this.auditService.logAction({
-      actorId: actor?.id?.toString() || 'MOD-01',
-      actorName: actor?.name || 'Moderator',
-      actorRole: actor?.role || 'Moderator',
-      branchCode: order.branchCode,
-      action: 'Verify & Queue to Dispatcher',
-      entityType: 'Order',
-      entityId: order.id,
-      oldValue: oldStatus,
-      newValue: 'Confirmed & Queued',
-      reason: note || 'Customer order verified and placed in Store Dispatcher Queue',
-      details: `Order #${order.id} admitted to ${order.branch} queue. Dispatcher: ${chosenDispatcher.name}. Threshold cap: ${maxDispatcherOrders} orders. ${isPriority ? 'Priority order fast-tracked.' : ''}`
-    });
-
-    return {
-      success: true,
-      message: `Order #${order.id} verified from customer and successfully admitted to Dispatcher Queue (${chosenDispatcher.name}).`
-    };
-  }
-
-  /**
-   * Dispatcher Role Action in Mobile App: Mark Order "Ready for Pickup"
-   * Automatically admits order into Rider Queue and offers to fleet rider based on automation threshold.
-   */
-  markReadyToPick(orderId: string, actor: any, note?: string): { success: boolean; message: string } {
-    const currentOrders = [...this.ordersSubject.value];
-    const order = currentOrders.find(o => o.id === orderId);
-    if (!order) return { success: false, message: 'Order not found.' };
-
-    const oldStatus = order.status;
-    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const branchRule = this.configService.getBranchRule(order.branchCode);
-
-    order.status = 'Packed';
-    order.dispatcherQueueStatus = 'Ready to Pick';
-    if (order.assignedDispatcher) {
-      order.assignedDispatcher.status = 'Ready to Pick';
-    }
-
-    // Automatically admit order into Rider Queue if enabled (default: true)
-    let riderAllocationMsg = '';
-    const shouldAutoAssignRider = branchRule.autoAssignRiderOnReadyToPick !== false;
-
-    if (shouldAutoAssignRider && !order.assignedRider) {
-      const maxRiderOrders = branchRule.riderMaxOrdersThreshold || 3;
-      const riders = this.getStoreRiders(order.branchCode);
-      const chosenRider = riders.find(r => r.status === 'Active') || riders[0];
-
-      if (chosenRider) {
-        order.assignedRider = {
-          id: chosenRider.id,
-          name: chosenRider.name,
-          phone: chosenRider.phone,
-          avatar: chosenRider.avatar,
-          vehicleType: chosenRider.riderDetails?.vehicleType || 'Motorbike',
-          vehicleRegNo: chosenRider.riderDetails?.vehicleRegNo || 'LEA-2024-9988',
-          rating: chosenRider.riderDetails?.rating || 4.8,
-          assignedAt: nowTime,
-          deliveryStatus: 'Assigned'
-        };
-        order.status = 'Rider assigned';
-        riderAllocationMsg = ` Admitted to Rider Queue (${chosenRider.name}, Cap: ${maxRiderOrders}).`;
-      }
-    }
-
-    this.ordersSubject.next(currentOrders);
-    this.saveOrders(currentOrders);
-
-    const dispatcherName = order.assignedDispatcher?.name || actor?.name || 'Store Dispatcher';
-
-    this.timeLogService.recordEvent({
-      orderId: order.id,
-      orderCode: order.uniqueCode,
-      staffId: order.assignedDispatcher?.id || actor?.id?.toString() || 'DSP-01',
-      staffName: `${dispatcherName} (Dispatcher)`,
-      branchCode: order.branchCode,
-      branchName: order.branch,
-      eventType: 'ready_marked',
-      source: 'manual',
-      notes: note || `Order marked Ready for Pickup by Dispatcher ${dispatcherName}.${riderAllocationMsg}`
-    });
-
-    this.auditService.logAction({
-      actorId: actor?.id?.toString() || 'DSP-01',
-      actorName: actor?.name || dispatcherName,
-      actorRole: actor?.role || 'Dispatcher',
-      branchCode: order.branchCode,
-      action: 'Mark Ready for Pickup',
-      entityType: 'Order',
-      entityId: order.id,
-      oldValue: oldStatus,
-      newValue: order.status,
-      reason: note || 'Order packing completed by Dispatcher; entered Rider Queue',
-      details: `Order #${order.id} marked Ready for Pickup by ${dispatcherName}.${riderAllocationMsg}`
-    });
-
-    return {
-      success: true,
-      message: `Order #${order.id} marked Ready for Pickup and routed to Rider Queue!`
-    };
-  }
-
-  /**
-   * Moderator Control: Reassign Dispatcher & Staging Bay
-   */
-  reassignDispatcher(orderId: string, dispatcher: BranchStaff, stagingBay: string, reason: string, actor: any): { success: boolean; message: string } {
-    const currentOrders = [...this.ordersSubject.value];
-    const order = currentOrders.find(o => o.id === orderId);
-    if (!order) return { success: false, message: 'Order not found.' };
-
-    const oldDispatcherName = order.assignedDispatcher ? order.assignedDispatcher.name : 'Unassigned';
-    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-    order.assignedDispatcher = {
-      id: dispatcher.id,
-      name: dispatcher.name,
-      bayNumber: stagingBay || '',
-      assignedAt: nowTime,
-      phone: dispatcher.phone,
-      avatar: dispatcher.avatar,
-      status: order.dispatcherQueueStatus === 'Ready to Pick' ? 'Ready to Pick' : 'Queued'
-    };
-
-    this.ordersSubject.next(currentOrders);
-    this.saveOrders(currentOrders);
-
-    this.auditService.logAction({
-      actorId: actor?.id?.toString() || 'MOD-01',
-      actorName: actor?.name || 'Moderator',
-      actorRole: actor?.role || 'Moderator',
-      branchCode: order.branchCode,
-      action: 'Reassign Store Dispatcher',
-      entityType: 'Order',
-      entityId: order.id,
-      oldValue: oldDispatcherName,
-      newValue: dispatcher.name,
-      reason: reason || 'Operational queue balancing by Moderator',
-      details: `Dispatcher for Order #${order.id} changed to ${dispatcher.name}.`
-    });
-
-    return {
-      success: true,
-      message: `Dispatcher for Order #${order.id} successfully reassigned to ${dispatcher.name}.`
-    };
-  }
-
-  /**
-   * Update Order Lifecycle Status
-   */
   updateOrderStatus(orderId: string, newStatus: OrderLifecycleStatus, actor: any, note?: string): boolean {
     const currentOrders = [...this.ordersSubject.value];
     const order = currentOrders.find(o => o.id === orderId);
@@ -555,7 +326,9 @@ export class OrdersWorkflowService {
     order.status = newStatus;
 
     // Record corresponding time log events based on status
-    if (newStatus === 'Picking') {
+    if (newStatus === 'Accepted') {
+      order.verifiedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } else if (newStatus === 'Picking') {
       this.timeLogService.recordEvent({
         orderId: order.id,
         orderCode: order.uniqueCode,

@@ -339,8 +339,8 @@ export class PermissionsComponent implements OnInit {
   // State stats
   stats = permissionState;
   modules: PermissionModule[] = RAINBOW_PERMISSION_MODULES;
-  roles: RolePermissionDefinition[] = RAINBOW_ROLE_DEFINITIONS;
-  userProfiles: UserPermissionProfile[] = INITIAL_USER_PERMISSIONS;
+  roles: RolePermissionDefinition[] = RAINBOW_ROLE_DEFINITIONS.filter(role => role.role !== 'Branch Manager' && role.role !== 'Dispatcher');
+  userProfiles: UserPermissionProfile[] = INITIAL_USER_PERMISSIONS.filter(user => user.role !== 'Branch Manager' && user.role !== 'Dispatcher');
   branches: BranchOption[] = RAINBOW_BRANCH_OPTIONS;
 
   // Active View Tab: 'role-matrix' | 'user-overrides' | 'simulator'
@@ -350,7 +350,7 @@ export class PermissionsComponent implements OnInit {
   selectedRoleName: string = 'Admin';
 
   // Selected User for User Permissions Editor
-  selectedUserId: string = 'MGR-VAL-01';
+  selectedUserId: string = this.userProfiles[0]?.staffId ?? '';
 
   // Master Permissions State Maps
   rolePermissionsMap: { [role: string]: { [key: string]: boolean } } = {};

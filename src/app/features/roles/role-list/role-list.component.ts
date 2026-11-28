@@ -303,7 +303,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
 })
 export class RoleListComponent implements OnInit {
   title = 'Staff Management & Branch Personnel';
-  staffMembers: BranchStaff[] = RAINBOW_STAFF_MEMBERS;
+  staffMembers: BranchStaff[] = RAINBOW_STAFF_MEMBERS.filter(staff => staff.role !== 'Dispatcher' && staff.role !== 'Branch Manager');
   branches: BranchOption[] = RAINBOW_BRANCH_OPTIONS;
 
   // Responsive row expand state (mobile child rows)

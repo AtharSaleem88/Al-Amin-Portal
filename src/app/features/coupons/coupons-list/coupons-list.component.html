@@ -516,56 +516,6 @@
       </div>
     </div>
 
-    <!-- Branch Targeting -->
-    <div class="p-3 bg-light rounded-3 border mb-3">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <span class="fs-11 text-uppercase text-muted fw-bold d-inline-flex align-items-center gap-1">
-          <iconify-icon icon="solar:point-on-map-bold-duotone" class="text-primary fs-14"></iconify-icon>
-          <span>Branch Geolocation Applicability</span>
-        </span>
-        @if (formCoupon.branchSelection === 'specific') {
-          <div class="d-flex align-items-center gap-2">
-            <button type="button" (click)="selectAllBranches(true)" class="btn btn-xs btn-outline-primary py-0.5 px-2.5 fs-10 cursor-pointer">
-              Select All
-            </button>
-            <button type="button" (click)="selectAllBranches(false)" class="btn btn-xs btn-outline-secondary py-0.5 px-2.5 fs-10 cursor-pointer">
-              Clear All
-            </button>
-          </div>
-        }
-      </div>
-
-      <div class="d-flex gap-3 mb-2">
-        <div class="form-check cursor-pointer">
-          <input class="form-check-input cursor-pointer" type="radio" name="couponBranchType" id="couponBranchAll" value="all" [(ngModel)]="formCoupon.branchSelection">
-          <label class="form-check-label fs-12 fw-medium text-dark cursor-pointer" for="couponBranchAll">
-            Consolidated (All 10 Superstores)
-          </label>
-        </div>
-        <div class="form-check cursor-pointer">
-          <input class="form-check-input cursor-pointer" type="radio" name="couponBranchType" id="couponBranchSpecific" value="specific" [(ngModel)]="formCoupon.branchSelection">
-          <label class="form-check-label fs-12 fw-medium text-dark cursor-pointer" for="couponBranchSpecific">
-            Specific Branch / Multi-Branch
-          </label>
-        </div>
-      </div>
-
-      <!-- Specific Branch Checkboxes -->
-      @if (formCoupon.branchSelection === 'specific') {
-        <div class="row g-2 mt-1 p-2 bg-white rounded-2 border" style="max-height: 140px; overflow-y: auto;">
-          @for (b of branches; track b.id) {
-            <div class="col-md-6">
-              <div class="form-check cursor-pointer">
-                <input class="form-check-input cursor-pointer" type="checkbox" [id]="'couponBranchCheck_' + b.id" [(ngModel)]="selectedBranchMap[b.id]">
-                <label class="form-check-label fs-11 text-dark cursor-pointer" [for]="'couponBranchCheck_' + b.id">
-                  {{ b.name }}
-                </label>
-              </div>
-            </div>
-          }
-        </div>
-      }
-    </div>
 
     <!-- Customer Target & Usage Limits -->
     <div class="row g-3 mb-3">

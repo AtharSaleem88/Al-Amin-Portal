@@ -133,16 +133,6 @@
           </div>
         </div>
 
-        <!-- Branch Customers -->
-        <div class="col-6 col-md-3">
-          <div class="audience-option-card" [class.selected]="formTargetType === 'branch'" (click)="formTargetType = 'branch'" role="button">
-            <div class="d-flex align-items-center gap-2 mb-1">
-              <iconify-icon icon="solar:shop-2-bold" class="fs-18 text-success"></iconify-icon>
-              <span class="fw-bold fs-12 text-dark">Branch Specific</span>
-            </div>
-            <div class="text-muted fs-11">Hyper-local Store Patrons</div>
-          </div>
-        </div>
 
         <!-- Customer Segment -->
         <div class="col-6 col-md-3">
@@ -167,13 +157,6 @@
         </div>
       </div>
 
-      <!-- Branch Selector (if targetType === 'branch') -->
-      <div *ngIf="formTargetType === 'branch'" class="mt-3">
-        <label class="form-label fw-semibold fs-12 text-dark mb-2">Select Rainbow Superstore Branch</label>
-        <select appThemedDropdown class="form-select form-control-sleek" [(ngModel)]="formTargetBranch">
-          <option *ngFor="let b of branches" [value]="b.name">{{ b.name }} ({{ b.city }})</option>
-        </select>
-      </div>
 
       <!-- Segment Selector (if targetType === 'segment') -->
       <div *ngIf="formTargetType === 'segment'" class="mt-3">
@@ -352,7 +335,7 @@
     <!-- Submit Button & Target Summary -->
     <div class="d-flex align-items-center justify-content-between pt-3 mt-3 border-top flex-wrap gap-3" style="border-color: #f1f5f9 !important;">
       <div class="text-muted fs-12">
-        Target Audience: <strong class="text-dark">{{ formTargetType === 'all' ? 'All Customers (Nationwide)' : (formTargetType === 'branch' ? formTargetBranch : (formTargetType === 'segment' ? formTargetSegment : selectedCustomerDetail?.name)) }}</strong> &bull;
+        Target Audience: <strong class="text-dark">{{ formTargetType === 'all' ? 'All Customers' : (formTargetType === 'branch' ? formTargetBranch : (formTargetType === 'segment' ? formTargetSegment : selectedCustomerDetail?.name)) }}</strong> &bull;
         Estimated Reach: <strong class="text-primary">{{ estimatedRecipientsCount | number }} App Devices</strong>
       </div>
       <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold shadow-sm"
@@ -425,7 +408,6 @@
         <select appThemedDropdown class="filter-dropdown" [(ngModel)]="filterAudience" (change)="currentPage = 1">
           <option value="all">All Audiences</option>
           <option value="all">Nationwide Users</option>
-          <option value="branch">Branch Only</option>
           <option value="segment">Smart Segment</option>
           <option value="individual">Individual Shopper</option>
         </select>

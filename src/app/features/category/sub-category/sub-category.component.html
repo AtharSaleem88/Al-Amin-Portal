@@ -3,11 +3,6 @@
      ======================================================== -->
 <div class="d-flex flex-wrap align-items-center justify-content-between justify-content-sm-end gap-2 mb-3">
   <div class="d-flex align-items-center gap-1.5 gap-sm-2 flex-wrap w-100 w-sm-auto justify-content-between justify-content-sm-end">
-    <!-- Sub-Sub Link -->
-    <a routerLink="/category/sub-sub-category" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer">
-      <iconify-icon icon="solar:tag-bold-duotone" class="fs-15"></iconify-icon>
-      <span>Sub-Sub Categories</span>
-    </a>
 
     <!-- Add Subcategory Action -->
     <button type="button" (click)="openAddModal(subModal)" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer shadow-sm ms-auto ms-sm-0"
@@ -130,7 +125,6 @@
 
           <!-- Desktop Columns (Hidden on < 992px, shown in child row) -->
           <th class="d-none d-lg-table-cell" style="min-width: 170px;">Parent Master Category</th>
-          <th class="d-none d-lg-table-cell" style="min-width: 150px;">Sub-Sub Tags</th>
           <th class="d-none d-lg-table-cell" style="min-width: 110px;">Active SKUs</th>
           <th class="d-none d-lg-table-cell text-center" style="width: 90px;">Status</th>
           <th class="d-none d-lg-table-cell text-end" style="width: 100px;">Actions</th>
@@ -182,13 +176,6 @@
               </span>
             </td>
 
-            <!-- Sub-Sub Tags (Desktop only) -->
-            <td class="d-none d-lg-table-cell">
-              <a [routerLink]="['/category/sub-sub-category']" [queryParams]="{ subcategory: sub.id }" 
-                 class="badge bg-light text-secondary border px-2 py-1 text-decoration-none cursor-pointer fs-11">
-                {{ sub.subSubCategoryCount }} Sub-Sub Tags &rarr;
-              </a>
-            </td>
 
             <!-- Total Products (Desktop only) -->
             <td class="d-none d-lg-table-cell">
@@ -233,15 +220,6 @@
                           <span class="badge bg-light text-primary border border-primary-subtle px-2.5 py-1 fs-11 fw-semibold">
                             {{ sub.parentCategoryName }}
                           </span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <th class="dtr-child-title">Sub-Sub Tags</th>
-                        <td class="dtr-child-data">
-                          <a [routerLink]="['/category/sub-sub-category']" [queryParams]="{ subcategory: sub.id }" 
-                             class="badge bg-light text-secondary border px-2 py-1 text-decoration-none cursor-pointer fs-11">
-                            {{ sub.subSubCategoryCount }} Sub-Sub Tags &rarr;
-                          </a>
                         </td>
                       </tr>
                       <tr>
@@ -291,7 +269,7 @@
           }
         } @empty {
           <tr>
-            <td colspan="8" class="text-center py-5">
+            <td colspan="7" class="text-center py-5">
               <div class="d-flex flex-column align-items-center justify-content-center">
                 <div class="rounded-circle p-3 bg-light text-muted mb-2">
                   <iconify-icon icon="solar:box-minimalistic-linear" class="fs-32"></iconify-icon>

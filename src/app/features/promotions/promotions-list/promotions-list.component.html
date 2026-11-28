@@ -222,7 +222,7 @@
               } @else {
                 <div class="d-flex align-items-center gap-1.5">
                   <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-10">
-                    {{ promo.bulkTargetType === 'subcategory' ? 'Sub Category' : (promo.bulkTargetType === 'subsubcategory' ? 'Sub Sub Category' : (promo.bulkTargetType | titlecase)) }}
+                    {{ promo.bulkTargetType === 'subcategory' ? 'Sub Category' : (promo.bulkTargetType === 'subsubcategory' ? 'Legacy targeting' : (promo.bulkTargetType | titlecase)) }}
                   </span>
                   <span class="fw-semibold text-dark fs-12">{{ promo.bulkTargetValue }}</span>
                 </div>
@@ -304,7 +304,7 @@
                           } @else {
                             <div class="d-flex align-items-center gap-1.5 flex-wrap">
                               <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-10">
-                                {{ promo.bulkTargetType === 'subcategory' ? 'Sub Category' : (promo.bulkTargetType === 'subsubcategory' ? 'Sub Sub Category' : (promo.bulkTargetType | titlecase)) }}
+                                {{ promo.bulkTargetType === 'subcategory' ? 'Sub Category' : (promo.bulkTargetType === 'subsubcategory' ? 'Legacy targeting' : (promo.bulkTargetType | titlecase)) }}
                               </span>
                               <span class="fw-semibold text-dark fs-12">{{ promo.bulkTargetValue }}</span>
                             </div>
@@ -486,7 +486,7 @@
       <div class="p-3 bg-light rounded-3 border mb-3">
         <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
           <span class="fs-11 text-uppercase text-muted fw-bold">Individual Product Selection (Cascading Catalog)</span>
-          <span class="badge bg-light text-secondary border fs-10">Category &rarr; Sub Category &rarr; Sub Sub Category &rarr; Brand &rarr; Product</span>
+          <span class="badge bg-light text-secondary border fs-10">Category &rarr; Sub Category &rarr; Brand &rarr; Product</span>
         </div>
 
         <!-- Row 1: Category & Sub Category -->
@@ -509,16 +509,8 @@
           </div>
         </div>
 
-        <!-- Row 2: Sub-Sub Category & Brand -->
+        <!-- Row 2: Brand -->
         <div class="row g-3 mb-3">
-          <div class="col-md-6">
-            <label class="form-label fs-11 text-muted mb-1">3. Sub-Sub Category</label>
-            <select appThemedDropdown [(ngModel)]="individualSubSubCategory" (change)="onIndividualSubSubCategoryChange()" class="form-select form-select-sm form-control-sleek">
-              @for (ssc of individualFilteredSubSubCategories; track ssc.id) {
-                <option [value]="ssc.name">{{ ssc.name }}</option>
-              }
-            </select>
-          </div>
           <div class="col-md-6">
             <label class="form-label fs-11 text-muted mb-1">4. Brand</label>
             <select appThemedDropdown [(ngModel)]="individualBrand" (change)="onIndividualBrandChange()" class="form-select form-select-sm form-control-sleek">
@@ -567,7 +559,7 @@
         <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
           <span class="fs-11 text-uppercase text-muted fw-bold">Bulk Target Configuration (Cascading Hierarchy)</span>
           <span class="badge bg-light text-secondary border fs-10">
-            {{ formPromo.bulkTargetType === 'category' ? 'Category Level' : formPromo.bulkTargetType === 'subcategory' ? 'Sub Category Level' : formPromo.bulkTargetType === 'subsubcategory' ? 'Sub Sub Category Level' : 'Brand Level' }}
+            {{ formPromo.bulkTargetType === 'category' ? 'Category Level' : formPromo.bulkTargetType === 'subcategory' ? 'Sub Category Level' : formPromo.bulkTargetType === 'subsubcategory' ? 'Legacy targeting' : 'Brand Level' }}
           </span>
         </div>
 
@@ -579,7 +571,6 @@
             <select appThemedDropdown [(ngModel)]="formPromo.bulkTargetType" (change)="onBulkTargetTypeChange()" class="form-select form-select-sm form-control-sleek">
               <option value="category">Category Level</option>
               <option value="subcategory">Sub Category Level</option>
-              <option value="subsubcategory">Sub Sub Category Level</option>
               <option value="brand">Brand Level</option>
             </select>
           </div>
@@ -612,33 +603,6 @@
               <select appThemedDropdown [(ngModel)]="bulkSubCategory" (change)="onBulkSubCategoryChange()" class="form-select form-select-sm form-control-sleek">
                 @for (sub of bulkFilteredSubCategories; track sub.id) {
                   <option [value]="sub.name">{{ sub.name }} ({{ sub.totalProducts }} items)</option>
-                }
-              </select>
-            </div>
-          </div>
-        } @else if (formPromo.bulkTargetType === 'subsubcategory') {
-          <div class="row g-3">
-            <div class="col-md-4">
-              <label class="form-label fs-11 text-muted mb-1">2. Parent Category</label>
-              <select appThemedDropdown [(ngModel)]="bulkCategory" (change)="onBulkCategoryChange()" class="form-select form-select-sm form-control-sleek">
-                @for (cat of masterCategories; track cat.id) {
-                  <option [value]="cat.name">{{ cat.name }}</option>
-                }
-              </select>
-            </div>
-            <div class="col-md-4">
-              <label class="form-label fs-11 text-muted mb-1">3. Sub Category</label>
-              <select appThemedDropdown [(ngModel)]="bulkSubCategory" (change)="onBulkSubCategoryChange()" class="form-select form-select-sm form-control-sleek">
-                @for (sub of bulkFilteredSubCategories; track sub.id) {
-                  <option [value]="sub.name">{{ sub.name }}</option>
-                }
-              </select>
-            </div>
-            <div class="col-md-4">
-              <label class="form-label fs-11 text-muted mb-1">4. Select Target Sub-Sub Category</label>
-              <select appThemedDropdown [(ngModel)]="bulkSubSubCategory" (change)="onBulkSubSubCategoryChange()" class="form-select form-select-sm form-control-sleek">
-                @for (ssc of bulkFilteredSubSubCategories; track ssc.id) {
-                  <option [value]="ssc.name">{{ ssc.name }}</option>
                 }
               </select>
             </div>
@@ -710,56 +674,6 @@
       </div>
     </div>
 
-    <!-- Branch Applicability -->
-    <div class="p-3 bg-light rounded-3 border mb-3">
-      <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
-        <span class="fs-11 text-uppercase text-muted fw-bold d-inline-flex align-items-center gap-1">
-          <iconify-icon icon="solar:point-on-map-bold-duotone" class="text-primary fs-14"></iconify-icon>
-          <span>Branch Geolocation Applicability</span>
-        </span>
-        @if (formPromo.branchSelection === 'specific') {
-          <div class="d-flex align-items-center gap-2">
-            <button type="button" (click)="selectAllBranches(true)" class="btn btn-xs btn-outline-primary py-1 px-3 fs-10 cursor-pointer">
-              Select All
-            </button>
-            <button type="button" (click)="selectAllBranches(false)" class="btn btn-xs btn-outline-secondary py-1 px-3 fs-10 cursor-pointer">
-              Clear All
-            </button>
-          </div>
-        }
-      </div>
-
-      <div class="d-flex flex-wrap gap-3 mb-2">
-        <div class="form-check cursor-pointer">
-          <input class="form-check-input cursor-pointer" type="radio" name="branchSelectionType" id="branchAll" value="all" [(ngModel)]="formPromo.branchSelection">
-          <label class="form-check-label fs-12 fw-medium text-dark cursor-pointer" for="branchAll">
-            Consolidated (All 10 Superstores)
-          </label>
-        </div>
-        <div class="form-check cursor-pointer">
-          <input class="form-check-input cursor-pointer" type="radio" name="branchSelectionType" id="branchSpecific" value="specific" [(ngModel)]="formPromo.branchSelection">
-          <label class="form-check-label fs-12 fw-medium text-dark cursor-pointer" for="branchSpecific">
-            Specific Branch / Multi-Branch
-          </label>
-        </div>
-      </div>
-
-      <!-- Specific Branch Checkboxes -->
-      @if (formPromo.branchSelection === 'specific') {
-        <div class="row g-3 mt-1 p-2 bg-white rounded-2 border" style="max-height: 140px; overflow-y: auto;">
-          @for (b of branches; track b.id) {
-            <div class="col-md-6">
-              <div class="form-check cursor-pointer">
-                <input class="form-check-input cursor-pointer" type="checkbox" [id]="'branchCheck_' + b.id" [(ngModel)]="selectedBranchMap[b.id]">
-                <label class="form-check-label fs-11 text-dark cursor-pointer" [for]="'branchCheck_' + b.id">
-                  {{ b.name }}
-                </label>
-              </div>
-            </div>
-          }
-        </div>
-      }
-    </div>
 
     <!-- Validity Schedule (Status automatically driven by active dates) -->
     <div class="p-3 bg-white rounded-3 border">

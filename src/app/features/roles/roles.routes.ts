@@ -4,7 +4,6 @@ import { RoleEditComponent } from './role-edit/role-edit.component';
 import { RoleAddComponent } from './role-add/role-add.component';
 import { PermissionsComponent } from './permissions/permissions.component';
 import { roleGuard } from '@core/guards/role.guard';
-import { AutomationRulesComponent } from './automation-rules/automation-rules.component';
 import { AuditLogsComponent } from './audit-logs/audit-logs.component';
 import { BranchManagementComponent } from './branch-management/branch-management.component';
 
@@ -17,23 +16,18 @@ export const ROLE_ROUTES: Route[] = [
   {
     path: 'list',
     component: RoleListComponent,
-    data: { title: 'Staff Management & Branch Personnel', roles: ['Admin', 'Branch Manager', 'Moderator'] },
+    data: { title: 'Staff Management & Branch Personnel', roles: ['Admin', 'Moderator'] },
   },
   {
     path: 'branches',
     component: BranchManagementComponent,
-    data: { title: 'Branch Management & Store Capacities', roles: ['Admin', 'Branch Manager', 'Moderator'] },
+    data: { title: 'Branch Management & Store Capacities', roles: ['Admin', 'Moderator'] },
   },
   {
     path: 'permissions',
     component: PermissionsComponent,
     canActivate: [roleGuard],
     data: { title: 'Roles & Staff Permissions Matrix', roles: ['Admin'] },
-  },
-  {
-    path: 'automation',
-    component: AutomationRulesComponent,
-    data: { title: 'Store Branch Automation & Rules', roles: ['Admin'] },
   },
   {
     path: 'audit-logs',

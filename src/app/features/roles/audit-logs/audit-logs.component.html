@@ -13,12 +13,7 @@
         <iconify-icon icon="solar:shop-2-bold" class="fs-14"></iconify-icon>
         <span>Branches</span>
       </a>
-      @if (currentUser?.role === 'Admin') {
-        <a routerLink="/role/automation" class="segment-btn text-decoration-none">
-          <iconify-icon icon="solar:settings-minimalistic-bold" class="fs-14"></iconify-icon>
-          <span>Automation</span>
-        </a>
-      }
+      @if (currentUser?.role === 'Admin') {      }
       <a routerLink="/role/audit-logs" class="segment-btn active text-decoration-none">
         <iconify-icon icon="solar:history-bold" class="fs-14"></iconify-icon>
         <span>Audit Logs</span>

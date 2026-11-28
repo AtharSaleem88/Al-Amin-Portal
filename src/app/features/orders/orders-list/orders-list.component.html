@@ -436,21 +436,12 @@
                         </tr>
                       }
                       <tr>
-                        <th class="dtr-child-title">Status &amp; Queue</th>
+                        <th class="dtr-child-title">Status</th>
                         <td class="dtr-child-data">
                           <div class="d-flex align-items-center gap-1.5 flex-wrap">
                             <span class="badge px-2 py-1 fs-11 fw-semibold status-badge" [ngClass]="getStatusBadgeClass(item.status)">
                               {{item.status}}
                             </span>
-                            @if(item.dispatcherQueueStatus === 'In Dispatcher Queue'){
-                              <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-10">
-                                In Queue ({{ item.assignedDispatcher?.bayNumber || 'Bay 1' }})
-                              </span>
-                            } @else if(item.dispatcherQueueStatus === 'Ready to Pick'){
-                              <span class="badge bg-success-subtle text-success border border-success-subtle fs-10">
-                                Ready to Pick
-                              </span>
-                            }
                           </div>
                         </td>
                       </tr>
@@ -484,7 +475,7 @@
             <td colspan="8" class="text-center py-5">
               <iconify-icon icon="solar:bag-3-linear" class="fs-36 text-muted mb-2"></iconify-icon>
               <h6 class="text-dark font-jost fs-14 fw-bold">No orders match current criteria</h6>
-              <p class="text-muted fs-12 mb-0">Try clearing your search keyword or relaxing status and store filters.</p>
+              <p class="text-muted fs-12 mb-0">Try clearing your search keyword or relaxing status filters.</p>
             </td>
           </tr>
         }
@@ -527,86 +518,6 @@
     </div>
 
     <div class="order-details-body modal-body p-4 bg-light-subtle">
-      <!-- Lifecycle Status Stepper -->
-      <div class="card border rounded-3 p-3 mb-3 bg-white shadow-none">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <span class="fs-11 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Order Lifecycle Journey</span>
-          <span class="badge px-2.5 py-1 fs-11 fw-bold status-badge" [ngClass]="getStatusBadgeClass(selectedOrder.status)">
-            Current Status: {{ selectedOrder.status }}
-          </span>
-        </div>
-        <div class="d-flex align-items-center justify-content-between position-relative px-2 py-1 overflow-x-auto">
-          <!-- Step 1: Placed -->
-          <div class="d-flex flex-column align-items-center text-center flex-shrink-0" style="width: 85px;">
-            <div class="rounded-circle d-flex align-items-center justify-content-center text-white mb-1"
-                 [ngClass]="selectedOrder.status !== 'Cancelled' ? 'bg-success' : 'bg-secondary'" style="width: 28px; height: 28px; font-size: 13px;">
-              <iconify-icon icon="solar:check-circle-bold"></iconify-icon>
-            </div>
-            <span class="fs-10 fw-semibold text-dark">1. Placed</span>
-            <span class="fs-9 text-muted font-monospace">{{ selectedOrder.time }}</span>
-          </div>
-
-          <div class="flex-grow-1 border-top border-2 mx-1" [ngClass]="selectedOrder.verifiedAt || (selectedOrder.status !== 'Placed' && selectedOrder.status !== 'Pending') ? 'border-success' : 'border-light-subtle'"></div>
-
-          <!-- Step 2: Customer Verified -->
-          <div class="d-flex flex-column align-items-center text-center flex-shrink-0" style="width: 95px;">
-            <div class="rounded-circle d-flex align-items-center justify-content-center mb-1"
-                 [ngClass]="selectedOrder.verifiedAt || (selectedOrder.status !== 'Placed' && selectedOrder.status !== 'Pending') ? 'bg-success text-white' : 'bg-light text-muted border'" style="width: 28px; height: 28px; font-size: 13px;">
-              <iconify-icon icon="solar:verified-check-bold"></iconify-icon>
-            </div>
-            <span class="fs-10 fw-semibold text-dark">2. Verified</span>
-            <span class="fs-9 text-muted font-monospace">{{ selectedOrder.verifiedAt || 'Pending' }}</span>
-          </div>
-
-          <div class="flex-grow-1 border-top border-2 mx-1" [ngClass]="selectedOrder.dispatcherQueueStatus === 'In Dispatcher Queue' || selectedOrder.dispatcherQueueStatus === 'Ready to Pick' || selectedOrder.dispatcherQueueStatus === 'Dispatched' || selectedOrder.status === 'Packed' || selectedOrder.status === 'Dispatch' || selectedOrder.status === 'Delivered' ? 'border-success' : 'border-light-subtle'"></div>
-
-          <!-- Step 3: In Dispatcher Queue -->
-          <div class="d-flex flex-column align-items-center text-center flex-shrink-0" style="width: 105px;">
-            <div class="rounded-circle d-flex align-items-center justify-content-center mb-1"
-                 [ngClass]="selectedOrder.dispatcherQueueStatus === 'In Dispatcher Queue' || selectedOrder.dispatcherQueueStatus === 'Ready to Pick' || selectedOrder.dispatcherQueueStatus === 'Dispatched' || selectedOrder.status === 'Packed' || selectedOrder.status === 'Dispatch' || selectedOrder.status === 'Delivered' ? 'bg-success text-white' : 'bg-light text-muted border'" style="width: 28px; height: 28px; font-size: 13px;">
-              <iconify-icon icon="solar:user-check-bold"></iconify-icon>
-            </div>
-            <span class="fs-10 fw-semibold text-dark">3. In Dispatch Queue</span>
-            <span class="fs-9 text-muted font-monospace">{{ selectedOrder.assignedDispatcher?.name || 'Dispatcher' }}</span>
-          </div>
-
-          <div class="flex-grow-1 border-top border-2 mx-1" [ngClass]="selectedOrder.dispatcherQueueStatus === 'Ready to Pick' || selectedOrder.dispatcherQueueStatus === 'Dispatched' || selectedOrder.status === 'Packed' || selectedOrder.status === 'Rider assigned' || selectedOrder.status === 'Dispatch' || selectedOrder.status === 'Delivered' ? 'border-success' : 'border-light-subtle'"></div>
-
-          <!-- Step 4: Ready to Pick -->
-          <div class="d-flex flex-column align-items-center text-center flex-shrink-0" style="width: 95px;">
-            <div class="rounded-circle d-flex align-items-center justify-content-center mb-1"
-                 [ngClass]="selectedOrder.dispatcherQueueStatus === 'Ready to Pick' || selectedOrder.dispatcherQueueStatus === 'Dispatched' || selectedOrder.status === 'Packed' || selectedOrder.status === 'Rider assigned' || selectedOrder.status === 'Dispatch' || selectedOrder.status === 'Delivered' ? 'bg-success text-white' : 'bg-light text-muted border'" style="width: 28px; height: 28px; font-size: 13px;">
-              <iconify-icon icon="solar:check-circle-bold"></iconify-icon>
-            </div>
-            <span class="fs-10 fw-semibold text-dark">4. Ready to Pick</span>
-            <span class="fs-9 text-muted font-monospace">{{ selectedOrder.status === 'Packed' || selectedOrder.dispatcherQueueStatus === 'Ready to Pick' ? 'Ready' : 'Pending' }}</span>
-          </div>
-
-          <div class="flex-grow-1 border-top border-2 mx-1" [ngClass]="selectedOrder.assignedRider || selectedOrder.status === 'Dispatch' || selectedOrder.status === 'Delivered' ? 'border-success' : 'border-light-subtle'"></div>
-
-          <!-- Step 5: Rider Dispatched -->
-          <div class="d-flex flex-column align-items-center text-center flex-shrink-0" style="width: 95px;">
-            <div class="rounded-circle d-flex align-items-center justify-content-center mb-1"
-                 [ngClass]="selectedOrder.assignedRider || selectedOrder.status === 'Dispatch' || selectedOrder.status === 'Delivered' ? 'bg-success text-white' : 'bg-light text-muted border'" style="width: 28px; height: 28px; font-size: 13px;">
-              <iconify-icon icon="solar:scooter-bold"></iconify-icon>
-            </div>
-            <span class="fs-10 fw-semibold text-dark">5. Rider Assign</span>
-            <span class="fs-9 text-muted font-monospace">{{ selectedOrder.assignedRider?.name ? 'Assigned' : 'Awaiting' }}</span>
-          </div>
-
-          <div class="flex-grow-1 border-top border-2 mx-1" [ngClass]="selectedOrder.status === 'Delivered' ? 'border-success' : 'border-light-subtle'"></div>
-
-          <!-- Step 6: Delivered -->
-          <div class="d-flex flex-column align-items-center text-center flex-shrink-0" style="width: 85px;">
-            <div class="rounded-circle d-flex align-items-center justify-content-center mb-1"
-                 [ngClass]="selectedOrder.status === 'Delivered' ? 'bg-success text-white' : 'bg-light text-muted border'" style="width: 28px; height: 28px; font-size: 13px;">
-              <iconify-icon icon="solar:home-smile-bold"></iconify-icon>
-            </div>
-            <span class="fs-10 fw-semibold text-dark">6. Delivered</span>
-            <span class="fs-9 text-muted font-monospace">{{ selectedOrder.status === 'Delivered' ? 'Complete' : 'Pending' }}</span>
-          </div>
-        </div>
-      </div>
 
       <!-- Order Queue & Priority Card (Threshold Workflow) -->
       <div class="card border rounded-3 p-3 mb-3 bg-white shadow-none">
@@ -616,7 +527,7 @@
             @if (isOrderPriority(selectedOrder)) {
               <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1 fs-12 fw-bold d-inline-flex align-items-center gap-1.5">
                 <iconify-icon icon="solar:bolt-bold" class="fs-14 flex-shrink-0"></iconify-icon>
-                <span>Priority Order (Dispatcher &amp; Rider Fast-Track)</span>
+                <span>Priority Order (Rider Fast-Track)</span>
               </span>
             } @else if (selectedOrder.urgency === 'Scheduled' || selectedOrder.priorityTier === 'P4') {
               <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2.5 py-1 fs-12 fw-semibold d-inline-flex align-items-center gap-1.5">
@@ -631,13 +542,13 @@
             }
           </div>
 
-          <!-- Quick Toggle Priority for Dispatcher & Rider -->
+          <!-- Quick Toggle Priority for Rider -->
           <div class="d-flex align-items-center gap-2">
             <button type="button"
                     class="btn btn-xs py-1 px-2.5 fs-11 fw-semibold d-inline-flex align-items-center gap-1.5 cursor-pointer shadow-none"
                     [ngClass]="isOrderPriority(selectedOrder) ? 'btn-outline-danger' : 'btn-outline-primary'"
                     (click)="togglePriority(selectedOrder)"
-                    title="Toggle Priority fast-track for Dispatcher and Rider queues">
+                    title="Toggle Priority fast-track for the rider queue">
               <iconify-icon [icon]="isOrderPriority(selectedOrder) ? 'solar:bolt-bold' : 'solar:bolt-linear'" class="fs-14 flex-shrink-0"></iconify-icon>
               <span>{{ isOrderPriority(selectedOrder) ? 'Priority Active (Click to Revert)' : 'Set as Priority Order' }}</span>
             </button>
@@ -703,84 +614,6 @@
         </div>
       </div>
 
-      <!-- Store Dispatcher Card -->
-      <div class="card border rounded-3 p-3 mb-3 bg-white shadow-none" style="border-left: 3px solid #2e3192 !important;">
-        <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom flex-wrap gap-2">
-          <div class="d-flex align-items-center gap-2">
-            <span class="fw-bold text-dark fs-12 font-jost text-uppercase" style="letter-spacing: 0.5px;">Store Dispatcher</span>
-            @if(selectedOrder.dispatcherQueueStatus === 'In Dispatcher Queue'){
-              <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-10 d-inline-flex align-items-center gap-1.5">
-                <iconify-icon icon="solar:user-check-bold" class="fs-12 flex-shrink-0"></iconify-icon>
-                <span>In Dispatcher Queue</span>
-              </span>
-            } @else if(selectedOrder.dispatcherQueueStatus === 'Ready to Pick'){
-              <span class="badge bg-success-subtle text-success border border-success-subtle fs-10 d-inline-flex align-items-center gap-1.5">
-                <iconify-icon icon="solar:check-circle-bold" class="fs-12 flex-shrink-0"></iconify-icon>
-                <span>Ready to Pick</span>
-              </span>
-            } @else {
-              <span class="badge bg-warning-subtle text-warning-emphasis border border-warning fs-10 d-inline-flex align-items-center gap-1.5">
-                <iconify-icon icon="solar:clock-circle-bold" class="fs-12 flex-shrink-0"></iconify-icon>
-                <span>Awaiting Customer Verification</span>
-              </span>
-            }
-          </div>
-          <div class="d-flex align-items-center gap-2 flex-wrap">
-            @if(selectedOrder.status === 'Pending' || selectedOrder.status === 'Placed' || selectedOrder.dispatcherQueueStatus === 'Pending Verification'){
-              <button type="button" class="btn btn-xs btn-primary px-3 py-1.5 fs-11 fw-semibold d-inline-flex align-items-center gap-2 cursor-pointer shadow-sm"
-                      (click)="verifyAndQueueOrder(selectedOrder)"
-                      style="background: #2e3192; border-color: #2e3192;">
-                <iconify-icon icon="solar:verified-check-bold" class="fs-14 flex-shrink-0"></iconify-icon>
-                <span>Verify &amp; Admit to Queue</span>
-              </button>
-            }
-            @if(selectedOrder.dispatcherQueueStatus === 'In Dispatcher Queue'){
-              <button type="button" class="btn btn-xs btn-success px-3 py-1.5 fs-11 fw-semibold d-inline-flex align-items-center gap-2 cursor-pointer shadow-sm"
-                      (click)="markOrderReadyToPick(selectedOrder)">
-                <iconify-icon icon="solar:box-minimalistic-check-bold" class="fs-14 flex-shrink-0"></iconify-icon>
-                <span>Mark Ready to Pick</span>
-              </button>
-            }
-            <button type="button" class="btn btn-xs btn-outline-secondary px-3 py-1.5 fs-11 cursor-pointer d-inline-flex align-items-center"
-                    style="gap: 8px;"
-                    (click)="openReassignDispatcherModal(selectedOrder, reassignDispatcherModal)">
-              <iconify-icon icon="solar:pen-linear" class="fs-13 flex-shrink-0" style="margin-right: 4px;"></iconify-icon>
-              <span>Reassign Dispatcher</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="row g-2 align-items-center">
-          <div class="col-md-8">
-            <div class="d-flex align-items-center gap-3">
-              <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold fs-14 flex-shrink-0" style="width: 38px; height: 38px;">
-                {{ (selectedOrder.assignedDispatcher?.name || 'Haris Mehmood').charAt(0) }}
-              </div>
-              <div>
-                <div class="d-flex align-items-center gap-2 flex-wrap">
-                  <h6 class="fw-bold text-dark mb-0 fs-13 font-jost">{{ selectedOrder.assignedDispatcher?.name || 'Haris Mehmood' }}</h6>
-                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-10">Store Dispatcher</span>
-                </div>
-                <small class="text-muted fs-11 d-block mt-0.5">
-                  Assigned Branch: <strong class="text-dark">{{ selectedOrder.branch }}</strong> ({{ selectedOrder.branchCode }})
-                </small>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-4 text-md-end">
-            <div class="fs-11 text-muted mb-1">Queue Routing</div>
-            @if(isOrderPriority(selectedOrder)){
-              <span class="badge bg-danger-subtle text-danger border border-danger-subtle fs-11 fw-bold d-inline-flex align-items-center gap-1">
-                <iconify-icon icon="solar:bolt-bold" class="fs-12"></iconify-icon>Priority Fast-Track
-              </span>
-            } @else {
-              <span class="badge bg-light text-dark border fs-11 fw-medium">
-                Standard Queue
-              </span>
-            }
-          </div>
-        </div>
-      </div>
 
       <!-- Dedicated Rider Card -->
       @if(selectedOrder.assignedRider){
@@ -826,10 +659,11 @@
               </div>
               <div>
                 <h6 class="fw-bold text-dark mb-0 fs-12">No Rider Assigned Yet</h6>
-                <small class="text-muted fs-11">Assign an online branch rider to dispatch items to the customer.</small>
+                <small class="text-muted fs-11">Accept the order before assigning an available rider.</small>
               </div>
             </div>
             <button type="button" (click)="openAssignRiderModal(selectedOrder, assignRiderModal)"
+                    [disabled]="selectedOrder.status !== 'Accepted' && selectedOrder.status !== 'Confirmed' && selectedOrder.status !== 'Packed'"
                     class="btn btn-sm btn-primary py-1.5 px-3 fs-11 fw-semibold d-inline-flex align-items-center gap-2 cursor-pointer shadow-sm"
                     style="background: #2e3192; border-color: #2e3192;">
               <iconify-icon icon="solar:scooter-bold" class="fs-15 flex-shrink-0"></iconify-icon>
@@ -1003,9 +837,9 @@
         <small class="text-muted fw-semibold fs-11 me-1">Update Status:</small>
 
         @if(selectedOrder.status === 'Placed' || selectedOrder.status === 'Pending'){
-          <button type="button" (click)="updateStatus(selectedOrder, 'Confirmed')" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm" style="background: #2e3192; border-color: #2e3192;">
+          <button type="button" (click)="updateStatus(selectedOrder, 'Accepted')" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm" style="background: #2e3192; border-color: #2e3192;">
             <iconify-icon icon="solar:check-circle-bold" class="fs-15 flex-shrink-0"></iconify-icon>
-            <span>Confirm Order</span>
+            <span>Accept Order</span>
           </button>
         }
 
@@ -1023,10 +857,10 @@
           </button>
         }
 
-        @if(selectedOrder.status === 'Packed' || selectedOrder.status === 'Accepted'){
+        @if(selectedOrder.status === 'Packed' || selectedOrder.status === 'Accepted' || selectedOrder.status === 'Confirmed'){
           <button type="button" (click)="openAssignRiderModal(selectedOrder, assignRiderModal)" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm" style="background: #2e3192; border-color: #2e3192;">
             <iconify-icon icon="solar:scooter-bold" class="fs-15 flex-shrink-0"></iconify-icon>
-            <span>Dispatch with Rider</span>
+            <span>Assign Rider</span>
           </button>
         }
 
@@ -1071,7 +905,7 @@
   @if(targetOrderForAssignment){
     <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
       <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
-        Assign Branch Rider
+        Assign Rider
       </h5>
       <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.close()"></button>
     </div>
@@ -1325,7 +1159,6 @@
         <div class="col-sm-6">
           <label class="form-label fs-12 fw-bold text-dark">Resolution Action Strategy:</label>
           <select appThemedDropdown [(ngModel)]="selectedResolutionAction" class="form-select form-select-sm shadow-none">
-            <option value="reroute_store">Re-route Order to Next Available Branch</option>
             <option value="widen_rider_radius">Widen Rider Radius &amp; Manual Dispatch</option>
             <option value="partial_refund">Issue Partial Item Refund</option>
             <option value="override_hold">Authorize &amp; Release Hold (Fraud Verified)</option>
@@ -1333,18 +1166,6 @@
           </select>
         </div>
 
-        @if(selectedResolutionAction === 'reroute_store'){
-          <div class="col-sm-6">
-            <label class="form-label fs-12 fw-bold text-dark">Select Target Branch:</label>
-            <select appThemedDropdown [(ngModel)]="selectedRerouteBranchCode" class="form-select form-select-sm shadow-none">
-              @for(b of branches; track b.id){
-                @if(b.id !== 'all' && b.id !== targetOrderForException.branchCode){
-                  <option [value]="b.id">{{ b.name }}</option>
-                }
-              }
-            </select>
-          </div>
-        }
       </div>
 
       <div class="mb-2">
@@ -1402,7 +1223,7 @@
 
       <div class="alert alert-info py-2 px-3 fs-11 mb-3">
         <iconify-icon icon="solar:shield-check-bold" class="align-middle me-1"></iconify-icon>
-        Role Limit: Branch Manager &le; Rs 1,500 &bull; Moderator &le; Rs 5,000 &bull; Admin: Unlimited.
+        Role Limit: Moderator &le; Rs 5,000 &bull; Admin: Unlimited.
       </div>
 
       <div class="mb-3">
@@ -1750,80 +1571,3 @@
 <!-- ========================================================================= -->
 <!-- REASSIGN DISPATCHER MODAL                                                 -->
 <!-- ========================================================================= -->
-<ng-template #reassignDispatcherModal let-modal>
-  @if(targetOrderForDispatcher){
-    <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-      <div class="d-flex align-items-center gap-2.5">
-        <div class="rounded-circle bg-primary-subtle text-primary p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
-          <iconify-icon icon="solar:user-hand-up-bold" class="fs-18"></iconify-icon>
-        </div>
-        <div>
-          <h5 class="modal-title fw-bold text-dark mb-0 fs-15 font-jost">
-            Reassign Store Dispatcher &bull; #{{targetOrderForDispatcher.id}}
-          </h5>
-          <small class="text-muted fs-11">{{targetOrderForDispatcher.branch}} &bull; Status: {{targetOrderForDispatcher.status}}</small>
-        </div>
-      </div>
-      <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.close()"></button>
-    </div>
-
-    <div class="modal-body p-4 bg-white">
-      <!-- Order Queue Status Summary -->
-      <div class="p-3 bg-light rounded-3 mb-3 border fs-12">
-        <div class="row g-2 align-items-center">
-          <div class="col-sm-6">
-            <small class="text-muted d-block fs-11">Current Queue Owner</small>
-            <strong class="text-dark fs-13">{{ targetOrderForDispatcher.assignedDispatcher?.name || 'Haris Mehmood (Default)' }}</strong>
-            <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-10 ms-1">
-              Dispatcher
-            </span>
-          </div>
-          <div class="col-sm-6 text-sm-end">
-            <small class="text-muted d-block fs-11">Queue Routing</small>
-            @if (isOrderPriority(targetOrderForDispatcher)) {
-              <span class="badge bg-danger-subtle text-danger border border-danger-subtle fs-11 fw-bold d-inline-flex align-items-center gap-1">
-                <iconify-icon icon="solar:bolt-bold" class="fs-12"></iconify-icon>Priority Queue
-              </span>
-            } @else {
-              <span class="badge bg-light text-dark border fs-11 fw-medium">Standard Store Queue</span>
-            }
-          </div>
-        </div>
-      </div>
-
-      <!-- Select Dispatcher -->
-      <div class="mb-3">
-        <label class="form-label fs-12 fw-bold text-dark">
-          Select Store Dispatcher <span class="text-danger">*</span>
-        </label>
-        <select appThemedDropdown [(ngModel)]="selectedDispatcherStaffId" class="form-select form-select-sm shadow-none">
-          @for(disp of getBranchDispatchers(targetOrderForDispatcher); track disp.id){
-            <option [value]="disp.id">
-              {{ disp.name }} &bull; {{ disp.phone }} ({{ disp.status }})
-            </option>
-          }
-        </select>
-        <small class="text-muted fs-11">Dispatchers manage the store order queue and packing workflow via the mobile app.</small>
-      </div>
-
-      <!-- Operational Reason -->
-      <div class="mb-3">
-        <label class="form-label fs-12 fw-bold text-dark">
-          Reason for Reassignment:
-        </label>
-        <input type="text" [(ngModel)]="dispatcherReassignReason" class="form-control form-control-sm fs-12"
-               placeholder="e.g. Workload balancing; reassigning to available dispatcher...">
-      </div>
-    </div>
-
-    <div class="modal-footer border-top py-3 px-4 bg-light d-flex justify-content-between align-items-center">
-      <button type="button" class="btn-modal-cancel cursor-pointer" (click)="modal.close()">Cancel</button>
-      <button type="button" class="btn btn-sm btn-primary px-3.5 py-1.5 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm cursor-pointer"
-              style="background: #2e3192; border-color: #2e3192;"
-              (click)="confirmReassignDispatcher()">
-        <iconify-icon icon="solar:check-circle-bold" class="fs-15 flex-shrink-0"></iconify-icon>
-        <span>Save &amp; Reassign</span>
-      </button>
-    </div>
-  }
-</ng-template>

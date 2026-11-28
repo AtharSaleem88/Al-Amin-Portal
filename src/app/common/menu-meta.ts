@@ -9,7 +9,7 @@ export type MenuItem = {
   badge?: any
   parentKey?: string
   disabled?: boolean
-  roles?: ('Admin' | 'Branch Manager' | 'Moderator')[]
+  roles?: ('Admin' | 'Moderator')[]
 }
 
 export const MENU: MenuItem[] = [
@@ -17,14 +17,14 @@ export const MENU: MenuItem[] = [
     key: 'operations-title',
     label: 'OPERATIONS & MONITORING',
     isTitle: true,
-    roles: ['Admin', 'Branch Manager', 'Moderator'],
+    roles: ['Admin', 'Moderator'],
   },
   {
     key: 'dashboards',
     icon: 'solar:widget-5-bold-duotone',
     label: 'Operations Dashboard',
     link: '/index',
-    roles: ['Admin', 'Branch Manager', 'Moderator'],
+    roles: ['Admin', 'Moderator'],
   },
   {
     key: 'catalog-title',
@@ -56,84 +56,6 @@ export const MENU: MenuItem[] = [
         roles: ['Admin'],
       },
       {
-        key: 'category-sub-sub',
-        icon: 'solar:tag-bold-duotone',
-        label: 'Sub-Sub & Tags',
-        link: '/category/sub-sub-category',
-        parentKey: 'category',
-        roles: ['Admin'],
-      }
-    ],
-  },
-  {
-    key: 'brands-menu',
-    icon: 'solar:verified-check-bold-duotone',
-    label: 'Brand Management',
-    link: '/category/brands',
-    roles: ['Admin'],
-  },
-  {
-    key: 'landing-sections',
-    icon: 'solar:sort-vertical-bold-duotone',
-    label: 'Landing Page Sections',
-    link: '/category/landing-sections',
-    roles: ['Admin'],
-  },
-  {
-    key: 'products-title',
-    label: 'PRODUCTS',
-    isTitle: true,
-    roles: ['Admin'],
-  },
-  {
-    key: 'products',
-    icon: 'solar:bag-3-bold-duotone',
-    label: 'Product Management',
-    link: '/product/list',
-    roles: ['Admin'],
-  },
-  {
-    key: 'promotions-title',
-    label: 'PROMOTIONS & OFFERS',
-    isTitle: true,
-    roles: ['Admin', 'Branch Manager'],
-  },
-  {
-    key: 'product-promotions',
-    icon: 'solar:tag-price-bold-duotone',
-    label: 'Product Promotions',
-    link: '/promotions/list',
-    roles: ['Admin', 'Branch Manager'],
-  },
-  {
-    key: 'customer-coupons',
-    icon: 'solar:ticket-sale-bold-duotone',
-    label: 'Customer Coupons',
-    link: '/coupons/list',
-    roles: ['Admin', 'Branch Manager'],
-  },
-  {
-    key: 'marketing-title',
-    label: 'MARKETING & ENGAGEMENT',
-    isTitle: true,
-    roles: ['Admin'],
-  },
-  {
-    key: 'marketing',
-    icon: 'solar:pie-chart-2-bold-duotone',
-    label: 'Marketing Hub',
-    collapsed: false,
-    roles: ['Admin'],
-    subMenu: [
-      {
-        key: 'marketing-push',
-        icon: 'solar:bell-bing-bold-duotone',
-        label: 'Push Notifications',
-        link: '/marketing/push-notifications',
-        parentKey: 'marketing',
-        roles: ['Admin'],
-      },
-      {
         key: 'loyalty-points',
         icon: 'solar:star-fall-2-bold-duotone',
         label: 'Loyalty Points Program',
@@ -155,14 +77,14 @@ export const MENU: MenuItem[] = [
     key: 'orders-title',
     label: 'ORDERS & CUSTOMERS',
     isTitle: true,
-    roles: ['Admin', 'Branch Manager', 'Moderator'],
+    roles: ['Admin', 'Moderator'],
   },
   {
     key: 'orders',
     icon: 'solar:bag-smile-bold-duotone',
     label: 'Orders Management',
     collapsed: false,
-    roles: ['Admin', 'Branch Manager', 'Moderator'],
+    roles: ['Admin', 'Moderator'],
     subMenu: [
       {
         key: 'orders-list',
@@ -170,7 +92,7 @@ export const MENU: MenuItem[] = [
         label: 'Customer Orders',
         link: '/orders/list',
         parentKey: 'orders',
-        roles: ['Admin', 'Branch Manager', 'Moderator'],
+        roles: ['Admin', 'Moderator'],
       },
       {
         key: 'orders-returns',
@@ -178,7 +100,7 @@ export const MENU: MenuItem[] = [
         label: 'Order Returns',
         link: '/orders/returns',
         parentKey: 'orders',
-        roles: ['Admin', 'Branch Manager', 'Moderator'],
+        roles: ['Admin', 'Moderator'],
       },
       {
         key: 'orders-feedback',
@@ -186,7 +108,7 @@ export const MENU: MenuItem[] = [
         label: 'Order Feedback',
         link: '/orders/feedback',
         parentKey: 'orders',
-        roles: ['Admin', 'Branch Manager', 'Moderator'],
+        roles: ['Admin', 'Moderator'],
       },
     ],
   },
@@ -195,20 +117,20 @@ export const MENU: MenuItem[] = [
     icon: 'solar:users-group-two-rounded-bold-duotone',
     label: 'Customers',
     link: '/customer/list',
-    roles: ['Admin', 'Branch Manager'],
+    roles: ['Admin'],
   },
   {
     key: 'admin-title',
     label: 'PORTAL ADMINISTRATION',
     isTitle: true,
-    roles: ['Admin', 'Branch Manager', 'Moderator'],
+    roles: ['Admin', 'Moderator'],
   },
   {
     key: 'role',
     icon: 'solar:user-speak-rounded-bold-duotone',
     label: 'Branch Staff & System',
     collapsed: false,
-    roles: ['Admin', 'Branch Manager', 'Moderator'],
+    roles: ['Admin', 'Moderator'],
     subMenu: [
       {
         key: 'branch-management',
@@ -216,7 +138,7 @@ export const MENU: MenuItem[] = [
         label: 'Branch Management',
         link: '/role/branches',
         parentKey: 'role',
-        roles: ['Admin', 'Branch Manager', 'Moderator'],
+        roles: ['Admin', 'Moderator'],
       },
       {
         key: 'role-list',
@@ -224,15 +146,7 @@ export const MENU: MenuItem[] = [
         label: 'Staff Directory',
         link: '/role/list',
         parentKey: 'role',
-        roles: ['Admin', 'Branch Manager', 'Moderator'],
-      },
-      {
-        key: 'automation-rules',
-        icon: 'solar:settings-minimalistic-bold-duotone',
-        label: 'Automation & Thresholds',
-        link: '/role/automation',
-        parentKey: 'role',
-        roles: ['Admin'],
+        roles: ['Admin', 'Moderator'],
       },
       {
         key: 'audit-logs',

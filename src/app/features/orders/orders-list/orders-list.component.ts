@@ -705,9 +705,8 @@ export class OrdersListComponent implements OnInit {
 
   // Flagged Exception Review State
   targetOrderForException: RainbowOrder | null = null;
-  selectedResolutionAction: string = 'reroute_store';
+  selectedResolutionAction: string = 'widen_rider_radius';
   exceptionResolutionNote: string = '';
-  selectedRerouteBranchCode: string = 'SKP-01';
   activeExceptionModalRef: any = null;
 
   // Refund & Cancellation Dialog State
@@ -1005,7 +1004,7 @@ export class OrdersListComponent implements OnInit {
     const newUrgency: 'Urgent' | 'Standard' = isCurrentlyPriority ? 'Standard' : 'Urgent';
     const reason = isCurrentlyPriority
       ? 'Order queue priority reverted to Standard'
-      : 'Moderator expedited order: Fast-track Priority set for Dispatcher and Rider queues';
+      : 'Moderator expedited order: Fast-track Priority set for the rider queue';
 
     this.workflowService.overridePriority(order.id, newUrgency, reason, this.currentUser);
     order.urgency = newUrgency;
@@ -1013,7 +1012,7 @@ export class OrdersListComponent implements OnInit {
 
     this.assignmentToast = isCurrentlyPriority
       ? `Order #${order.id} set to Standard Queue.`
-      : `Order #${order.id} set to Priority (Fast-track for Dispatcher & Rider)!`;
+      : `Order #${order.id} set to Priority (Fast-track for riders)!`;
     setTimeout(() => this.assignmentToast = null, 3500);
   }
 
@@ -1022,25 +1021,13 @@ export class OrdersListComponent implements OnInit {
   // =========================================================================
   openExceptionModal(order: RainbowOrder, content: any) {
     this.targetOrderForException = order;
-    this.selectedResolutionAction = 'reroute_store';
+    this.selectedResolutionAction = 'widen_rider_radius';
     this.exceptionResolutionNote = '';
-    this.selectedRerouteBranchCode = 'SKP-01';
     this.activeExceptionModalRef = this.modalService.open(content, { centered: true, size: 'lg' });
   }
 
   confirmResolveException() {
     if (!this.targetOrderForException) return;
-
-    if (this.selectedResolutionAction === 'reroute_store') {
-      const targetBranch = this.branches.find(b => b.id === this.selectedRerouteBranchCode) || this.branches[1];
-      this.workflowService.reassignBranch(
-        this.targetOrderForException.id,
-        targetBranch.id,
-        targetBranch.name,
-        this.exceptionResolutionNote || 'Rerouted due to store unacceptance timeout or load capacity',
-        this.currentUser
-      );
-    }
 
     this.workflowService.resolveException(
       this.targetOrderForException.id,
@@ -1538,10 +1525,7 @@ export class OrdersListComponent implements OnInit {
 
   getBranchRiders(order: RainbowOrder | null): BranchStaff[] {
     if (!order) return [];
-    const bCode = order.branchCode || 'VAL-01';
-    return RAINBOW_STAFF_MEMBERS.filter(s =>
-      s.role === 'Rider' && (s.branchCode === bCode || s.branchId === bCode || order.branch.includes(s.branchName))
-    );
+    return RAINBOW_STAFF_MEMBERS.filter(staff => staff.role === 'Rider');
   }
 
   getFilteredBranchRiders(order: RainbowOrder | null): BranchStaff[] {
@@ -1577,23 +1561,9 @@ export class OrdersListComponent implements OnInit {
   }
 
   assignRider(order: RainbowOrder, rider: BranchStaff, modal?: any) {
-    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const nowDate = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
-
-    order.assignedRider = {
-      id: rider.id,
-      name: rider.name,
-      phone: rider.phone,
-      avatar: rider.avatar,
-      vehicleType: rider.riderDetails?.vehicleType || 'Motorbike',
-      vehicleRegNo: rider.riderDetails?.vehicleRegNo || 'REG-PENDING',
-      rating: rider.riderDetails?.rating || 4.9,
-      assignedAt: `${nowDate} ${nowTime}`,
-      deliveryStatus: 'Assigned',
-    };
-
-    order.status = 'Dispatch';
-    order.deliveryBy = 'Rainbow Fleet';
+    if (this.currentUser?.role !== 'Admin' && this.currentUser?.role !== 'Moderator') return;
+    if (!order.assignedRider && !['Accepted', 'Confirmed', 'Packed'].includes(order.status)) return;
+    if (!this.workflowService.assignRider(order.id, rider, this.currentUser)) return;
 
     rider.status = 'On Delivery';
     if (rider.riderDetails) {
@@ -1606,7 +1576,7 @@ export class OrdersListComponent implements OnInit {
       this.activeAssignModalRef.close();
     }
 
-    this.assignmentToast = `Rider ${rider.name} successfully assigned to Order #${order.id}. Order marked as Dispatch!`;
+    this.assignmentToast = `Rider ${rider.name} assigned to Order #${order.id}.`;
     setTimeout(() => {
       this.assignmentToast = null;
     }, 4500);
@@ -1638,62 +1608,6 @@ export class OrdersListComponent implements OnInit {
     return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
   }
 
-  // =========================================================================
-  // DISPATCHER QUEUE & QUICK VERIFICATION ACTIONS
-  // =========================================================================
-  targetOrderForDispatcher: RainbowOrder | null = null;
-  selectedDispatcherStaffId: string = '';
-  selectedStagingBay: string = '';
-  dispatcherReassignReason: string = 'Store queue workload balancing';
-  activeDispatcherModalRef: any = null;
-  stagingBays: string[] = [];
-
-  openReassignDispatcherModal(order: RainbowOrder, content: any) {
-    this.targetOrderForDispatcher = order;
-    const branchDispatchers = this.getBranchDispatchers(order);
-    this.selectedDispatcherStaffId = order.assignedDispatcher?.id || (branchDispatchers[0]?.id || '');
-    this.selectedStagingBay = '';
-    this.dispatcherReassignReason = 'Store queue workload balancing';
-    this.activeDispatcherModalRef = this.modalService.open(content, { centered: true, size: 'md' });
-  }
-
-  getBranchDispatchers(order: RainbowOrder | null): BranchStaff[] {
-    if (!order) return [];
-    return this.workflowService.getStoreDispatchers(order.branchCode);
-  }
-
-  confirmReassignDispatcher() {
-    if (!this.targetOrderForDispatcher) return;
-    const dispatchers = this.getBranchDispatchers(this.targetOrderForDispatcher);
-    const chosen = dispatchers.find(d => d.id === this.selectedDispatcherStaffId) || dispatchers[0];
-    if (!chosen) return;
-
-    const result = this.workflowService.reassignDispatcher(
-      this.targetOrderForDispatcher.id,
-      chosen,
-      '',
-      this.dispatcherReassignReason,
-      this.currentUser
-    );
-
-    this.assignmentToast = result.message;
-    setTimeout(() => this.assignmentToast = null, 4000);
-    if (this.activeDispatcherModalRef) {
-      this.activeDispatcherModalRef.close();
-    }
-  }
-
-  verifyAndQueueOrder(order: RainbowOrder) {
-    const result = this.workflowService.confirmAndQueueOrder(order.id, this.currentUser);
-    this.assignmentToast = result.message;
-    setTimeout(() => this.assignmentToast = null, 4000);
-  }
-
-  markOrderReadyToPick(order: RainbowOrder) {
-    const result = this.workflowService.markReadyToPick(order.id, this.currentUser);
-    this.assignmentToast = result.message;
-    setTimeout(() => this.assignmentToast = null, 4000);
-  }
 }
 
 export { OrdersListComponent as OrdersList };

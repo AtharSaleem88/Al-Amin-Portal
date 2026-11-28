@@ -17,18 +17,11 @@
         <iconify-icon icon="solar:shop-2-bold" class="fs-14"></iconify-icon>
         <span>Branches</span>
       </a>
-      @if (currentUser?.role === 'Admin') {
-        <a routerLink="/role/automation" class="segment-btn text-decoration-none">
-          <iconify-icon icon="solar:settings-minimalistic-bold" class="fs-14"></iconify-icon>
-          <span>Automation</span>
-        </a>
-      }
-      @if (currentUser?.role !== 'Branch Manager') {
+      @if (currentUser?.role === 'Admin') {      }
         <a routerLink="/role/audit-logs" class="segment-btn text-decoration-none">
           <iconify-icon icon="solar:history-bold" class="fs-14"></iconify-icon>
           <span>Audit Logs</span>
         </a>
-      }
       @if (currentUser?.role === 'Admin') {
         <a routerLink="/role/permissions" class="segment-btn text-decoration-none">
           <iconify-icon icon="solar:shield-keyhole-bold" class="fs-14"></iconify-icon>
@@ -98,19 +91,6 @@
     </div>
   </div>
 
-  <!-- Card 2: Branch Managers -->
-  <div class="col-6 col-lg-3">
-    <div class="cat-metric-card">
-      <div class="d-flex align-items-center justify-content-between mb-2">
-        <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Branch Managers</span>
-        <div class="cat-metric-icon bg-success-subtle text-success">
-          <iconify-icon icon="solar:user-check-bold-duotone"></iconify-icon>
-        </div>
-      </div>
-      <div class="fs-22 fw-bold text-dark font-jost mb-0">{{ counts.managers }}</div>
-      <small class="text-muted fs-11">Store operations keyholders</small>
-    </div>
-  </div>
 
   <!-- Card 3: Store Moderators -->
   <div class="col-6 col-lg-3">
@@ -153,14 +133,6 @@
         <button type="button" class="segment-btn" [class.active]="selectedRole === 'all'" (click)="setRoleTab('all')">
           <span>All Staff</span>
           <span class="count-pill">{{ counts.all }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="selectedRole === 'Dispatcher'" (click)="setRoleTab('Dispatcher')">
-          <span>Dispatchers</span>
-          <span class="count-pill">{{ counts.dispatchers }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="selectedRole === 'Branch Manager'" (click)="setRoleTab('Branch Manager')">
-          <span>Managers</span>
-          <span class="count-pill">{{ counts.managers }}</span>
         </button>
         <button type="button" class="segment-btn" [class.active]="selectedRole === 'Moderator'" (click)="setRoleTab('Moderator')">
           <span>Moderators</span>
@@ -274,17 +246,7 @@
             <!-- Col 4: ROLE -->
             <td class="d-none d-lg-table-cell">
               <div class="d-flex align-items-center gap-1.5">
-                @if (staff.role === 'Dispatcher') {
-                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-11 fw-semibold">
-                    <iconify-icon icon="solar:user-check-bold" class="align-middle me-1"></iconify-icon>
-                    Store Dispatcher
-                  </span>
-                } @else if (staff.role === 'Branch Manager') {
-                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-11 fw-semibold">
-                    <iconify-icon icon="solar:user-check-bold" class="align-middle me-1"></iconify-icon>
-                    Branch Manager
-                  </span>
-                } @else if (staff.role === 'Moderator') {
+                @if (staff.role === 'Moderator') {
                   <span class="badge bg-warning-subtle text-warning border border-warning-subtle fs-11 fw-semibold">
                     <iconify-icon icon="solar:shield-check-bold" class="align-middle me-1"></iconify-icon>
                     Store Moderator
@@ -341,17 +303,7 @@
                       <tr>
                         <th class="dtr-child-title">Role</th>
                         <td class="dtr-child-data">
-                          @if (staff.role === 'Dispatcher') {
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-11 fw-semibold">
-                              <iconify-icon icon="solar:user-check-bold" class="align-middle me-1"></iconify-icon>
-                              Store Dispatcher
-                            </span>
-                          } @else if (staff.role === 'Branch Manager') {
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-11 fw-semibold">
-                              <iconify-icon icon="solar:user-check-bold" class="align-middle me-1"></iconify-icon>
-                              Branch Manager
-                            </span>
-                          } @else if (staff.role === 'Moderator') {
+                          @if (staff.role === 'Moderator') {
                             <span class="badge bg-warning-subtle text-warning border border-warning-subtle fs-11 fw-semibold">
                               <iconify-icon icon="solar:shield-check-bold" class="align-middle me-1"></iconify-icon>
                               Store Moderator
@@ -457,22 +409,11 @@
       <div class="col-md-6">
         <label class="form-label fs-12 fw-semibold text-dark mb-1">Staff Role <span class="text-danger">*</span></label>
         <select appThemedDropdown [(ngModel)]="formStaff.role" class="form-select form-select-sm shadow-none">
-          <option value="Dispatcher">Store Dispatcher (Packing &amp; Queue App)</option>
           <option value="Rider">Delivery Rider (Fleet)</option>
           <option value="Moderator">Store Moderator (Customer Service)</option>
-          <option value="Branch Manager">Branch Manager (Store Ops)</option>
         </select>
       </div>
 
-      <!-- Store Branch -->
-      <div class="col-md-6">
-        <label class="form-label fs-12 fw-semibold text-dark mb-1">Assigned Branch <span class="text-danger">*</span></label>
-        <select appThemedDropdown [(ngModel)]="formStaff.branchId" (change)="onBranchChange()" class="form-select form-select-sm shadow-none">
-          @for (b of branches; track b.id) {
-            <option [value]="b.id">{{ b.name }} ({{ b.city }})</option>
-          }
-        </select>
-      </div>
 
       <!-- Phone Number -->
       <div class="col-md-6">
@@ -564,45 +505,7 @@
         </div>
       }
 
-      <!-- Role-Specific Fields: BRANCH MANAGER -->
-      @if (formStaff.role === 'Branch Manager' && formStaff.managerDetails) {
-        <div class="col-12">
-          <div class="p-3 border rounded-3 bg-light-subtle">
-            <h6 class="fs-12 text-uppercase text-muted fw-bold mb-2.5" style="letter-spacing: 0.5px;">Branch Management Scope</h6>
-            <div class="row g-2">
-              <div class="col-md-6">
-                <div class="form-check form-switch fs-12 mt-1">
-                  <input class="form-check-input" type="checkbox" [(ngModel)]="formStaff.managerDetails.isKeyholder" id="mgrKey">
-                  <label class="form-check-label text-dark fw-medium" for="mgrKey">Designated Branch Keyholder</label>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label fs-11 text-muted mb-0.5">Emergency Contact Phone</label>
-                <input type="text" [(ngModel)]="formStaff.managerDetails.emergencyContact" class="form-control form-control-sm shadow-none" placeholder="+923000000000">
-              </div>
-            </div>
-          </div>
-        </div>
-      }
 
-      <!-- Role-Specific Fields: DISPATCHER -->
-      @if (formStaff.role === 'Dispatcher' && formStaff.dispatcherDetails) {
-        <div class="col-12">
-          <div class="p-3 border rounded-3 bg-light-subtle">
-            <h6 class="fs-12 text-uppercase text-muted fw-bold mb-2.5" style="letter-spacing: 0.5px;">Store Dispatcher App &amp; Packing Bay</h6>
-            <div class="row g-2">
-              <div class="col-md-6">
-                <label class="form-label fs-11 text-muted mb-0.5">Assigned Packing / Staging Bay</label>
-                <input type="text" [(ngModel)]="formStaff.dispatcherDetails.stagingBay" class="form-control form-control-sm shadow-none" placeholder="e.g. Staging Bay 1">
-              </div>
-              <div class="col-md-6">
-                <label class="form-label fs-11 text-muted mb-0.5">Assigned Store Branch</label>
-                <input type="text" [value]="formStaff.branchName" disabled class="form-control form-control-sm shadow-none bg-light text-muted">
-              </div>
-            </div>
-          </div>
-        </div>
-      }
     </div>
   </div>
 
@@ -703,19 +606,6 @@
               </div>
             }
 
-            @if (selectedStaff.role === 'Dispatcher' && selectedStaff.dispatcherDetails) {
-              <div class="mt-2.5 pt-2 border-top">
-                <span class="text-muted fs-11 text-uppercase fw-bold d-block mb-1">Store Dispatcher Profile</span>
-                <div class="d-flex justify-content-between fs-11 py-0.5">
-                  <span class="text-muted">Packing Bay:</span>
-                  <span class="fw-semibold text-dark">{{ selectedStaff.dispatcherDetails.stagingBay }}</span>
-                </div>
-                <div class="d-flex justify-content-between fs-11 py-0.5">
-                  <span class="text-muted">Branch Store:</span>
-                  <span class="fw-semibold text-dark">{{ selectedStaff.branchName }}</span>
-                </div>
-              </div>
-            }
           </div>
         </div>
       </div>

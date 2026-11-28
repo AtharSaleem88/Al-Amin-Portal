@@ -3,7 +3,7 @@ import { confirmAction } from '@shared/utils/confirmation';
 import { Component, OnInit, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { MASTER_CATEGORIES, SUB_CATEGORIES, SubCategory, MasterCategory } from '../data';
 import { SubCategoryMetricsComponent } from './components/sub-category-metrics/sub-category-metrics.component';
@@ -16,7 +16,6 @@ import { ThemedSelectComponent, ThemedSelectOption } from '../../products/themed
     CommonModule,
     DecimalPipe,
     FormsModule,
-    RouterLink,
     NgbModalModule,
     NgbPaginationModule,
     NgbTooltipModule,

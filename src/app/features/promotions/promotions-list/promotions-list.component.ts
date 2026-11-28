@@ -509,10 +509,6 @@ export class PromotionsListComponent implements OnInit {
       const bySub = prods.filter(p => p.subCategory?.toLowerCase() === this.individualSubCategory.toLowerCase());
       if (bySub.length > 0) prods = bySub;
     }
-    if (this.individualSubSubCategory) {
-      const bySsc = prods.filter(p => p.subSubCategory?.toLowerCase() === this.individualSubSubCategory.toLowerCase());
-      if (bySsc.length > 0) prods = bySsc;
-    }
     if (this.individualBrand) {
       const byBrand = prods.filter(p => p.brand?.toLowerCase() === this.individualBrand.toLowerCase());
       if (byBrand.length > 0) prods = byBrand;
