@@ -22,4 +22,16 @@ describe('Sidebar', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('shows the three Marketing screens under Marketing Hub for admins', () => {
+    const adminMenu = component.filterMenuByRole('Admin');
+    const marketing = adminMenu.find(item => item.key === 'marketing');
+
+    expect(marketing?.subMenu.map(({ link }: { link: string }) => link)).toEqual([
+      '/marketing/push-notifications',
+      '/marketing/loyalty-points',
+      '/marketing/wallets',
+    ]);
+    expect(component.filterMenuByRole('Moderator').some(item => item.key === 'marketing')).toBeFalse();
+  });
 });
