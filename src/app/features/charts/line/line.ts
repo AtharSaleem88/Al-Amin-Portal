@@ -1708,7 +1708,7 @@ export class Line {
     dataLabels: {
       enabled: false,
     },
-    colors: ['#7f56da'],
+    colors: ['#9F85BD'],
     stroke: {
       width: [4],
       curve: 'straight',
@@ -1728,7 +1728,7 @@ export class Line {
         colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
         opacity: 0.2,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
     labels: series.monthDataSeries1.dates,
     xaxis: {
@@ -1757,7 +1757,7 @@ export class Line {
         show: false,
       },
     },
-    colors: ['#ef5f5f', '#22c55e'],
+    colors: ['#53174D', '#9F85BD'],
     dataLabels: {
       enabled: true,
     },
@@ -1784,7 +1784,7 @@ export class Line {
         colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
         opacity: 0.2,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
     markers: {
       size: 6,
@@ -1838,7 +1838,7 @@ export class Line {
     markers: {
       size: 0,
     },
-    colors: ['#7f56da'],
+    colors: ['#9F85BD'],
     title: {
       text: 'Stock Price Movement',
       align: 'left',
@@ -1848,7 +1848,7 @@ export class Line {
         colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
         opacity: 0.2,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
     fill: {
       gradient: {
@@ -1890,12 +1890,12 @@ export class Line {
       yaxis: [
         {
           y: 8200,
-          borderColor: '#f9b931',
+          borderColor: '#F89C24',
           label: {
-            borderColor: '#f9b931',
+            borderColor: '#F89C24',
             style: {
               color: '#fff',
-              background: '#f9b931',
+              background: '#F89C24',
             },
             text: 'Support',
           },
@@ -1904,24 +1904,24 @@ export class Line {
       xaxis: [
         {
           x: new Date('23 Nov 2017').getTime(),
-          borderColor: '#1c84ee',
+          borderColor: '#53174D',
           label: {
-            borderColor: '#1c84ee',
+            borderColor: '#53174D',
             style: {
               color: '#fff',
-              background: '#1c84ee',
+              background: '#53174D',
             },
             text: 'Anno Test',
           },
         },
         {
           x: new Date('03 Dec 2017').getTime(),
-          borderColor: '#ffbc00',
+          borderColor: '#F89C24',
           label: {
-            borderColor: '#ffbc00',
+            borderColor: '#F89C24',
             style: {
               color: '#fff',
-              background: '#ffbc00',
+              background: '#F89C24',
             },
             orientation: 'horizontal',
             text: 'New Beginning',
@@ -1935,14 +1935,14 @@ export class Line {
           marker: {
             size: 8,
             fillColor: '#fff',
-            strokeColor: '#fa5c7c',
+            strokeColor: '#A98BA6',
           },
           label: {
-            borderColor: '#fa5c7c',
+            borderColor: '#A98BA6',
             offsetY: 0,
             style: {
               color: '#fff',
-              background: '#fa5c7c',
+              background: '#A98BA6',
             },
 
             text: 'Point Annotation',
@@ -1958,7 +1958,7 @@ export class Line {
         show: false,
       },
     },
-    colors: ['#ef5f5f'],
+    colors: ['#53174D'],
     dataLabels: {
       enabled: false,
     },
@@ -1984,7 +1984,7 @@ export class Line {
         colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
         opacity: 0.2,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
   }
 
@@ -2001,7 +2001,7 @@ export class Line {
         },
       },
     },
-    colors: ['#1c84ee'],
+    colors: ['#53174D'],
     stroke: {
       width: [3],
       curve: 'straight',
@@ -2043,7 +2043,7 @@ export class Line {
         colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
         opacity: 0.2,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
   }
 
@@ -2060,7 +2060,7 @@ export class Line {
         },
       },
     },
-    colors: ['#4ecac2'],
+    colors: ['#9F85BD'],
     dataLabels: {
       enabled: false,
     },
@@ -2113,7 +2113,7 @@ export class Line {
         colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
         opacity: 0.2,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
   }
 
@@ -2163,14 +2163,14 @@ export class Line {
       align: 'left',
       style: {
         fontSize: '16px',
-        color: '#666',
+        color: '#765B89',
       },
     },
     fill: {
       type: 'gradient',
       gradient: {
         shade: 'dark',
-        gradientToColors: ['#fa5c7c'],
+        gradientToColors: ['#A98BA6'],
         shadeIntensity: 1,
         type: 'horizontal',
         opacityFrom: 1,
@@ -2180,7 +2180,7 @@ export class Line {
     },
     markers: {
       size: 4,
-      colors: ['#ffbc00'],
+      colors: ['#F89C24'],
       strokeWidth: 2,
       hover: {
         size: 7,
@@ -2198,7 +2198,7 @@ export class Line {
         colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
         opacity: 0.2,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
   }
 
@@ -2269,7 +2269,7 @@ export class Line {
         ],
       },
     ],
-    colors: ['#1c84ee', '#ef5f5f', '#4ecac2'],
+    colors: ['#53174D', '#53174D', '#9F85BD'],
     labels: [
       '1',
       '2',
@@ -2293,7 +2293,7 @@ export class Line {
         colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
         opacity: 0.2,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
       padding: {
         bottom: 5,
       },
@@ -2355,7 +2355,7 @@ export class Line {
         '12 Jan',
       ],
     },
-    colors: ['#1c84ee', '#ef5f5f', '#4ecac2'],
+    colors: ['#53174D', '#53174D', '#9F85BD'],
     tooltip: {
       y: {
         title: {
@@ -2368,7 +2368,7 @@ export class Line {
       },
     },
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
     legend: {
       offsetY: 7,
@@ -2394,7 +2394,7 @@ export class Line {
         data: [34, 44, 54, 21, 12, 43, 33, 23, 66, 66, 58],
       },
     ],
-    colors: ['#ff6c2f'],
+    colors: ['#F89C24'],
     title: {
       text: 'Stepline Chart',
       align: 'left',
@@ -2428,7 +2428,7 @@ export class Line {
         show: false,
       },
     },
-    colors: ['#1c84ee'],
+    colors: ['#53174D'],
     stroke: {
       width: 3,
     },
@@ -2478,7 +2478,7 @@ export class Line {
         },
       },
     },
-    colors: ['#1c84ee'],
+    colors: ['#53174D'],
     fill: {
       type: 'gradient',
       gradient: {

@@ -33,7 +33,7 @@ export class Bar {
         data: [455, 435, 410, 480, 530, 575, 685, 1345, 1165, 1075],
       },
     ],
-    colors: ['#1c84ee'],
+    colors: ['#53174D'],
     xaxis: {
       categories: [
         'South Korea',
@@ -52,7 +52,7 @@ export class Bar {
       hover: {},
     },
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
   }
 
@@ -81,7 +81,7 @@ export class Bar {
         colors: ['#fff'],
       },
     },
-    colors: ['#1c84ee', '#4ecac2'],
+    colors: ['#53174D', '#9F85BD'],
     stroke: {
       show: true,
       width: 1,
@@ -107,7 +107,7 @@ export class Bar {
       hover: {},
     },
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
       padding: {
         bottom: 5,
       },
@@ -167,7 +167,7 @@ export class Bar {
         text: undefined,
       },
     },
-    colors: ['#1c84ee', '#4ecac2', '#22c55e', '#f9b931', '#ff6c2f'],
+    colors: ['#53174D', '#9F85BD', '#9F85BD', '#F89C24', '#F89C24'],
     tooltip: {
       y: {
         formatter: function (val) {
@@ -187,7 +187,7 @@ export class Bar {
       offsetY: 10,
     },
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
   }
 
@@ -236,7 +236,7 @@ export class Bar {
     xaxis: {
       categories: [2008, 2009, 2010, 2011, 2012, 2013, 2014],
     },
-    colors: ['#1c84ee', '#4ecac2', '#22c55e', '#f9b931', '#ff6c2f'],
+    colors: ['#53174D', '#9F85BD', '#9F85BD', '#F89C24', '#F89C24'],
     tooltip: {
       y: {
         formatter: function (val) {
@@ -260,7 +260,7 @@ export class Bar {
       offsetY: 10,
     },
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
       padding: {
         top: 0,
       },
@@ -278,7 +278,7 @@ export class Bar {
         show: false,
       },
     },
-    colors: ['#1c84ee', '#4ecac2'],
+    colors: ['#53174D', '#9F85BD'],
     plotOptions: {
       bar: {
         horizontal: true,
@@ -380,12 +380,12 @@ export class Bar {
       xaxis: [
         {
           x: 500,
-          borderColor: '#f9b931',
+          borderColor: '#F89C24',
           label: {
-            borderColor: '#f9b931',
+            borderColor: '#F89C24',
             style: {
               color: '#fff',
-              background: '#f9b931',
+              background: '#F89C24',
             },
             text: 'X annotation',
           },
@@ -412,7 +412,7 @@ export class Bar {
     xaxis: {
       categories: ['Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec', 'Jan'],
     },
-    colors: ['#f9b931'],
+    colors: ['#F89C24'],
     grid: {
       xaxis: {
         lines: {
@@ -477,7 +477,7 @@ export class Bar {
     },
     grid: {
       position: 'back',
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
     fill: {
       type: 'image',
@@ -506,16 +506,16 @@ export class Bar {
       },
     },
     colors: [
-      '#1c84ee',
-      '#53389f',
-      '#7f56da',
-      '#ff86c8',
-      '#ef5f5f',
-      '#ff6c2f',
-      '#f9b931',
-      '#22c55e',
-      '#040505',
-      '#4ecac2',
+      '#53174D',
+      '#6D3A67',
+      '#9F85BD',
+      '#9F85BD',
+      '#53174D',
+      '#F89C24',
+      '#F89C24',
+      '#9F85BD',
+      '#290E28',
+      '#9F85BD',
     ],
     dataLabels: {
       enabled: true,
@@ -563,7 +563,7 @@ export class Bar {
       },
     },
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
 
     tooltip: {
@@ -636,7 +636,7 @@ export class Bar {
         },
       },
     },
-    colors: ['#1c84ee', '#22c55e', '#040505', '#4ecac2'],
+    colors: ['#53174D', '#9F85BD', '#290E28', '#9F85BD'],
     fill: {
       type: 'pattern',
       opacity: 1,
@@ -653,7 +653,7 @@ export class Bar {
       position: 'right',
     },
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
     responsive: [
       {
@@ -681,7 +681,7 @@ export class Bar {
                 value: 14,
                 strokeWidth: 2,
                 strokeDashArray: 2,
-                strokeColor: '#22c55e',
+                strokeColor: '#9F85BD',
               },
             ],
           },
@@ -694,7 +694,7 @@ export class Bar {
                 value: 54,
                 strokeWidth: 5,
                 strokeHeight: 10,
-                strokeColor: '#22c55e',
+                strokeColor: '#9F85BD',
               },
             ],
           },
@@ -708,7 +708,7 @@ export class Bar {
                 strokeWidth: 10,
                 strokeHeight: 0,
                 strokeLineCap: 'round',
-                strokeColor: '#22c55e',
+                strokeColor: '#9F85BD',
               },
             ],
           },
@@ -722,7 +722,7 @@ export class Bar {
                 strokeWidth: 10,
                 strokeHeight: 0,
                 strokeLineCap: 'round',
-                strokeColor: '#22c55e',
+                strokeColor: '#9F85BD',
               },
             ],
           },
@@ -736,7 +736,7 @@ export class Bar {
                 strokeWidth: 10,
                 strokeHeight: 0,
                 strokeLineCap: 'round',
-                strokeColor: '#22c55e1',
+                strokeColor: '#9F85BD',
               },
             ],
           },
@@ -749,7 +749,7 @@ export class Bar {
                 value: 70,
                 strokeWidth: 5,
                 strokeHeight: 10,
-                strokeColor: '#22c55e',
+                strokeColor: '#9F85BD',
               },
             ],
           },
@@ -768,7 +768,7 @@ export class Bar {
         horizontal: true,
       },
     },
-    colors: ['#f9b931', '#22c55e'],
+    colors: ['#F89C24', '#9F85BD'],
     dataLabels: {},
     legend: {
       show: true,

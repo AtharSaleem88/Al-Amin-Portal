@@ -11,9 +11,9 @@ import { MASTER_CATEGORIES, MasterCategory } from '../../../data';
   templateUrl: './categories.html',
   styles: [`
     .cat-metric-card {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 3px rgba(41, 14, 40, 0.04);
       background: #ffffff;
       padding: 16px 18px;
       height: 100%;
@@ -24,8 +24,8 @@ import { MASTER_CATEGORIES, MasterCategory } from '../../../data';
 
       &:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-        border-color: #cbd5e1;
+        box-shadow: 0 6px 16px rgba(41, 14, 40, 0.08);
+        border-color: #DAD0E6;
       }
     }
     .cat-metric-icon {

@@ -8,25 +8,25 @@
         <tbody>
           <tr>
             <td class="px-0">
-              <p class="d-flex mb-0 align-items-center gap-1"><iconify-icon icon="solar:clipboard-text-broken"></iconify-icon> Sub Total : </p>
+              <p class="d-flex mb-0 align-items-center gap-1"><i class="portal-icon ti ti-clipboard-text" aria-hidden="true"></i> Sub Total : </p>
             </td>
             <td class="text-end text-dark fw-medium px-0">{{currency}}{{total | number:'1.2'}}</td>
           </tr>
           <tr>
             <td class="px-0">
-              <p class="d-flex mb-0 align-items-center gap-1"><iconify-icon icon="solar:ticket-broken" class="align-middle"></iconify-icon> Discount : </p>
+              <p class="d-flex mb-0 align-items-center gap-1"><i  class="portal-icon ti ti-ticket align-middle" aria-hidden="true"></i> Discount : </p>
             </td>
             <td class="text-end text-dark fw-medium px-0">-{{currency}}{{discount | number:'1.2'}}</td>
           </tr>
           <tr>
             <td class="px-0">
-              <p class="d-flex mb-0 align-items-center gap-1"><iconify-icon icon="solar:kick-scooter-broken" class="align-middle"></iconify-icon> Delivery Charge : </p>
+              <p class="d-flex mb-0 align-items-center gap-1"><i  class="portal-icon ti ti-scooter align-middle" aria-hidden="true"></i> Delivery Charge : </p>
             </td>
             <td class="text-end text-dark fw-medium px-0">{{currency}}00.00</td>
           </tr>
           <tr>
             <td class="px-0">
-              <p class="d-flex mb-0 align-items-center gap-1"><iconify-icon icon="solar:calculator-minimalistic-broken" class="align-middle"></iconify-icon> Estimated Tax (15.5%) : </p>
+              <p class="d-flex mb-0 align-items-center gap-1"><i  class="portal-icon ti ti-calculator align-middle" aria-hidden="true"></i> Estimated Tax (15.5%) : </p>
             </td>
             <td class="text-end text-dark fw-medium px-0">{{currency}}{{tax | number:'1.2'}}</td>
           </tr>
@@ -48,7 +48,7 @@
     <div class="alert alert-warning alert-icon mt-3 mb-0" role="alert">
       <div class="d-flex align-items-center">
         <div class="avatar-sm rounded bg-warning d-flex justify-content-center align-items-center fs-22 me-2 flex-shrink-0">
-          <iconify-icon icon="solar:kick-scooter-broken" class="align-middle text-white"></iconify-icon>
+          <i  class="portal-icon ti ti-scooter align-middle text-white" aria-hidden="true"></i>
         </div>
         <div class="flex-grow-1">
           Estimated Delivery by 25 April, 2024

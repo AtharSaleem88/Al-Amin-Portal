@@ -1,50 +1,24 @@
 <!-- ========================================================
-     Executive Page Header & Hub Navigation
+     Executive Page Header & Actions
      ======================================================== -->
 <div class="d-flex flex-wrap align-items-center justify-content-start gap-2 mb-3">
-  @if (isBranchLocked) {
-    <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><iconify-icon icon="solar:lock-keyhole-bold" class="align-middle me-1"></iconify-icon>{{currentBranchDisplayName}}</span>
-  }
 
   <div class="d-flex align-items-center gap-2 flex-wrap">
-    <!-- Hub Navigation Segmented Control -->
-    <div class="filter-segmented-control">
-      <a routerLink="/role/list" class="segment-btn active text-decoration-none">
-        <iconify-icon icon="solar:user-id-bold" class="fs-14"></iconify-icon>
-        <span>Staff Management</span>
-      </a>
-      <a routerLink="/role/branches" class="segment-btn text-decoration-none">
-        <iconify-icon icon="solar:shop-2-bold" class="fs-14"></iconify-icon>
-        <span>Branches</span>
-      </a>
-      @if (currentUser?.role === 'Admin') {      }
-        <a routerLink="/role/audit-logs" class="segment-btn text-decoration-none">
-          <iconify-icon icon="solar:history-bold" class="fs-14"></iconify-icon>
-          <span>Audit Logs</span>
-        </a>
-      @if (currentUser?.role === 'Admin') {
-        <a routerLink="/role/permissions" class="segment-btn text-decoration-none">
-          <iconify-icon icon="solar:shield-keyhole-bold" class="fs-14"></iconify-icon>
-          <span>Permissions</span>
-        </a>
-      }
-    </div>
-
     <!-- Secondary View Mode Switcher -->
-    <div class="filter-segmented-control ms-2">
-      <button type="button" class="segment-btn" [class.active]="activeTab === 'directory'" (click)="activeTab = 'directory'">
-        <iconify-icon icon="solar:users-group-two-rounded-bold" class="fs-14"></iconify-icon>
+    <div class="filter-segmented-control">
+      <button type="button" class="segment-btn" [class.active]="activeTab === 'directory'" (click)="selectTab('directory')">
+        <i  class="portal-icon ti ti-users fs-14" aria-hidden="true"></i>
         <span>Personnel</span>
       </button>
-      <button type="button" class="segment-btn" [class.active]="activeTab === 'timelogs'" (click)="activeTab = 'timelogs'">
-        <iconify-icon icon="solar:clock-circle-bold" class="fs-14"></iconify-icon>
+      <button type="button" class="segment-btn" [class.active]="activeTab === 'timelogs'" (click)="selectTab('timelogs')">
+        <i  class="portal-icon ti ti-clock fs-14" aria-hidden="true"></i>
         <span>Time-Logs &amp; Shifts</span>
       </button>
     </div>
 
     <!-- Actions -->
     <button type="button" (click)="resetFilters()" class="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Reload / Reset Filters">
-      <iconify-icon icon="solar:restart-linear" class="fs-14"></iconify-icon>
+      <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
       <span>Reload</span>
     </button>
   </div>
@@ -53,11 +27,11 @@
 <!-- Action Buttons Row (Row 2, Left-Aligned) -->
 <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
   <button type="button" (click)="exportToCsv()" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Export CSV">
-    <iconify-icon icon="solar:file-download-bold" class="fs-14"></iconify-icon>
+    <i  class="portal-icon ti ti-file-download fs-14" aria-hidden="true"></i>
     <span>Export CSV</span>
   </button>
-  <button type="button" (click)="openCreateModal(staffModal)" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" style="background-color: #2e3192; border-color: #2e3192;">
-    <iconify-icon icon="solar:user-plus-bold" class="fs-14"></iconify-icon>
+  <button type="button" [disabled]="!isAdmin || busy || activeTab !== 'directory'" (click)="openCreateModal(staffModal)" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" style="background-color: #53174D; border-color: #53174D;">
+    <i  class="portal-icon ti ti-user-plus fs-14" aria-hidden="true"></i>
     <span>Add Staff</span>
   </button>
 </div>
@@ -67,12 +41,15 @@
      ======================================================== -->
 @if (actionFeedback) {
   <div class="alert alert-dismissible fade show d-flex align-items-center gap-2 py-2 px-3 mb-3 border fs-12 shadow-sm alert-success border-success-subtle bg-success-subtle text-success">
-    <iconify-icon icon="solar:check-circle-bold" class="fs-16 flex-shrink-0"></iconify-icon>
+    <i  class="portal-icon ti ti-circle-check fs-16 flex-shrink-0" aria-hidden="true"></i>
     <div class="flex-grow-1 fw-medium">{{ actionFeedback }}</div>
     <button type="button" class="btn-close p-2 fs-10" (click)="actionFeedback = null"></button>
   </div>
 }
 
+@if (activeTab === 'directory') {
+@if (error) { <p class="alert alert-danger" role="alert">{{ error }}</p> }
+@if (loading) { <p role="status">Loading staff…</p> }
 <!-- ========================================================
      Executive Metrics Cards (4 Minimal Cards)
      ======================================================== -->
@@ -82,27 +59,25 @@
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
         <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Total Personnel</span>
-        <div class="cat-metric-icon bg-primary-subtle text-primary">
-          <iconify-icon icon="solar:users-group-two-rounded-bold-duotone"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-users" aria-hidden="true"></i>
         </div>
       </div>
       <div class="fs-22 fw-bold text-dark font-jost mb-0">{{ counts.all }}</div>
-      <small class="text-muted fs-11">{{ counts.active }} on duty across branches</small>
     </div>
   </div>
 
 
-  <!-- Card 3: Store Moderators -->
+  <!-- Card 3: Store Staff -->
   <div class="col-6 col-lg-3">
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
-        <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Store Moderators</span>
-        <div class="cat-metric-icon bg-warning-subtle text-warning">
-          <iconify-icon icon="solar:shield-check-bold-duotone"></iconify-icon>
+        <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Store Staff</span>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-shield-check" aria-hidden="true"></i>
         </div>
       </div>
       <div class="fs-22 fw-bold text-dark font-jost mb-0">{{ counts.moderators }}</div>
-      <small class="text-muted fs-11">Customer care &amp; returns</small>
     </div>
   </div>
 
@@ -111,12 +86,11 @@
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
         <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Delivery Riders</span>
-        <div class="cat-metric-icon bg-info-subtle text-info">
-          <iconify-icon icon="solar:scooter-bold-duotone"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-moped" aria-hidden="true"></i>
         </div>
       </div>
       <div class="fs-22 fw-bold text-dark font-jost mb-0">{{ counts.riders }}</div>
-      <small class="text-muted fs-11">Active fleet personnel</small>
     </div>
   </div>
 </div>
@@ -134,8 +108,8 @@
           <span>All Staff</span>
           <span class="count-pill">{{ counts.all }}</span>
         </button>
-        <button type="button" class="segment-btn" [class.active]="selectedRole === 'Moderator'" (click)="setRoleTab('Moderator')">
-          <span>Moderators</span>
+        <button type="button" class="segment-btn" [class.active]="selectedRole === 'Staff'" (click)="setRoleTab('Staff')">
+          <span>Staff</span>
           <span class="count-pill">{{ counts.moderators }}</span>
         </button>
         <button type="button" class="segment-btn" [class.active]="selectedRole === 'Rider'" (click)="setRoleTab('Rider')">
@@ -147,13 +121,13 @@
       <!-- Search Box with Clear Button -->
       <div class="d-flex align-items-center gap-2 ms-auto">
         <div class="search-box-wrapper">
-          <iconify-icon icon="solar:magnifer-linear" class="search-icon"></iconify-icon>
-          <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
+          <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
+          <input type="text" [(ngModel)]="searchTerm" maxlength="100" (ngModelChange)="onSearchChange()"
                  class="form-control search-input shadow-none"
-                 placeholder="Search name, ID, phone, vehicle...">
+                 placeholder="Search users" aria-label="Search users">
           @if (searchTerm) {
             <button class="clear-search-btn" type="button" (click)="clearSearch()" title="Clear search">
-              <iconify-icon icon="solar:close-circle-bold"></iconify-icon>
+              <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
             </button>
           }
         </div>
@@ -167,10 +141,10 @@
       <!-- Duty Status Filter -->
       <div class="filter-control-wrap">
         <span class="filter-title">Duty Status:</span>
-        <select appThemedDropdown [(ngModel)]="selectedStatus" class="filter-dropdown" (change)="currentPage = 1">
+        <select appThemedDropdown [(ngModel)]="selectedStatus" class="filter-dropdown" (ngModelChange)="loadStaff(1)">
           <option value="all">All Statuses</option>
-          <option value="Active">Active / On Duty</option>
-          <option value="On Delivery">On Delivery</option>
+          <option value="Active">Active accounts</option>
+          <option value="On Duty">On Duty</option>
           <option value="Off Duty">Off Duty</option>
           <option value="Suspended">Suspended</option>
         </select>
@@ -180,12 +154,12 @@
     <!-- Active Filter Counter & Reset -->
     <div class="d-flex align-items-center gap-2">
       <span class="text-muted fs-11">
-        Found <strong>{{ filteredStaff.length }}</strong> personnel
+        Found <strong>{{ staffTotal }}</strong> personnel
       </span>
       @if (searchTerm || selectedRole !== 'all' || selectedStatus !== 'all') {
         <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 fs-11 text-danger d-inline-flex align-items-center gap-1"
                 (click)="resetFilters()">
-          <iconify-icon icon="solar:trash-bin-minimalistic-linear"></iconify-icon>
+          <i class="portal-icon ti ti-trash" aria-hidden="true"></i>
           <span>Reset</span>
         </button>
       }
@@ -200,14 +174,13 @@
           <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
           <th class="d-none d-lg-table-cell">STAFF ID</th>
           <th>STAFF NAME &amp; CONTACT</th>
-          <th class="d-none d-lg-table-cell">BRANCH</th>
           <th class="d-none d-lg-table-cell">ROLE</th>
           <th class="d-none d-lg-table-cell text-center">DUTY STATUS</th>
           <th class="d-none d-lg-table-cell text-end">ACTIONS</th>
         </tr>
       </thead>
       <tbody>
-        @for (staff of paginatedStaff; track staff.id) {
+        @for (staff of (loading ? [] : paginatedStaff); track staff.id) {
           <tr>
             <!-- 0. Mobile expand/collapse control -->
             <td class="dtr-control-col d-lg-none text-center">
@@ -216,7 +189,7 @@
                       (click)="toggleRowExpand(staff.id)" 
                       [attr.aria-expanded]="isRowExpanded(staff.id)"
                       [title]="isRowExpanded(staff.id) ? 'Collapse details' : 'Expand details'">
-                <iconify-icon [icon]="isRowExpanded(staff.id) ? 'solar:minus-circle-bold' : 'solar:add-circle-bold'" 
+                <iconify-icon [icon]="isRowExpanded(staff.id) ? 'solar:minus-circle-linear' : 'solar:add-circle-linear'"
                               [class.text-danger]="isRowExpanded(staff.id)" 
                               [class.text-primary]="!isRowExpanded(staff.id)" 
                               class="fs-18"></iconify-icon>
@@ -237,23 +210,18 @@
               <div class="d-lg-none text-muted font-monospace fs-11 mt-0.5">ID: {{ staff.id }}</div>
             </td>
 
-            <!-- Col 3: BRANCH -->
-            <td class="d-none d-lg-table-cell">
-              <span class="fw-semibold text-dark fs-12 d-block">{{ staff.branchName }}</span>
-              <small class="text-muted fs-11 d-block">{{ staff.city }} &bull; {{ staff.branchCode }}</small>
-            </td>
 
             <!-- Col 4: ROLE -->
             <td class="d-none d-lg-table-cell">
               <div class="d-flex align-items-center gap-1.5">
-                @if (staff.role === 'Moderator') {
+                @if (staff.kind === 'Staff') {
                   <span class="badge bg-warning-subtle text-warning border border-warning-subtle fs-11 fw-semibold">
-                    <iconify-icon icon="solar:shield-check-bold" class="align-middle me-1"></iconify-icon>
-                    Store Moderator
+                    <i  class="portal-icon ti ti-shield-check align-middle me-1" aria-hidden="true"></i>
+                    Store Staff
                   </span>
                 } @else {
                   <span class="badge bg-info-subtle text-info border border-info-subtle fs-11 fw-semibold">
-                    <iconify-icon icon="solar:scooter-bold" class="align-middle me-1"></iconify-icon>
+                    <i  class="portal-icon ti ti-moped align-middle me-1" aria-hidden="true"></i>
                     Delivery Rider
                   </span>
                 }
@@ -262,8 +230,8 @@
 
             <!-- Col 5: DUTY STATUS -->
             <td class="d-none d-lg-table-cell text-center">
-              <span class="badge px-2 py-1 fs-11 fw-semibold" [ngClass]="getStatusBadgeClass(staff.status)">
-                {{ staff.status }}
+              <span class="badge px-2 py-1 fs-11 fw-semibold" [ngClass]="getStatusBadgeClass(statusLabel(staff))">
+                {{ statusLabel(staff) }}
               </span>
             </td>
 
@@ -271,16 +239,16 @@
             <td class="d-none d-lg-table-cell text-end">
               <div class="d-flex gap-1 justify-content-end align-items-center">
                 <button type="button" class="cat-action-btn" (click)="openDetailModal(staff, detailModal)" ngbTooltip="View Full Profile">
-                  <iconify-icon icon="solar:eye-linear" class="fs-15"></iconify-icon>
+                  <i  class="portal-icon ti ti-eye fs-15" aria-hidden="true"></i>
                 </button>
-                <button type="button" class="cat-action-btn" (click)="openEditModal(staff, staffModal)" ngbTooltip="Edit Staff Member">
-                  <iconify-icon icon="solar:pen-linear" class="fs-15"></iconify-icon>
+                <button type="button" class="cat-action-btn" [disabled]="busy || staff.kind !== 'Staff'" (click)="openEditModal(staff, staffModal)" ngbTooltip="Edit Staff Member">
+                  <i  class="portal-icon ti ti-pencil fs-15" aria-hidden="true"></i>
                 </button>
-                <button type="button" class="cat-action-btn" (click)="toggleDutyStatus(staff)" [ngbTooltip]="staff.status === 'Off Duty' ? 'Mark Active' : 'Mark Off Duty'">
-                  <iconify-icon [icon]="staff.status === 'Off Duty' ? 'solar:play-circle-bold' : 'solar:pause-circle-bold'" [class.text-success]="staff.status === 'Off Duty'" [class.text-muted]="staff.status !== 'Off Duty'" class="fs-15"></iconify-icon>
+                <button type="button" class="cat-action-btn" [disabled]="busy || staff.kind !== 'Staff' || !staff.isActive" (click)="toggleDutyStatus(staff)" [ngbTooltip]="statusLabel(staff) === 'Off Duty' ? 'Mark Active' : 'Mark Off Duty'">
+                  <iconify-icon [icon]="statusLabel(staff) === 'Off Duty' ? 'solar:play-circle-linear' : 'solar:pause-circle-linear'" [class.text-success]="statusLabel(staff) === 'Off Duty'" [class.text-muted]="statusLabel(staff) !== 'Off Duty'" class="fs-15"></iconify-icon>
                 </button>
-                <button type="button" class="cat-action-btn btn-delete" (click)="deleteStaff(staff)" ngbTooltip="Remove Staff">
-                  <iconify-icon icon="solar:trash-bin-minimalistic-linear" class="fs-15"></iconify-icon>
+                <button type="button" class="cat-action-btn btn-delete" [disabled]="busy || !isAdmin || staff.kind !== 'Staff'" (click)="deleteStaff(staff)" [ngbTooltip]="staff.isActive ? 'Suspend account' : 'Restore account'">
+                  <i  class="portal-icon ti ti-trash fs-15" aria-hidden="true"></i>
                 </button>
               </div>
             </td>
@@ -289,28 +257,21 @@
           <!-- Mobile Child Row -->
           @if (isRowExpanded(staff.id)) {
             <tr class="dtr-child-row d-lg-none">
-              <td colspan="100%" class="p-0 border-0">
+              <td colspan="6" class="p-0 border-0">
                 <div class="dtr-child-box">
                   <table class="table dtr-child-table mb-0">
                     <tbody>
                       <tr>
-                        <th class="dtr-child-title">Branch</th>
-                        <td class="dtr-child-data">
-                          <span class="fw-semibold text-dark fs-12 d-block">{{ staff.branchName }}</span>
-                          <small class="text-muted fs-11 d-block">{{ staff.city }} &bull; {{ staff.branchCode }}</small>
-                        </td>
-                      </tr>
-                      <tr>
                         <th class="dtr-child-title">Role</th>
                         <td class="dtr-child-data">
-                          @if (staff.role === 'Moderator') {
+                          @if (staff.kind === 'Staff') {
                             <span class="badge bg-warning-subtle text-warning border border-warning-subtle fs-11 fw-semibold">
-                              <iconify-icon icon="solar:shield-check-bold" class="align-middle me-1"></iconify-icon>
-                              Store Moderator
+                              <i  class="portal-icon ti ti-shield-check align-middle me-1" aria-hidden="true"></i>
+                              Store Staff
                             </span>
                           } @else {
                             <span class="badge bg-info-subtle text-info border border-info-subtle fs-11 fw-semibold">
-                              <iconify-icon icon="solar:scooter-bold" class="align-middle me-1"></iconify-icon>
+                              <i  class="portal-icon ti ti-moped align-middle me-1" aria-hidden="true"></i>
                               Delivery Rider
                             </span>
                           }
@@ -319,8 +280,8 @@
                       <tr>
                         <th class="dtr-child-title">Duty Status</th>
                         <td class="dtr-child-data">
-                          <span class="badge px-2 py-1 fs-11 fw-semibold" [ngClass]="getStatusBadgeClass(staff.status)">
-                            {{ staff.status }}
+                          <span class="badge px-2 py-1 fs-11 fw-semibold" [ngClass]="getStatusBadgeClass(statusLabel(staff))">
+                            {{ statusLabel(staff) }}
                           </span>
                         </td>
                       </tr>
@@ -329,20 +290,20 @@
                         <td class="dtr-child-data">
                           <div class="d-flex gap-1.5 flex-wrap">
                             <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1" (click)="openDetailModal(staff, detailModal)">
-                              <iconify-icon icon="solar:eye-linear" class="fs-14"></iconify-icon>
+                              <i  class="portal-icon ti ti-eye fs-14" aria-hidden="true"></i>
                               <span>View</span>
                             </button>
-                            <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1 text-primary" (click)="openEditModal(staff, staffModal)">
-                              <iconify-icon icon="solar:pen-linear" class="fs-14"></iconify-icon>
+                            <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1 text-primary" [disabled]="busy || staff.kind !== 'Staff'" (click)="openEditModal(staff, staffModal)">
+                              <i  class="portal-icon ti ti-pencil fs-14" aria-hidden="true"></i>
                               <span>Edit</span>
                             </button>
-                            <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1" (click)="toggleDutyStatus(staff)">
-                              <iconify-icon [icon]="staff.status === 'Off Duty' ? 'solar:play-circle-bold' : 'solar:pause-circle-bold'" [class.text-success]="staff.status === 'Off Duty'" class="fs-14"></iconify-icon>
-                              <span>{{ staff.status === 'Off Duty' ? 'Activate' : 'Off Duty' }}</span>
+                            <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1" [disabled]="busy || staff.kind !== 'Staff' || !staff.isActive" (click)="toggleDutyStatus(staff)">
+                              <iconify-icon [icon]="statusLabel(staff) === 'Off Duty' ? 'solar:play-circle-linear' : 'solar:pause-circle-linear'" [class.text-success]="statusLabel(staff) === 'Off Duty'" class="fs-14"></iconify-icon>
+                              <span>{{ statusLabel(staff) === 'Off Duty' ? 'Activate' : 'Off Duty' }}</span>
                             </button>
-                            <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1 text-danger" (click)="deleteStaff(staff)">
-                              <iconify-icon icon="solar:trash-bin-minimalistic-linear" class="fs-14"></iconify-icon>
-                              <span>Remove</span>
+                            <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1 text-danger" [disabled]="busy || !isAdmin || staff.kind !== 'Staff'" (click)="deleteStaff(staff)">
+                              <i  class="portal-icon ti ti-trash fs-14" aria-hidden="true"></i>
+                              <span>{{ staff.isActive ? 'Suspend' : 'Restore' }}</span>
                             </button>
                           </div>
                         </td>
@@ -355,10 +316,9 @@
           }
         } @empty {
           <tr>
-            <td colspan="7" class="text-center py-5">
-              <iconify-icon icon="solar:users-group-two-rounded-broken" class="fs-36 text-muted mb-2"></iconify-icon>
+            <td colspan="6" class="text-center py-5">
+              <i  class="portal-icon ti ti-users fs-36 text-muted mb-2" aria-hidden="true"></i>
               <h6 class="text-dark font-jost fs-14 fw-bold">No staff members match current criteria</h6>
-              <p class="text-muted fs-12 mb-0">Try clearing your search keyword or relaxing role filters.</p>
             </td>
           </tr>
         }
@@ -369,13 +329,13 @@
   <!-- Table Pagination Footer -->
   <div class="p-2.5 p-sm-3 border-top bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
     <div class="fs-11 fs-sm-12 text-muted">
-      Showing <span class="fw-semibold text-dark">{{ filteredStaff.length ? currentStartIndex : 0 }}</span> to
+      Showing <span class="fw-semibold text-dark">{{ staffTotal ? currentStartIndex : 0 }}</span> to
       <span class="fw-semibold text-dark">{{ currentEndIndex }}</span> of
-      <span class="fw-semibold text-dark">{{ filteredStaff.length }}</span>
+      <span class="fw-semibold text-dark">{{ staffTotal }}</span>
     </div>
-    @if (filteredStaff.length > pageSize) {
-      <ngb-pagination [collectionSize]="filteredStaff.length"
-                      [(page)]="currentPage"
+    @if (staffTotal > pageSize) {
+      <ngb-pagination [collectionSize]="staffTotal"
+                      [page]="currentPage" (pageChange)="loadStaff($event)"
                       [pageSize]="pageSize"
                       [maxSize]="3"
                       [rotate]="true"
@@ -386,13 +346,53 @@
   </div>
 </div>
 
+
+} @else {
+  <div class="card shadow-sm">
+    <div class="card-header d-flex flex-wrap align-items-center gap-2">
+      <h5 class="mb-0 me-auto">Time Logs</h5>
+      <div class="search-box-wrapper">
+        <i class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
+        <input class="form-control search-input" placeholder="Search time logs" aria-label="Search time logs" maxlength="100"
+          [(ngModel)]="timeLogSearch" (ngModelChange)="loadTimeLogs(1, 300)">
+      </div>
+      <select class="form-select w-auto" aria-label="Filter checkpoint" [(ngModel)]="timeLogFilterEvent" (ngModelChange)="loadTimeLogs(1)">
+        <option value="all">All checkpoints</option>
+        <option value="shift_start">Shift started</option>
+        <option value="shift_end">Shift ended</option>
+      </select>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-clean align-middle mb-0">
+        <thead><tr><th>Timestamp</th><th>Checkpoint</th><th>Actor</th><th>Order</th><th>Actions</th></tr></thead>
+        <tbody>
+          @for (log of (timeLogLoading ? [] : paginatedTimeLogs); track log.id) {
+            <tr><td>{{ log.timestamp | date:'medium' }}</td><td>{{ log.eventType }}</td>
+              <td>{{ log.staffName || log.riderName || log.actorName || '—' }}</td><td>{{ log.orderCode || '—' }}</td>
+              <td><button type="button" class="cat-action-btn" [disabled]="busy || !canCorrectTimeLogs" title="Correct timestamp"
+                (click)="openTimeLogCorrection(log, timeLogModal)"><i class="portal-icon ti ti-pencil" aria-hidden="true"></i></button></td></tr>
+          } @empty {
+            <tr><td colspan="5" class="text-center p-3">{{ timeLogLoading ? 'Loading time logs…' : timeLogError || 'No time logs found.' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span>{{ timeLogTotal }} time logs</span>
+      @if (timeLogTotal > timeLogPageSize) {
+        <ngb-pagination [page]="timeLogCurrentPage" [pageSize]="timeLogPageSize" [collectionSize]="timeLogTotal"
+          (pageChange)="loadTimeLogs($event)" [maxSize]="3" class="pagination-sm mb-0"></ngb-pagination>
+      }
+    </div>
+  </div>
+}
 <!-- ========================================================
      STAFF CREATE & EDIT MODAL
      ======================================================== -->
 <ng-template #staffModal let-modal>
   <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
     <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
-      {{ isEditing ? 'Edit Staff Member' : 'Add New Branch Staff' }}
+      {{ isEditing ? 'Edit Staff Member' : 'Add Staff Member' }}
     </h5>
     <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.dismiss()"></button>
   </div>
@@ -408,9 +408,8 @@
       <!-- Staff Role -->
       <div class="col-md-6">
         <label class="form-label fs-12 fw-semibold text-dark mb-1">Staff Role <span class="text-danger">*</span></label>
-        <select appThemedDropdown [(ngModel)]="formStaff.role" class="form-select form-select-sm shadow-none">
-          <option value="Rider">Delivery Rider (Fleet)</option>
-          <option value="Moderator">Store Moderator (Customer Service)</option>
+        <select appThemedDropdown [(ngModel)]="formStaff.role" disabled class="form-select form-select-sm shadow-none">
+          <option [value]="formStaff.role">{{ formStaff.role }}</option>
         </select>
       </div>
 
@@ -430,7 +429,7 @@
       <!-- CNIC -->
       <div class="col-md-6">
         <label class="form-label fs-12 fw-semibold text-dark mb-1">CNIC (National Identity)</label>
-        <input type="text" [(ngModel)]="formStaff.cnic" class="form-control form-control-sm shadow-none" placeholder="35202-0000000-1">
+        <input type="text" [(ngModel)]="formStaff.cnic" disabled title="Unavailable in the staff API" class="form-control form-control-sm shadow-none" placeholder="35202-0000000-1">
       </div>
 
       <!-- Shift Timing -->
@@ -449,63 +448,18 @@
         <label class="form-label fs-12 fw-semibold text-dark mb-1">Duty Status</label>
         <select appThemedDropdown [(ngModel)]="formStaff.status" class="form-select form-select-sm shadow-none">
           <option value="Active">Active / On Duty</option>
-          <option value="On Delivery">On Delivery</option>
           <option value="Off Duty">Off Duty</option>
-          <option value="Suspended">Suspended</option>
         </select>
       </div>
 
-      <!-- Role-Specific Fields: RIDER -->
-      @if (formStaff.role === 'Rider' && formStaff.riderDetails) {
-        <div class="col-12">
-          <div class="p-3 border rounded-3 bg-light-subtle">
-            <h6 class="fs-12 text-uppercase text-muted fw-bold mb-2.5" style="letter-spacing: 0.5px;">Rider Vehicle &amp; App Fleet Credentials</h6>
-            <div class="row g-2">
-              <div class="col-md-4">
-                <label class="form-label fs-11 text-muted mb-0.5">Vehicle Type</label>
-                <select appThemedDropdown [(ngModel)]="formStaff.riderDetails.vehicleType" class="form-select form-select-sm shadow-none">
-                  <option value="Motorbike">Motorbike</option>
-                  <option value="Cargo Van">Cargo Van</option>
-                  <option value="Electric Scooter">Electric Scooter</option>
-                </select>
-              </div>
-              <div class="col-md-4">
-                <label class="form-label fs-11 text-muted mb-0.5">Vehicle Reg Number</label>
-                <input type="text" [(ngModel)]="formStaff.riderDetails.vehicleRegNo" class="form-control form-control-sm shadow-none" placeholder="LEA-2024-8841">
-              </div>
-              <div class="col-md-4">
-                <label class="form-label fs-11 text-muted mb-0.5">Rider App PIN (4 Digits)</label>
-                <input type="password" maxlength="4" [(ngModel)]="formStaff.riderDetails.appAccessPin" class="form-control form-control-sm shadow-none" placeholder="1234">
-              </div>
-            </div>
-          </div>
+      @if (!isEditing) {
+        <div class="col-md-6">
+          <label class="form-label fs-12 fw-semibold" for="staff-password">Temporary password</label>
+          <input id="staff-password" type="password" class="form-control form-control-sm" [(ngModel)]="password"
+            autocomplete="new-password" minlength="12" maxlength="128">
         </div>
       }
-
-      <!-- Role-Specific Fields: MODERATOR -->
-      @if (formStaff.role === 'Moderator' && formStaff.moderatorDetails) {
-        <div class="col-12">
-          <div class="p-3 border rounded-3 bg-light-subtle">
-            <h6 class="fs-12 text-uppercase text-muted fw-bold mb-2.5" style="letter-spacing: 0.5px;">Moderator Authorization Privileges</h6>
-            <div class="row g-2">
-              <div class="col-md-6">
-                <div class="form-check form-switch fs-12">
-                  <input class="form-check-input" type="checkbox" [(ngModel)]="formStaff.moderatorDetails.canApproveReturns" id="modReturns">
-                  <label class="form-check-label text-dark fw-medium" for="modReturns">Authorize Order Returns &amp; Refunds</label>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <div class="form-check form-switch fs-12">
-                  <input class="form-check-input" type="checkbox" [(ngModel)]="formStaff.moderatorDetails.canModerateFeedback" id="modFeedback">
-                  <label class="form-check-label text-dark fw-medium" for="modFeedback">Moderate &amp; Publish Storefront Reviews</label>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      }
-
-
+      @if (formError) { <p class="text-danger mb-0" role="alert">{{ formError }}</p> }
     </div>
   </div>
 
@@ -514,9 +468,9 @@
       Cancel
     </button>
     <button type="button" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3" 
-            style="background: #2e3192; border-color: #2e3192;"
-            (click)="saveStaff()">
-      <iconify-icon icon="solar:diskette-bold" class="fs-15 align-middle me-1"></iconify-icon>
+            style="background: #53174D; border-color: #53174D;"
+            [disabled]="busy" (click)="saveStaff()">
+      <i  class="portal-icon ti ti-device-floppy fs-15 align-middle me-1" aria-hidden="true"></i>
       {{ isEditing ? 'Save Changes' : 'Create Staff Member' }}
     </button>
   </div>
@@ -545,12 +499,8 @@
               <span class="fw-bold font-monospace text-primary fs-12">{{ selectedStaff.id }}</span>
             </div>
             <div class="d-flex justify-content-between py-1 border-bottom border-light">
-              <span class="text-muted fs-12">Branch:</span>
-              <span class="fw-semibold text-dark fs-12">{{ selectedStaff.branchName }}</span>
-            </div>
-            <div class="d-flex justify-content-between py-1 border-bottom border-light">
               <span class="text-muted fs-12">City:</span>
-              <span class="text-dark fs-12">{{ selectedStaff.city }}</span>
+              <span class="text-dark fs-12">—</span>
             </div>
             <div class="d-flex justify-content-between py-1 border-bottom border-light">
               <span class="text-muted fs-12">Phone:</span>
@@ -562,7 +512,7 @@
             </div>
             <div class="d-flex justify-content-between pt-1">
               <span class="text-muted fs-12">CNIC:</span>
-              <span class="font-monospace text-dark fs-12">{{ selectedStaff.cnic }}</span>
+              <span class="font-monospace text-dark fs-12">—</span>
             </div>
           </div>
         </div>
@@ -581,30 +531,14 @@
             </div>
             <div class="d-flex justify-content-between py-1 border-bottom border-light">
               <span class="text-muted fs-12">Duty Status:</span>
-              <span class="badge px-2 py-0.5 fs-11" [ngClass]="getStatusBadgeClass(selectedStaff.status)">{{ selectedStaff.status }}</span>
+              <span class="badge px-2 py-0.5 fs-11" [ngClass]="getStatusBadgeClass(statusLabel(selectedStaff))">{{ statusLabel(selectedStaff) }}</span>
             </div>
             <div class="d-flex justify-content-between pt-1">
               <span class="text-muted fs-12">Joining Date:</span>
-              <span class="text-dark fs-12">{{ selectedStaff.joiningDate }}</span>
+              <span class="text-dark fs-12">—</span>
             </div>
 
-            @if (selectedStaff.role === 'Rider' && selectedStaff.riderDetails) {
-              <div class="mt-2.5 pt-2 border-top">
-                <span class="text-muted fs-11 text-uppercase fw-bold d-block mb-1">Rider Fleet Metrics</span>
-                <div class="d-flex justify-content-between fs-11 py-0.5">
-                  <span class="text-muted">Vehicle:</span>
-                  <span class="fw-semibold text-dark">{{ selectedStaff.riderDetails.vehicleType }} ({{ selectedStaff.riderDetails.vehicleRegNo }})</span>
-                </div>
-                <div class="d-flex justify-content-between fs-11 py-0.5">
-                  <span class="text-muted">Completed Deliveries:</span>
-                  <span class="fw-bold text-dark">{{ selectedStaff.riderDetails.totalDeliveries }}</span>
-                </div>
-                <div class="d-flex justify-content-between fs-11 py-0.5">
-                  <span class="text-muted">Shopper Rating:</span>
-                  <span class="fw-bold text-warning">{{ selectedStaff.riderDetails.rating }} ★</span>
-                </div>
-              </div>
-            }
+
 
           </div>
         </div>
@@ -625,7 +559,7 @@
 <ng-template #timeLogModal let-modal>
   <div class="modal-header border-bottom py-2.5 px-3">
     <h5 class="modal-title fw-bold font-jost fs-16 mb-0 text-dark">
-      <iconify-icon icon="solar:shield-warning-bold" class="text-warning align-middle me-1.5"></iconify-icon>
+      <i  class="portal-icon ti ti-shield-exclamation text-warning align-middle me-1.5" aria-hidden="true"></i>
       Authorize Manual Time-Log Correction
     </h5>
     <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
@@ -648,32 +582,22 @@
           <span class="text-muted fw-bold">Original Time:</span> <span class="font-monospace text-danger">{{ selectedTimeLog?.timestamp }}</span>
         </div>
         <div class="col-12">
-          <span class="text-muted fw-bold">Actor:</span> {{ selectedTimeLog?.staffName || selectedTimeLog?.riderName || 'System' }} &bull; {{ selectedTimeLog?.branchName }}
+          <span class="text-muted fw-bold">Actor:</span> {{ selectedTimeLog?.staffName || selectedTimeLog?.riderName || 'System' }}
         </div>
       </div>
     </div>
 
+    @if (formError) { <p class="text-danger" role="alert">{{ formError }}</p> }
     <!-- Inputs -->
     <div class="mb-3">
       <label class="form-label fs-12 fw-bold text-muted text-uppercase mb-1">Corrected Timestamp</label>
-      <input type="text" [(ngModel)]="correctionTimestamp" class="form-control form-control-sm font-monospace" placeholder="e.g. 16/10/2026 18:15:00">
+      <input type="datetime-local" step="1" [(ngModel)]="correctionTimestamp" class="form-control form-control-sm font-monospace" placeholder="e.g. 16/10/2026 18:15:00">
       <small class="text-muted fs-11">Provide exact operational timestamp when event occurred in store / field.</small>
     </div>
 
     <div class="mb-3">
       <label class="form-label fs-12 fw-bold text-muted text-uppercase mb-1">Event Type Checkpoint</label>
-      <select appThemedDropdown [(ngModel)]="correctionEventType" class="form-select form-select-sm">
-        <option value="pick_started">pick_started</option>
-        <option value="pick_completed">pick_completed</option>
-        <option value="ready_marked">ready_marked</option>
-        <option value="offer_sent">offer_sent</option>
-        <option value="offer_accepted">offer_accepted</option>
-        <option value="arrived_store">arrived_store</option>
-        <option value="picked_up">picked_up</option>
-        <option value="arrived_customer">arrived_customer</option>
-        <option value="delivered">delivered</option>
-        <option value="job_closed">job_closed</option>
-      </select>
+      <input class="form-control form-control-sm" [value]="selectedTimeLog?.eventType || ''" readonly>
     </div>
 
     <div class="mb-3">
@@ -696,8 +620,8 @@
 
   <div class="modal-footer border-top py-2.5 px-3 d-flex justify-content-between">
     <button type="button" class="btn btn-sm btn-outline-secondary" (click)="modal.dismiss()">Cancel</button>
-    <button type="button" class="btn btn-sm btn-warning" (click)="confirmTimeLogCorrection()">
-      <iconify-icon icon="solar:shield-check-bold" class="align-middle me-1"></iconify-icon>
+    <button type="button" class="btn btn-sm btn-warning" [disabled]="busy" (click)="confirmTimeLogCorrection()">
+      <i  class="portal-icon ti ti-shield-check align-middle me-1" aria-hidden="true"></i>
       Authorize &amp; Commit Correction
     </button>
   </div>

@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core'
 import { Title } from '@angular/platform-browser'
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router'
 import { filter } from 'rxjs/operators'
+import { credits } from '@common/constants'
 
 @Injectable({
   providedIn: 'root',
@@ -28,11 +29,7 @@ export class TitleService {
       route = route.firstChild
     }
 
-    if (route.snapshot.data['title']) {
-      this.titleService.setTitle(
-        route.snapshot.data['title'] +
-          ' | Rainbow - Portal'
-      )
-    }
+    const pageTitle = route.snapshot.data['title']
+    this.titleService.setTitle(pageTitle ? `${pageTitle} | ${credits.name}` : credits.name)
   }
 }

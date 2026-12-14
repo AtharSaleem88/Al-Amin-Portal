@@ -1,35 +1,19 @@
 <!-- ========================================================
-     Executive Page Header & Hub Navigation
+     Executive Page Header & Actions
      ======================================================== -->
 <div class="d-flex flex-wrap align-items-center justify-content-end gap-3 mb-3">
   @if (isBranchLocked) {
-    <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><iconify-icon icon="solar:lock-keyhole-bold" class="align-middle me-1"></iconify-icon>{{currentBranchDisplayName}}</span>
+    <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><i  class="portal-icon ti ti-lock align-middle me-1" aria-hidden="true"></i>{{currentBranchDisplayName}}</span>
   }
 
   <div class="d-flex align-items-center gap-2 flex-wrap">
-    <!-- Hub Navigation Segmented Control -->
-    <div class="filter-segmented-control">
-      <a routerLink="/orders/list" class="segment-btn text-decoration-none">
-        <iconify-icon icon="solar:bag-3-bold" class="fs-14"></iconify-icon>
-        <span>Customer Orders</span>
-      </a>
-      <a routerLink="/orders/returns" class="segment-btn active text-decoration-none">
-        <iconify-icon icon="solar:restart-bold" class="fs-14"></iconify-icon>
-        <span>Returns &amp; Refunds</span>
-      </a>
-      <a routerLink="/orders/feedback" class="segment-btn text-decoration-none">
-        <iconify-icon icon="solar:chat-round-dots-bold" class="fs-14"></iconify-icon>
-        <span>Feedback &amp; Reviews</span>
-      </a>
-    </div>
-
     <!-- Actions -->
     <button type="button" (click)="resetFilters()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Reload / Reset Filters">
-      <iconify-icon icon="solar:restart-linear" class="fs-14"></iconify-icon>
+      <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
       <span>Reload</span>
     </button>
     <button type="button" (click)="exportToCsv()" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Export CSV">
-      <iconify-icon icon="solar:file-download-bold" class="fs-14"></iconify-icon>
+      <i  class="portal-icon ti ti-file-download fs-14" aria-hidden="true"></i>
       <span>Export CSV</span>
     </button>
   </div>
@@ -40,7 +24,7 @@
      ======================================================== -->
 @if (actionFeedback) {
   <div class="alert alert-dismissible fade show d-flex align-items-center gap-2 py-2 px-3 mb-3 border fs-12 shadow-sm alert-success border-success-subtle bg-success-subtle text-success">
-    <iconify-icon icon="solar:check-circle-bold" class="fs-16 flex-shrink-0"></iconify-icon>
+    <i  class="portal-icon ti ti-circle-check fs-16 flex-shrink-0" aria-hidden="true"></i>
     <div class="flex-grow-1 fw-medium">{{ actionFeedback }}</div>
     <button type="button" class="btn-close p-2 fs-10" (click)="actionFeedback = null"></button>
   </div>
@@ -81,13 +65,13 @@
       <!-- Right: Search Box & Page Size (matching other tables) -->
       <div class="d-flex align-items-center gap-2 toolbar-search-group">
         <div class="search-box-wrapper flex-grow-1">
-          <iconify-icon icon="solar:magnifer-linear" class="search-icon"></iconify-icon>
+          <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
           <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
                  class="form-control search-input shadow-none"
-                 placeholder="Search Return ID, Order#, item, customer...">
+                 placeholder="Search returns" aria-label="Search returns">
           @if (searchTerm) {
             <button class="clear-search-btn" type="button" (click)="clearSearch()" title="Clear search">
-              <iconify-icon icon="solar:close-circle-bold"></iconify-icon>
+              <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
             </button>
           }
         </div>
@@ -135,7 +119,7 @@
       @if (searchTerm || selectedStatus !== 'all' || selectedReason !== 'all' || selectedRefundChannel !== 'all') {
         <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 fs-11 text-danger d-inline-flex align-items-center gap-1"
                 (click)="resetFilters()">
-          <iconify-icon icon="solar:trash-bin-minimalistic-linear"></iconify-icon>
+          <i class="portal-icon ti ti-trash" aria-hidden="true"></i>
           <span>Reset</span>
         </button>
       }
@@ -150,7 +134,7 @@
           <!-- Expand/Collapse Control Column: Visible only on < 992px -->
           <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
           <th style="min-width: 120px;">Return Ref / Order</th>
-          <th style="min-width: 160px;">Customer &amp; Branch</th>
+          <th style="min-width: 160px;">Customer</th>
           <th class="d-none d-lg-table-cell" style="min-width: 110px;">Refund Claim</th>
           <th class="d-none d-lg-table-cell text-center" style="width: 120px;">Status</th>
           <th class="d-none d-lg-table-cell text-end" style="width: 90px;">Actions</th>
@@ -167,9 +151,9 @@
                       [attr.aria-expanded]="isRowExpanded(ret.id)"
                       [title]="isRowExpanded(ret.id) ? 'Collapse details' : 'Expand details'">
                 @if (isRowExpanded(ret.id)) {
-                  <iconify-icon icon="solar:minus-circle-bold" class="fs-18 text-danger align-middle"></iconify-icon>
+                  <i  class="portal-icon ti ti-circle-minus fs-18 text-danger align-middle" aria-hidden="true"></i>
                 } @else {
-                  <iconify-icon icon="solar:add-circle-bold" class="fs-18 text-primary align-middle"></iconify-icon>
+                  <i  class="portal-icon ti ti-circle-plus fs-18 text-primary align-middle" aria-hidden="true"></i>
                 }
               </button>
             </td>
@@ -182,7 +166,7 @@
               </div>
             </td>
 
-            <!-- Col 2: CUSTOMER & BRANCH -->
+            <!-- Col 2: CUSTOMER -->
             <td>
               <div class="d-flex align-items-center gap-1.5 flex-wrap">
                 <span class="fw-bold text-dark fs-13">{{ ret.customer.name }}</span>
@@ -190,10 +174,6 @@
               <a [href]="'tel:' + ret.customer.phone" class="text-primary fs-11 text-decoration-none fw-medium d-block">
                 {{ ret.customer.phone }}
               </a>
-              <small class="text-muted text-truncate d-block fs-11" style="max-width: 190px;" [title]="ret.branch">
-                <iconify-icon icon="solar:shop-2-bold" class="text-muted me-1"></iconify-icon>
-                {{ ret.branch }}
-              </small>
             </td>
 
             <!-- Col 3: REFUND CLAIM (Desktop) -->
@@ -212,14 +192,14 @@
             <td class="text-end d-none d-lg-table-cell">
               <div class="d-flex gap-1 justify-content-end align-items-center">
                 <button type="button" class="cat-action-btn" (click)="openReviewModal(ret, reviewModal)" ngbTooltip="Review Return Claim">
-                  <iconify-icon icon="solar:eye-linear" class="fs-15"></iconify-icon>
+                  <i  class="portal-icon ti ti-eye fs-15" aria-hidden="true"></i>
                 </button>
                 @if (ret.status === 'Pending Review') {
                   <button type="button" class="cat-action-btn btn-approve" (click)="approveReturn(ret)" ngbTooltip="Approve & Refund Wallet">
-                    <iconify-icon icon="solar:check-circle-bold" class="fs-15"></iconify-icon>
+                    <i  class="portal-icon ti ti-circle-check fs-15" aria-hidden="true"></i>
                   </button>
                   <button type="button" class="cat-action-btn btn-reject" (click)="rejectReturn(ret)" ngbTooltip="Reject Return Claim">
-                    <iconify-icon icon="solar:close-circle-bold" class="fs-15"></iconify-icon>
+                    <i  class="portal-icon ti ti-circle-x fs-15" aria-hidden="true"></i>
                   </button>
                 }
               </div>
@@ -259,18 +239,18 @@
                           <div class="d-flex align-items-center gap-1.5 flex-wrap">
                             <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 py-1 px-2.5 fs-12 cursor-pointer text-nowrap"
                                     (click)="openReviewModal(ret, reviewModal)">
-                              <iconify-icon icon="solar:eye-linear" class="fs-14 text-primary"></iconify-icon>
+                              <i  class="portal-icon ti ti-eye fs-14 text-primary" aria-hidden="true"></i>
                               <span>Review</span>
                             </button>
                             @if (ret.status === 'Pending Review') {
                               <button type="button" class="btn btn-sm btn-success-subtle d-inline-flex align-items-center gap-1 py-1 px-2.5 fs-12 cursor-pointer text-nowrap"
                                       (click)="approveReturn(ret)">
-                                <iconify-icon icon="solar:check-circle-bold" class="fs-14 text-success"></iconify-icon>
+                                <i  class="portal-icon ti ti-circle-check fs-14 text-success" aria-hidden="true"></i>
                                 <span>Approve</span>
                               </button>
                               <button type="button" class="btn btn-sm btn-danger-subtle d-inline-flex align-items-center gap-1 py-1 px-2.5 fs-12 cursor-pointer text-nowrap"
                                       (click)="rejectReturn(ret)">
-                                <iconify-icon icon="solar:close-circle-bold" class="fs-14 text-danger"></iconify-icon>
+                                <i  class="portal-icon ti ti-circle-x fs-14 text-danger" aria-hidden="true"></i>
                                 <span>Reject</span>
                               </button>
                             }
@@ -286,9 +266,8 @@
         } @empty {
           <tr>
             <td colspan="7" class="text-center py-5">
-              <iconify-icon icon="solar:box-broken" class="fs-36 text-muted mb-2"></iconify-icon>
+              <i  class="portal-icon ti ti-box fs-36 text-muted mb-2" aria-hidden="true"></i>
               <h6 class="text-dark font-jost fs-14 fw-bold">No return claims match current criteria</h6>
-              <p class="text-muted fs-12 mb-0">Try clearing your search keyword or relaxing status or reason filters.</p>
             </td>
           </tr>
         }
@@ -347,10 +326,6 @@
               <span class="text-muted fs-12">Phone:</span>
               <span class="font-monospace text-dark fs-12">{{ selectedReturn.customer.phone }}</span>
             </div>
-            <div class="d-flex justify-content-between py-1 border-bottom border-light">
-              <span class="text-muted fs-12">Branch:</span>
-              <span class="text-dark fs-12">{{ selectedReturn.branch }}</span>
-            </div>
             <div class="pt-1.5">
               <span class="text-muted fs-11 d-block mb-0.5">Delivery Address:</span>
               <span class="text-dark fs-11 fw-medium">{{ selectedReturn.customer.deliveryAddress }}</span>
@@ -378,7 +353,7 @@
             <div class="d-flex justify-content-between py-1 border-bottom border-light">
               <span class="text-muted fs-12">Refund Destination:</span>
               <span class="fw-semibold text-primary fs-12">
-                <iconify-icon icon="solar:wallet-bold" class="me-1"></iconify-icon>
+                <i  class="portal-icon ti ti-wallet me-1" aria-hidden="true"></i>
                 {{ selectedReturn.refundChannel }}
               </span>
             </div>
@@ -394,7 +369,7 @@
       @if (selectedReturn.customerNotes) {
         <div class="p-3 border rounded-3 bg-light mb-3">
           <div class="d-flex align-items-center gap-1.5 mb-1 text-primary">
-            <iconify-icon icon="solar:chat-round-line-bold" class="fs-15"></iconify-icon>
+            <i  class="portal-icon ti ti-message-circle fs-15" aria-hidden="true"></i>
             <span class="fw-semibold fs-12">Customer Statement / Notes</span>
           </div>
           <p class="fs-12 text-dark mb-0 bg-white p-2.5 rounded-2 border">
@@ -403,10 +378,10 @@
         </div>
       }
 
-      <!-- Moderator / Admin Action Section -->
+      <!-- Staff / Admin Action Section -->
       <div class="p-3 border rounded-3 bg-light-subtle">
         <label class="form-label fs-12 fw-semibold text-dark mb-1">
-          Internal Moderator Remarks &amp; Decision Note
+          Internal Staff Remarks &amp; Decision Note
         </label>
         <textarea [(ngModel)]="moderatorNoteInput" 
                   rows="2" 
@@ -416,7 +391,7 @@
 
         @if (selectedReturn.reviewedBy) {
           <div class="mt-2 text-muted fs-11 d-flex align-items-center gap-1">
-            <iconify-icon icon="solar:user-check-bold" class="text-success fs-13"></iconify-icon>
+            <i  class="portal-icon ti ti-user-check text-success fs-13" aria-hidden="true"></i>
             <span>Last reviewed by <strong>{{ selectedReturn.reviewedBy }}</strong> on {{ selectedReturn.reviewedAt }}</span>
           </div>
         }
@@ -431,14 +406,14 @@
         <button type="button" 
                 class="btn btn-sm btn-outline-danger fs-12 cursor-pointer px-3" 
                 (click)="rejectReturn(selectedReturn, modal)">
-          <iconify-icon icon="solar:close-circle-bold" class="align-middle me-1"></iconify-icon>
+          <i  class="portal-icon ti ti-circle-x align-middle me-1" aria-hidden="true"></i>
           Reject Request
         </button>
         <button type="button" 
                 class="btn btn-sm btn-primary fs-12 cursor-pointer px-3" 
-                style="background: #2e3192; border-color: #2e3192;"
+                style="background: #53174D; border-color: #53174D;"
                 (click)="approveReturn(selectedReturn, modal)">
-          <iconify-icon icon="solar:check-circle-bold" class="fs-15 align-middle me-1"></iconify-icon>
+          <i  class="portal-icon ti ti-circle-check fs-15 align-middle me-1" aria-hidden="true"></i>
           Approve &amp; Refund Rs. {{ selectedReturn.refundAmount | number }}
         </button>
       </div>

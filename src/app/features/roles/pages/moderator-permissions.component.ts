@@ -14,7 +14,7 @@ type PermissionState =
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="container-fluid py-3">
-      <h1 class="h3">Moderator permissions</h1>
+      <h1 class="h3">Staff permissions</h1>
       <form class="row g-2 align-items-end" (ngSubmit)="load()">
         <div class="col-sm-6">
           <label for="staff-id" class="form-label">Staff ID</label>

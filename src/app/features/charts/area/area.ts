@@ -3449,7 +3449,7 @@ export class Area {
       width: 3,
       curve: 'straight',
     },
-    colors: ['#4ecac2'],
+    colors: ['#9F85BD'],
     series: [
       {
         name: 'STOCK ABC',
@@ -3506,7 +3506,7 @@ export class Area {
       width: 3,
       curve: 'smooth',
     },
-    colors: ['#1c84ee', '#22c55e'],
+    colors: ['#53174D', '#9F85BD'],
     series: [
       {
         name: 'Series 1',
@@ -3545,12 +3545,12 @@ export class Area {
       yaxis: [
         {
           y: 30,
-          borderColor: '#999',
+          borderColor: '#A78FC3',
           label: {
             text: 'Support',
             style: {
               color: '#fff',
-              background: '#00E396',
+              background: '#CFC2DE',
             },
           },
         },
@@ -3558,12 +3558,12 @@ export class Area {
       xaxis: [
         {
           x: new Date('14 Nov 2012').getTime(),
-          borderColor: '#999',
+          borderColor: '#A78FC3',
           label: {
             text: 'Rally',
             style: {
               color: '#fff',
-              background: '#775DD0',
+              background: '#816696',
             },
           },
         },
@@ -3580,7 +3580,7 @@ export class Area {
       width: 3,
       curve: 'smooth',
     },
-    colors: ['#4ecac2'],
+    colors: ['#9F85BD'],
     dataLabels: {
       enabled: false,
     },
@@ -3904,7 +3904,7 @@ export class Area {
       width: 2,
       curve: 'straight',
     },
-    colors: ['#0acf97', '#ffbc00'],
+    colors: ['#9F85BD', '#F89C24'],
     series: [
       {
         name: 'North',
@@ -4092,7 +4092,7 @@ export class Area {
 
       labels: {
         style: {
-          colors: '#8e8da4',
+          colors: '#9E84BC',
         },
         offsetY: -7,
         offsetX: 0,
@@ -4129,7 +4129,7 @@ export class Area {
         left: 0,
         bottom: 10,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
   }
 
@@ -4156,7 +4156,7 @@ export class Area {
         },
       },
     },
-    colors: ['#4ecac2'],
+    colors: ['#9F85BD'],
     dataLabels: {
       enabled: false,
     },
@@ -4198,7 +4198,7 @@ export class Area {
         autoSelected: 'pan',
       },
     },
-    colors: ['#1c84ee'],
+    colors: ['#53174D'],
     stroke: {
       width: 0,
       curve: 'smooth',
@@ -4258,7 +4258,7 @@ export class Area {
         show: false,
       },
     },
-    colors: ['#1c84ee', '#7f56da', '#4ecac2'],
+    colors: ['#53174D', '#9F85BD', '#9F85BD'],
     dataLabels: {
       enabled: false,
     },
@@ -4321,7 +4321,7 @@ export class Area {
         colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
         opacity: 0.2,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
     responsive: [
       {
@@ -4369,7 +4369,7 @@ export class Area {
         data: dataSet[2],
       },
     ],
-    colors: ['#1c84ee', '#7f56da', '#ef5f5f'],
+    colors: ['#53174D', '#9F85BD', '#53174D'],
     markers: {
       size: 0,
     },
@@ -4388,7 +4388,7 @@ export class Area {
     yaxis: {
       labels: {
         style: {
-          colors: ['#8e8da4'],
+          colors: ['#9E84BC'],
         },
         offsetX: 0,
         formatter: function (val) {
@@ -4434,7 +4434,7 @@ export class Area {
         colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
         opacity: 0.2,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
   }
 
@@ -4458,7 +4458,7 @@ export class Area {
     stroke: {
       curve: 'straight',
     },
-    colors: ['#ff6c2f'],
+    colors: ['#F89C24'],
     series: [
       {
         name: 'Network',
@@ -4595,7 +4595,7 @@ export class Area {
         colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
         opacity: 0.2,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
     responsive: [
       {

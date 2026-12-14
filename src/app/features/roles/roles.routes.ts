@@ -5,7 +5,6 @@ import { RoleAddComponent } from './role-add/role-add.component';
 import { PermissionsComponent } from './permissions/permissions.component';
 import { roleGuard } from '@core/guards/role.guard';
 import { AuditLogsComponent } from './audit-logs/audit-logs.component';
-import { BranchManagementComponent } from './branch-management/branch-management.component';
 
 export const ROLE_ROUTES: Route[] = [
   {
@@ -16,32 +15,29 @@ export const ROLE_ROUTES: Route[] = [
   {
     path: 'list',
     component: RoleListComponent,
-    data: { title: 'Staff Management & Branch Personnel', roles: ['Admin', 'Moderator'] },
-  },
-  {
-    path: 'branches',
-    component: BranchManagementComponent,
-    data: { title: 'Branch Management & Store Capacities', roles: ['Admin', 'Moderator'] },
+    data: { title: 'Staff', roles: ['Admin', 'Staff'] },
   },
   {
     path: 'permissions',
     component: PermissionsComponent,
     canActivate: [roleGuard],
-    data: { title: 'Roles & Staff Permissions Matrix', roles: ['Admin'] },
+    data: { title: 'Roles & Permissions', roles: ['Admin'] },
   },
   {
     path: 'audit-logs',
     component: AuditLogsComponent,
-    data: { title: 'Security & Operational Audit Trail', roles: ['Admin', 'Moderator'] },
+    data: { title: 'Audit Log', roles: ['Admin', 'Staff'] },
   },
   {
     path: 'edit',
     component: RoleEditComponent,
+    canActivate: [roleGuard],
     data: { title: 'Role Edit', roles: ['Admin'] },
   },
   {
     path: 'add',
     component: RoleAddComponent,
+    canActivate: [roleGuard],
     data: { title: 'Role Add', roles: ['Admin'] },
   },
 ];

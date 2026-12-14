@@ -46,7 +46,7 @@
                           (click)="toggleRowExpand(item.id)" 
                           [attr.aria-expanded]="isRowExpanded(item.id)"
                           [title]="isRowExpanded(item.id) ? 'Collapse details' : 'Expand details'">
-                    <iconify-icon [icon]="isRowExpanded(item.id) ? 'solar:minus-circle-bold' : 'solar:add-circle-bold'" 
+                    <iconify-icon [icon]="isRowExpanded(item.id) ? 'solar:minus-circle-linear' : 'solar:add-circle-linear'"
                                   [class.text-danger]="isRowExpanded(item.id)" 
                                   [class.text-primary]="!isRowExpanded(item.id)" 
                                   class="fs-18"></iconify-icon>
@@ -73,9 +73,9 @@
                 </td>
                 <td class="d-none d-lg-table-cell">
                   <div class="d-flex gap-2">
-                    <a href="javascript:void(0);" class="btn btn-light btn-sm"><iconify-icon icon="solar:eye-broken" class="align-middle fs-18"></iconify-icon></a>
-                    <a href="javascript:void(0);" class="btn btn-soft-primary btn-sm"><iconify-icon icon="solar:pen-2-broken" class="align-middle fs-18"></iconify-icon></a>
-                    <a href="javascript:void(0);" class="btn btn-soft-danger btn-sm"><iconify-icon icon="solar:trash-bin-minimalistic-2-broken" class="align-middle fs-18"></iconify-icon></a>
+                    <a href="javascript:void(0);" class="btn btn-light btn-sm"><i  class="portal-icon ti ti-eye align-middle fs-18" aria-hidden="true"></i></a>
+                    <a href="javascript:void(0);" class="btn btn-soft-primary btn-sm"><i  class="portal-icon ti ti-pencil align-middle fs-18" aria-hidden="true"></i></a>
+                    <a href="javascript:void(0);" class="btn btn-soft-danger btn-sm"><i  class="portal-icon ti ti-trash align-middle fs-18" aria-hidden="true"></i></a>
                   </div>
                 </td>
               </tr>
@@ -113,9 +113,9 @@
                             <th class="dtr-child-title">Action</th>
                             <td class="dtr-child-data">
                               <div class="d-flex gap-2">
-                                <a href="javascript:void(0);" class="btn btn-light btn-sm"><iconify-icon icon="solar:eye-broken" class="align-middle fs-16"></iconify-icon></a>
-                                <a href="javascript:void(0);" class="btn btn-soft-primary btn-sm"><iconify-icon icon="solar:pen-2-broken" class="align-middle fs-16"></iconify-icon></a>
-                                <a href="javascript:void(0);" class="btn btn-soft-danger btn-sm"><iconify-icon icon="solar:trash-bin-minimalistic-2-broken" class="align-middle fs-16"></iconify-icon></a>
+                                <a href="javascript:void(0);" class="btn btn-light btn-sm"><i  class="portal-icon ti ti-eye align-middle fs-16" aria-hidden="true"></i></a>
+                                <a href="javascript:void(0);" class="btn btn-soft-primary btn-sm"><i  class="portal-icon ti ti-pencil align-middle fs-16" aria-hidden="true"></i></a>
+                                <a href="javascript:void(0);" class="btn btn-soft-danger btn-sm"><i  class="portal-icon ti ti-trash align-middle fs-16" aria-hidden="true"></i></a>
                               </div>
                             </td>
                           </tr>

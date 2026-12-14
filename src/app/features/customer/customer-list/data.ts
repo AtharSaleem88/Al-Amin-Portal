@@ -78,7 +78,7 @@ export const RAINBOW_CUSTOMERS_LIST: RainbowCustomer[] = [
     ],
     walletHistory: [
       { id: 'WT-991', date: '10/Oct/2026', type: 'Credit', amount: 500, reason: 'Promotional Cashback', balanceAfter: 12450 },
-      { id: 'WT-982', date: '04/Oct/2026', type: 'Debit', amount: 2000, reason: 'Order #32438920 Checkout', balanceAfter: 11950 },
+      { id: 'WT-982', date: '04/Oct/2026', type: 'Debit', amount: 2000, reason: 'Order #69356420 Checkout', balanceAfter: 11950 },
       { id: 'WT-970', date: '28/Sep/2026', type: 'Credit', amount: 1000, reason: 'Rainbow VIP Top-up', balanceAfter: 13950 },
     ],
   },

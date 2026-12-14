@@ -26,11 +26,11 @@ export class Radialbar {
           size: '70%',
         },
         track: {
-          background: 'rgba(170,184,197, 0.2)',
+          background: 'rgba(192, 175, 212, 0.2)',
         },
       },
     },
-    colors: ['#7f56da'],
+    colors: ['#9F85BD'],
     series: [70],
     labels: ['CRICKET'],
   }
@@ -43,11 +43,11 @@ export class Radialbar {
     plotOptions: {
       radialBar: {
         track: {
-          background: 'rgba(170,184,197, 0.2)',
+          background: 'rgba(192, 175, 212, 0.2)',
         },
       },
     },
-    colors: ['#1c84ee', '#7f56da', '#ff6c2f', '#4ecac2'],
+    colors: ['#53174D', '#9F85BD', '#F89C24', '#9F85BD'],
     series: [44, 55, 67, 83],
     labels: ['Apples', 'Oranges', 'Bananas', 'Berries'],
     responsive: [
@@ -82,7 +82,7 @@ export class Radialbar {
           image: undefined,
         },
         track: {
-          background: 'rgba(170,184,197, 0.2)',
+          background: 'rgba(192, 175, 212, 0.2)',
         },
         dataLabels: {
           name: {
@@ -94,7 +94,7 @@ export class Radialbar {
         },
       },
     },
-    colors: ['#1c84ee', '#7f56da', '#ff6c2f', '#4ecac2'],
+    colors: ['#53174D', '#9F85BD', '#F89C24', '#9F85BD'],
     series: [76, 67, 61, 90],
     labels: ['Vimeo', 'Messenger', 'Facebook', 'LinkedIn'],
     legend: {
@@ -186,7 +186,7 @@ export class Radialbar {
           },
         },
         track: {
-          background: 'rgba(170,184,197, 0.2)',
+          background: 'rgba(192, 175, 212, 0.2)',
           margin: 0,
         },
       },
@@ -204,7 +204,7 @@ export class Radialbar {
     stroke: {
       dashArray: 4,
     },
-    colors: ['#ff6c2f'],
+    colors: ['#F89C24'],
     series: [67],
     labels: ['Median Ratio'],
     responsive: [
@@ -248,7 +248,7 @@ export class Radialbar {
           },
         },
         track: {
-          background: 'rgba(170,184,197, 0.2)',
+          background: 'rgba(192, 175, 212, 0.2)',
           strokeWidth: '67%',
           margin: 0,
         },
@@ -257,11 +257,11 @@ export class Radialbar {
           name: {
             offsetY: -10,
             show: true,
-            color: '#888',
+            color: '#977DB4',
             fontSize: '17px',
           },
           value: {
-            color: '#111',
+            color: '#290E28',
             fontSize: '36px',
             show: true,
           },
@@ -274,7 +274,7 @@ export class Radialbar {
         shade: 'dark',
         type: 'horizontal',
         shadeIntensity: 0.5,
-        gradientToColors: ['#8f75da', '#727cf5'],
+        gradientToColors: ['#957AB0', '#9F85BD'],
         inverseColors: true,
         opacityFrom: 1,
         opacityTo: 1,
@@ -306,13 +306,13 @@ export class Radialbar {
         startAngle: -90,
         endAngle: 90,
         track: {
-          background: 'rgba(170,184,197, 0.2)',
+          background: 'rgba(192, 175, 212, 0.2)',
           strokeWidth: '97%',
           margin: 5, // margin is in pixels
           dropShadow: {
             top: 2,
             left: 0,
-            color: '#727cf5',
+            color: '#9F85BD',
             opacity: 1,
             blur: 2,
           },
@@ -333,7 +333,7 @@ export class Radialbar {
         top: -10,
       },
     },
-    colors: ['#1c84ee'],
+    colors: ['#53174D'],
     labels: ['Average Results'],
   }
 }

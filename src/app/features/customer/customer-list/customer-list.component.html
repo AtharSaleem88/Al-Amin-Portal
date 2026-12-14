@@ -1,265 +1,12 @@
-<!-- Action Notification Feedback -->
-<div *ngIf="actionFeedback" class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-3 shadow-sm border-0" role="alert" style="background-color: #d1e7dd; color: #0f5132;">
-  <iconify-icon icon="solar:check-circle-bold" class="fs-20 me-2"></iconify-icon>
-  <div class="flex-grow-1 fw-medium">{{ actionFeedback }}</div>
-  <button type="button" class="btn-close" (click)="actionFeedback = null" aria-label="Close"></button>
-</div>
-
-<!-- ========================================== -->
-<!-- 1. PERFORMANCE OVERVIEW (From Screenshot 1) -->
-<!-- ========================================== -->
-<div class="mb-4">
-  <div class="d-flex align-items-center mb-3">
-    <iconify-icon icon="solar:pie-chart-2-bold" class="fs-22 text-primary me-2 align-middle"></iconify-icon>
-    <h5 class="mb-0 fw-bold text-dark">Performance overview</h5>
-  </div>
-
-  <div class="row g-3">
-    <!-- Card 1: Total Customers -->
-    <div class="col-xxl-3 col-lg-6 col-md-6 col-12">
-      <div class="card border-0 shadow-sm rounded-3 h-100 mb-0">
-        <div class="card-body p-3 d-flex align-items-center justify-content-between">
-          <div>
-            <div class="text-uppercase text-muted fw-bold small mb-1" style="font-size: 11px; letter-spacing: 0.5px;">TOTAL CUSTOMERS</div>
-            <h3 class="fw-bold mb-0 text-dark">{{ stats.totalCustomers | number }}</h3>
-          </div>
-          <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; background-color: #ede7f6; color: #5e35b1;">
-            <iconify-icon icon="solar:users-group-two-rounded-bold" class="fs-26"></iconify-icon>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Card 2: Repeat Rate -->
-    <div class="col-xxl-3 col-lg-6 col-md-6 col-12">
-      <div class="card border-0 shadow-sm rounded-3 h-100 mb-0">
-        <div class="card-body p-3 d-flex align-items-center justify-content-between">
-          <div>
-            <div class="d-flex align-items-center gap-1 text-uppercase text-muted fw-bold small mb-1" style="font-size: 11px; letter-spacing: 0.5px;">
-              <span>REPEAT RATE</span>
-              <iconify-icon icon="solar:info-circle-linear" class="fs-13 text-muted" title="Percentage of customers with more than 1 order"></iconify-icon>
-            </div>
-            <h3 class="fw-bold mb-0 text-dark">{{ stats.repeatRate }}%</h3>
-          </div>
-          <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; background-color: #e8f5e9; color: #2e7d32;">
-            <iconify-icon icon="solar:refresh-circle-bold" class="fs-28"></iconify-icon>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Card 3: Average Order Value -->
-    <div class="col-xxl-3 col-lg-6 col-md-6 col-12">
-      <div class="card border-0 shadow-sm rounded-3 h-100 mb-0">
-        <div class="card-body p-3 d-flex align-items-center justify-content-between">
-          <div>
-            <div class="text-uppercase text-muted fw-bold small mb-1" style="font-size: 11px; letter-spacing: 0.5px;">AVERAGE ORDER VALUE</div>
-            <h3 class="fw-bold mb-0 text-dark">Rs {{ stats.averageOrderValue | number:'1.2-2' }}</h3>
-          </div>
-          <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; background-color: #fff3e0; color: #ef6c00;">
-            <span class="fw-bold fs-15">PKR</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Card 4: Retention Rate -->
-    <div class="col-xxl-3 col-lg-6 col-md-6 col-12">
-      <div class="card border-0 shadow-sm rounded-3 h-100 mb-0">
-        <div class="card-body p-3 d-flex align-items-center justify-content-between">
-          <div>
-            <div class="d-flex align-items-center gap-1 text-uppercase text-muted fw-bold small mb-1" style="font-size: 11px; letter-spacing: 0.5px;">
-              <span>RETENTION RATE</span>
-              <iconify-icon icon="solar:info-circle-linear" class="fs-13 text-muted" title="Proportion of retained buyers over 90 days"></iconify-icon>
-            </div>
-            <h3 class="fw-bold mb-0 text-dark">{{ stats.retentionRate }}%</h3>
-          </div>
-          <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; background-color: #e0f7fa; color: #00838f;">
-            <iconify-icon icon="solar:pie-chart-bold" class="fs-26"></iconify-icon>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ========================================== -->
-<!-- 2. SMART SEGMENTS (From Screenshot 1)      -->
-<!-- ========================================== -->
-<div class="mb-4">
-  <div class="d-flex align-items-center justify-content-between mb-3">
-    <div class="d-flex align-items-center">
-      <iconify-icon icon="solar:lightbulb-bolt-bold" class="fs-22 text-warning me-2 align-middle"></iconify-icon>
-      <h5 class="mb-0 fw-bold text-dark">Smart Segments</h5>
-      <span *ngIf="selectedSegment !== 'all'" class="badge bg-primary-subtle text-primary border border-primary-subtle ms-3 d-flex align-items-center gap-1 py-1 px-2">
-        Filtered by: <strong>{{ selectedSegment }}</strong>
-        <a href="javascript:void(0);" class="text-danger ms-1 text-decoration-none" (click)="setSegmentFilter('all')" title="Clear Segment Filter">&times;</a>
-      </span>
-    </div>
-    <span class="text-muted small">Click any segment card to filter customers</span>
-  </div>
-
-  <div class="row g-3">
-    <!-- 1: New Customers -->
-    <div class="col-xxl-3 col-lg-3 col-md-6 col-12">
-      <div class="card border shadow-sm rounded-3 h-100 mb-0 cursor-pointer transition-all"
-           [ngClass]="{'border-primary shadow bg-primary-subtle bg-opacity-25': selectedSegment === 'New Customers', 'border-0': selectedSegment !== 'New Customers'}"
-           (click)="setSegmentFilter('New Customers')" role="button">
-        <div class="card-body p-3">
-          <div class="d-flex align-items-center justify-content-between mb-2">
-            <div class="d-flex align-items-center gap-2">
-              <div class="rounded p-1 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background-color: #ede7f6; color: #5e35b1;">
-                <iconify-icon icon="solar:user-plus-bold" class="fs-18"></iconify-icon>
-              </div>
-              <span class="fw-bold text-dark fs-14">New Customers</span>
-            </div>
-            <span class="badge rounded-pill px-2 py-1" style="background-color: #ede7f6; color: #5e35b1; font-weight: 600;">{{ segmentCounts.newCustomers | number }}</span>
-          </div>
-          <div class="text-muted small" style="font-size: 12px;">Joined in last 30 days</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 2: VIP Customers -->
-    <div class="col-xxl-3 col-lg-3 col-md-6 col-12">
-      <div class="card border shadow-sm rounded-3 h-100 mb-0 cursor-pointer transition-all"
-           [ngClass]="{'border-warning shadow bg-warning-subtle bg-opacity-25': selectedSegment === 'VIP Customers', 'border-0': selectedSegment !== 'VIP Customers'}"
-           (click)="setSegmentFilter('VIP Customers')" role="button">
-        <div class="card-body p-3">
-          <div class="d-flex align-items-center justify-content-between mb-2">
-            <div class="d-flex align-items-center gap-2">
-              <div class="rounded p-1 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background-color: #fff8e1; color: #f57f17;">
-                <iconify-icon icon="solar:crown-bold" class="fs-18"></iconify-icon>
-              </div>
-              <span class="fw-bold text-dark fs-14">VIP Customers</span>
-            </div>
-            <span class="badge rounded-pill px-2 py-1" style="background-color: #fff8e1; color: #f57f17; font-weight: 600;">{{ segmentCounts.vipCustomers | number }}</span>
-          </div>
-          <div class="text-muted small" style="font-size: 12px;">Customers currently marked as VIP</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3: Repeat Buyers -->
-    <div class="col-xxl-3 col-lg-3 col-md-6 col-12">
-      <div class="card border shadow-sm rounded-3 h-100 mb-0 cursor-pointer transition-all"
-           [ngClass]="{'border-success shadow bg-success-subtle bg-opacity-25': selectedSegment === 'Repeat Buyers', 'border-0': selectedSegment !== 'Repeat Buyers'}"
-           (click)="setSegmentFilter('Repeat Buyers')" role="button">
-        <div class="card-body p-3">
-          <div class="d-flex align-items-center justify-content-between mb-2">
-            <div class="d-flex align-items-center gap-2">
-              <div class="rounded p-1 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background-color: #e8f5e9; color: #2e7d32;">
-                <iconify-icon icon="solar:refresh-circle-bold" class="fs-18"></iconify-icon>
-              </div>
-              <span class="fw-bold text-dark fs-14">Repeat Buyers</span>
-            </div>
-            <span class="badge rounded-pill px-2 py-1" style="background-color: #e8f5e9; color: #2e7d32; font-weight: 600;">{{ segmentCounts.repeatBuyers | number }}</span>
-          </div>
-          <div class="text-muted small" style="font-size: 12px;">More than 1 order</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 4: Zero Orders -->
-    <div class="col-xxl-3 col-lg-3 col-md-6 col-12">
-      <div class="card border shadow-sm rounded-3 h-100 mb-0 cursor-pointer transition-all"
-           [ngClass]="{'border-danger shadow bg-danger-subtle bg-opacity-25': selectedSegment === 'Zero Orders', 'border-0': selectedSegment !== 'Zero Orders'}"
-           (click)="setSegmentFilter('Zero Orders')" role="button">
-        <div class="card-body p-3">
-          <div class="d-flex align-items-center justify-content-between mb-2">
-            <div class="d-flex align-items-center gap-2">
-              <div class="rounded p-1 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background-color: #ffebee; color: #c62828;">
-                <iconify-icon icon="solar:forbidden-circle-bold" class="fs-18"></iconify-icon>
-              </div>
-              <span class="fw-bold text-dark fs-14">Zero Orders</span>
-            </div>
-            <span class="badge rounded-pill px-2 py-1" style="background-color: #ffebee; color: #c62828; font-weight: 600;">{{ segmentCounts.zeroOrders | number }}</span>
-          </div>
-          <div class="text-muted small" style="font-size: 12px;">Having 0 orders</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 5: Dormant Customers -->
-    <div class="col-xxl-3 col-lg-3 col-md-6 col-12">
-      <div class="card border shadow-sm rounded-3 h-100 mb-0 cursor-pointer transition-all"
-           [ngClass]="{'border-secondary shadow bg-secondary-subtle bg-opacity-25': selectedSegment === 'Dormant Customers', 'border-0': selectedSegment !== 'Dormant Customers'}"
-           (click)="setSegmentFilter('Dormant Customers')" role="button">
-        <div class="card-body p-3">
-          <div class="d-flex align-items-center justify-content-between mb-2">
-            <div class="d-flex align-items-center gap-2">
-              <div class="rounded p-1 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background-color: #f5f5f5; color: #616161;">
-                <iconify-icon icon="solar:moon-sleep-bold" class="fs-18"></iconify-icon>
-              </div>
-              <span class="fw-bold text-dark fs-14">Dormant Customers</span>
-            </div>
-            <span class="badge rounded-pill px-2 py-1" style="background-color: #f5f5f5; color: #616161; font-weight: 600;">{{ segmentCounts.dormantCustomers | number }}</span>
-          </div>
-          <div class="text-muted small" style="font-size: 12px;">No orders in last 60 days</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 6: Frequent Buyers -->
-    <div class="col-xxl-3 col-lg-3 col-md-6 col-12">
-      <div class="card border shadow-sm rounded-3 h-100 mb-0 cursor-pointer transition-all"
-           [ngClass]="{'border-info shadow bg-info-subtle bg-opacity-25': selectedSegment === 'Frequent Buyers', 'border-0': selectedSegment !== 'Frequent Buyers'}"
-           (click)="setSegmentFilter('Frequent Buyers')" role="button">
-        <div class="card-body p-3">
-          <div class="d-flex align-items-center justify-content-between mb-2">
-            <div class="d-flex align-items-center gap-2">
-              <div class="rounded p-1 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background-color: #e0f7fa; color: #00838f;">
-                <iconify-icon icon="solar:chart-2-bold" class="fs-18"></iconify-icon>
-              </div>
-              <span class="fw-bold text-dark fs-14">Frequent Buyers</span>
-            </div>
-            <span class="badge rounded-pill px-2 py-1" style="background-color: #e0f7fa; color: #00838f; font-weight: 600;">{{ segmentCounts.frequentBuyers | number }}</span>
-          </div>
-          <div class="text-muted small" style="font-size: 12px;">More than 5 orders</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 7: Cart Abandoners -->
-    <div class="col-xxl-3 col-lg-3 col-md-6 col-12">
-      <div class="card border shadow-sm rounded-3 h-100 mb-0 cursor-pointer transition-all"
-           [ngClass]="{'border-warning shadow bg-warning-subtle bg-opacity-25': selectedSegment === 'Cart Abandoners', 'border-0': selectedSegment !== 'Cart Abandoners'}"
-           (click)="setSegmentFilter('Cart Abandoners')" role="button">
-        <div class="card-body p-3">
-          <div class="d-flex align-items-center justify-content-between mb-2">
-            <div class="d-flex align-items-center gap-2">
-              <div class="rounded p-1 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background-color: #fff3e0; color: #ef6c00;">
-                <iconify-icon icon="solar:cart-bold" class="fs-18"></iconify-icon>
-              </div>
-              <span class="fw-bold text-dark fs-14">Cart Abandoners</span>
-            </div>
-            <span class="badge rounded-pill px-2 py-1" style="background-color: #fff3e0; color: #ef6c00; font-weight: 600;">{{ segmentCounts.cartAbandoners | number }}</span>
-          </div>
-          <div class="text-muted small" style="font-size: 12px;">Left items in cart since last 10 days</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 8: One-time Buyers -->
-    <div class="col-xxl-3 col-lg-3 col-md-6 col-12">
-      <div class="card border shadow-sm rounded-3 h-100 mb-0 cursor-pointer transition-all"
-           [ngClass]="{'border-secondary shadow bg-secondary-subtle bg-opacity-25': selectedSegment === 'One-time Buyers', 'border-0': selectedSegment !== 'One-time Buyers'}"
-           (click)="setSegmentFilter('One-time Buyers')" role="button">
-        <div class="card-body p-3">
-          <div class="d-flex align-items-center justify-content-between mb-2">
-            <div class="d-flex align-items-center gap-2">
-              <div class="rounded p-1 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background-color: #eceff1; color: #455a64;">
-                <iconify-icon icon="solar:bag-3-bold" class="fs-18"></iconify-icon>
-              </div>
-              <span class="fw-bold text-dark fs-14">One-time Buyers</span>
-            </div>
-            <span class="badge rounded-pill px-2 py-1" style="background-color: #eceff1; color: #455a64; font-weight: 600;">{{ segmentCounts.oneTimeBuyers | number }}</span>
-          </div>
-          <div class="text-muted small" style="font-size: 12px;">Only one order placed</div>
-        </div>
-      </div>
-    </div>
-  </div>
+<div class="customer-segments mb-4" role="group" aria-label="Customer segments">
+  @for (segment of smartSegments; track segment.key) {
+    <button type="button" class="segment-card" [class.active]="selectedSegment === segment.key"
+      [attr.aria-pressed]="selectedSegment === segment.key" (click)="setSegmentFilter(segment.key)">
+      <span class="segment-title">{{ segment.key }}</span>
+      <strong class="segment-count">{{ (segmentCounts[segment.key] | number) ?? '—' }}</strong>
+      <span class="segment-desc">{{ segment.description }}</span>
+    </button>
+  }
 </div>
 
 <!-- ========================================== -->
@@ -268,58 +15,46 @@
 <div class="card border-0 shadow-sm rounded-3">
   <!-- Card Header & Filter Controls -->
   <div class="card-header bg-white border-bottom py-3">
-    <div class="row align-items-center gy-2">
-      <!-- Title -->
-      <div class="col-lg-3 col-md-12">
-        <div class="d-flex align-items-center">
-          <div class="rounded p-1 me-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background-color: #ede7f6; color: #5e35b1;">
-            <iconify-icon icon="solar:database-bold" class="fs-20"></iconify-icon>
-          </div>
-          <div>
-            <h5 class="mb-0 fw-bold text-dark">Customers</h5>
-            <span class="text-muted small">Showing {{ paginatedCustomers.length }} of {{ filteredCustomers.length }} records</span>
-          </div>
-        </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <h5 class="mb-0 me-3 fw-bold text-dark">Customers</h5>
+
+      <div class="search-box-wrapper">
+        <i class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
+        <input type="text" [ngModel]="searchTerm" (ngModelChange)="changeSearch($event)" maxlength="100"
+               class="form-control search-input" placeholder="Search customers"
+               aria-label="Search customers by name, phone, or email">
+        <button *ngIf="searchTerm" (click)="changeSearch('')"
+                class="clear-search-btn" type="button" aria-label="Clear customer search">
+          <i class="portal-icon ti ti-x" aria-hidden="true"></i>
+        </button>
       </div>
 
-      <!-- Search Input & Page Size -->
-      <div class="col-lg-4 col-md-5 d-flex align-items-center gap-2">
-        <div class="input-group input-group-sm flex-grow-1">
-          <span class="input-group-text bg-light border-end-0">
-            <iconify-icon icon="solar:magnifer-linear" class="fs-16 text-muted"></iconify-icon>
-          </span>
-          <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="currentPage = 1"
-                 placeholder="Search name, phone, email, customer code..."
-                 class="form-control form-control-sm bg-light border-start-0 ps-0">
-          <button *ngIf="searchTerm" (click)="searchTerm = ''" class="btn btn-sm btn-light border" type="button">
-            <i class="bx bx-x"></i>
-          </button>
-        </div>
+      <select appThemedDropdown [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)"
+              class="form-select page-select-input shadow-none" aria-label="Customers per page">
+        <option [ngValue]="8">8 / page</option>
+        <option [ngValue]="16">16 / page</option>
+        <option [ngValue]="32">32 / page</option>
+      </select>
 
-        <!-- Page Size Selector Above -->
-        <select appThemedDropdown [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)" class="form-select page-select-input shadow-none" style="width: auto; min-width: 95px; height: 31px;">
-          <option [ngValue]="8">8 / page</option>
-          <option [ngValue]="16">16 / page</option>
-          <option [ngValue]="32">32 / page</option>
-        </select>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="col-lg-2 col-md-3 d-flex justify-content-end gap-2">
+      <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
         <button *ngIf="searchTerm || selectedSegment !== 'all'"
                 class="btn btn-sm btn-outline-secondary" (click)="resetFilters()" title="Reset Filters">
-          <iconify-icon icon="solar:restart-bold" class="align-middle"></iconify-icon> Reset
+          <i  class="portal-icon ti ti-refresh align-middle" aria-hidden="true"></i> Reset
         </button>
-        <button class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" (click)="exportCustomersCSV()">
-          <iconify-icon icon="solar:file-download-bold" class="fs-16"></iconify-icon>
-          <span>Export</span>
+        <button class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" [disabled]="loading || exporting || total === 0" (click)="exportCustomersCSV()">
+          <i  class="portal-icon ti ti-file-download fs-16" aria-hidden="true"></i>
+          <span>{{ exporting ? 'Exporting…' : 'Export' }}</span>
         </button>
       </div>
     </div>
   </div>
 
+  @if (exportFailed) {
+    <div class="alert alert-danger mx-3 mt-3 mb-0" role="alert">Customer export failed. Try exporting again.</div>
+  }
+
   <!-- Table Body -->
-  <div class="table-responsive">
+  <div class="table-responsive" [attr.aria-busy]="loading">
     <table class="table align-middle mb-0 table-hover table-centered">
       <thead class="bg-light-subtle text-uppercase text-muted" style="font-size: 11px; letter-spacing: 0.5px;">
         <tr>
@@ -327,22 +62,19 @@
           <th style="min-width: 200px;">CUSTOMER DETAILS</th>
           <th class="d-none d-lg-table-cell" style="min-width: 150px;">USER ORDERS</th>
           <th class="d-none d-xl-table-cell" style="min-width: 160px;">ORDER TIMELINE</th>
-          <th class="d-none d-md-table-cell" style="min-width: 170px;">LOYALTY &amp; WALLET</th>
-          <th class="d-none d-md-table-cell text-center" style="width: 90px;">BLACKLIST</th>
-          <th class="d-none d-lg-table-cell text-center" style="width: 70px;">PROFILE</th>
         </tr>
       </thead>
       <tbody>
-        @for(item of paginatedCustomers; track item.id) {
+        @for (item of (loading ? [] : customers); track item.id) {
           <!-- Main Customer Row -->
           <tr [class.table-light]="expandedRowMap[item.id]">
             <!-- Col 1: Expand Button -->
             <td class="text-center px-2">
               <button class="dtr-control-btn"
-                      [class.expanded]="expandedRowMap[item.id]"
+                      [class.expanded]="expandedRowMap[item.id]" [attr.aria-expanded]="!!expandedRowMap[item.id]"
                       (click)="toggleRowExpansion(item.id)"
                       [title]="expandedRowMap[item.id] ? 'Collapse Details' : 'Expand Details'">
-                <iconify-icon [icon]="expandedRowMap[item.id] ? 'solar:minus-circle-bold' : 'solar:add-circle-bold'"
+                <iconify-icon [icon]="expandedRowMap[item.id] ? 'solar:minus-circle-linear' : 'solar:add-circle-linear'"
                               [class]="expandedRowMap[item.id] ? 'fs-18 text-danger' : 'fs-18 text-primary'"></iconify-icon>
               </button>
             </td>
@@ -351,23 +83,14 @@
             <td>
               <div class="d-flex align-items-center gap-1 flex-wrap">
                 <span class="fw-bold text-dark fs-14">{{ item.name }}</span>
-                <!-- Customer Code Badge -->
-                <span *ngIf="item.customerCode" class="badge rounded-pill font-monospace" style="background-color: #e8f5e9; color: #2e7d32; font-size: 11px;">
-                  {{ item.customerCode }}
-                </span>
-                <!-- VIP Star Toggle -->
-                <button type="button" class="btn btn-link p-0 text-decoration-none border-0 ms-1" (click)="toggleVip(item, $event)" title="Toggle VIP Status">
-                  <iconify-icon [icon]="item.isVip ? 'solar:star-bold' : 'solar:star-outline'"
-                                [class]="item.isVip ? 'text-warning fs-16 align-middle' : 'text-muted fs-16 align-middle'"></iconify-icon>
-                </button>
               </div>
               <!-- Phone & Email -->
               <div class="d-flex align-items-center gap-2 flex-wrap text-muted small mt-1" style="font-size: 12px;">
-                <a [href]="'tel:' + item.phone" class="text-primary text-decoration-none fw-medium">
-                  <iconify-icon icon="solar:phone-bold" class="fs-12 me-0.5 text-primary"></iconify-icon>
+                <a *ngIf="item.phone" [href]="'tel:' + item.phone" class="text-primary text-decoration-none fw-medium">
+                  <i  class="portal-icon ti ti-phone fs-12 me-0.5 text-primary" aria-hidden="true"></i>
                   {{ item.phone }}
                 </a>
-                <span>&bull;</span>
+                <span *ngIf="item.phone && item.email">&bull;</span>
                 <span class="text-muted text-truncate" style="max-width: 170px;">{{ item.email }}</span>
               </div>
             </td>
@@ -376,13 +99,13 @@
             <td class="d-none d-lg-table-cell">
               <div class="d-flex align-items-center justify-content-between mb-1" style="max-width: 150px;">
                 <span class="text-muted small" style="font-size: 12px;">Orders:</span>
-                <span class="badge rounded-pill fw-bold px-2 py-1" style="background-color: #ede7f6; color: #5e35b1; min-width: 28px;">
+                <span class="badge rounded-pill fw-bold px-2 py-1" style="background-color: #EDE8F2; color: #703F6C; min-width: 28px;">
                   {{ item.totalOrders }}
                 </span>
               </div>
               <div class="d-flex align-items-center justify-content-between" style="max-width: 150px;">
                 <span class="text-muted small" style="font-size: 12px;">Amount:</span>
-                <span class="badge rounded-pill fw-bold px-2 py-1" style="background-color: #e8f5e9; color: #2e7d32;">
+                <span class="badge rounded-pill fw-bold px-2 py-1" style="background-color: #F4F1F7; color: #896085;">
                   Rs {{ item.totalSpent | number:'1.2-2' }}
                 </span>
               </div>
@@ -391,120 +114,39 @@
             <!-- Col 4: Order Timeline (Wide Screens) -->
             <td class="d-none d-xl-table-cell">
               <div class="text-muted" style="font-size: 11px;">First Order Date:</div>
-              <div class="fw-semibold text-dark" style="font-size: 12px;">{{ item.firstOrderDate }}</div>
+              <div class="fw-semibold text-dark" style="font-size: 12px;">{{ (item.firstOrderDate | date:'mediumDate') ?? '—' }}</div>
               <hr class="my-1 border-light opacity-50">
               <div class="text-muted" style="font-size: 11px;">Last Order Date:</div>
-              <div class="fw-semibold text-dark" style="font-size: 12px;">{{ item.lastOrderDate }}</div>
-            </td>
-
-            <!-- Col 5: Loyalty & Wallet (Desktop / Tablet) -->
-            <td class="d-none d-md-table-cell">
-              <!-- Loyalty -->
-              <div class="d-flex align-items-center gap-1 mb-1">
-                <span class="text-muted small" style="font-size: 12px;">Loyalty:</span>
-                <span class="badge rounded-pill px-2 py-0 fw-bold" style="background-color: #e0f7fa; color: #00838f;">
-                  {{ item.loyaltyPoints }}
-                </span>
-              </div>
-              <!-- Wallet Balance -->
-              <div class="d-flex align-items-center gap-1">
-                <span class="badge rounded-pill px-2 py-1 fw-bold border" style="background-color: #fff8e1; color: #f57f17; border-color: #ffe082 !important;" title="Rainbow Wallet Balance">
-                  <iconify-icon icon="solar:wallet-money-bold" class="fs-13 me-1 align-middle"></iconify-icon>
-                  Rs {{ item.walletBalance | number:'1.2-2' }}
-                </span>
-              </div>
-            </td>
-
-            <!-- Col 6: Blacklist Toggle (Desktop / Tablet) -->
-            <td class="text-center d-none d-md-table-cell">
-              <div class="form-check form-switch d-inline-block mb-0">
-                <input class="form-check-input cursor-pointer" type="checkbox"
-                       [checked]="item.isBlacklisted"
-                       (change)="item.isBlacklisted = !item.isBlacklisted; toggleBlacklist(item)"
-                       [title]="item.isBlacklisted ? 'Blacklisted: Click to Unblock' : 'Active: Click to Blacklist'">
-              </div>
-            </td>
-
-            <!-- Col 7: Profile Action Button (Desktop) -->
-            <td class="text-center d-none d-lg-table-cell">
-              <button type="button" class="btn btn-sm d-inline-flex align-items-center justify-content-center p-2 rounded-2 border-0"
-                      style="background-color: #ede7f6; color: #5e35b1;"
-                      (click)="openProfileModal(item, profileModal)" title="View Customer Profile">
-                <iconify-icon icon="solar:user-bold" class="fs-16"></iconify-icon>
-              </button>
+              <div class="fw-semibold text-dark" style="font-size: 12px;">{{ (item.lastOrderDate | date:'mediumDate') ?? '—' }}</div>
             </td>
           </tr>
 
           <!-- Expandable Detail Row -->
           <tr *ngIf="expandedRowMap[item.id]" class="bg-light bg-opacity-50">
-            <td colspan="7" class="p-3 border-top-0">
+            <td colspan="4" class="p-3 border-top-0">
               <div class="card border-0 bg-white shadow-sm rounded-3 mb-0 p-3">
                 <div class="row g-3">
-                  <!-- Branch & Delivery Details -->
-                  <div class="col-lg-4 col-md-6 border-end">
+                  <!-- Delivery Details -->
+                  <div class="col-lg-6 col-md-6 border-end">
                     <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-1">
-                      <iconify-icon icon="solar:map-point-bold" class="text-danger"></iconify-icon> Delivery & Branch Info
+                      <i  class="portal-icon ti ti-map-pin text-danger" aria-hidden="true"></i> Delivery Info
                     </h6>
-                    <div class="small mb-1">
-                      <span class="text-muted">Preferred Superstore:</span>
-                      <strong class="text-primary ms-1">{{ item.preferredBranch }}</strong>
-                    </div>
-                    <div class="small mb-1">
-                      <span class="text-muted">City:</span>
-                      <span class="badge bg-light text-dark ms-1">{{ item.city }}</span>
-                    </div>
-                    <div class="small mb-2">
+                    <div class="small mb-0">
                       <span class="text-muted">Delivery Address:</span>
-                      <div class="text-dark fw-medium mt-1 p-2 bg-light rounded">{{ item.deliveryAddress }}</div>
+                      <div class="text-dark fw-medium mt-1 p-2 bg-light rounded">{{ item.deliveryAddress || 'No delivery address available' }}</div>
                     </div>
-                    <div class="small">
-                      <span class="text-muted">Customer Segment:</span>
-                      <span class="badge bg-secondary-subtle text-secondary ms-1">{{ item.segment }}</span>
-                    </div>
-                  </div>
-
-                  <!-- Rainbow Wallet Details -->
-                  <div class="col-lg-4 col-md-6 border-end">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                      <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-1">
-                        <iconify-icon icon="solar:wallet-money-bold" class="text-warning"></iconify-icon> Rainbow Wallet
-                      </h6>
-                      <button class="btn btn-xs btn-primary py-1 px-2 rounded-pill" (click)="openWalletModal(item, walletModal)">
-                        Adjust Balance
-                      </button>
-                    </div>
-                    <div class="p-2 bg-warning-subtle bg-opacity-25 border border-warning-subtle rounded mb-2">
-                      <div class="text-muted small">Current Wallet Balance</div>
-                      <h4 class="fw-bold text-warning-emphasis mb-0">Rs {{ item.walletBalance | number:'1.2-2' }}</h4>
-                    </div>
-                    <div class="small fw-semibold text-muted mb-1">Recent Wallet Transactions:</div>
-                    <div *ngIf="item.walletHistory && item.walletHistory.length > 0; else noWalletHistory">
-                      <div *ngFor="let wt of item.walletHistory.slice(0, 3)" class="d-flex align-items-center justify-content-between py-1 border-bottom border-light small">
-                        <div>
-                          <span class="badge me-1" [ngClass]="wt.type === 'Credit' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'">
-                            {{ wt.type === 'Credit' ? '+' : '-' }}Rs {{ wt.amount | number }}
-                          </span>
-                          <span class="text-muted">{{ wt.reason }}</span>
-                        </div>
-                        <span class="text-muted font-monospace" style="font-size: 10px;">{{ wt.date }}</span>
-                      </div>
-                    </div>
-                    <ng-template #noWalletHistory>
-                      <div class="text-muted small italic py-2">No wallet transactions recorded yet.</div>
-                    </ng-template>
                   </div>
 
                   <!-- Recent Orders Summary -->
-                  <div class="col-lg-4 col-md-12">
+                  <div class="col-lg-6 col-md-6">
                     <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-1">
-                      <iconify-icon icon="solar:bag-smile-bold" class="text-success"></iconify-icon> Recent Orders (Total: {{ item.totalOrders }})
+                      <i  class="portal-icon ti ti-shopping-bag text-success" aria-hidden="true"></i> Recent Orders (Total: {{ item.totalOrders }})
                     </h6>
                     <div *ngIf="item.recentOrders && item.recentOrders.length > 0; else noOrdersHistory">
                       <div *ngFor="let ord of item.recentOrders" class="p-2 border rounded mb-1 bg-light small d-flex align-items-center justify-content-between">
                         <div>
                           <strong class="text-dark">#{{ ord.orderId }}</strong>
-                          <span class="text-muted ms-1">({{ ord.itemsCount }} items)</span>
-                          <div class="text-muted" style="font-size: 11px;">{{ ord.date }} • {{ ord.branch }}</div>
+                          <div class="text-muted" style="font-size: 11px;">{{ (ord.date | date:'mediumDate') ?? '—' }}</div>
                         </div>
                         <div class="text-end">
                           <span class="badge bg-success-subtle text-success fw-bold">Rs {{ ord.amount | number }}</span>
@@ -522,11 +164,18 @@
           </tr>
         } @empty {
           <tr>
-            <td colspan="7" class="text-center py-5">
-              <iconify-icon icon="solar:users-group-two-rounded-bold" class="fs-48 text-muted mb-2"></iconify-icon>
-              <h5 class="text-dark">No customers found</h5>
-              <p class="text-muted small mb-3">Try adjusting your search criteria or smart segments.</p>
-              <button class="btn btn-sm btn-primary" (click)="resetFilters()">Clear Filters</button>
+            <td colspan="4" class="text-center py-5">
+              @if (loading) {
+                <span role="status">Loading customers…</span>
+              } @else if (loadFailed) {
+                <p role="alert">Could not load customers.</p>
+                <button class="btn btn-sm btn-outline-primary" (click)="retry()">Retry</button>
+              } @else {
+                <h5 class="text-dark">No customers found</h5>
+                @if (searchTerm || selectedSegment !== 'all') {
+                  <button class="btn btn-sm btn-primary" (click)="resetFilters()">Clear Filters</button>
+                }
+              }
             </td>
           </tr>
         }
@@ -534,241 +183,24 @@
     </table>
   </div>
 
-  <!-- Footer Pagination & Count Info -->
-  <div class="p-2.5 p-sm-3 bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
-    <div class="fs-11 fs-sm-12 text-muted">
-      Showing <span class="fw-semibold text-dark">{{ filteredCustomers.length ? ((currentPage - 1) * pageSize) + 1 : 0 }}</span> to
-      <span class="fw-semibold text-dark">{{ (currentPage * pageSize) < filteredCustomers.length ? (currentPage * pageSize) : filteredCustomers.length }}</span> of
-      <span class="fw-semibold text-dark">{{ filteredCustomers.length }}</span>
+  @if (!loading && !loadFailed) {
+    <div class="p-2.5 p-sm-3 bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div class="fs-11 fs-sm-12 text-muted">
+        Showing <span class="fw-semibold text-dark">{{ total ? ((currentPage - 1) * pageSize) + 1 : 0 }}</span> to
+        <span class="fw-semibold text-dark">{{ (currentPage * pageSize) < total ? (currentPage * pageSize) : total }}</span> of
+        <span class="fw-semibold text-dark">{{ total }}</span>
+      </div>
+      @if (total > pageSize) {
+        <ngb-pagination
+          [page]="currentPage" (pageChange)="changePage($event)"
+          [pageSize]="pageSize"
+          [collectionSize]="total"
+          [maxSize]="3"
+          [rotate]="true"
+          [boundaryLinks]="false"
+          class="pagination-sm mb-0 cursor-pointer">
+        </ngb-pagination>
+      }
     </div>
-    @if (filteredCustomers.length > pageSize) {
-      <ngb-pagination
-        [(page)]="currentPage"
-        [pageSize]="pageSize"
-        [collectionSize]="filteredCustomers.length"
-        [maxSize]="3"
-        [rotate]="true"
-        [boundaryLinks]="false"
-        class="pagination-sm mb-0 cursor-pointer">
-      </ngb-pagination>
-    }
-  </div>
+  }
 </div>
-
-<!-- ========================================== -->
-<!-- 4. CUSTOMER PROFILE MODAL                  -->
-<!-- ========================================== -->
-<ng-template #profileModal let-modal>
-  <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-    <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
-      Customer Profile
-    </h5>
-    <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.dismiss()"></button>
-  </div>
-
-  <div class="modal-body p-4" *ngIf="selectedCustomer">
-    <!-- Quick Status Row -->
-    <div class="row g-3 mb-4">
-      <div class="col-md-3 col-6">
-        <div class="p-2 border rounded text-center bg-light">
-          <div class="text-muted small">Total Orders</div>
-          <h4 class="fw-bold text-primary mb-0">{{ selectedCustomer.totalOrders }}</h4>
-        </div>
-      </div>
-      <div class="col-md-3 col-6">
-        <div class="p-2 border rounded text-center bg-light">
-          <div class="text-muted small">Total Spent</div>
-          <h4 class="fw-bold text-success mb-0">Rs {{ selectedCustomer.totalSpent | number:'1.0-0' }}</h4>
-        </div>
-      </div>
-      <div class="col-md-3 col-6">
-        <div class="p-2 border rounded text-center bg-warning-subtle bg-opacity-25 border-warning-subtle">
-          <div class="text-muted small">Wallet Balance</div>
-          <h4 class="fw-bold text-warning-emphasis mb-0">Rs {{ selectedCustomer.walletBalance | number:'1.0-0' }}</h4>
-        </div>
-      </div>
-      <div class="col-md-3 col-6">
-        <div class="p-2 border rounded text-center bg-light">
-          <div class="text-muted small">Loyalty Points</div>
-          <h4 class="fw-bold text-info mb-0">{{ selectedCustomer.loyaltyPoints }}</h4>
-        </div>
-      </div>
-    </div>
-
-    <!-- Contact & Store Info -->
-    <div class="card border rounded-3 p-3 mb-4 bg-light bg-opacity-50">
-      <h6 class="fw-bold text-dark mb-3">Customer Information</h6>
-      <div class="row g-3 small">
-        <div class="col-md-6">
-          <span class="text-muted">Phone Number:</span>
-          <div class="fw-bold text-dark d-flex align-items-center gap-2 mt-1">
-            <span>{{ selectedCustomer.phone }}</span>
-            <button class="btn btn-xs text-white d-inline-flex align-items-center gap-1 py-0 px-2"
-                    style="background-color: #25D366; border-radius: 12px; font-size: 11px;"
-                    (click)="openWhatsApp(selectedCustomer.phone, selectedCustomer.name)">
-              <iconify-icon icon="logos:whatsapp-icon"></iconify-icon> WhatsApp
-            </button>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <span class="text-muted">Email Address:</span>
-          <div class="fw-bold text-dark mt-1">{{ selectedCustomer.email }}</div>
-        </div>
-        <div class="col-md-6">
-          <span class="text-muted">Preferred Superstore Branch:</span>
-          <div class="fw-bold text-primary mt-1">{{ selectedCustomer.preferredBranch }}</div>
-        </div>
-        <div class="col-md-6">
-          <span class="text-muted">Customer Segment & Status:</span>
-          <div class="mt-1">
-            <span class="badge bg-primary-subtle text-primary me-1">{{ selectedCustomer.segment }}</span>
-            <span *ngIf="selectedCustomer.isVip" class="badge bg-warning-subtle text-warning me-1">VIP Member</span>
-            <span *ngIf="selectedCustomer.isBlacklisted" class="badge bg-danger-subtle text-danger">Blacklisted</span>
-          </div>
-        </div>
-        <div class="col-12">
-          <span class="text-muted">Registered Delivery Address:</span>
-          <div class="fw-medium text-dark mt-1 p-2 bg-white rounded border">{{ selectedCustomer.deliveryAddress }} ({{ selectedCustomer.city }})</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Wallet Transactions History in Profile -->
-    <div class="card border rounded-3 p-3 mb-0">
-      <div class="d-flex align-items-center justify-content-between mb-2">
-        <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-1">
-          <iconify-icon icon="solar:wallet-money-bold" class="text-warning"></iconify-icon>
-          Rainbow Wallet Transactions
-        </h6>
-        <button class="btn btn-sm btn-outline-warning text-dark py-1 px-2" (click)="modal.close(); openWalletModal(selectedCustomer, walletModal)">
-          <iconify-icon icon="solar:pen-new-square-linear" class="align-middle me-1"></iconify-icon> Adjust Balance
-        </button>
-      </div>
-
-      <div *ngIf="selectedCustomer.walletHistory && selectedCustomer.walletHistory.length > 0; else noProfileWallet">
-        <div class="table-responsive">
-          <table class="table table-sm align-middle mb-0">
-            <thead class="text-muted small">
-              <tr>
-                <th>Txn ID</th>
-                <th>Date</th>
-                <th>Type</th>
-                <th>Amount</th>
-                <th>Reason</th>
-                <th>Balance After</th>
-              </tr>
-            </thead>
-            <tbody class="small">
-              <tr *ngFor="let wt of selectedCustomer.walletHistory">
-                <td class="font-monospace">{{ wt.id }}</td>
-                <td>{{ wt.date }}</td>
-                <td>
-                  <span class="badge" [ngClass]="wt.type === 'Credit' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'">
-                    {{ wt.type }}
-                  </span>
-                </td>
-                <td class="fw-bold" [ngClass]="wt.type === 'Credit' ? 'text-success' : 'text-danger'">
-                  {{ wt.type === 'Credit' ? '+' : '-' }}Rs {{ wt.amount | number:'1.2-2' }}
-                </td>
-                <td>{{ wt.reason }}</td>
-                <td class="fw-semibold">Rs {{ wt.balanceAfter | number:'1.2-2' }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <ng-template #noProfileWallet>
-        <p class="text-muted small mb-0 py-2">No wallet transactions recorded for this customer yet.</p>
-      </ng-template>
-    </div>
-  </div>
-
-  <div class="modal-footer border-top py-2.5 px-4 bg-light d-flex justify-content-end gap-2">
-    <button type="button" class="btn btn-sm btn-outline-secondary fs-12 cursor-pointer px-3" (click)="modal.close()">
-      Close
-    </button>
-  </div>
-</ng-template>
-
-<!-- ========================================== -->
-<!-- 5. ADJUST WALLET MODAL                     -->
-<!-- ========================================== -->
-<ng-template #walletModal let-modal>
-  <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-    <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
-      Adjust Rainbow Wallet
-    </h5>
-    <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.dismiss()"></button>
-  </div>
-
-  <div class="modal-body p-4" *ngIf="selectedCustomer">
-    <!-- Current Balance Display -->
-    <div class="p-3 bg-light rounded-3 border mb-3 text-center">
-      <div class="text-muted small text-uppercase fw-semibold mb-1">Current Rainbow Wallet Balance</div>
-      <h2 class="fw-bold text-dark mb-0">Rs {{ selectedCustomer.walletBalance | number:'1.2-2' }}</h2>
-    </div>
-
-    <!-- Action Type: Credit or Debit -->
-    <div class="mb-3">
-      <label class="form-label fw-bold small text-dark">Select Adjustment Action <span class="text-danger">*</span></label>
-      <div class="d-flex gap-3">
-        <div class="form-check p-2 border rounded-3 flex-grow-1" [class.border-success]="walletAdjustType === 'Credit'" [class.bg-success-subtle]="walletAdjustType === 'Credit'">
-          <input class="form-check-input ms-1" type="radio" name="adjustType" id="typeCredit" value="Credit" [(ngModel)]="walletAdjustType">
-          <label class="form-check-label fw-semibold text-dark ms-2 cursor-pointer" for="typeCredit">
-            <iconify-icon icon="solar:add-circle-bold" class="text-success me-1 align-middle"></iconify-icon> Credit (+) Add Balance
-          </label>
-        </div>
-        <div class="form-check p-2 border rounded-3 flex-grow-1" [class.border-danger]="walletAdjustType === 'Debit'" [class.bg-danger-subtle]="walletAdjustType === 'Debit'">
-          <input class="form-check-input ms-1" type="radio" name="adjustType" id="typeDebit" value="Debit" [(ngModel)]="walletAdjustType">
-          <label class="form-check-label fw-semibold text-dark ms-2 cursor-pointer" for="typeDebit">
-            <iconify-icon icon="solar:minus-circle-bold" class="text-danger me-1 align-middle"></iconify-icon> Debit (-) Deduct Balance
-          </label>
-        </div>
-      </div>
-    </div>
-
-    <!-- Amount Input -->
-    <div class="mb-3">
-      <label class="form-label fw-bold small text-dark">Amount in PKR (Rs.) <span class="text-danger">*</span></label>
-      <div class="input-group">
-        <span class="input-group-text bg-light fw-bold">Rs.</span>
-        <input type="number" class="form-control fw-bold" [(ngModel)]="walletAdjustAmount" min="1" step="50" placeholder="Enter amount">
-      </div>
-    </div>
-
-    <!-- Reason Dropdown -->
-    <div class="mb-3">
-      <label class="form-label fw-bold small text-dark">Reason / Category <span class="text-danger">*</span></label>
-      <select appThemedDropdown class="form-select" [(ngModel)]="walletAdjustReason">
-        <option value="Customer Care Goodwill Refund">Customer Care Goodwill Refund</option>
-        <option value="Damaged Item Return Compensation">Damaged Item Return Compensation</option>
-        <option value="Promotional Cashback / Bonus">Promotional Cashback / Bonus</option>
-        <option value="Rainbow VIP Loyalty Reward">Rainbow VIP Loyalty Reward</option>
-        <option value="Cash Deposit Top-up at Counter">Cash Deposit Top-up at Counter</option>
-        <option value="Manual Balance Correction">Manual Balance Correction</option>
-      </select>
-    </div>
-
-    <!-- Live Balance Preview -->
-    <div class="p-3 rounded-3 border small" [ngClass]="walletAdjustType === 'Credit' ? 'bg-success-subtle border-success-subtle' : 'bg-danger-subtle border-danger-subtle'">
-      <div class="d-flex justify-content-between align-items-center">
-        <span class="fw-semibold">Resulting Balance After Adjustment:</span>
-        <strong class="fs-15">
-          Rs {{ (walletAdjustType === 'Credit' ? (selectedCustomer.walletBalance + (+walletAdjustAmount || 0)) : (selectedCustomer.walletBalance - (+walletAdjustAmount || 0))) | number:'1.2-2' }}
-        </strong>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-footer border-top py-2.5 px-4 bg-light d-flex justify-content-end gap-2">
-    <button type="button" class="btn btn-sm btn-outline-secondary fs-12 cursor-pointer px-3" (click)="modal.close()">
-      Cancel
-    </button>
-    <button type="button" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3" 
-            style="background: #2e3192; border-color: #2e3192;"
-            (click)="applyWalletAdjustment(modal)">
-      <iconify-icon icon="solar:check-circle-bold" class="fs-15 align-middle me-1"></iconify-icon>
-      Confirm {{ walletAdjustType }} Adjustment
-    </button>
-  </div>
-</ng-template>

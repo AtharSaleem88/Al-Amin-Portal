@@ -1,4 +1,4 @@
-export type StaffRole = 'Branch Manager' | 'Moderator' | 'Rider' | 'Dispatcher';
+export type StaffRole = 'Branch Manager' | 'Staff' | 'Rider' | 'Dispatcher';
 
 export interface BranchStaff {
   id: string; // e.g. 'MGR-VAL-01', 'MOD-VAL-02', 'RDR-VAL-101'
@@ -28,7 +28,7 @@ export interface BranchStaff {
     maxCashLimit: number;
   };
 
-  // Role-Specific: Moderator Attributes
+  // Role-Specific: Staff Attributes
   moderatorDetails?: {
     canApproveReturns: boolean;
     canModerateFeedback: boolean;
@@ -82,7 +82,7 @@ export const RAINBOW_STAFF_MEMBERS: BranchStaff[] = [
     id: 'MOD-VAL-01',
     name: 'Imran Tariq',
     avatar: 'assets/images/users/avatar-2.jpg',
-    role: 'Moderator',
+    role: 'Staff',
     branchId: 'VAL-01',
     branchName: 'Rainbow Cash & Carry - Valencia',
     branchCode: 'VAL-01',
@@ -274,7 +274,7 @@ export const RAINBOW_STAFF_MEMBERS: BranchStaff[] = [
     id: 'MOD-WAP-01',
     name: 'Ayesha Nadeem',
     avatar: 'assets/images/users/avatar-6.jpg',
-    role: 'Moderator',
+    role: 'Staff',
     branchId: 'WAP-01',
     branchName: 'Rainbow Cash & Carry - Wapda Town',
     branchCode: 'WAP-01',
@@ -346,7 +346,7 @@ export const RAINBOW_STAFF_MEMBERS: BranchStaff[] = [
     id: 'MOD-CLF-01',
     name: 'Zubair Shah',
     avatar: 'assets/images/users/avatar-9.jpg',
-    role: 'Moderator',
+    role: 'Staff',
     branchId: 'CLF-01',
     branchName: 'Rainbow Superstore - Clifton',
     branchCode: 'CLF-01',
@@ -463,7 +463,7 @@ export const RAINBOW_STAFF_MEMBERS: BranchStaff[] = [
     id: 'MOD-GSH-01',
     name: 'Sara Farooq',
     avatar: 'assets/images/users/avatar-12.jpg',
-    role: 'Moderator',
+    role: 'Staff',
     branchId: 'GSH-01',
     branchName: 'Rainbow Superstore - Gulshan',
     branchCode: 'GSH-01',

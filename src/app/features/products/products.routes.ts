@@ -6,12 +6,17 @@ export const PRODUCT_ROUTES: Route[] = [
   {
     path: 'list',
     component: ProductListComponent,
-    data: { title: 'Product Inventory & Stock' },
+    data: { title: 'Products' },
   },
   {
     path: 'manage',
     component: ManageProductComponent,
     data: { title: 'Manage Product' },
+  },
+  {
+    path: 'images',
+    loadComponent: () => import('./gallery/product-image-gallery.component').then(module => module.ProductImageGalleryComponent),
+    data: { title: 'Product Images' },
   },
   {
     path: 'add',

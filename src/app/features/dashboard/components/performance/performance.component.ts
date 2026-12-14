@@ -118,7 +118,7 @@ export class PerformanceComponent {
         borderRadius: 3,
       },
     },
-    colors: ['#ff6c2f', '#22c55e'],
+    colors: ['#F89C24', '#9F85BD'],
     tooltip: {
       shared: true,
       y: [

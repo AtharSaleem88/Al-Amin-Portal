@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "Larkon": {
+    "al-amin-portal": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -17,7 +17,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/larkon",
+            "outputPath": "dist/al-amin-portal",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
@@ -87,10 +87,10 @@
           "options": { "proxyConfig": "proxy.conf.json" },
           "configurations": {
             "production": {
-              "buildTarget": "Larkon:build:production"
+              "buildTarget": "al-amin-portal:build:production"
             },
             "development": {
-              "buildTarget": "Larkon:build:development"
+              "buildTarget": "al-amin-portal:build:development"
             }
           },
           "defaultConfiguration": "development"

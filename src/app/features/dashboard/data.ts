@@ -53,7 +53,7 @@ export const stateData: StateType[] = [
     value: '13,647',
     change: '2.3%',
     period: 'Last Week',
-    icon: 'solar:cart-5-bold',
+    icon: 'solar:cart-5-linear',
     change_type: 'increase',
   },
   {
@@ -61,7 +61,7 @@ export const stateData: StateType[] = [
     value: '9,526',
     change: '8.1%',
     period: 'Last Month',
-    icon: 'solar:user-speak-rounded-bold',
+    icon: 'solar:user-speak-rounded-linear',
     change_type: 'increase',
   },
   {
@@ -69,7 +69,7 @@ export const stateData: StateType[] = [
     value: '976',
     change: '0.3%',
     period: 'Last Month',
-    icon: 'solar:cup-star-bold',
+    icon: 'solar:cup-star-linear',
     change_type: 'decrease',
   },
   {
@@ -77,7 +77,7 @@ export const stateData: StateType[] = [
     value: '$123.6k',
     change: '10.6%',
     period: 'Last Month',
-    icon: 'solar:wallet-money-bold',
+    icon: 'solar:wallet-money-linear',
     change_type: 'increase',
   },
 ];

@@ -281,7 +281,7 @@ export class SubCategoryComponent implements OnInit {
         parentCategoryId: this.subCategoryForm.parentCategoryId || 'CAT-02',
         parentCategoryName: parentName,
         image: this.subCategoryForm.image || 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=160&auto=format&fit=crop&q=80',
-        icon: 'solar:box-bold-duotone',
+        icon: 'solar:box-linear',
         subSubCategoryCount: 0,
         totalProducts: 0,
         status: (this.subCategoryForm.status as 'Active' | 'Inactive') || 'Active'

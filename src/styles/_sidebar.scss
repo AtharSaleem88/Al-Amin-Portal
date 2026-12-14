@@ -1,13 +1,13 @@
 // Scoped refinements shared by expanded, compact, and mobile navigation.
 .wrapper .main-nav.rainbow-sidebar {
-  --sidebar-text: #e4e7ff;
-  --sidebar-muted: #aeb8ee;
+  --sidebar-text: #F0ECF4;
+  --sidebar-muted: #D4C9E2;
   --sidebar-hover: rgba(255, 255, 255, 0.08);
-  --sidebar-active: rgba(37, 170, 225, 0.22);
+  --sidebar-active: var(--rh-deep-plum);
   --sidebar-line: rgba(255, 255, 255, 0.12);
 
-  background: linear-gradient(165deg, #303598 0%, #292d84 100%) !important;
-  box-shadow: 4px 0 20px rgba(24, 29, 80, 0.1) !important;
+  background: linear-gradient(165deg, var(--rh-primary) 0%, #41133E 100%) !important;
+  box-shadow: 4px 0 20px rgba(83, 23, 77, 0.1) !important;
   padding-bottom: 8px;
 
   .logo-box {
@@ -65,7 +65,7 @@
         background: var(--sidebar-active) !important;
         box-shadow: inset 3px 0 0 var(--rh-secondary) !important;
 
-        > .nav-icon { color: #65d1fb !important; }
+        > .nav-icon { color: var(--rh-secondary) !important; }
       }
     }
   }
@@ -81,7 +81,10 @@
       color: var(--sidebar-text) !important;
 
       .nav-text { font-size: 12px !important; }
-      &.active { background: var(--sidebar-active) !important; }
+      &.active {
+        background: var(--sidebar-active) !important;
+        box-shadow: inset 3px 0 0 var(--rh-secondary) !important;
+      }
     }
   }
 
@@ -93,11 +96,11 @@
 }
 
 html[data-menu-color="light"]:not([data-bs-theme="dark"]) .wrapper .rainbow-sidebar {
-  --sidebar-text: #334155;
-  --sidebar-muted: #64748b;
-  --sidebar-hover: #f1f5f9;
-  --sidebar-active: #eaf5fc;
-  --sidebar-line: #e2e8f0;
+  --sidebar-text: #51365B;
+  --sidebar-muted: #836999;
+  --sidebar-hover: #F6F3F9;
+  --sidebar-active: color-mix(in srgb, var(--rh-lavender) 34%, var(--rh-white));
+  --sidebar-line: #EBE5F1;
   background: #fff !important;
 
   .navbar-nav > .nav-item > .nav-link.active > .nav-icon {
@@ -118,7 +121,7 @@ html[data-menu-size="sm-hover"] .wrapper .main-nav.rainbow-sidebar:not(:hover) {
       gap: 0 !important;
       justify-content: center !important;
 
-      &.active { box-shadow: inset 0 0 0 1px rgba(101, 209, 251, 0.4) !important; }
+      &.active { box-shadow: inset 0 0 0 2px var(--rh-secondary) !important; }
     }
   }
 }

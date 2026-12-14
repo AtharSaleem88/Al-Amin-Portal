@@ -43,7 +43,7 @@ export class AccountChart {
     markers: {
       size: 0,
     },
-    colors: ['#FF6C2F'],
+    colors: ['#F89C24'],
     tooltip: {
       fixed: {
         enabled: false,

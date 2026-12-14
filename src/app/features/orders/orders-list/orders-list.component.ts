@@ -1,7 +1,6 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
 import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { RAINBOW_ORDERS, RainbowOrder, RainbowOrderItem, SpecificReplacementChoice } from '../data';
 import { RAINBOW_STAFF_MEMBERS, BranchStaff } from '../../roles/role-list/data';
@@ -23,7 +22,7 @@ import {
 @Component({
   selector: 'app-orders-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, DecimalPipe, RouterModule, NgbDropdownModule, NgbPaginationModule, NgbModalModule, NgbTooltipModule, ThemedNativeSelectDirective],
+  imports: [CommonModule, FormsModule, DecimalPipe, NgbDropdownModule, NgbPaginationModule, NgbModalModule, NgbTooltipModule, ThemedNativeSelectDirective],
   templateUrl: './orders-list.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   styles: [`
@@ -33,18 +32,18 @@ import {
 
     /* Console Container Card */
     .cat-main-card {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 3px rgba(41, 14, 40, 0.04);
       background: #ffffff;
       overflow: hidden;
     }
 
     /* KPI Metrics Cards */
     .cat-metric-card {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 3px rgba(41, 14, 40, 0.04);
       background: #ffffff;
       padding: 16px 18px;
       height: 100%;
@@ -52,8 +51,8 @@ import {
 
       &:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-        border-color: #cbd5e1;
+        box-shadow: 0 6px 16px rgba(41, 14, 40, 0.08);
+        border-color: #DAD0E6;
       }
     }
     .cat-metric-icon {
@@ -72,10 +71,10 @@ import {
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      background: #f1f5f9;
+      background: #F6F3F9;
       padding: 4px;
       border-radius: 8px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
     }
     .segment-btn {
       padding: 5px 12px;
@@ -84,7 +83,7 @@ import {
       border-radius: 6px;
       border: none;
       background: transparent;
-      color: #64748b;
+      color: #836999;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -92,27 +91,27 @@ import {
       transition: all 0.15s ease;
 
       &:hover:not(.active) {
-        color: #0f172a;
+        color: #290E28;
         background: rgba(255, 255, 255, 0.6);
       }
 
       &.active {
         background: #ffffff;
-        color: #2e3192;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        color: #53174D;
+        box-shadow: 0 1px 3px rgba(41, 14, 40, 0.08);
       }
     }
     .count-pill {
       font-size: 11px;
       padding: 1px 7px;
       border-radius: 10px;
-      background: #e2e8f0;
-      color: #475569;
+      background: #EBE5F1;
+      color: #654A73;
       font-weight: 600;
 
       .active & {
-        background: #eef2ff;
-        color: #2e3192;
+        background: #F4F1F7;
+        color: #53174D;
       }
     }
 
@@ -127,7 +126,7 @@ import {
         left: 11px;
         top: 50%;
         transform: translateY(-50%);
-        color: #94a3b8;
+        color: #AE98C8;
         font-size: 15px;
         pointer-events: none;
       }
@@ -137,15 +136,15 @@ import {
         padding-right: 30px;
         height: 34px;
         border-radius: 7px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #DAD0E6;
         font-size: 12.5px;
-        color: #0f172a;
+        color: #290E28;
         background: #ffffff;
         transition: all 0.15s ease;
 
         &:focus {
-          border-color: #2e3192;
-          box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1);
+          border-color: #53174D;
+          box-shadow: 0 0 0 3px rgba(83, 23, 77, 0.1);
         }
       }
 
@@ -156,7 +155,7 @@ import {
         transform: translateY(-50%);
         border: none;
         background: transparent;
-        color: #94a3b8;
+        color: #AE98C8;
         padding: 0;
         cursor: pointer;
         display: flex;
@@ -164,15 +163,15 @@ import {
         font-size: 14px;
 
         &:hover {
-          color: #475569;
+          color: #654A73;
         }
       }
     }
 
     /* Secondary Filter Strip */
     .filter-bar-strip {
-      background: #fafbfc;
-      border-top: 1px solid #f1f5f9;
+      background: #FBFAFD;
+      border-top: 1px solid #F6F3F9;
       padding: 10px 16px;
     }
     .filter-control-wrap {
@@ -183,7 +182,7 @@ import {
       .filter-title {
         font-size: 11.5px;
         font-weight: 600;
-        color: #64748b;
+        color: #836999;
         text-transform: uppercase;
         letter-spacing: 0.4px;
         white-space: nowrap;
@@ -192,17 +191,17 @@ import {
       .filter-dropdown {
         height: 32px;
         border-radius: 6px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #DAD0E6;
         font-size: 12px;
         font-weight: 500;
-        color: #1e293b;
+        color: #391E3D;
         background-color: #ffffff;
         padding: 4px 10px;
         cursor: pointer;
 
         &:focus {
-          border-color: #2e3192;
-          box-shadow: 0 0 0 2px rgba(46, 49, 146, 0.1);
+          border-color: #53174D;
+          box-shadow: 0 0 0 2px rgba(83, 23, 77, 0.1);
         }
       }
     }
@@ -214,22 +213,22 @@ import {
         font-weight: 600;
         letter-spacing: 0.5px;
         text-transform: uppercase;
-        color: #475569;
-        background: #f8fafc;
-        border-bottom: 1px solid #e2e8f0;
+        color: #654A73;
+        background: #FBFAFC;
+        border-bottom: 1px solid #EBE5F1;
         padding: 11px 16px;
         user-select: none;
       }
       td {
         padding: 12px 16px;
         font-size: 13px;
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid #F6F3F9;
         vertical-align: middle;
       }
       tbody tr {
         transition: background-color 0.15s ease;
         &:hover {
-          background-color: #f8fafc;
+          background-color: #FBFAFC;
         }
       }
     }
@@ -249,62 +248,62 @@ import {
 
       &.bg-warning-subtle,
       &.bg-warning-subtle:hover {
-        background-color: #fef9c3 !important;
-        color: #854d0e !important;
-        border-color: #fde047 !important;
+        background-color: #FEF5EA !important;
+        color: #844C26 !important;
+        border-color: #FCDCB0 !important;
       }
 
       &.bg-primary-subtle,
       &.bg-primary-subtle:hover {
-        background-color: #e0e7ff !important;
-        color: #2e3192 !important;
-        border-color: #c7d2fe !important;
+        background-color: #EBE5F1 !important;
+        color: #53174D !important;
+        border-color: #DAD0E5 !important;
       }
 
       &.bg-info-subtle,
       &.bg-info-subtle:hover {
-        background-color: #e0f2fe !important;
-        color: #0369a1 !important;
-        border-color: #bae6fd !important;
+        background-color: #F1EEF6 !important;
+        color: #81567D !important;
+        border-color: #E4DCEC !important;
       }
 
       &.bg-indigo-subtle,
       &.bg-indigo-subtle:hover {
-        background-color: #ede9fe !important;
-        color: #5b21b6 !important;
-        border-color: #ddd6fe !important;
+        background-color: #EEEAF3 !important;
+        color: #6A3765 !important;
+        border-color: #E0D7EA !important;
       }
 
       &.bg-teal-subtle,
       &.bg-teal-subtle:hover {
-        background-color: #ccfbf1 !important;
-        color: #0f766e !important;
-        border-color: #99f6e4 !important;
+        background-color: #F4F0F7 !important;
+        color: #865C82 !important;
+        border-color: #E9E3F0 !important;
       }
 
       &.bg-info,
       &.bg-info:hover {
-        background-color: #0284c7 !important;
+        background-color: #8D73A6 !important;
         color: #ffffff !important;
       }
 
       &.bg-success,
       &.bg-success:hover {
-        background-color: #16a34a !important;
+        background-color: #9D82BA !important;
         color: #ffffff !important;
       }
 
       &.bg-danger,
       &.bg-danger:hover {
-        background-color: #dc2626 !important;
+        background-color: #8D6589 !important;
         color: #ffffff !important;
       }
 
       &.bg-secondary-subtle,
       &.bg-secondary-subtle:hover {
-        background-color: #f1f5f9 !important;
-        color: #475569 !important;
-        border-color: #e2e8f0 !important;
+        background-color: #F6F3F9 !important;
+        color: #654A73 !important;
+        border-color: #EBE5F1 !important;
       }
     }
 
@@ -313,9 +312,9 @@ import {
       width: 30px;
       height: 30px;
       border-radius: 6px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       background: #ffffff;
-      color: #64748b;
+      color: #836999;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -324,29 +323,29 @@ import {
       text-decoration: none;
 
       &:hover {
-        background: #f1f5f9;
-        color: #2e3192;
-        border-color: #cbd5e1;
+        background: #F6F3F9;
+        color: #53174D;
+        border-color: #DAD0E6;
       }
 
       &.btn-delete:hover {
-        background: #fef2f2;
-        color: #ef4444;
-        border-color: #fca5a5;
+        background: #F6F3F9;
+        color: #53174D;
+        border-color: #C9B6C7;
       }
     }
 
     /* Form Controls */
     .form-control-sleek {
-      border: 1px solid #cbd5e1;
+      border: 1px solid #DAD0E6;
       border-radius: 7px;
       font-size: 12.5px;
-      color: #0f172a;
+      color: #290E28;
       transition: all 0.15s ease;
 
       &:focus {
-        border-color: #2e3192;
-        box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1);
+        border-color: #53174D;
+        box-shadow: 0 0 0 3px rgba(83, 23, 77, 0.1);
       }
     }
 
@@ -367,7 +366,7 @@ import {
         align-items: center !important;
         gap: 8px !important;
 
-        iconify-icon {
+        :is(iconify-icon, .portal-icon) {
           flex-shrink: 0 !important;
         }
       }
@@ -394,7 +393,7 @@ import {
         align-items: center !important;
         gap: 8px !important;
 
-        iconify-icon {
+        :is(iconify-icon, .portal-icon) {
           flex-shrink: 0 !important;
         }
       }
@@ -447,14 +446,14 @@ import {
       font-size: 12.5px;
       font-weight: 600;
       border-radius: 7px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #DAD0E6;
       background: #ffffff;
-      color: #475569;
+      color: #654A73;
       cursor: pointer;
       transition: all 0.15s ease;
       &:hover {
-        background: #f8fafc;
-        color: #0f172a;
+        background: #FBFAFC;
+        color: #290E28;
       }
     }
 
@@ -463,18 +462,18 @@ import {
       font-size: 12.5px;
       font-weight: 600;
       border-radius: 7px;
-      border: 1px solid #2e3192;
-      background: #2e3192;
+      border: 1px solid #53174D;
+      background: #53174D;
       color: #ffffff;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       transition: all 0.15s ease;
-      box-shadow: 0 1px 2px rgba(46, 49, 146, 0.2);
+      box-shadow: 0 1px 2px rgba(83, 23, 77, 0.2);
       &:hover {
-        background: #25287a;
-        border-color: #25287a;
+        background: #561A50;
+        border-color: #561A50;
       }
     }
 
@@ -483,7 +482,7 @@ import {
       transition: background-color 0.15s ease;
       cursor: default;
       &:hover {
-        background-color: #f8fafc;
+        background-color: #FBFAFC;
       }
     }
 
@@ -507,7 +506,7 @@ import {
       border-radius: 50%;
       transition: transform 0.15s ease;
 
-      iconify-icon {
+      :is(iconify-icon, .portal-icon) {
         font-size: 19px;
         display: block;
       }
@@ -532,8 +531,8 @@ import {
 
     .dtr-child-box {
       background: #ffffff;
-      border-bottom: 2px solid #e2e8f0;
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.02);
+      border-bottom: 2px solid #EBE5F1;
+      box-shadow: inset 0 1px 3px rgba(41, 14, 40, 0.02);
     }
 
     .dtr-child-table {
@@ -541,7 +540,7 @@ import {
       border-collapse: collapse;
 
       tr {
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid #F6F3F9;
         &:last-child {
           border-bottom: none;
         }
@@ -553,9 +552,9 @@ import {
         padding: 8px 10px !important;
         font-size: 11.5px !important;
         font-weight: 600;
-        color: #475569;
-        background: #f8fafc;
-        border-right: 1px solid #f1f5f9;
+        color: #654A73;
+        background: #FBFAFC;
+        border-right: 1px solid #F6F3F9;
         vertical-align: middle;
         white-space: normal !important;
         text-transform: none !important;
@@ -566,7 +565,7 @@ import {
       .dtr-child-data {
         padding: 8px 10px !important;
         font-size: 12px !important;
-        color: #1e293b;
+        color: #391E3D;
         vertical-align: middle;
         background: #ffffff;
         word-break: break-word;
@@ -640,7 +639,7 @@ import {
       }
 
       tbody tr.cat-row:nth-of-type(odd) {
-        background-color: #fafbfc;
+        background-color: #FBFAFD;
       }
     }
   `]
@@ -674,7 +673,6 @@ export class OrdersListComponent implements OnInit {
   // Filter Dropdown States
   selectedBranch: string = 'all';
   selectedStatus: string = 'all';
-  selectedPriority: string = 'all'; // 'all' | 'P1' | 'P2' | 'P3' | 'P4' | 'exceptions'
   selectedPaymentType: string = 'all';
   selectedDeviceType: string = 'all';
   selectedDatePreset: string = 'today';
@@ -736,7 +734,7 @@ export class OrdersListComponent implements OnInit {
     'Other operational reason'
   ];
 
-  // Moderator Order Items & Substitutions Edit State
+  // Staff Order Items & Substitutions Edit State
   selectedOrderForEdit: RainbowOrder | null = null;
   editableItems: RainbowOrderItem[] = [];
   editOrderNotes: string = '';
@@ -802,7 +800,7 @@ export class OrdersListComponent implements OnInit {
     if (user?.role === 'Branch Manager') {
       this.selectedBranch = user.branchCode || 'VAL-01';
     } else {
-      // Admin and Moderator have cross-branch operational access
+      // Admin and Staff have cross-branch operational access
       if (!this.selectedBranch || this.isBranchLocked) {
         this.selectedBranch = 'all';
       }
@@ -810,7 +808,7 @@ export class OrdersListComponent implements OnInit {
   }
 
   get isBranchLocked(): boolean {
-    return this.currentUser?.role === 'Branch Manager';
+    return false;
   }
 
   get currentBranchDisplayName(): string {
@@ -833,11 +831,6 @@ export class OrdersListComponent implements OnInit {
       dispatch: baseOrders.filter(o => o.status === 'Dispatch' || o.status === 'Rider assigned' || o.status === 'Out for delivery').length,
       delivered: baseOrders.filter(o => o.status === 'Delivered').length,
       rejected: baseOrders.filter(o => o.status === 'Rejected' || o.status === 'Cancelled' || o.status === 'Refunded').length,
-      // Urgency & Issue Counts
-      urgent: baseOrders.filter(o => o.urgency === 'Urgent' || o.priorityTier === 'P1' || o.priorityTier === 'P2').length,
-      standard: baseOrders.filter(o => o.urgency === 'Standard' || (!o.urgency && o.priorityTier === 'P3')).length,
-      scheduled: baseOrders.filter(o => o.urgency === 'Scheduled' || o.priorityTier === 'P4').length,
-      exceptions: baseOrders.filter(o => o.hasException).length,
     };
   }
 
@@ -878,18 +871,6 @@ export class OrdersListComponent implements OnInit {
         else if (this.selectedStatus === 'Rejected' && !(o.status === 'Rejected' || o.status === 'Cancelled' || o.status === 'Refunded')) return false;
         else if (this.selectedStatus !== 'Pending' && this.selectedStatus !== 'Accepted' && this.selectedStatus !== 'Dispatch' && this.selectedStatus !== 'Delivered' && this.selectedStatus !== 'Rejected' && o.status !== this.selectedStatus) return false;
       }
-      // Priority filter
-      if (this.selectedPriority !== 'all') {
-        if (this.selectedPriority === 'exceptions') {
-          if (!o.hasException) return false;
-        } else if (this.selectedPriority === 'urgent') {
-          if (o.urgency !== 'Urgent' && o.priorityTier !== 'P1' && o.priorityTier !== 'P2') return false;
-        } else if (this.selectedPriority === 'standard') {
-          if (o.urgency !== 'Standard' && o.priorityTier !== 'P3' && o.urgency) return false;
-        } else if (this.selectedPriority === 'scheduled') {
-          if (o.urgency !== 'Scheduled' && o.priorityTier !== 'P4') return false;
-        }
-      }
       // Payment Type filter
       if (this.selectedPaymentType !== 'all' && o.paymentType !== this.selectedPaymentType) {
         return false;
@@ -927,17 +908,11 @@ export class OrdersListComponent implements OnInit {
     this.currentPage = 1;
   }
 
-  setPriorityTab(priority: string) {
-    this.selectedPriority = priority;
-    this.currentPage = 1;
-  }
-
   resetFilters() {
     if (!this.isBranchLocked) {
       this.selectedBranch = 'all';
     }
     this.selectedStatus = 'all';
-    this.selectedPriority = 'all';
     this.selectedPaymentType = 'all';
     this.selectedDeviceType = 'all';
     this.selectedDatePreset = 'today';
@@ -1004,7 +979,7 @@ export class OrdersListComponent implements OnInit {
     const newUrgency: 'Urgent' | 'Standard' = isCurrentlyPriority ? 'Standard' : 'Urgent';
     const reason = isCurrentlyPriority
       ? 'Order queue priority reverted to Standard'
-      : 'Moderator expedited order: Fast-track Priority set for the rider queue';
+      : 'Staff expedited order: Fast-track Priority set for the rider queue';
 
     this.workflowService.overridePriority(order.id, newUrgency, reason, this.currentUser);
     order.urgency = newUrgency;
@@ -1032,7 +1007,7 @@ export class OrdersListComponent implements OnInit {
     this.workflowService.resolveException(
       this.targetOrderForException.id,
       this.selectedResolutionAction,
-      this.exceptionResolutionNote || 'Resolved by Moderator Console',
+      this.exceptionResolutionNote || 'Resolved by Staff Console',
       this.currentUser
     );
 
@@ -1120,7 +1095,7 @@ export class OrdersListComponent implements OnInit {
         icon: 'info',
         title: 'Customer Choices',
         text: 'No pre-selected specific alternative was specified by the customer for this item.',
-        confirmButtonColor: '#2e3192'
+        confirmButtonColor: '#53174D'
       });
       return;
     }
@@ -1133,15 +1108,15 @@ export class OrdersListComponent implements OnInit {
 
     choices.forEach((c, idx) => {
       itemsHtml += `
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; gap: 10px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: #FBFAFC; border: 1px solid #EBE5F1; border-radius: 8px; gap: 10px;">
           <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
-            <img src="${c.image || 'assets/images/products/img-01.png'}" style="width: 36px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1; flex-shrink: 0;" />
+            <img src="${c.image || 'assets/images/products/img-01.png'}" style="width: 36px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid #DAD0E6; flex-shrink: 0;" />
             <div style="min-width: 0;">
-              <div style="font-weight: 600; color: #0f172a; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px;">${c.name}</div>
-              <small style="color: #64748b; font-family: monospace; font-size: 11px;">Choice #${idx + 1} &bull; <strong style="color: #2e3192;">Rs ${c.price.toFixed(2)}</strong></small>
+              <div style="font-weight: 600; color: #290E28; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px;">${c.name}</div>
+              <small style="color: #836999; font-family: monospace; font-size: 11px;">Choice #${idx + 1} &bull; <strong style="color: #53174D;">Rs ${c.price.toFixed(2)}</strong></small>
             </div>
           </div>
-          <button id="swal-select-choice-${idx}" class="btn btn-sm btn-primary" style="background: #2e3192; border-color: #2e3192; font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 6px; cursor: pointer; flex-shrink: 0;">
+          <button id="swal-select-choice-${idx}" class="btn btn-sm btn-primary" style="background: #53174D; border-color: #53174D; font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 6px; cursor: pointer; flex-shrink: 0;">
             Select
           </button>
         </div>
@@ -1439,7 +1414,7 @@ export class OrdersListComponent implements OnInit {
       ? `\nAssigned Rider: ${order.assignedRider.name} (${order.assignedRider.vehicleRegNo}) - ${order.assignedRider.phone}`
       : '\nAssigned Rider: Not Assigned';
 
-    const textToCopy = `=== RAINBOW CASH & CARRY ORDER ===\nOrder ID: #${order.id} (${order.uniqueCode})\nCustomer: ${order.customer.name}\nPhone: ${order.customer.phone}\nAddress: ${order.customer.deliveryAddress}\nBranch: ${order.branch}\nStatus: ${order.status}${riderText}\nPayment: ${order.paymentType} (${order.paymentChannel})\n\nITEMS:\n${itemsSummary}\n\nTotal Amount: Rs. ${order.totalAmount}`;
+    const textToCopy = `=== AL-AMIN PORTAL ORDER ===\nOrder ID: #${order.id} (${order.uniqueCode})\nCustomer: ${order.customer.name}\nPhone: ${order.customer.phone}\nAddress: ${order.customer.deliveryAddress}\nBranch: ${order.branch}\nStatus: ${order.status}${riderText}\nPayment: ${order.paymentType} (${order.paymentChannel})\n\nITEMS:\n${itemsSummary}\n\nTotal Amount: Rs. ${order.totalAmount}`;
 
     navigator.clipboard.writeText(textToCopy).then(() => {
       this.copyFeedback = true;
@@ -1449,7 +1424,7 @@ export class OrdersListComponent implements OnInit {
 
   exportToExcel() {
     const rows = [
-      ['Order ID', 'Daily #', 'Unique Code', 'Date Time', 'Customer', 'Phone', 'Address', 'Branch', 'Assigned Rider', 'Payment Type', 'Device', 'Status', 'Amount']
+      ['Order ID', 'Daily #', 'Unique Code', 'Date Time', 'Customer', 'Phone', 'Address', 'Assigned Rider', 'Payment Type', 'Device', 'Status', 'Amount']
     ];
     this.filteredOrders.forEach(o => {
       rows.push([
@@ -1460,7 +1435,6 @@ export class OrdersListComponent implements OnInit {
         o.customer.name,
         o.customer.phone,
         `"${o.customer.deliveryAddress.replace(/"/g, '""')}"`,
-        `"${o.branch.replace(/"/g, '""')}"`,
         o.assignedRider ? `"${o.assignedRider.name} (${o.assignedRider.vehicleRegNo})"` : 'Unassigned',
         o.paymentType,
         o.deviceType,
@@ -1472,7 +1446,7 @@ export class OrdersListComponent implements OnInit {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `Rainbow_Orders_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `al-amin-portal-Orders_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -1561,7 +1535,7 @@ export class OrdersListComponent implements OnInit {
   }
 
   assignRider(order: RainbowOrder, rider: BranchStaff, modal?: any) {
-    if (this.currentUser?.role !== 'Admin' && this.currentUser?.role !== 'Moderator') return;
+    if (this.currentUser?.role !== 'Admin' && this.currentUser?.role !== 'Staff') return;
     if (!order.assignedRider && !['Accepted', 'Confirmed', 'Packed'].includes(order.status)) return;
     if (!this.workflowService.assignRider(order.id, rider, this.currentUser)) return;
 

@@ -41,7 +41,7 @@ export class Heatmap {
     dataLabels: {
       enabled: false,
     },
-    colors: ['#1c84ee'],
+    colors: ['#53174D'],
     series: [
       {
         name: 'Metric 1',
@@ -124,15 +124,15 @@ export class Heatmap {
       enabled: false,
     },
     colors: [
-      '#1c84ee',
-      '#53389f',
-      '#7f56da',
-      '#ff86c8',
-      '#ef5f5f',
-      '#ff6c2f',
-      '#f9b931',
-      '#22c55e',
-      '#4ecac2',
+      '#53174D',
+      '#6D3A67',
+      '#9F85BD',
+      '#9F85BD',
+      '#53174D',
+      '#F89C24',
+      '#F89C24',
+      '#9F85BD',
+      '#9F85BD',
     ],
     series: [
       {
@@ -222,25 +222,25 @@ export class Heatmap {
               from: -30,
               to: 5,
               name: 'Low',
-              color: '#1c84ee',
+              color: '#53174D',
             },
             {
               from: 6,
               to: 20,
               name: 'Medium',
-              color: '#ef5f5f',
+              color: '#53174D',
             },
             {
               from: 21,
               to: 45,
               name: 'High',
-              color: '#f9b931',
+              color: '#F89C24',
             },
             {
               from: 46,
               to: 55,
               name: 'Extreme',
-              color: '#22c55e',
+              color: '#9F85BD',
             },
           ],
         },
@@ -336,18 +336,18 @@ export class Heatmap {
             {
               from: 0,
               to: 50,
-              color: '#1c84ee',
+              color: '#53174D',
             },
             {
               from: 51,
               to: 100,
-              color: '#4ecac2',
+              color: '#9F85BD',
             },
           ],
         },
       },
     },
-    colors: ['#1c84ee', '#4ecac2'],
+    colors: ['#53174D', '#9F85BD'],
     dataLabels: {
       enabled: true,
       style: {
@@ -424,7 +424,7 @@ export class Heatmap {
       type: 'category',
     },
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
   }
 }

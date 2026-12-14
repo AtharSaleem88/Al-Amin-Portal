@@ -9,9 +9,7 @@ import { Branch, RAINBOW_BRANCHES } from './data';
 import { MASTER_CATEGORIES } from '../category/data';
 import { RAINBOW_ORDERS, RainbowOrder } from '../orders/data';
 import { AuthenticationService } from '@core/auth/auth.service';
-import { WorkflowConfigService } from '@core/services/workflow-config.service';
 import { OrdersWorkflowService } from '@core/services/orders-workflow.service';
-import { StoreCapacity } from '@core/models/workflow.model';
 
 @Component({
   selector: 'app-dashboard',
@@ -28,11 +26,103 @@ import { StoreCapacity } from '@core/models/workflow.model';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './dashboard.component.html',
   styles: [`
+    .dashboard-layout {
+      container-type: inline-size;
+    }
+
+    .dashboard-abandoned-metrics,
+    .dashboard-chart-row,
+    .dashboard-operations-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    .dashboard-cart-metric {
+      display: grid;
+      align-content: start;
+      gap: .25rem;
+      min-width: 0;
+      padding: .75rem;
+      border: 1px solid var(--bs-border-color);
+      border-radius: .5rem;
+    }
+
+    .dashboard-cart-metric h4 {
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(1rem, 2.2cqi, 1.25rem) !important;
+      overflow-wrap: normal;
+    }
+
+    .dashboard-chart-card,
+    .dashboard-chart-card apx-chart {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .dashboard-donut {
+      width: min(100%, 15rem);
+      margin-inline: auto;
+    }
+
+    .dashboard-breakdown-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: .75rem;
+      align-items: baseline;
+    }
+
+    .dashboard-breakdown-label {
+      display: flex;
+      align-items: baseline;
+      min-width: 0;
+      gap: .5rem;
+      overflow-wrap: anywhere;
+    }
+
+    .dashboard-breakdown-value {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: baseline;
+      gap: .125rem .375rem;
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dashboard-breakdown-value > * { white-space: nowrap; }
+
+    .heatmap-legend {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .375rem .75rem;
+    }
+
+    @container (min-width: 23rem) {
+      .dashboard-abandoned-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @container (min-width: 38rem) {
+      .dashboard-abandoned-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @container (min-width: 55rem) {
+      .dashboard-chart-row { grid-template-columns: minmax(0, 3fr) minmax(19rem, 2fr); }
+      .dashboard-operations-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dashboard-operations-row > :last-child { grid-column: 1 / -1; }
+    }
+
+    @container (min-width: 68rem) {
+      .dashboard-operations-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .dashboard-operations-row > :last-child { grid-column: auto; }
+    }
+
     .op-card {
       background: #ffffff;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       border-radius: 14px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.02);
+      box-shadow: 0 1px 3px rgba(41, 14, 40, 0.04), 0 4px 14px rgba(41, 14, 40, 0.02);
       transition: all 0.2s ease-in-out;
     }
 
@@ -43,8 +133,8 @@ import { StoreCapacity } from '@core/models/workflow.model';
       gap: 12px;
       padding: 18px 22px;
       overflow: visible;
-      border-color: #e4e8f0;
-      box-shadow: 0 8px 30px rgba(25, 35, 80, .045);
+      border-color: #EBE5F1;
+      box-shadow: 0 8px 30px rgba(66, 19, 62, .045);
     }
     .dashboard-controls-top {
       display: contents;
@@ -57,21 +147,21 @@ import { StoreCapacity } from '@core/models/workflow.model';
       height: 46px;
       width: 100%;
       max-width: none;
-      border-color: #dfe4ed;
+      border-color: #E8E1EF;
       background: #fff;
       font-size: 13px;
     }
-    .dashboard-controls .btn-branch-pill:hover { border-color: #9da6d0; }
+    .dashboard-controls .btn-branch-pill:hover { border-color: #B49FCB; }
     .dashboard-filter-bar {
       display: contents;
     }
     .dashboard-filter-field { min-width: 0; }
     .dashboard-period-field { order: 2; }
     .dashboard-range-field { order: 3; }
-    .dashboard-periods { min-height: 46px; padding: 4px !important; background: #f3f5f9 !important; border: 0 !important; border-radius: 10px !important; }
-    .dashboard-periods .period-pill { min-height: 38px; padding: 7px 11px; background: transparent; color: #62718a; }
-    .dashboard-periods .period-pill.active { background: #fff; color: #2e3192; box-shadow: 0 1px 5px rgba(30, 40, 90, .12); }
-    .dashboard-controls .date-range-capsule { height: 46px !important; border-color: #dfe4ed !important; border-radius: 10px !important; }
+    .dashboard-periods { min-height: 46px; padding: 4px !important; background: #F7F4F9 !important; border: 0 !important; border-radius: 10px !important; }
+    .dashboard-periods .period-pill { min-height: 38px; padding: 7px 11px; background: transparent; color: #806596; }
+    .dashboard-periods .period-pill.active { background: #fff; color: #53174D; box-shadow: 0 1px 5px rgba(76, 22, 71, .12); }
+    .dashboard-controls .date-range-capsule { height: 46px !important; border-color: #E8E1EF !important; border-radius: 10px !important; }
     .dashboard-refresh-top {
       order: 4;
       display: inline-flex;
@@ -83,12 +173,12 @@ import { StoreCapacity } from '@core/models/workflow.model';
       white-space: nowrap;
       font-size: 12px;
       font-weight: 650;
-      border: 1px solid #dfe4ed;
+      border: 1px solid #E8E1EF;
       border-radius: 10px;
       background: #fff;
-      color: #2e3192;
+      color: #53174D;
     }
-    .dashboard-refresh-top:hover { border-color: #2e3192; background: #f7f7fc; color: #2e3192; }
+    .dashboard-refresh-top:hover { border-color: #53174D; background: #F8F6FA; color: #53174D; }
 
     .dashboard-filter-bar { min-width: 0; }
 
@@ -146,7 +236,7 @@ import { StoreCapacity } from '@core/models/workflow.model';
     }
 
     .date-range-capsule {
-      border: 1px solid #cbd5e1;
+      border: 1px solid #DAD0E6;
       border-radius: 8px;
       height: 38px;
       transition: all 0.15s ease;
@@ -155,13 +245,13 @@ import { StoreCapacity } from '@core/models/workflow.model';
       cursor: pointer;
 
       &:hover {
-        border-color: #25aae1;
-        background: #f8fafc;
+        border-color: #F89C24;
+        background: #FBFAFC;
       }
 
       &:focus-within {
-        border-color: #2e3192;
-        box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1);
+        border-color: #53174D;
+        box-shadow: 0 0 0 3px rgba(83, 23, 77, 0.1);
         background: #ffffff;
       }
 
@@ -181,7 +271,7 @@ import { StoreCapacity } from '@core/models/workflow.model';
       }
 
       .custom-date-input {
-        color: #1e293b;
+        color: #391E3D;
         font-size: 12px;
         font-weight: 600;
         cursor: pointer !important;
@@ -212,16 +302,16 @@ import { StoreCapacity } from '@core/models/workflow.model';
     }
 
     .refresh-btn {
-      border: 1px solid #cbd5e1;
-      color: #2e3192;
+      border: 1px solid #DAD0E6;
+      color: #53174D;
       background: #ffffff;
       font-weight: 600;
       transition: all 0.2s ease;
 
       &:hover {
-        background: #eef2ff;
-        border-color: #2e3192;
-        color: #2e3192;
+        background: #F4F1F7;
+        border-color: #53174D;
+        color: #53174D;
       }
     }
 
@@ -235,13 +325,13 @@ import { StoreCapacity } from '@core/models/workflow.model';
     }
 
     .btn-branch-pill {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: #FBFAFC;
+      border: 1px solid #EBE5F1;
       border-radius: 8px;
       padding: 6px 14px;
       height: 38px;
       max-width: 380px;
-      color: #1e293b;
+      color: #391E3D;
       font-size: 13px;
       font-weight: 600;
       transition: all 0.15s ease;
@@ -249,13 +339,13 @@ import { StoreCapacity } from '@core/models/workflow.model';
 
       &:hover:not(:disabled) {
         background: #ffffff;
-        border-color: #25aae1;
+        border-color: #F89C24;
       }
 
       &:focus, &.show {
         background: #ffffff;
-        border-color: #2e3192;
-        box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1);
+        border-color: #53174D;
+        box-shadow: 0 0 0 3px rgba(83, 23, 77, 0.1);
       }
 
       &::after {
@@ -268,9 +358,9 @@ import { StoreCapacity } from '@core/models/workflow.model';
       max-width: 420px;
       max-height: 400px;
       overflow-y: auto;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       border-radius: 12px;
-      box-shadow: 0 14px 35px -5px rgba(15, 23, 42, 0.12), 0 8px 12px -6px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 14px 35px -5px rgba(41, 14, 40, 0.12), 0 8px 12px -6px rgba(41, 14, 40, 0.06);
       padding: 6px;
 
       .dropdown-item {
@@ -280,12 +370,12 @@ import { StoreCapacity } from '@core/models/workflow.model';
         white-space: normal;
 
         &:hover {
-          background: #f1f5f9;
+          background: #F6F3F9;
         }
 
         &.active-branch {
-          background: rgba(46, 49, 146, 0.08);
-          color: #2e3192;
+          background: rgba(83, 23, 77, 0.08);
+          color: #53174D;
           font-weight: 600;
         }
       }
@@ -298,22 +388,22 @@ import { StoreCapacity } from '@core/models/workflow.model';
       text-decoration: none;
       color: inherit;
       background: #ffffff;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       border-radius: 14px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.02);
+      box-shadow: 0 1px 3px rgba(41, 14, 40, 0.04), 0 4px 14px rgba(41, 14, 40, 0.02);
       min-height: 188px;
       padding: 16px;
       gap: 12px;
       transition: all 0.2s ease-in-out;
 
       &:hover {
-        transform: translateY(-2px);
-        border-color: #25aae1 !important;
-        box-shadow: 0 8px 24px rgba(46, 49, 146, 0.09) !important;
+        border-color: #F89C24 !important;
+        box-shadow: 0 8px 24px rgba(83, 23, 77, 0.09) !important;
       }
     }
 
     .dashboard-overview-grid .kpi-card { min-height: 140px; }
+    .dashboard-overview-grid .kpi-value { font-variant-numeric: tabular-nums; }
 
     .kpi-heading {
       gap: 12px;
@@ -365,23 +455,23 @@ import { StoreCapacity } from '@core/models/workflow.model';
       flex-shrink: 0;
       font-size: 11.5px;
       padding: 5px 12px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       background: #ffffff;
-      color: #64748b;
+      color: #836999;
       border-radius: 6px;
       font-weight: 600;
       transition: all 0.15s ease;
       cursor: pointer;
 
       &.active {
-        background: #2e3192;
+        background: #53174D;
         color: #ffffff;
-        border-color: #2e3192;
+        border-color: #53174D;
       }
 
       &:hover:not(.active) {
-        color: #2e3192;
-        background: #f8fafc;
+        color: #53174D;
+        background: #FBFAFC;
       }
     }
 
@@ -390,12 +480,12 @@ import { StoreCapacity } from '@core/models/workflow.model';
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: #64748b;
+      color: #836999;
     }
 
     @media (min-width: 768px) {
       .border-end-md {
-        border-right: 1px solid #e2e8f0 !important;
+        border-right: 1px solid #EBE5F1 !important;
       }
     }
 
@@ -404,16 +494,16 @@ import { StoreCapacity } from '@core/models/workflow.model';
       font-weight: 600;
       letter-spacing: 0.5px;
       text-transform: uppercase;
-      color: #64748b;
-      background: #f8fafc;
-      border-bottom: 1px solid #edf2f7;
+      color: #836999;
+      background: #FBFAFC;
+      border-bottom: 1px solid #F4F0F7;
       padding: 10px 14px;
     }
 
     .table-clean td {
       padding: 12px 14px;
       font-size: 13px;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid #F6F3F9;
       vertical-align: middle;
     }
 
@@ -427,7 +517,6 @@ export class DashboardComponent implements OnInit {
 
   authService = inject(AuthenticationService);
   currentUser = this.authService.user;
-  workflowConfigService = inject(WorkflowConfigService);
   ordersWorkflowService = inject(OrdersWorkflowService);
 
   priorityStats = {
@@ -442,7 +531,6 @@ export class DashboardComponent implements OnInit {
     pickComplianceRate: 94.2
   };
 
-  capacityInfo: StoreCapacity | null = null;
 
   branches: Branch[] = RAINBOW_BRANCHES;
   selectedBranchId: string = 'all';
@@ -505,32 +593,32 @@ export class DashboardComponent implements OnInit {
 
   // Channel & Payment Breakdowns
   deviceStats = [
-    { name: 'Android App', percentage: 70.4, count: 175, color: '#25aae1', icon: 'solar:smartphone-bold' },
-    { name: 'iOS App', percentage: 18.2, count: 45, color: '#2e3192', icon: 'solar:iphone-bold' },
-    { name: 'Web Portal', percentage: 11.4, count: 28, color: '#64748b', icon: 'solar:laptop-minimalistic-bold' }
+    { name: 'Android App', percentage: 70.4, count: 175, color: '#F89C24', icon: 'solar:smartphone-linear' },
+    { name: 'iOS App', percentage: 18.2, count: 45, color: '#53174D', icon: 'solar:iphone-linear' },
+    { name: 'Web Portal', percentage: 11.4, count: 28, color: '#836999', icon: 'solar:laptop-minimalistic-linear' }
   ];
 
   paymentStats = [
-    { name: 'Cash on Delivery (COD)', percentage: 57.4, amount: 483595, color: '#2e3192', badge: 'Standard' },
-    { name: 'Card on Delivery', percentage: 28.2, amount: 237585, color: '#25aae1', badge: 'POS Rider' },
-    { name: 'Online Paid (Card / JazzCash)', percentage: 14.4, amount: 121320, color: '#10b981', badge: 'Pre-Paid' }
+    { name: 'Cash on Delivery (COD)', percentage: 57.4, amount: 483595, color: '#53174D', badge: 'Standard' },
+    { name: 'Card on Delivery', percentage: 28.2, amount: 237585, color: '#F89C24', badge: 'POS Rider' },
+    { name: 'Online Paid (Card / JazzCash)', percentage: 14.4, amount: 121320, color: '#9F85BD', badge: 'Pre-Paid' }
   ];
 
   // Fulfillment Breakdown
   fulfillmentStats = [
-    { label: 'Delivered', count: 178, percentage: 72, color: '#10b981' },
-    { label: 'Out for Delivery', count: 45, percentage: 18, color: '#25aae1' },
-    { label: 'Packing & Dispatch', count: 20, percentage: 8, color: '#f59e0b' },
-    { label: 'Cancelled / Returned', count: 5, percentage: 2, color: '#ef4444' }
+    { label: 'Delivered', count: 178, percentage: 72, color: '#9F85BD' },
+    { label: 'Out for Delivery', count: 45, percentage: 18, color: '#F89C24' },
+    { label: 'Packing & Dispatch', count: 20, percentage: 8, color: '#F89C24' },
+    { label: 'Cancelled / Returned', count: 5, percentage: 2, color: '#53174D' }
   ];
 
   // Top Performing Departments
   topCategories = [
-    { name: 'Dairy, Bread & Eggs', sales: 235900, percentage: 28, items: 342, icon: 'solar:cup-bold-duotone' },
-    { name: 'Fruits & Vegetables', sales: 185350, percentage: 22, items: 295, icon: 'solar:apple-bold-duotone' },
-    { name: 'Atta, Rice & Staples', sales: 151650, percentage: 18, items: 175, icon: 'solar:shop-bold-duotone' },
-    { name: 'Chicken, Meat & Fish', sales: 134800, percentage: 16, items: 130, icon: 'solar:bone-bold-duotone' },
-    { name: 'Snacks & Munchies', sales: 134800, percentage: 16, items: 260, icon: 'solar:box-minimalistic-bold-duotone' }
+    { name: 'Dairy, Bread & Eggs', sales: 235900, percentage: 28, items: 342, icon: 'solar:cup-linear' },
+    { name: 'Fruits & Vegetables', sales: 185350, percentage: 22, items: 295, icon: 'solar:apple-linear' },
+    { name: 'Atta, Rice & Staples', sales: 151650, percentage: 18, items: 175, icon: 'solar:shop-linear' },
+    { name: 'Chicken, Meat & Fish', sales: 134800, percentage: 16, items: 130, icon: 'solar:bone-linear' },
+    { name: 'Snacks & Munchies', sales: 134800, percentage: 16, items: 260, icon: 'solar:box-minimalistic-linear' }
   ];
 
   // Recent Live Store Orders
@@ -611,7 +699,7 @@ export class DashboardComponent implements OnInit {
   }
 
   get isBranchLocked(): boolean {
-    return this.currentUser?.role === 'Branch Manager';
+    return false;
   }
 
   get currentBranchDisplayName(): string {
@@ -741,13 +829,11 @@ export class DashboardComponent implements OnInit {
     this.priorityStats.p4Scheduled = this.priorityStats.scheduledOrders;
 
     if (isSingleBranch) {
-      this.capacityInfo = this.workflowConfigService.getBranchCapacity(this.selectedBranchId) || null;
       const branchObj = this.branches.find(b => b.id === this.selectedBranchId);
       const nameMatch = branchObj ? branchObj.name : '';
       const matched = activeOrdersList.filter(o => o.branch.toLowerCase().includes(nameMatch.toLowerCase()) || o.branchCode === this.selectedBranchId);
       this.recentOrders = matched.length >= 3 ? matched.slice(0, 6) : activeOrdersList.slice(0, 6);
     } else {
-      this.capacityInfo = null;
       this.recentOrders = activeOrdersList.slice(0, 6);
     }
   }
@@ -814,31 +900,31 @@ export class DashboardComponent implements OnInit {
           stops: [0, 95, 100]
         }
       },
-      colors: ['#2e3192', '#25aae1'],
+      colors: ['#53174D', '#F89C24'],
       xaxis: {
         categories: categories,
-        labels: { style: { colors: '#64748b', fontSize: '11px' } },
+        labels: { style: { colors: '#836999', fontSize: '11px' } },
         axisBorder: { show: false },
         axisTicks: { show: false }
       },
       yaxis: [
         {
-          title: { text: 'Revenue (PKR)', style: { color: '#2e3192', fontSize: '11px', fontWeight: 600 } },
+          title: { text: 'Revenue (PKR)', style: { color: '#53174D', fontSize: '11px', fontWeight: 600 } },
           labels: {
             formatter: (val: number) => 'Rs ' + (val >= 1000000 ? (val / 1000000).toFixed(1) + 'M' : (val / 1000).toFixed(0) + 'k'),
-            style: { colors: '#64748b', fontSize: '11px' }
+            style: { colors: '#836999', fontSize: '11px' }
           }
         },
         {
           opposite: true,
-          title: { text: 'Orders', style: { color: '#25aae1', fontSize: '11px', fontWeight: 600 } },
+          title: { text: 'Orders', style: { color: '#F89C24', fontSize: '11px', fontWeight: 600 } },
           labels: {
             formatter: (val: number) => val.toLocaleString(),
-            style: { colors: '#64748b', fontSize: '11px' }
+            style: { colors: '#836999', fontSize: '11px' }
           }
         }
       ],
-      grid: { borderColor: '#f1f5f9', strokeDashArray: 3 },
+      grid: { borderColor: '#F6F3F9', strokeDashArray: 3 },
       legend: { position: 'top', horizontalAlign: 'right', fontSize: '12px' },
       responsive: [{
         breakpoint: 360,
@@ -852,22 +938,22 @@ export class DashboardComponent implements OnInit {
           },
           yaxis: [
             {
-              title: { text: 'Revenue (PKR)', offsetX: 18, style: { color: '#2e3192', fontSize: '8px', fontWeight: 600 } },
+              title: { text: 'Revenue (PKR)', offsetX: 18, style: { color: '#53174D', fontSize: '8px', fontWeight: 600 } },
               labels: {
                 formatter: (val: number) => 'Rs ' + (val >= 1000000 ? (val / 1000000).toFixed(1) + 'M' : (val / 1000).toFixed(0) + 'k'),
                 minWidth: 24,
                 maxWidth: 30,
-                style: { colors: '#64748b', fontSize: '8px' }
+                style: { colors: '#836999', fontSize: '8px' }
               }
             },
             {
               opposite: true,
-              title: { text: 'Orders', offsetX: -18, style: { color: '#25aae1', fontSize: '8px', fontWeight: 600 } },
+              title: { text: 'Orders', offsetX: -18, style: { color: '#F89C24', fontSize: '8px', fontWeight: 600 } },
               labels: {
                 formatter: (val: number) => val.toLocaleString(),
                 minWidth: 12,
                 maxWidth: 18,
-                style: { colors: '#64748b', fontSize: '8px' }
+                style: { colors: '#836999', fontSize: '8px' }
               }
             }
           ],
@@ -900,28 +986,29 @@ export class DashboardComponent implements OnInit {
         toolbar: { show: false },
         fontFamily: 'Poppins, sans-serif'
       },
+      legend: { show: false },
       dataLabels: { enabled: false },
-      colors: ['#2e3192'],
+      colors: ['#53174D'],
       plotOptions: {
         heatmap: {
           shadeIntensity: 0.65,
           radius: 5,
           colorScale: {
             ranges: [
-              { from: 0, to: 20, color: '#e0f2fe', name: 'Low (0-20)' },
-              { from: 21, to: 50, color: '#7dd3fc', name: 'Moderate (21-50)' },
-              { from: 51, to: 75, color: '#25aae1', name: 'Busy (51-75)' },
-              { from: 76, to: 100, color: '#2e3192', name: 'Peak Rush (76+)' }
+              { from: 0, to: 20, color: '#F1EEF6', name: 'Low (0-20)' },
+              { from: 21, to: 50, color: '#D0C4DF', name: 'Moderate (21-50)' },
+              { from: 51, to: 75, color: '#F89C24', name: 'Busy (51-75)' },
+              { from: 76, to: 100, color: '#53174D', name: 'Peak Rush (76+)' }
             ]
           }
         }
       },
       xaxis: {
         type: 'category',
-        labels: { style: { colors: '#64748b', fontSize: '11px' } }
+        labels: { style: { colors: '#836999', fontSize: '11px' } }
       },
       yaxis: {
-        labels: { style: { colors: '#64748b', fontSize: '11px' } }
+        labels: { style: { colors: '#836999', fontSize: '11px' } }
       },
       grid: { padding: { top: -10, right: 10, bottom: 0 } },
       tooltip: {
@@ -939,7 +1026,7 @@ export class DashboardComponent implements OnInit {
         toolbar: { show: false }
       },
       labels: ['Android App', 'iOS App', 'Web Browser'],
-      colors: ['#25aae1', '#2e3192', '#94a3b8'],
+      colors: ['#F89C24', '#53174D', '#AE98C8'],
       legend: { show: false },
       dataLabels: { enabled: false },
       plotOptions: {
@@ -952,7 +1039,7 @@ export class DashboardComponent implements OnInit {
                 show: true,
                 label: 'Mobile',
                 formatter: () => '88.6%',
-                color: '#25aae1',
+                color: '#F89C24',
                 fontSize: '14px',
                 fontWeight: 700
               }
@@ -975,7 +1062,7 @@ export class DashboardComponent implements OnInit {
         toolbar: { show: false }
       },
       labels: ['Cash on Delivery', 'Card on Delivery', 'Online Pre-Paid'],
-      colors: ['#2e3192', '#25aae1', '#10b981'],
+      colors: ['#53174D', '#F89C24', '#9F85BD'],
       legend: { show: false },
       dataLabels: { enabled: false },
       plotOptions: {
@@ -988,7 +1075,7 @@ export class DashboardComponent implements OnInit {
                 show: true,
                 label: 'COD Share',
                 formatter: () => '57.4%',
-                color: '#2e3192',
+                color: '#53174D',
                 fontSize: '14px',
                 fontWeight: 700
               }

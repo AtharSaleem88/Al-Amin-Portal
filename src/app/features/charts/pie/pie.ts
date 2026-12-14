@@ -19,7 +19,7 @@ export class Pie {
     },
     series: [44, 55, 41, 17, 15],
     labels: ['Series 1', 'Series 2', 'Series 3', 'Series 4', 'Series 5'],
-    colors: ['#1c84ee', '#7f56da', '#ff6c2f', '#f9b931', '#4ecac2'],
+    colors: ['#53174D', '#9F85BD', '#F89C24', '#F89C24', '#9F85BD'],
     legend: {
       show: true,
       position: 'bottom',
@@ -60,7 +60,7 @@ export class Pie {
       offsetY: 7,
     },
     labels: ['Series 1', 'Series 2', 'Series 3', 'Series 4', 'Series 5'],
-    colors: ['#7f56da', '#1c84ee', '#ff6c2f', '#4ecac2', '#f9b931'],
+    colors: ['#9F85BD', '#53174D', '#F89C24', '#9F85BD', '#F89C24'],
     responsive: [
       {
         breakpoint: 600,
@@ -135,7 +135,7 @@ export class Pie {
       offsetY: 7,
     },
     labels: ['Series 1', 'Series 2', 'Series 3', 'Series 4', 'Series 5'],
-    colors: ['#7f56da', '#1c84ee', '#ff6c2f', '#4ecac2', '#f9b931'],
+    colors: ['#9F85BD', '#53174D', '#F89C24', '#9F85BD', '#F89C24'],
     responsive: [
       {
         breakpoint: 600,
@@ -160,7 +160,7 @@ export class Pie {
       type: 'donut',
       dropShadow: {
         enabled: true,
-        color: '#111',
+        color: '#290E28',
         top: -1,
         left: 3,
         blur: 3,
@@ -172,7 +172,7 @@ export class Pie {
       width: 2,
     },
     series: [44, 55, 41, 17, 15],
-    colors: ['#7f56da', '#1c84ee', '#ff6c2f', '#4ecac2', '#f9b931'],
+    colors: ['#9F85BD', '#53174D', '#F89C24', '#9F85BD', '#F89C24'],
     labels: ['Comedy', 'Action', 'SciFi', 'Drama', 'Horror'],
     dataLabels: {
       dropShadow: {
@@ -223,7 +223,7 @@ export class Pie {
       type: 'pie',
     },
     labels: ['Series 1', 'Series 2', 'Series 3', 'Series 4'],
-    colors: ['#7f56da', '#1c84ee', '#ff6c2f', '#4ecac2', '#f9b931'],
+    colors: ['#9F85BD', '#53174D', '#F89C24', '#9F85BD', '#F89C24'],
     series: [44, 33, 54, 45],
     fill: {
       type: 'image',
@@ -278,16 +278,16 @@ export class Pie {
     },
     series: [44, 55, 13, 33],
     colors: [
-      '#1c84ee',
-      '#53389f',
-      '#7f56da',
-      '#ff86c8',
-      '#ef5f5f',
-      '#ff6c2f',
-      '#f9b931',
-      '#22c55e',
-      '#040505',
-      '#4ecac2',
+      '#53174D',
+      '#6D3A67',
+      '#9F85BD',
+      '#9F85BD',
+      '#53174D',
+      '#F89C24',
+      '#F89C24',
+      '#9F85BD',
+      '#290E28',
+      '#9F85BD',
     ],
     legend: {
       show: true,

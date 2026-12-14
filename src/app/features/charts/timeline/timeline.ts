@@ -55,7 +55,7 @@ export class Timeline {
         show: false,
       },
     },
-    colors: ['#4ecac2'],
+    colors: ['#9F85BD'],
     plotOptions: {
       bar: {
         horizontal: true,
@@ -79,7 +79,7 @@ export class Timeline {
               new Date('2019-02-27').getTime(),
               new Date('2019-03-04').getTime(),
             ],
-            fillColor: '#1c84ee',
+            fillColor: '#53174D',
           },
           {
             x: 'Design',
@@ -87,7 +87,7 @@ export class Timeline {
               new Date('2019-03-04').getTime(),
               new Date('2019-03-08').getTime(),
             ],
-            fillColor: '#7f56da',
+            fillColor: '#9F85BD',
           },
           {
             x: 'Coding',
@@ -95,7 +95,7 @@ export class Timeline {
               new Date('2019-03-07').getTime(),
               new Date('2019-03-10').getTime(),
             ],
-            fillColor: '#ff86c8',
+            fillColor: '#9F85BD',
           },
           {
             x: 'Testing',
@@ -103,7 +103,7 @@ export class Timeline {
               new Date('2019-03-08').getTime(),
               new Date('2019-03-12').getTime(),
             ],
-            fillColor: '#f9b931',
+            fillColor: '#F89C24',
           },
           {
             x: 'Deployment',
@@ -111,7 +111,7 @@ export class Timeline {
               new Date('2019-03-12').getTime(),
               new Date('2019-03-17').getTime(),
             ],
-            fillColor: '#4ecac2',
+            fillColor: '#9F85BD',
           },
         ],
       },
@@ -143,7 +143,7 @@ export class Timeline {
       },
 
       style: {
-        colors: ['#f3f4f5', '#fff'],
+        colors: ['#F5F3F8', '#fff'],
       },
     },
     xaxis: {
@@ -154,7 +154,7 @@ export class Timeline {
     },
     grid: {
       row: {
-        colors: ['#f3f4f5', '#fff'],
+        colors: ['#F5F3F8', '#fff'],
         opacity: 1,
       },
       padding: {
@@ -257,7 +257,7 @@ export class Timeline {
         stops: [50, 0, 100, 100],
       },
     },
-    colors: ['#ff6c2f', '#f9b931'],
+    colors: ['#F89C24', '#F89C24'],
     xaxis: {
       type: 'datetime',
     },
@@ -342,7 +342,7 @@ export class Timeline {
               {
                 name: 'Break',
                 value: new Date('2019-03-10').getTime(),
-                strokeColor: '#CD2F2A',
+                strokeColor: '#895F85',
               },
             ],
           },
@@ -389,7 +389,7 @@ export class Timeline {
               {
                 name: 'Break',
                 value: new Date('2019-03-07').getTime(),
-                strokeColor: '#CD2F2A',
+                strokeColor: '#895F85',
               },
             ],
           },
@@ -415,7 +415,7 @@ export class Timeline {
     stroke: {
       width: 1,
     },
-    colors: ['#ef5f5f', '#f9b931', '#4ecac2'],
+    colors: ['#53174D', '#F89C24', '#9F85BD'],
     fill: {
       type: 'solid',
       opacity: 0.6,
@@ -602,7 +602,7 @@ export class Timeline {
         rangeBarGroupRows: true,
       },
     },
-    colors: ['#1c84ee', '#7f56da', '#ff86c8', '#f9b931', '#4ecac2'],
+    colors: ['#53174D', '#9F85BD', '#9F85BD', '#F89C24', '#9F85BD'],
     fill: {
       type: 'solid',
     },

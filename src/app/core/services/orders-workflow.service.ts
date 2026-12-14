@@ -146,7 +146,7 @@ export class OrdersWorkflowService {
    */
   getScopedOrders(user: any): RainbowOrder[] {
     const all = this.ordersSubject.value;
-    if (!user || user.role === 'Admin' || user.role === 'Moderator') {
+    if (!user || user.role === 'Admin' || user.role === 'Staff') {
       return all; // Full cross-branch operational visibility
     }
     // Branch Manager is strictly scoped to assigned branch
@@ -198,7 +198,7 @@ export class OrdersWorkflowService {
       overriddenUrgency: newUrgency,
       overriddenTier: newTier,
       overrideReason: reason,
-      overriddenBy: actor?.name || 'Moderator',
+      overriddenBy: actor?.name || 'Staff',
       overriddenAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
 
@@ -207,8 +207,8 @@ export class OrdersWorkflowService {
 
     this.auditService.logAction({
       actorId: actor?.id?.toString() || 'MOD-01',
-      actorName: actor?.name || 'Moderator',
-      actorRole: actor?.role || 'Moderator',
+      actorName: actor?.name || 'Staff',
+      actorRole: actor?.role || 'Staff',
       branchCode: order.branchCode,
       action: 'Priority Override',
       entityType: 'Priority',
@@ -242,8 +242,8 @@ export class OrdersWorkflowService {
 
     this.auditService.logAction({
       actorId: actor?.id?.toString() || 'MOD-01',
-      actorName: actor?.name || 'Moderator',
-      actorRole: actor?.role || 'Moderator',
+      actorName: actor?.name || 'Staff',
+      actorRole: actor?.role || 'Staff',
       branchCode: targetBranchCode,
       action: 'Reassign Store Outlet',
       entityType: 'Branch',
@@ -297,13 +297,13 @@ export class OrdersWorkflowService {
       branchName: order.branch,
       eventType: 'offer_accepted',
       source: 'manual',
-      notes: `Rider ${rider.name} assigned by ${actor?.name || 'Moderator'}`
+      notes: `Rider ${rider.name} assigned by ${actor?.name || 'Staff'}`
     });
 
     this.auditService.logAction({
       actorId: actor?.id?.toString() || 'MOD-01',
-      actorName: actor?.name || 'Moderator',
-      actorRole: actor?.role || 'Moderator',
+      actorName: actor?.name || 'Staff',
+      actorRole: actor?.role || 'Staff',
       branchCode: order.branchCode,
       action: 'Rider Assignment',
       entityType: 'Rider',
@@ -417,7 +417,7 @@ export class OrdersWorkflowService {
     order.exception.status = 'Resolved';
     order.exception.resolutionAction = actionType;
     order.exception.resolutionNote = note;
-    order.exception.resolvedBy = actor?.name || 'Moderator';
+    order.exception.resolvedBy = actor?.name || 'Staff';
     order.exception.resolvedAt = new Date().toLocaleTimeString();
     order.hasException = false;
 
@@ -426,8 +426,8 @@ export class OrdersWorkflowService {
 
     this.auditService.logAction({
       actorId: actor?.id?.toString() || 'MOD-01',
-      actorName: actor?.name || 'Moderator',
-      actorRole: actor?.role || 'Moderator',
+      actorName: actor?.name || 'Staff',
+      actorRole: actor?.role || 'Staff',
       branchCode: order.branchCode,
       action: 'Resolve Flagged Exception',
       entityType: 'Order',
@@ -452,19 +452,19 @@ export class OrdersWorkflowService {
     actor: any
   ): { success: boolean; message: string } {
     const limits = this.configService.config.approvalLimits;
-    const userRole = actor?.role || 'Moderator';
+    const userRole = actor?.role || 'Staff';
 
     // Verify role limits
     if (userRole === 'Branch Manager' && amount > limits.branchManagerMaxRefundPkr) {
       return {
         success: false,
-        message: `Amount (Rs. ${amount}) exceeds Branch Manager authorization limit of Rs. ${limits.branchManagerMaxRefundPkr}. Escalated to Moderator.`
+        message: `Amount (Rs. ${amount}) exceeds Branch Manager authorization limit of Rs. ${limits.branchManagerMaxRefundPkr}. Escalated to Staff.`
       };
     }
-    if (userRole === 'Moderator' && amount > limits.moderatorMaxRefundPkr) {
+    if (userRole === 'Staff' && amount > limits.moderatorMaxRefundPkr) {
       return {
         success: false,
-        message: `Amount (Rs. ${amount}) exceeds Moderator authorization limit of Rs. ${limits.moderatorMaxRefundPkr}. Admin approval required.`
+        message: `Amount (Rs. ${amount}) exceeds Staff authorization limit of Rs. ${limits.moderatorMaxRefundPkr}. Admin approval required.`
       };
     }
 
@@ -481,7 +481,7 @@ export class OrdersWorkflowService {
       order.status = 'Refunded';
       order.refundAmount = amount;
       order.refundStatus = 'Approved';
-      order.refundApprovedBy = actor?.name || 'Moderator';
+      order.refundApprovedBy = actor?.name || 'Staff';
     }
 
     this.ordersSubject.next(currentOrders);
@@ -489,7 +489,7 @@ export class OrdersWorkflowService {
 
     this.auditService.logAction({
       actorId: actor?.id?.toString() || 'MOD-01',
-      actorName: actor?.name || 'Moderator',
+      actorName: actor?.name || 'Staff',
       actorRole: userRole,
       branchCode: order.branchCode,
       action: action === 'Cancel' ? 'Order Cancellation Approved' : 'Customer Refund Approved',
@@ -540,8 +540,8 @@ export class OrdersWorkflowService {
       if (order.exception) {
         order.exception.status = 'Resolved';
         order.exception.resolutionAction = 'item_substitution';
-        order.exception.resolutionNote = note || 'All out-of-stock items substituted or removed by Moderator';
-        order.exception.resolvedBy = actor?.name || 'Moderator';
+        order.exception.resolutionNote = note || 'All out-of-stock items substituted or removed by Staff';
+        order.exception.resolvedBy = actor?.name || 'Staff';
         order.exception.resolvedAt = new Date().toLocaleTimeString();
       }
     }
@@ -551,15 +551,15 @@ export class OrdersWorkflowService {
 
     this.auditService.logAction({
       actorId: actor?.id?.toString() || 'MOD-01',
-      actorName: actor?.name || 'Moderator',
-      actorRole: actor?.role || 'Moderator',
+      actorName: actor?.name || 'Staff',
+      actorRole: actor?.role || 'Staff',
       branchCode: order.branchCode,
       action: 'Order Items & Substitution Update',
       entityType: 'Order',
       entityId: order.id,
       oldValue: `Rs. ${oldTotal.toFixed(2)}`,
       newValue: `Rs. ${order.totalAmount.toFixed(2)}`,
-      reason: note || 'Order items edited / substituted by Moderator',
+      reason: note || 'Order items edited / substituted by Staff',
       details: `Items modified on Order #${order.id}. New item count: ${order.items.length}, Net total: Rs. ${order.totalAmount.toFixed(2)}`
     });
 
@@ -608,8 +608,8 @@ export class OrdersWorkflowService {
 
     this.auditService.logAction({
       actorId: actor?.id?.toString() || 'MOD-01',
-      actorName: actor?.name || 'Moderator',
-      actorRole: actor?.role || 'Moderator',
+      actorName: actor?.name || 'Staff',
+      actorRole: actor?.role || 'Staff',
       branchCode: order.branchCode,
       action: 'Order Cancelled',
       entityType: 'Order',
@@ -617,7 +617,7 @@ export class OrdersWorkflowService {
       oldValue: oldStatus,
       newValue: 'Cancelled',
       reason: combinedReason,
-      details: `Order #${order.id} cancelled by ${actor?.name || 'Moderator'}. Customer notification: ${notifyCustomer ? 'Sent' : 'Suppressed'}.`
+      details: `Order #${order.id} cancelled by ${actor?.name || 'Staff'}. Customer notification: ${notifyCustomer ? 'Sent' : 'Suppressed'}.`
     });
 
     return {

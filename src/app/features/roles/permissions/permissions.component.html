@@ -1,46 +1,29 @@
+@if (error || userError) { <p class="alert alert-danger" role="alert">{{ error || userError }}</p> }
+@if (loading) { <p role="status">Loading permissions…</p> }
 <!-- ========================================================
-     Executive Page Header & Hub Navigation
+     Executive Page Header & Actions
      ======================================================== -->
 <div class="d-flex flex-wrap align-items-center justify-content-start gap-2 mb-3">
   <div class="d-flex align-items-center gap-2 flex-wrap">
-    <!-- Hub Navigation Segmented Control -->
-    <div class="filter-segmented-control">
-      <a routerLink="/role/list" class="segment-btn text-decoration-none">
-        <iconify-icon icon="solar:user-id-bold" class="fs-14"></iconify-icon>
-        <span>Staff Management</span>
-      </a>
-      <a routerLink="/role/branches" class="segment-btn text-decoration-none">
-        <iconify-icon icon="solar:shop-2-bold" class="fs-14"></iconify-icon>
-        <span>Branches</span>
-      </a>      <a routerLink="/role/audit-logs" class="segment-btn text-decoration-none">
-        <iconify-icon icon="solar:history-bold" class="fs-14"></iconify-icon>
-        <span>Audit Logs</span>
-      </a>
-      <a routerLink="/role/permissions" class="segment-btn active text-decoration-none">
-        <iconify-icon icon="solar:shield-keyhole-bold" class="fs-14"></iconify-icon>
-        <span>Permissions</span>
-      </a>
-    </div>
-
     <!-- Secondary View Mode Switcher -->
-    <div class="filter-segmented-control ms-2">
-      <button type="button" class="segment-btn" [class.active]="activeTab === 'role-matrix'" (click)="activeTab = 'role-matrix'">
-        <iconify-icon icon="solar:shield-star-bold" class="fs-14"></iconify-icon>
+    <div class="filter-segmented-control">
+      <button type="button" class="segment-btn" [class.active]="activeTab === 'role-matrix'" (click)="selectTab('role-matrix')">
+        <i  class="portal-icon ti ti-shield-star fs-14" aria-hidden="true"></i>
         <span>Role Matrix</span>
       </button>
-      <button type="button" class="segment-btn" [class.active]="activeTab === 'user-overrides'" (click)="activeTab = 'user-overrides'">
-        <iconify-icon icon="solar:user-bold" class="fs-14"></iconify-icon>
+      <button type="button" class="segment-btn" [class.active]="activeTab === 'user-overrides'" (click)="selectTab('user-overrides')">
+        <i  class="portal-icon ti ti-user fs-14" aria-hidden="true"></i>
         <span>User Overrides</span>
       </button>
-      <button type="button" class="segment-btn" [class.active]="activeTab === 'simulator'" (click)="activeTab = 'simulator'">
-        <iconify-icon icon="solar:test-tube-bold" class="fs-14"></iconify-icon>
+      <button type="button" class="segment-btn" [class.active]="activeTab === 'simulator'" (click)="selectTab('simulator')">
+        <i  class="portal-icon ti ti-test-pipe fs-14" aria-hidden="true"></i>
         <span>Simulator</span>
       </button>
     </div>
 
     <!-- Actions -->
-    <button type="button" (click)="resetRoleToDefaults()" class="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Reset Role Matrix to Defaults">
-      <iconify-icon icon="solar:restart-linear" class="fs-14"></iconify-icon>
+    <button type="button" (click)="reload(); loadUsers(1)" class="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Reset Role Matrix to Defaults">
+      <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
       <span>Reload</span>
     </button>
   </div>
@@ -49,11 +32,11 @@
 <!-- Action Buttons Row (Row 2, Left-Aligned) -->
 <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
   <button type="button" (click)="exportPermissionsToCsv()" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Export CSV">
-    <iconify-icon icon="solar:file-download-bold" class="fs-14"></iconify-icon>
+    <i  class="portal-icon ti ti-file-download fs-14" aria-hidden="true"></i>
     <span>Export CSV</span>
   </button>
-  <button type="button" (click)="saveRolePermissions()" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" style="background-color: #2e3192; border-color: #2e3192;">
-    <iconify-icon icon="solar:check-circle-bold" class="fs-14"></iconify-icon>
+  <button type="button" [disabled]="!canEditRole" (click)="saveRolePermissions()" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" style="background-color: #53174D; border-color: #53174D;">
+    <i  class="portal-icon ti ti-circle-check fs-14" aria-hidden="true"></i>
     <span>Save Permissions</span>
   </button>
 </div>
@@ -63,7 +46,7 @@
      ======================================================== -->
 @if (actionFeedback) {
   <div class="alert alert-dismissible fade show d-flex align-items-center gap-2 py-2 px-3 mb-3 border fs-12 shadow-sm alert-success border-success-subtle bg-success-subtle text-success">
-    <iconify-icon icon="solar:check-circle-bold" class="fs-16 flex-shrink-0"></iconify-icon>
+    <i  class="portal-icon ti ti-circle-check fs-16 flex-shrink-0" aria-hidden="true"></i>
     <div class="flex-grow-1 fw-medium">{{ actionFeedback }}</div>
     <button type="button" class="btn-close p-2 fs-10" (click)="actionFeedback = null"></button>
   </div>
@@ -78,12 +61,11 @@
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
         <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Defined Roles</span>
-        <div class="cat-metric-icon bg-primary-subtle text-primary">
-          <iconify-icon icon="solar:shield-star-bold-duotone"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-shield-star" aria-hidden="true"></i>
         </div>
       </div>
       <div class="fs-22 fw-bold text-dark font-jost mb-0">{{ roles.length }} Roles</div>
-      <small class="text-muted fs-11">Admin, Manager, Moderator &amp; Rider</small>
     </div>
   </div>
 
@@ -92,12 +74,11 @@
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
         <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">System Actions</span>
-        <div class="cat-metric-icon bg-success-subtle text-success">
-          <iconify-icon icon="solar:key-minimalistic-square-3-bold-duotone"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-key" aria-hidden="true"></i>
         </div>
       </div>
       <div class="fs-22 fw-bold text-dark font-jost mb-0">{{ totalPermissionsCount }} Actions</div>
-      <small class="text-muted fs-11">Across 7 core ERP modules</small>
     </div>
   </div>
 
@@ -106,12 +87,11 @@
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
         <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Active Accounts</span>
-        <div class="cat-metric-icon bg-info-subtle text-info">
-          <iconify-icon icon="solar:users-group-two-rounded-bold-duotone"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-users" aria-hidden="true"></i>
         </div>
       </div>
-      <div class="fs-22 fw-bold text-dark font-jost mb-0">{{ userProfiles.length }} Personnel</div>
-      <small class="text-muted fs-11">Assigned security profiles</small>
+      <div class="fs-22 fw-bold text-dark font-jost mb-0">{{ staffCount }} Personnel</div>
     </div>
   </div>
 
@@ -119,13 +99,12 @@
   <div class="col-6 col-lg-3">
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
-        <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Branch Scopes</span>
-        <div class="cat-metric-icon bg-warning-subtle text-warning">
-          <iconify-icon icon="solar:shop-2-bold-duotone"></iconify-icon>
+        <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Supported Permissions</span>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-building-store" aria-hidden="true"></i>
         </div>
       </div>
-      <div class="fs-22 fw-bold text-dark font-jost mb-0">{{ branches.length }} Branches</div>
-      <small class="text-muted fs-11">Lahore, Karachi, Sheikhupura</small>
+      <div class="fs-22 fw-bold text-dark font-jost mb-0">{{ supportedPermissions.length }} Actions</div>
     </div>
   </div>
 </div>
@@ -139,17 +118,17 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
       <!-- Top Mode Switcher -->
       <div class="filter-segmented-control">
-        <button type="button" class="segment-btn" [class.active]="activeTab === 'role-matrix'" (click)="activeTab = 'role-matrix'">
-          <iconify-icon icon="solar:shield-star-bold" class="fs-14"></iconify-icon>
+        <button type="button" class="segment-btn" [class.active]="activeTab === 'role-matrix'" (click)="selectTab('role-matrix')">
+          <i  class="portal-icon ti ti-shield-star fs-14" aria-hidden="true"></i>
           <span>Role Matrix</span>
         </button>
-        <button type="button" class="segment-btn" [class.active]="activeTab === 'user-overrides'" (click)="activeTab = 'user-overrides'">
-          <iconify-icon icon="solar:users-group-two-rounded-bold" class="fs-14"></iconify-icon>
+        <button type="button" class="segment-btn" [class.active]="activeTab === 'user-overrides'" (click)="selectTab('user-overrides')">
+          <i  class="portal-icon ti ti-users fs-14" aria-hidden="true"></i>
           <span>User &amp; Manager Access</span>
-          <span class="count-pill">{{ userProfiles.length }}</span>
+          <span class="count-pill">{{ staffCount }}</span>
         </button>
-        <button type="button" class="segment-btn" [class.active]="activeTab === 'simulator'" (click)="activeTab = 'simulator'">
-          <iconify-icon icon="solar:radar-2-bold" class="fs-14"></iconify-icon>
+        <button type="button" class="segment-btn" [class.active]="activeTab === 'simulator'" (click)="selectTab('simulator')">
+          <i  class="portal-icon ti ti-radar fs-14" aria-hidden="true"></i>
           <span>Access Simulator</span>
         </button>
       </div>
@@ -160,8 +139,8 @@
           <span class="text-muted fs-12">
             Authorized: <strong>{{ getRoleActiveCount(selectedRoleName) }} / {{ totalPermissionsCount }}</strong>
           </span>
-          <button type="button" (click)="saveRolePermissions()" class="btn-modal-primary py-1 px-3 fs-12">
-            <iconify-icon icon="solar:diskette-bold" class="fs-14"></iconify-icon>
+          <button type="button" [disabled]="!canEditRole" (click)="saveRolePermissions()" class="btn-modal-primary py-1 px-3 fs-12">
+            <i  class="portal-icon ti ti-device-floppy fs-14" aria-hidden="true"></i>
             <span>Save Role Matrix</span>
           </button>
         </div>
@@ -179,7 +158,7 @@
         <span class="filter-title">Select Role:</span>
         <div class="filter-segmented-control">
           @for (r of roles; track r.role) {
-            <button type="button" class="segment-btn" [class.active]="selectedRoleName === r.role" (click)="selectedRoleName = r.role">
+            <button type="button" class="segment-btn" [class.active]="selectedRoleName === r.role" [disabled]="busy" (click)="selectRole(r.role)">
               <iconify-icon [icon]="r.icon" class="fs-13"></iconify-icon>
               <span>{{ r.label }}</span>
               <span class="count-pill">{{ getRoleActiveCount(r.role) }}</span>
@@ -190,7 +169,7 @@
 
       <div class="d-flex align-items-center gap-2">
         <button type="button" (click)="resetRoleToDefaults()" class="btn btn-sm btn-link text-decoration-none p-0 fs-11 text-muted d-inline-flex align-items-center gap-1">
-          <iconify-icon icon="solar:restart-linear"></iconify-icon>
+          <i class="portal-icon ti ti-refresh" aria-hidden="true"></i>
           <span>Reset to Recommended Template</span>
         </button>
       </div>
@@ -205,7 +184,7 @@
               <!-- Module Header -->
               <div class="module-card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <div class="d-flex align-items-center gap-2">
-                  <div class="cat-metric-icon bg-white text-primary border" style="width: 32px; height: 32px; font-size: 16px;">
+                  <div class="cat-metric-icon">
                     <iconify-icon [icon]="mod.icon"></iconify-icon>
                   </div>
                   <div>
@@ -216,10 +195,10 @@
 
                 <!-- Grant/Revoke All Shortcuts -->
                 <div class="d-flex align-items-center gap-2">
-                  <button type="button" (click)="toggleModuleForRole(mod, true)" class="btn btn-sm btn-light border py-0.5 px-2 fs-11 text-success fw-medium">
+                  <button type="button" [disabled]="!canEditRole" (click)="toggleModuleForRole(mod, true)" class="btn btn-sm btn-light border py-0.5 px-2 fs-11 text-success fw-medium">
                     Grant All
                   </button>
-                  <button type="button" (click)="toggleModuleForRole(mod, false)" class="btn btn-sm btn-light border py-0.5 px-2 fs-11 text-danger fw-medium">
+                  <button type="button" [disabled]="!canEditRole" (click)="toggleModuleForRole(mod, false)" class="btn btn-sm btn-light border py-0.5 px-2 fs-11 text-danger fw-medium">
                     Revoke All
                   </button>
                 </div>
@@ -234,7 +213,7 @@
                         <input class="form-check-input" type="checkbox"
                                [id]="'perm-' + mod.id + '-' + perm.key"
                                [checked]="isRolePermitted(perm.key)"
-                               (change)="toggleRolePermission(perm.key)">
+                               [disabled]="!canEditRole || !perm.isSupported" (change)="toggleRolePermission(perm.key)">
                       </div>
                       <div>
                         <label class="fs-12 fw-semibold text-dark mb-0 cursor-pointer" [for]="'perm-' + mod.id + '-' + perm.key">
@@ -245,7 +224,7 @@
                             CRITICAL
                           </span>
                         }
-                        <small class="text-muted fs-11 d-block">{{ perm.description }}</small>
+                        <small class="text-muted fs-11 d-block">{{ perm.description }}{{ perm.isSupported ? '' : ' · Unavailable' }}</small>
                       </div>
                     </div>
 
@@ -274,13 +253,13 @@
       <div class="d-flex flex-wrap align-items-center gap-3">
         <!-- Search Box -->
         <div class="search-box-wrapper" style="min-width: 260px;">
-          <iconify-icon icon="solar:magnifer-linear" class="search-icon"></iconify-icon>
-          <input type="text" [(ngModel)]="userSearchTerm" (input)="onUserSearchChange()"
+          <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
+          <input type="text" [(ngModel)]="userSearchTerm" maxlength="100" (ngModelChange)="onUserSearchChange()"
                  class="form-control search-input shadow-none"
-                 placeholder="Search personnel name, ID, phone...">
+                 placeholder="Search personnel" aria-label="Search personnel">
           @if (userSearchTerm) {
             <button class="clear-search-btn" type="button" (click)="clearUserSearch()" title="Clear">
-              <iconify-icon icon="solar:close-circle-bold"></iconify-icon>
+              <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
             </button>
           }
         </div>
@@ -288,7 +267,7 @@
         <!-- Role Filter -->
         <div class="filter-control-wrap">
           <span class="filter-title">Role:</span>
-          <select appThemedDropdown [(ngModel)]="userFilterRole" class="filter-dropdown" (change)="userCurrentPage = 1">
+          <select appThemedDropdown [(ngModel)]="userFilterRole" class="filter-dropdown" (ngModelChange)="loadUsers(1)">
             <option value="all">All Roles</option>
             @for (r of roles; track r.role) {
               <option [value]="r.role">{{ r.label }}</option>
@@ -300,12 +279,12 @@
       <!-- Counter & Reset -->
       <div class="d-flex align-items-center gap-2">
         <span class="text-muted fs-11">
-          Found <strong>{{ filteredUsers.length }}</strong> personnel
+          Found <strong>{{ userTotal }}</strong> personnel
         </span>
         @if (userSearchTerm || userFilterRole !== 'all') {
           <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 fs-11 text-danger d-inline-flex align-items-center gap-1"
                   (click)="resetUserFilters()">
-            <iconify-icon icon="solar:trash-bin-minimalistic-linear"></iconify-icon>
+            <i class="portal-icon ti ti-trash" aria-hidden="true"></i>
             <span>Reset</span>
           </button>
         }
@@ -320,7 +299,6 @@
             <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
             <th class="d-none d-lg-table-cell">STAFF ID / CONTACT</th>
             <th>NAME &amp; ROLE</th>
-            <th class="d-none d-lg-table-cell">STORE BRANCH</th>
             <th class="d-none d-lg-table-cell">PERMISSIONS AUTHORIZED</th>
             <th class="d-none d-lg-table-cell text-end">ACTIONS</th>
           </tr>
@@ -335,7 +313,7 @@
                         (click)="toggleUserExpand(u.staffId)" 
                         [attr.aria-expanded]="isUserExpanded(u.staffId)"
                         [title]="isUserExpanded(u.staffId) ? 'Collapse details' : 'Expand details'">
-                  <iconify-icon [icon]="isUserExpanded(u.staffId) ? 'solar:minus-circle-bold' : 'solar:add-circle-bold'" 
+                  <iconify-icon [icon]="isUserExpanded(u.staffId) ? 'solar:minus-circle-linear' : 'solar:add-circle-linear'"
                                 [class.text-danger]="isUserExpanded(u.staffId)" 
                                 [class.text-primary]="!isUserExpanded(u.staffId)" 
                                 class="fs-18"></iconify-icon>
@@ -359,21 +337,17 @@
                 <div class="d-lg-none text-muted font-monospace fs-11 mt-1">ID: {{ u.staffId }}</div>
               </td>
 
-              <!-- Col 3: STORE BRANCH -->
-              <td class="d-none d-lg-table-cell">
-                <span class="fw-semibold text-dark fs-12 d-block">{{ u.branchName }}</span>
-              </td>
 
               <!-- Col 4: PERMISSIONS AUTHORIZED -->
               <td class="d-none d-lg-table-cell">
                 <div class="d-flex align-items-center gap-2" style="max-width: 180px;">
                   <div class="progress flex-grow-1" style="height: 6px;">
                     <div class="progress-bar bg-primary" role="progressbar"
-                         [style.width.%]="(getUserActiveCount(u.staffId) / totalPermissionsCount) * 100">
+                         [style.width.%]="totalPermissionsCount ? ((getUserActiveCount(u.staffId) ?? 0) / totalPermissionsCount) * 100 : 0">
                     </div>
                   </div>
                   <span class="fw-bold text-dark fs-12 font-monospace">
-                    {{ getUserActiveCount(u.staffId) }}/{{ totalPermissionsCount }}
+                    {{ getUserActiveCount(u.staffId) ?? '—' }}/{{ totalPermissionsCount }}
                   </span>
                 </div>
               </td>
@@ -381,11 +355,11 @@
               <!-- Col 5: ACTIONS -->
               <td class="d-none d-lg-table-cell text-end">
                 <div class="d-flex gap-1 justify-content-end align-items-center">
-                  <button type="button" class="cat-action-btn" (click)="openUserCustomModal(u, customModal)" ngbTooltip="Customize User Permissions">
-                    <iconify-icon icon="solar:pen-linear" class="fs-15"></iconify-icon>
+                  <button type="button" class="cat-action-btn" [disabled]="busy || !u.userId" (click)="openUserCustomModal(u, customModal)" ngbTooltip="Customize User Permissions">
+                    <i  class="portal-icon ti ti-pencil fs-15" aria-hidden="true"></i>
                   </button>
-                  <button type="button" class="cat-action-btn" (click)="resetUserToRoleDefaults(u)" ngbTooltip="Reset to Base Role Template">
-                    <iconify-icon icon="solar:restart-linear" class="fs-15"></iconify-icon>
+                  <button type="button" class="cat-action-btn" [disabled]="busy || !u.userId" (click)="resetUserToRoleDefaults(u)" ngbTooltip="Reset to Base Role Template">
+                    <i  class="portal-icon ti ti-refresh fs-15" aria-hidden="true"></i>
                   </button>
                 </div>
               </td>
@@ -394,7 +368,7 @@
             <!-- Mobile Child Row -->
             @if (isUserExpanded(u.staffId)) {
               <tr class="dtr-child-row d-lg-none">
-                <td colspan="100%" class="p-0 border-0">
+                <td colspan="5" class="p-0 border-0">
                   <div class="dtr-child-box">
                     <table class="table dtr-child-table mb-0">
                       <tbody>
@@ -407,22 +381,16 @@
                           </td>
                         </tr>
                         <tr>
-                          <th class="dtr-child-title">Branch</th>
-                          <td class="dtr-child-data">
-                            <span class="fw-semibold text-dark fs-12">{{ u.branchName }}</span>
-                          </td>
-                        </tr>
-                        <tr>
                           <th class="dtr-child-title">Permissions</th>
                           <td class="dtr-child-data">
                             <div class="d-flex align-items-center gap-2" style="max-width: 220px;">
                               <div class="progress flex-grow-1" style="height: 6px;">
                                 <div class="progress-bar bg-primary" role="progressbar"
-                                     [style.width.%]="(getUserActiveCount(u.staffId) / totalPermissionsCount) * 100">
+                                     [style.width.%]="totalPermissionsCount ? ((getUserActiveCount(u.staffId) ?? 0) / totalPermissionsCount) * 100 : 0">
                                 </div>
                               </div>
                               <span class="fw-bold text-dark fs-12 font-monospace">
-                                {{ getUserActiveCount(u.staffId) }}/{{ totalPermissionsCount }}
+                                {{ getUserActiveCount(u.staffId) ?? '—' }}/{{ totalPermissionsCount }}
                               </span>
                             </div>
                           </td>
@@ -431,12 +399,12 @@
                           <th class="dtr-child-title">Actions</th>
                           <td class="dtr-child-data">
                             <div class="d-flex gap-2">
-                              <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1" (click)="openUserCustomModal(u, customModal)">
-                                <iconify-icon icon="solar:pen-linear" class="fs-14 text-primary"></iconify-icon>
+                              <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1" [disabled]="busy || !u.userId" (click)="openUserCustomModal(u, customModal)">
+                                <i  class="portal-icon ti ti-pencil fs-14 text-primary" aria-hidden="true"></i>
                                 <span>Customize</span>
                               </button>
-                              <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1 text-secondary" (click)="resetUserToRoleDefaults(u)">
-                                <iconify-icon icon="solar:restart-linear" class="fs-14"></iconify-icon>
+                              <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1 text-secondary" [disabled]="busy || !u.userId" (click)="resetUserToRoleDefaults(u)">
+                                <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
                                 <span>Reset Base</span>
                               </button>
                             </div>
@@ -450,10 +418,9 @@
             }
           } @empty {
             <tr>
-              <td colspan="6" class="text-center py-5">
-                <iconify-icon icon="solar:users-group-two-rounded-broken" class="fs-36 text-muted mb-2"></iconify-icon>
-                <h6 class="text-dark font-jost fs-14 fw-bold">No personnel match current criteria</h6>
-                <p class="text-muted fs-12 mb-0">Try clearing your search keyword or relaxing role filters.</p>
+              <td colspan="5" class="text-center py-5">
+                <i  class="portal-icon ti ti-users fs-36 text-muted mb-2" aria-hidden="true"></i>
+                <h6 class="text-dark font-jost fs-14 fw-bold">{{ userLoading ? 'Loading personnel…' : 'No personnel match current criteria' }}</h6>
               </td>
             </tr>
           }
@@ -464,13 +431,13 @@
     <!-- Pagination Footer -->
     <div class="p-2.5 p-sm-3 border-top bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
       <div class="fs-11 fs-sm-12 text-muted">
-        Showing <span class="fw-semibold text-dark">{{ filteredUsers.length ? userStartIndex : 0 }}</span> to
+        Showing <span class="fw-semibold text-dark">{{ userTotal ? userStartIndex : 0 }}</span> to
         <span class="fw-semibold text-dark">{{ userEndIndex }}</span> of
-        <span class="fw-semibold text-dark">{{ filteredUsers.length }}</span>
+        <span class="fw-semibold text-dark">{{ userTotal }}</span>
       </div>
-      @if (filteredUsers.length > userPageSize) {
-        <ngb-pagination [collectionSize]="filteredUsers.length"
-                        [(page)]="userCurrentPage"
+      @if (userTotal > userPageSize) {
+        <ngb-pagination [collectionSize]="userTotal"
+                        [page]="userCurrentPage" (pageChange)="loadUsers($event)"
                         [pageSize]="userPageSize"
                         [maxSize]="3"
                         [rotate]="true"
@@ -490,7 +457,7 @@
         <div class="col-lg-8">
           <div class="p-4 border rounded-3 bg-light-subtle">
             <h5 class="fs-15 fw-bold text-dark font-jost mb-1 d-flex align-items-center gap-2">
-              <iconify-icon icon="solar:radar-2-bold" class="text-primary fs-18"></iconify-icon>
+              <i  class="portal-icon ti ti-radar text-primary fs-18" aria-hidden="true"></i>
               Live Permission &amp; Security Simulator
             </h5>
             <p class="text-muted fs-12 mb-3">
@@ -500,22 +467,19 @@
             <div class="row g-3">
               <div class="col-md-6">
                 <label class="form-label fs-12 fw-semibold text-dark mb-1">Select Staff Member</label>
-                <select appThemedDropdown [(ngModel)]="selectedUserId" class="form-select form-select-sm shadow-none">
+                <select appThemedDropdown [(ngModel)]="selectedUserId" (ngModelChange)="runPreview()" class="form-select form-select-sm shadow-none">
                   @for (u of userProfiles; track u.staffId) {
-                    <option [value]="u.staffId">{{ u.staffName }} ({{ u.role }} &bull; {{ u.branchCode }})</option>
+                    <option [value]="u.staffId">{{ u.staffName }} ({{ u.role }})</option>
                   }
                 </select>
               </div>
 
               <div class="col-md-6">
                 <label class="form-label fs-12 fw-semibold text-dark mb-1">Target Action</label>
-                <select appThemedDropdown #testActionSelect class="form-select form-select-sm shadow-none">
-                  <option value="orders.cancel">Cancel Customer Orders (Critical)</option>
-                  <option value="orders.returns_approve">Approve Returns &amp; Issue Refunds (Critical)</option>
-                  <option value="products.override_price">Override POS Selling Price (Critical)</option>
-                  <option value="orders.dispatch">Dispatch Orders to Delivery Fleet</option>
-                  <option value="promotions.create">Publish Product Promotion</option>
-                  <option value="settings.timings">Update Store Operating Hours</option>
+                <select appThemedDropdown [(ngModel)]="simulatorKey" class="form-select form-select-sm shadow-none">
+                  @for (permission of supportedPermissions; track permission.key) {
+                    <option [value]="permission.key">{{ permission.label }}</option>
+                  }
                 </select>
               </div>
 
@@ -524,18 +488,20 @@
                   <div class="p-3 border rounded-2 bg-white d-flex align-items-center justify-content-between">
                     <div>
                       <span class="fw-bold text-dark fs-13 d-block">{{ currentUserProfile.staffName }}</span>
-                      <small class="text-muted fs-11">{{ currentUserProfile.role }} &bull; {{ currentUserProfile.branchName }}</small>
+                      <small class="text-muted fs-11">{{ currentUserProfile.role }}</small>
                     </div>
 
                     <div>
-                      @if (isUserPermitted(currentUserProfile.staffId, testActionSelect.value)) {
+                      @if (previewError || !preview) {
+                        <span>{{ previewError || 'Checking effective permissions…' }}</span>
+                      } @else if (preview.includes(simulatorKey)) {
                         <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5 fs-12 fw-bold d-inline-flex align-items-center gap-1">
-                          <iconify-icon icon="solar:check-circle-bold" class="fs-15"></iconify-icon>
+                          <i  class="portal-icon ti ti-circle-check fs-15" aria-hidden="true"></i>
                           ACCESS GRANTED
                         </span>
                       } @else {
                         <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1.5 fs-12 fw-bold d-inline-flex align-items-center gap-1">
-                          <iconify-icon icon="solar:close-circle-bold" class="fs-15"></iconify-icon>
+                          <i  class="portal-icon ti ti-circle-x fs-15" aria-hidden="true"></i>
                           ACCESS DENIED
                         </span>
                       }
@@ -564,8 +530,9 @@
     </div>
 
     <div class="modal-body p-3" style="max-height: 70vh; overflow-y: auto;">
+      @if (error) { <p class="text-danger" role="alert">{{ error }}</p> }
       <div class="alert alert-info py-2 px-3 mb-3 fs-12 border border-info-subtle bg-info-subtle text-info">
-        <iconify-icon icon="solar:info-circle-bold" class="align-middle me-1 fs-14"></iconify-icon>
+        <i  class="portal-icon ti ti-info-circle align-middle me-1 fs-14" aria-hidden="true"></i>
         Customizing permissions overrides the default template for this specific personnel account.
       </div>
 
@@ -583,7 +550,7 @@
                     <input class="form-check-input" type="checkbox"
                            [id]="'custom-perm-' + perm.key"
                            [checked]="isUserPermitted(modalSelectedUser.staffId, perm.key)"
-                           (change)="toggleUserPermission(modalSelectedUser.staffId, perm.key)">
+                           [disabled]="!canEditUser || !perm.isSupported" (change)="toggleUserPermission(modalSelectedUser.staffId, perm.key)">
                   </div>
                   <div>
                     <label class="fs-12 fw-medium text-dark mb-0 cursor-pointer" [for]="'custom-perm-' + perm.key">
@@ -611,9 +578,9 @@
         Cancel
       </button>
       <button type="button" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3" 
-              style="background: #2e3192; border-color: #2e3192;"
-              (click)="saveUserPermissions(modal)">
-        <iconify-icon icon="solar:check-circle-bold" class="fs-15 align-middle me-1"></iconify-icon>
+              style="background: #53174D; border-color: #53174D;"
+              [disabled]="!canEditUser" (click)="saveUserPermissions(modal)">
+        <i  class="portal-icon ti ti-circle-check fs-15 align-middle me-1" aria-hidden="true"></i>
         Save Personnel Privileges
       </button>
     </div>

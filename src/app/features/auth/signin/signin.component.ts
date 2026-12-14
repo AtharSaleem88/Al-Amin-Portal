@@ -53,7 +53,7 @@ export class SigninComponent {
     ).subscribe({
       next: user => {
         const requestedUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-        const landingUrl = user.role === 'Moderator' ? '/orders/list' : '/index';
+        const landingUrl = user.role === 'Staff' ? '/orders/list' : '/index';
         const safeReturnUrl = requestedUrl && /^\/(?![\/\\])/.test(requestedUrl) &&
           !requestedUrl.startsWith('/auth/');
         void this.router.navigateByUrl(safeReturnUrl ? requestedUrl : landingUrl);

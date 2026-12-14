@@ -151,7 +151,7 @@ export interface BranchAutomationRule {
   city: string;
   // Dispatcher Queue Thresholds & Automation
   dispatcherMaxOrdersThreshold: number; // e.g. 10 orders per dispatcher
-  autoAssignDispatcherOnAccept: boolean; // Auto queue to dispatcher on Moderator acceptance
+  autoAssignDispatcherOnAccept: boolean; // Auto queue to dispatcher on Staff acceptance
   priorityDispatcherRouting: boolean; // Priority orders placed at front of dispatcher queue
 
   // Rider Queue Thresholds & Automation

@@ -26,7 +26,7 @@ export class Radar {
         data: [80, 50, 30, 40, 100, 20],
       },
     ],
-    colors: ['#7f56da'],
+    colors: ['#9F85BD'],
     labels: ['January', 'February', 'March', 'April', 'May', 'June'],
   }
 
@@ -58,7 +58,7 @@ export class Radar {
         size: 140,
       },
     },
-    colors: ['#ff6c2f'],
+    colors: ['#F89C24'],
     markers: {
       size: 4,
       colors: ['#fff'],
@@ -103,7 +103,7 @@ export class Radar {
     legend: {
       offsetY: -10,
     },
-    colors: ['#1c84ee', '#ef5f5f', '#4ecac2'],
+    colors: ['#53174D', '#53174D', '#9F85BD'],
     labels: ['2011', '2012', '2013', '2014', '2015', '2016'],
   }
 

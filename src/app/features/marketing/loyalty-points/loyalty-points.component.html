@@ -1,32 +1,9 @@
 <!-- ========================================================
-     Executive Page Header & Navigation
-     ======================================================== -->
-<div class="d-flex flex-wrap align-items-center justify-content-end gap-3 mb-3">
-  <div class="d-flex align-items-center gap-2 flex-wrap">
-    <!-- Hub Navigation Segmented Control -->
-    <div class="filter-segmented-control">
-      <a routerLink="/marketing/push-notifications" class="segment-btn text-decoration-none">
-        <iconify-icon icon="solar:bell-bing-bold" class="fs-14"></iconify-icon>
-        <span>Push Notifications</span>
-      </a>
-      <a routerLink="/marketing/loyalty-points" class="segment-btn active text-decoration-none">
-        <iconify-icon icon="solar:medal-star-bold" class="fs-14"></iconify-icon>
-        <span>Loyalty Points</span>
-      </a>
-      <a routerLink="/marketing/wallets" class="segment-btn text-decoration-none">
-        <iconify-icon icon="solar:wallet-money-bold" class="fs-14"></iconify-icon>
-        <span>Customer Wallets</span>
-      </a>
-    </div>
-  </div>
-</div>
-
-<!-- ========================================================
      Operational Feedback Toast Alert
      ======================================================== -->
 @if (actionFeedback) {
   <div class="alert alert-dismissible fade show d-flex align-items-center gap-2 py-2 px-3 mb-3 border fs-12 shadow-sm alert-success border-success-subtle bg-success-subtle text-success">
-    <iconify-icon icon="solar:check-circle-bold" class="fs-16 flex-shrink-0"></iconify-icon>
+    <i  class="portal-icon ti ti-circle-check fs-16 flex-shrink-0" aria-hidden="true"></i>
     <div class="flex-grow-1 fw-medium">{{ actionFeedback }}</div>
     <button type="button" class="btn-close p-2 fs-10" (click)="actionFeedback = null"></button>
   </div>
@@ -40,13 +17,12 @@
   <div class="col-6 col-lg-3">
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
-        <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Points Issued</span>
-        <div class="cat-metric-icon bg-primary-subtle text-primary">
-          <iconify-icon icon="solar:stars-minimalistic-bold-duotone"></iconify-icon>
+        <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Lifetime Points Issued</span>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-sparkles" aria-hidden="true"></i>
         </div>
       </div>
       <div class="fs-22 fw-bold text-dark font-jost mb-0">1,485,200</div>
-      <small class="text-muted fs-11">Lifetime points awarded</small>
     </div>
   </div>
 
@@ -55,12 +31,11 @@
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
         <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Redeemed by Shoppers</span>
-        <div class="cat-metric-icon bg-success-subtle text-success">
-          <iconify-icon icon="solar:cart-check-bold-duotone"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-shopping-cart-check" aria-hidden="true"></i>
         </div>
       </div>
       <div class="fs-22 fw-bold text-dark font-jost mb-0">890,400 <span class="fs-13 text-muted fw-normal">pts</span></div>
-      <small class="text-muted fs-11">Rs. 890,400 checkout discount</small>
     </div>
   </div>
 
@@ -69,12 +44,11 @@
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
         <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Active Float Balance</span>
-        <div class="cat-metric-icon bg-warning-subtle text-warning">
-          <iconify-icon icon="solar:wallet-money-bold-duotone"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-wallet" aria-hidden="true"></i>
         </div>
       </div>
       <div class="fs-22 fw-bold text-dark font-jost mb-0">594,800 <span class="fs-13 text-muted fw-normal">pts</span></div>
-      <small class="text-muted fs-11">Available across app accounts</small>
     </div>
   </div>
 
@@ -83,12 +57,11 @@
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
         <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Active Members</span>
-        <div class="cat-metric-icon bg-info-subtle text-info">
-          <iconify-icon icon="solar:users-group-two-rounded-bold-duotone"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-users" aria-hidden="true"></i>
         </div>
       </div>
       <div class="fs-22 fw-bold text-dark font-jost mb-0">24,150</div>
-      <small class="text-muted fs-11">79.7% of registered customers</small>
     </div>
   </div>
 </div>
@@ -102,11 +75,11 @@
     <div class="cat-main-card">
       <div class="p-3 border-bottom bg-white d-flex align-items-center justify-content-between">
         <div class="d-flex align-items-center gap-2">
-          <div class="cat-metric-icon bg-primary-subtle text-primary" style="width: 34px; height: 34px; font-size: 17px;">
-            <iconify-icon icon="solar:settings-bold"></iconify-icon>
+          <div class="cat-metric-icon">
+            <i class="portal-icon ti ti-settings" aria-hidden="true"></i>
           </div>
           <div>
-            <h5 class="fs-14 fw-bold text-dark mb-0 font-jost">Earning &amp; Redemption Configuration</h5>
+            <h5 class="fs-14 fw-bold text-dark mb-0 font-jost">Earning and redemption</h5>
             <span class="text-muted fs-11">Define earning ratios, point value in PKR, and wallet conversion</span>
           </div>
         </div>
@@ -172,7 +145,7 @@
           <div class="d-flex align-items-center justify-content-between">
             <div>
               <div class="fw-semibold text-dark fs-12 d-flex align-items-center gap-1">
-                <iconify-icon icon="solar:wallet-money-bold" class="text-warning"></iconify-icon>
+                <i  class="portal-icon ti ti-wallet text-warning" aria-hidden="true"></i>
                 Allow 1-Tap Conversion to Rainbow Wallet Cash
               </div>
               <div class="text-muted fs-11">
@@ -196,9 +169,9 @@
           </div>
           <div class="col-md-6">
             <button type="button" class="btn btn-sm btn-primary w-100 py-1.5 fw-semibold shadow-sm"
-                    style="background: #2e3192; border-color: #2e3192;"
+                    style="background: #53174D; border-color: #53174D;"
                     (click)="saveRules()">
-              <iconify-icon icon="solar:check-circle-bold" class="align-middle me-1 fs-15"></iconify-icon> Save Loyalty Rules
+              <i  class="portal-icon ti ti-circle-check align-middle me-1 fs-15" aria-hidden="true"></i> Save Loyalty Rules
             </button>
           </div>
         </div>
@@ -211,7 +184,7 @@
     <div class="cat-main-card">
       <div class="p-3 border-bottom bg-white d-flex align-items-center justify-content-between">
         <div class="d-flex align-items-center gap-2">
-          <iconify-icon icon="solar:calculator-minimalistic-bold" class="text-success fs-18"></iconify-icon>
+          <i  class="portal-icon ti ti-calculator text-success fs-18" aria-hidden="true"></i>
           <h6 class="fs-14 fw-bold text-dark mb-0 font-jost">Checkout Points Simulator</h6>
         </div>
         <span class="badge bg-light text-muted border fs-10">Live Interactive Demo</span>
@@ -240,7 +213,7 @@
         <div class="mb-3">
           <div class="d-flex justify-content-between align-items-center fs-11 mb-1.5">
             <span class="fw-semibold text-dark">Slide to Adjust Points to Redeem:</span>
-            <span class="badge rounded-pill px-2.5 py-1 text-white font-jost fs-12 fw-bold" style="background-color: #2e3192;">
+            <span class="badge rounded-pill px-2.5 py-1 text-white font-jost fs-12 fw-bold" style="background-color: #53174D;">
               {{ simPointsToRedeem }} Points
             </span>
           </div>
@@ -261,7 +234,7 @@
           </div>
           <div class="d-flex align-items-center justify-content-between mb-1.5 fs-11 text-success">
             <span>
-              <iconify-icon icon="solar:tag-bold" class="align-middle me-1"></iconify-icon>
+              <i  class="portal-icon ti ti-tag align-middle me-1" aria-hidden="true"></i>
               Points Discount ({{ simPointsToRedeem }} pts):
             </span>
             <strong class="fw-bold">- Rs. {{ simDiscountAmount | number:'1.2-2' }}</strong>
@@ -269,10 +242,10 @@
           <hr class="my-1.5 border-light">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <span class="fw-bold text-dark fs-12">Customer Final Payable:</span>
-            <h5 class="fw-bold text-primary font-jost mb-0" style="color: #2e3192 !important;">Rs. {{ simFinalPayable | number:'1.2-2' }}</h5>
+            <h5 class="fw-bold text-primary font-jost mb-0" style="color: #53174D !important;">Rs. {{ simFinalPayable | number:'1.2-2' }}</h5>
           </div>
           <div class="p-1.5 bg-success-subtle rounded text-center fs-11 text-success fw-medium">
-            <iconify-icon icon="solar:stars-minimalistic-bold" class="align-middle me-1"></iconify-icon>
+            <i  class="portal-icon ti ti-sparkles align-middle me-1" aria-hidden="true"></i>
             Customer will also earn <strong>+{{ simPointsEarnedOnOrder }} Points</strong> on this order!
           </div>
         </div>
@@ -282,12 +255,12 @@
 </div>
 
 <!-- ========================================================
-     Branch Bonus Multipliers
+     Category Bonuses
      ======================================================== -->
 <div class="cat-main-card mb-4">
   <div class="p-3 border-bottom bg-white d-flex align-items-center justify-content-between">
     <h5 class="fs-14 fw-bold text-dark mb-0 font-jost d-flex align-items-center gap-2">
-      <iconify-icon icon="solar:shop-2-bold" class="text-success fs-16"></iconify-icon>
+      <i  class="portal-icon ti ti-building-store text-success fs-16" aria-hidden="true"></i>
       Branch Bonus Multipliers
     </h5>
     <span class="text-muted fs-11">Boost points earning during specific store promotional days</span>
@@ -296,7 +269,7 @@
     <table class="table table-clean align-middle mb-0">
       <thead>
         <tr>
-          <th>BRANCH &amp; CATEGORY</th>
+          <th>CATEGORY</th>
           <th>SCHEDULE</th>
           <th>BOOST</th>
           <th class="text-center">ACTIVE</th>
@@ -305,7 +278,6 @@
       <tbody>
         <tr *ngFor="let bm of config.branchMultipliers">
           <td>
-            <strong class="text-dark d-block fs-12">{{ bm.branchName.split('-')[1] || bm.branchName }}</strong>
             <span class="text-muted fs-11">{{ bm.category }}</span>
           </td>
           <td><span class="badge bg-light text-dark border fs-10">{{ bm.dayOfWeek }}</span></td>
@@ -329,8 +301,8 @@
   <div class="p-3 border-bottom bg-white">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
       <div class="d-flex align-items-center gap-2">
-        <div class="cat-metric-icon bg-primary-subtle text-primary" style="width: 34px; height: 34px; font-size: 16px;">
-          <iconify-icon icon="solar:users-group-two-rounded-bold"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-users" aria-hidden="true"></i>
         </div>
         <div>
           <h5 class="fs-14 fw-bold text-dark mb-0 font-jost">Customer Loyalty Ledger</h5>
@@ -341,13 +313,13 @@
       <!-- Search Box with Clear Button -->
       <div class="d-flex align-items-center gap-2 ms-auto">
         <div class="search-box-wrapper">
-          <iconify-icon icon="solar:magnifer-linear" class="search-icon"></iconify-icon>
+          <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
           <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
                  class="form-control search-input shadow-none"
-                 placeholder="Search customer name, email...">
+                 placeholder="Search customers" aria-label="Search customers">
           @if (searchTerm) {
             <button class="clear-search-btn" type="button" (click)="clearSearch()" title="Clear search">
-              <iconify-icon icon="solar:close-circle-bold"></iconify-icon>
+              <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
             </button>
           }
         </div>
@@ -368,7 +340,7 @@
       @if (searchTerm) {
         <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 fs-11 text-danger d-inline-flex align-items-center gap-1"
                 (click)="resetFilters()">
-          <iconify-icon icon="solar:trash-bin-minimalistic-linear"></iconify-icon>
+          <i class="portal-icon ti ti-trash" aria-hidden="true"></i>
           <span>Reset</span>
         </button>
       }
@@ -382,7 +354,6 @@
         <tr>
           <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
           <th>CUSTOMER</th>
-          <th class="d-none d-lg-table-cell">PREFERRED BRANCH</th>
           <th class="d-none d-lg-table-cell">POINTS BALANCE</th>
           <th class="d-none d-lg-table-cell">VALUE IN PKR</th>
           <th class="d-none d-lg-table-cell">LIFETIME ACTIVITY</th>
@@ -399,7 +370,7 @@
                       (click)="toggleCustExpand(cust.customerId)" 
                       [attr.aria-expanded]="isCustExpanded(cust.customerId)"
                       [title]="isCustExpanded(cust.customerId) ? 'Collapse details' : 'Expand details'">
-                <iconify-icon [icon]="isCustExpanded(cust.customerId) ? 'solar:minus-circle-bold' : 'solar:add-circle-bold'" 
+                <iconify-icon [icon]="isCustExpanded(cust.customerId) ? 'solar:minus-circle-linear' : 'solar:add-circle-linear'"
                               [class.text-danger]="isCustExpanded(cust.customerId)" 
                               [class.text-primary]="!isCustExpanded(cust.customerId)" 
                               class="fs-18"></iconify-icon>
@@ -412,15 +383,11 @@
               <div class="text-muted fs-11">{{ cust.email }}</div>
             </td>
 
-            <!-- Branch -->
-            <td class="d-none d-lg-table-cell">
-              <div class="fs-12 fw-medium text-dark">{{ cust.preferredBranch }}</div>
-            </td>
 
             <!-- Current Points Balance -->
             <td class="d-none d-lg-table-cell">
-              <span class="badge rounded-pill fw-bold px-2.5 py-1 fs-12 border" style="background-color: #ede7f6; color: #5e35b1; border-color: #d1c4e9 !important;">
-                <iconify-icon icon="solar:stars-minimalistic-bold" class="align-middle me-1"></iconify-icon>
+              <span class="badge rounded-pill fw-bold px-2.5 py-1 fs-12 border" style="background-color: #EDE8F2; color: #703F6C; border-color: #D1C5E0 !important;">
+                <i  class="portal-icon ti ti-sparkles align-middle me-1" aria-hidden="true"></i>
                 {{ cust.currentPoints | number }} pts
               </span>
             </td>
@@ -444,10 +411,10 @@
             <td class="d-none d-lg-table-cell text-end">
               <div class="d-flex gap-1 justify-content-end">
                 <button type="button" class="cat-action-btn" (click)="openAdjustPointsModal(cust, adjustModal)" ngbTooltip="Award or Deduct Points">
-                  <iconify-icon icon="solar:pen-new-square-linear" class="fs-15"></iconify-icon>
+                  <i  class="portal-icon ti ti-edit fs-15" aria-hidden="true"></i>
                 </button>
                 <button type="button" class="cat-action-btn" (click)="openHistoryModal(cust, historyModal)" ngbTooltip="View Transaction Ledger">
-                  <iconify-icon icon="solar:history-linear" class="fs-15"></iconify-icon>
+                  <i  class="portal-icon ti ti-history fs-15" aria-hidden="true"></i>
                 </button>
               </div>
             </td>
@@ -456,21 +423,15 @@
           <!-- Mobile Child Row -->
           @if (isCustExpanded(cust.customerId)) {
             <tr class="dtr-child-row d-lg-none">
-              <td colspan="100%" class="p-0 border-0">
+              <td colspan="6" class="p-0 border-0">
                 <div class="dtr-child-box">
                   <table class="table dtr-child-table mb-0">
                     <tbody>
                       <tr>
-                        <th class="dtr-child-title">Branch</th>
-                        <td class="dtr-child-data">
-                          <span class="fw-medium text-dark fs-12">{{ cust.preferredBranch }}</span>
-                        </td>
-                      </tr>
-                      <tr>
                         <th class="dtr-child-title">Points Balance</th>
                         <td class="dtr-child-data">
-                          <span class="badge rounded-pill fw-bold px-2.5 py-1 fs-12 border" style="background-color: #ede7f6; color: #5e35b1; border-color: #d1c4e9 !important;">
-                            <iconify-icon icon="solar:stars-minimalistic-bold" class="align-middle me-1"></iconify-icon>
+                          <span class="badge rounded-pill fw-bold px-2.5 py-1 fs-12 border" style="background-color: #EDE8F2; color: #703F6C; border-color: #D1C5E0 !important;">
+                            <i  class="portal-icon ti ti-sparkles align-middle me-1" aria-hidden="true"></i>
                             {{ cust.currentPoints | number }} pts
                           </span>
                         </td>
@@ -493,11 +454,11 @@
                         <td class="dtr-child-data">
                           <div class="d-flex gap-2">
                             <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1 text-primary" (click)="openAdjustPointsModal(cust, adjustModal)">
-                              <iconify-icon icon="solar:pen-new-square-linear" class="fs-14"></iconify-icon>
+                              <i  class="portal-icon ti ti-edit fs-14" aria-hidden="true"></i>
                               <span>Adjust</span>
                             </button>
                             <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1" (click)="openHistoryModal(cust, historyModal)">
-                              <iconify-icon icon="solar:history-linear" class="fs-14"></iconify-icon>
+                              <i  class="portal-icon ti ti-history fs-14" aria-hidden="true"></i>
                               <span>History</span>
                             </button>
                           </div>
@@ -511,10 +472,9 @@
           }
         } @empty {
           <tr>
-            <td colspan="7" class="text-center py-5">
-              <iconify-icon icon="solar:medal-star-bold" class="fs-36 text-muted mb-2"></iconify-icon>
+            <td colspan="6" class="text-center py-5">
+              <i  class="portal-icon ti ti-award fs-36 text-muted mb-2" aria-hidden="true"></i>
               <h6 class="text-dark font-jost fs-14 fw-bold">No customers match criteria</h6>
-              <p class="text-muted fs-12 mb-0">Try clearing your search keyword.</p>
             </td>
           </tr>
         }
@@ -565,7 +525,7 @@
           <div class="form-check mb-0">
             <input class="form-check-input" type="radio" name="adjustAction" id="actionAward" value="Award" [(ngModel)]="adjustAction">
             <label class="form-check-label fw-semibold text-dark fs-12 cursor-pointer ms-1" for="actionAward">
-              <iconify-icon icon="solar:add-circle-bold" class="text-success me-1 align-middle"></iconify-icon> Award (+) Points
+              <i  class="portal-icon ti ti-circle-plus text-success me-1 align-middle" aria-hidden="true"></i> Award (+) Points
             </label>
           </div>
         </div>
@@ -575,7 +535,7 @@
           <div class="form-check mb-0">
             <input class="form-check-input" type="radio" name="adjustAction" id="actionDeduct" value="Deduct" [(ngModel)]="adjustAction">
             <label class="form-check-label fw-semibold text-dark fs-12 cursor-pointer ms-1" for="actionDeduct">
-              <iconify-icon icon="solar:minus-circle-bold" class="text-danger me-1 align-middle"></iconify-icon> Deduct (-) Points
+              <i  class="portal-icon ti ti-circle-minus text-danger me-1 align-middle" aria-hidden="true"></i> Deduct (-) Points
             </label>
           </div>
         </div>
@@ -621,9 +581,9 @@
       Cancel
     </button>
     <button type="button" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3" 
-            style="background: #2e3192; border-color: #2e3192;"
+            style="background: #53174D; border-color: #53174D;"
             (click)="applyPointsAdjustment(modal)">
-      <iconify-icon icon="solar:check-circle-bold" class="fs-15 align-middle me-1"></iconify-icon>
+      <i  class="portal-icon ti ti-circle-check fs-15 align-middle me-1" aria-hidden="true"></i>
       Confirm {{ adjustAction }} Points
     </button>
   </div>
@@ -652,7 +612,6 @@
               <th>POINTS</th>
               <th>VALUE (PKR)</th>
               <th>DESCRIPTION</th>
-              <th>LOCATION</th>
             </tr>
           </thead>
           <tbody>
@@ -669,7 +628,6 @@
               </td>
               <td class="fs-11 font-jost">Rs. {{ h.amountPkr | number }}</td>
               <td class="fs-11 text-muted">{{ h.description }}</td>
-              <td><span class="badge bg-light text-dark border fs-10">{{ h.branch }}</span></td>
             </tr>
           </tbody>
         </table>

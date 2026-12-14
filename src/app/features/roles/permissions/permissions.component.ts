@@ -1,19 +1,12 @@
-import { showSaveSuccess } from '@shared/utils/save-alert';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EMPTY, expand, finalize, reduce, switchMap } from 'rxjs';
+import { AccessProfile, AccessRole, OperationsApi, StaffRow, downloadOperationsFile } from '@data/operations/operations.api';
+import { operationsQuery } from '../operations-query';
+import { Component, TemplateRef, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
-import {
-  PermissionModule,
-  RolePermissionDefinition,
-  UserPermissionProfile,
-  RAINBOW_PERMISSION_MODULES,
-  RAINBOW_ROLE_DEFINITIONS,
-  INITIAL_USER_PERMISSIONS,
-  permissionState,
-} from './data';
-import { RAINBOW_BRANCH_OPTIONS, BranchOption } from '../../promotions/data';
+import { NgbDropdownModule, NgbActiveModal, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { PermissionItem, PermissionModule } from './data';
 import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';
 
 @Component({
@@ -22,7 +15,6 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
   imports: [
     CommonModule,
     FormsModule,
-    RouterLink,
     NgbDropdownModule,
     NgbModalModule,
     NgbPaginationModule,
@@ -38,18 +30,18 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
 
     /* Console Container Card */
     .cat-main-card {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 3px rgba(41, 14, 40, 0.04);
       background: #ffffff;
       overflow: hidden;
     }
 
     /* KPI Metrics Cards */
     .cat-metric-card {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 3px rgba(41, 14, 40, 0.04);
       background: #ffffff;
       padding: 16px 18px;
       height: 100%;
@@ -57,8 +49,8 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
 
       &:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-        border-color: #cbd5e1;
+        box-shadow: 0 6px 16px rgba(41, 14, 40, 0.08);
+        border-color: #DAD0E6;
       }
     }
     .cat-metric-icon {
@@ -77,10 +69,10 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      background: #f1f5f9;
+      background: #F6F3F9;
       padding: 4px;
       border-radius: 8px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
     }
     .segment-btn {
       padding: 5px 12px;
@@ -89,7 +81,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       border-radius: 6px;
       border: none;
       background: transparent;
-      color: #64748b;
+      color: #836999;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -97,27 +89,27 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       transition: all 0.15s ease;
 
       &:hover:not(.active) {
-        color: #0f172a;
+        color: #290E28;
         background: rgba(255, 255, 255, 0.6);
       }
 
       &.active {
         background: #ffffff;
-        color: #2e3192;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        color: #53174D;
+        box-shadow: 0 1px 3px rgba(41, 14, 40, 0.08);
       }
     }
     .count-pill {
       font-size: 11px;
       padding: 1px 7px;
       border-radius: 10px;
-      background: #e2e8f0;
-      color: #475569;
+      background: #EBE5F1;
+      color: #654A73;
       font-weight: 600;
 
       .active & {
-        background: #eef2ff;
-        color: #2e3192;
+        background: #F4F1F7;
+        color: #53174D;
       }
     }
 
@@ -132,7 +124,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         left: 11px;
         top: 50%;
         transform: translateY(-50%);
-        color: #94a3b8;
+        color: #AE98C8;
         font-size: 15px;
         pointer-events: none;
       }
@@ -142,15 +134,15 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         padding-right: 30px;
         height: 34px;
         border-radius: 7px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #DAD0E6;
         font-size: 12.5px;
-        color: #0f172a;
+        color: #290E28;
         background: #ffffff;
         transition: all 0.15s ease;
 
         &:focus {
-          border-color: #2e3192;
-          box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1);
+          border-color: #53174D;
+          box-shadow: 0 0 0 3px rgba(83, 23, 77, 0.1);
         }
       }
 
@@ -161,7 +153,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         transform: translateY(-50%);
         border: none;
         background: transparent;
-        color: #94a3b8;
+        color: #AE98C8;
         padding: 0;
         cursor: pointer;
         display: flex;
@@ -169,15 +161,15 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         font-size: 14px;
 
         &:hover {
-          color: #475569;
+          color: #654A73;
         }
       }
     }
 
     /* Secondary Filter Strip */
     .filter-bar-strip {
-      background: #fafbfc;
-      border-top: 1px solid #f1f5f9;
+      background: #FBFAFD;
+      border-top: 1px solid #F6F3F9;
       padding: 10px 16px;
     }
     .filter-control-wrap {
@@ -188,7 +180,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       .filter-title {
         font-size: 11.5px;
         font-weight: 600;
-        color: #64748b;
+        color: #836999;
         text-transform: uppercase;
         letter-spacing: 0.4px;
         white-space: nowrap;
@@ -197,17 +189,17 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       .filter-dropdown {
         height: 32px;
         border-radius: 6px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #DAD0E6;
         font-size: 12px;
         font-weight: 500;
-        color: #1e293b;
+        color: #391E3D;
         background-color: #ffffff;
         padding: 4px 10px;
         cursor: pointer;
 
         &:focus {
-          border-color: #2e3192;
-          box-shadow: 0 0 0 2px rgba(46, 49, 146, 0.1);
+          border-color: #53174D;
+          box-shadow: 0 0 0 2px rgba(83, 23, 77, 0.1);
         }
       }
     }
@@ -219,22 +211,22 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         font-weight: 600;
         letter-spacing: 0.5px;
         text-transform: uppercase;
-        color: #475569;
-        background: #f8fafc;
-        border-bottom: 1px solid #e2e8f0;
+        color: #654A73;
+        background: #FBFAFC;
+        border-bottom: 1px solid #EBE5F1;
         padding: 11px 16px;
         user-select: none;
       }
       td {
         padding: 12px 16px;
         font-size: 13px;
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid #F6F3F9;
         vertical-align: middle;
       }
       tbody tr {
         transition: background-color 0.15s ease;
         &:hover {
-          background-color: #f8fafc;
+          background-color: #FBFAFC;
         }
       }
     }
@@ -244,9 +236,9 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       width: 30px;
       height: 30px;
       border-radius: 6px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       background: #ffffff;
-      color: #64748b;
+      color: #836999;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -255,15 +247,15 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       text-decoration: none;
 
       &:hover {
-        background: #f1f5f9;
-        color: #2e3192;
-        border-color: #cbd5e1;
+        background: #F6F3F9;
+        color: #53174D;
+        border-color: #DAD0E6;
       }
     }
 
     /* Permission Module Card */
     .permission-module-card {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       border-radius: 10px;
       background: #ffffff;
       overflow: hidden;
@@ -271,18 +263,18 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       transition: all 0.15s ease;
 
       &:hover {
-        border-color: #cbd5e1;
+        border-color: #DAD0E6;
       }
 
       .module-card-header {
-        background: #f8fafc;
+        background: #FBFAFC;
         padding: 12px 16px;
-        border-bottom: 1px solid #e2e8f0;
+        border-bottom: 1px solid #EBE5F1;
       }
 
       .permission-item-row {
         padding: 11px 16px;
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid #F6F3F9;
         transition: background-color 0.12s ease;
 
         &:last-child {
@@ -290,7 +282,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         }
 
         &:hover {
-          background-color: #fafbfc;
+          background-color: #FBFAFD;
         }
       }
     }
@@ -301,14 +293,14 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       font-size: 12.5px;
       font-weight: 600;
       border-radius: 7px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #DAD0E6;
       background: #ffffff;
-      color: #475569;
+      color: #654A73;
       cursor: pointer;
       transition: all 0.15s ease;
       &:hover {
-        background: #f8fafc;
-        color: #0f172a;
+        background: #FBFAFC;
+        color: #290E28;
       }
     }
 
@@ -317,279 +309,280 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       font-size: 12.5px;
       font-weight: 600;
       border-radius: 7px;
-      border: 1px solid #2e3192;
-      background: #2e3192;
+      border: 1px solid #53174D;
+      background: #53174D;
       color: #ffffff;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       transition: all 0.15s ease;
-      box-shadow: 0 1px 2px rgba(46, 49, 146, 0.2);
+      box-shadow: 0 1px 2px rgba(83, 23, 77, 0.2);
       &:hover {
-        background: #25287a;
-        border-color: #25287a;
+        background: #561A50;
+        border-color: #561A50;
       }
     }
   `]
 })
 export class PermissionsComponent implements OnInit {
-  title = 'Roles & Permission Access Control';
+  private readonly api = inject(OperationsApi);
+  private readonly destroy = inject(DestroyRef);
+  private readonly expanded = new Set<string>();
+  private readonly profiles = new Map<string, AccessProfile>();
 
-  // State stats
-  stats = permissionState;
-  modules: PermissionModule[] = RAINBOW_PERMISSION_MODULES;
-  roles: RolePermissionDefinition[] = RAINBOW_ROLE_DEFINITIONS.filter(role => role.role !== 'Branch Manager' && role.role !== 'Dispatcher');
-  userProfiles: UserPermissionProfile[] = INITIAL_USER_PERMISSIONS.filter(user => user.role !== 'Branch Manager' && user.role !== 'Dispatcher');
-  branches: BranchOption[] = RAINBOW_BRANCH_OPTIONS;
-
-  // Active View Tab: 'role-matrix' | 'user-overrides' | 'simulator'
+  modules: PermissionModule[] = [];
+  roles: (AccessRole & { label: string; icon: string })[] = [];
+  selectedRoleName = '';
+  private roleDraft = new Set<string>();
   activeTab: 'role-matrix' | 'user-overrides' | 'simulator' = 'role-matrix';
-
-  // Selected Role for Role Permissions Editor
-  selectedRoleName: string = 'Admin';
-
-  // Selected User for User Permissions Editor
-  selectedUserId: string = this.userProfiles[0]?.staffId ?? '';
-
-  // Master Permissions State Maps
-  rolePermissionsMap: { [role: string]: { [key: string]: boolean } } = {};
-  userOverridesMap: { [staffId: string]: { [key: string]: boolean } } = {};
-
-  // User Filter State
-  userSearchTerm: string = '';
-  userFilterBranch: string = 'all';
-  userFilterRole: string = 'all';
-
-  // User Pagination
-  userPageSize: number = 8;
-  userCurrentPage: number = 1;
-
-  // Active User for Modal Editing
-  modalSelectedUser: UserPermissionProfile | null = null;
+  userProfiles: { staffId: string; userId: string | null; staffName: string; role: string; phone: string }[] = [];
+  selectedUserId = '';
+  simulatorKey = '';
+  preview: string[] | null = null;
+  previewError = '';
+  userSearchTerm = '';
+  userFilterRole = 'all';
+  userCurrentPage = 1;
+  userPageSize = 8;
+  userTotal = 0;
+  staffCount = 0;
+  userLoading = false;
+  userError = '';
+  loading = false;
+  busy = false;
   actionFeedback: string | null = null;
+  error = '';
+  modalSelectedUser: PermissionsComponent['userProfiles'][number] | null = null;
+  private modalProfile: AccessProfile | null = null;
+  private draftOverrides: Record<string, boolean> = {};
 
-  // Responsive row expand state (mobile child rows)
-  expandedUserIds = new Set<string>();
+  constructor(private modalService: NgbModal) {}
+
+  get currentRoleDef() { return this.roles.find(item => item.role === this.selectedRoleName); }
+  get canEditRole(): boolean { return !!this.currentRoleDef && !this.currentRoleDef.isProtected && !this.busy && !this.loading; }
+  get canEditUser(): boolean { return !!this.modalProfile && !this.modalProfile.isProtected && !this.busy; }
+  get currentUserProfile() { return this.userProfiles.find(user => user.staffId === this.selectedUserId); }
+  get totalPermissionsCount(): number { return this.modules.reduce((total, module) => total + module.permissions.length, 0); }
+  get supportedPermissions(): PermissionItem[] { return this.modules.flatMap(module => module.permissions).filter(item => item.isSupported); }
+  get userStartIndex(): number { return this.userTotal ? (this.userCurrentPage - 1) * this.userPageSize + 1 : 0; }
+  get userEndIndex(): number { return Math.min(this.userTotal, this.userCurrentPage * this.userPageSize); }
+  get paginatedUsers() { return this.userLoading ? [] : this.userProfiles; }
+
+  private get userFilters() {
+    return { search: this.userSearchTerm.trim(), role: this.userFilterRole, status: 'all' };
+  }
+
+  private readonly userQuery = operationsQuery(
+    () => this.api.directory({ ...this.userFilters, page: this.userCurrentPage, pageSize: this.userPageSize }),
+    result => {
+      this.userLoading = false;
+      this.userError = result ? '' : 'Could not load personnel.';
+      this.userProfiles = (result?.data ?? []).map(row => ({
+        staffId: row.id, userId: row.userId, staffName: row.name, phone: row.phone ?? '', role: row.role,
+      }));
+      this.userTotal = result?.total ?? 0;
+      this.staffCount = result?.summary.total ?? 0;
+      this.selectedUserId = this.currentUserProfile ? this.selectedUserId : this.userProfiles.find(user => user.userId)?.staffId ?? '';
+      if (this.activeTab === 'simulator') this.runPreview();
+    },
+  );
+
+  private readonly previewQuery = operationsQuery(
+    () => {
+      const user = this.currentUserProfile;
+      if (!user?.userId) return EMPTY;
+      return this.api.profile(user.userId).pipe(switchMap(profile => this.api.preview(profile.userId, profile.overrides)));
+    },
+    result => {
+      this.preview = result?.effectivePermissions ?? null;
+      this.previewError = result ? '' : 'Could not calculate effective permissions.';
+    },
+  );
+
+  ngOnInit(): void { this.reload(); this.loadUsers(1); }
+
+  reload(): void {
+    if (this.loading || this.busy) return;
+    this.loading = true;
+    this.error = '';
+    this.api.matrix().pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.loading = false; })).subscribe({
+      next: result => {
+        this.modules = result.modules;
+        this.roles = result.roles.map(role => ({ ...role, label: role.role, icon: 'solar:shield-linear' }));
+        this.selectRole(this.currentRoleDef?.role ?? this.roles[0]?.role ?? '');
+        this.simulatorKey = this.supportedPermissions[0]?.key ?? '';
+      },
+      error: () => { this.error = 'Could not load the permission matrix. Use Reload to try again.'; },
+    });
+  }
+
+  selectTab(tab: PermissionsComponent['activeTab']): void {
+    this.activeTab = tab;
+    if (tab === 'simulator') this.runPreview();
+  }
+
+  selectRole(name: string): void {
+    this.selectedRoleName = name;
+    this.roleDraft = new Set(this.currentRoleDef?.allowedKeys);
+  }
+
+  loadUsers(page: number, delay = 0): void {
+    this.userCurrentPage = page;
+    this.userLoading = true;
+    this.userError = '';
+    this.expanded.clear();
+    this.userQuery(delay);
+  }
+
+  onUserSearchChange(): void { this.loadUsers(1, 300); }
+  clearUserSearch(): void { this.userSearchTerm = ''; this.loadUsers(1); }
+  resetUserFilters(): void { this.userFilterRole = 'all'; this.clearUserSearch(); }
 
   toggleUserExpand(id: string): void {
-    if (this.expandedUserIds.has(id)) {
-      this.expandedUserIds.delete(id);
-    } else {
-      this.expandedUserIds.add(id);
-    }
-  }
-
-  isUserExpanded(id: string): boolean {
-    return this.expandedUserIds.has(id);
-  }
-
-  constructor(private modalService: NgbModal) {
-    this.initPermissions();
-  }
-
-  ngOnInit(): void {}
-
-  initPermissions() {
-    // 1. Initialize role defaults
-    this.roles.forEach(r => {
-      this.rolePermissionsMap[r.role] = {};
-      this.modules.forEach(m => {
-        m.permissions.forEach(p => {
-          this.rolePermissionsMap[r.role][p.key] = r.allowedKeys.includes(p.key);
+    if (this.expanded.has(id)) this.expanded.delete(id);
+    else {
+      this.expanded.add(id);
+      const userId = this.userProfiles.find(user => user.staffId === id)?.userId;
+      if (userId && !this.profiles.has(id)) {
+        this.api.profile(userId).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+          next: profile => this.profiles.set(id, profile),
+          error: () => { this.userError = 'Could not load personnel permissions.'; },
         });
-      });
-    });
-
-    // 2. Initialize user profiles with their role defaults
-    this.userProfiles.forEach(u => {
-      this.userOverridesMap[u.staffId] = {};
-      const baseRole = this.rolePermissionsMap[u.role] || {};
-      this.modules.forEach(m => {
-        m.permissions.forEach(p => {
-          this.userOverridesMap[u.staffId][p.key] = baseRole[p.key] ?? false;
-        });
-      });
-    });
-  }
-
-  get currentRoleDef(): RolePermissionDefinition | undefined {
-    return this.roles.find(r => r.role === this.selectedRoleName);
-  }
-
-  get currentUserProfile(): UserPermissionProfile | undefined {
-    return this.userProfiles.find(u => u.staffId === this.selectedUserId);
-  }
-
-  get totalPermissionsCount(): number {
-    return this.modules.reduce((sum, m) => sum + m.permissions.length, 0);
-  }
-
-  get filteredUsers(): UserPermissionProfile[] {
-    return this.userProfiles.filter(u => {
-      if (this.userFilterBranch !== 'all' && !u.branchName.includes(this.userFilterBranch)) return false;
-      if (this.userFilterRole !== 'all' && u.role !== this.userFilterRole) return false;
-      if (this.userSearchTerm.trim()) {
-        const q = this.userSearchTerm.toLowerCase();
-        const matchesName = u.staffName.toLowerCase().includes(q);
-        const matchesId = u.staffId.toLowerCase().includes(q);
-        const matchesPhone = u.phone.toLowerCase().includes(q);
-        const matchesBranch = u.branchName.toLowerCase().includes(q);
-        if (!matchesName && !matchesId && !matchesPhone && !matchesBranch) return false;
       }
-      return true;
-    });
-  }
-
-  get paginatedUsers(): UserPermissionProfile[] {
-    const start = (this.userCurrentPage - 1) * this.userPageSize;
-    return this.filteredUsers.slice(start, start + this.userPageSize);
-  }
-
-  get userStartIndex(): number {
-    if (this.filteredUsers.length === 0) return 0;
-    return (this.userCurrentPage - 1) * this.userPageSize + 1;
-  }
-
-  get userEndIndex(): number {
-    return Math.min(this.userCurrentPage * this.userPageSize, this.filteredUsers.length);
-  }
-
-  onUserSearchChange() {
-    this.userCurrentPage = 1;
-  }
-
-  clearUserSearch() {
-    this.userSearchTerm = '';
-    this.userCurrentPage = 1;
-  }
-
-  resetUserFilters() {
-    this.userFilterBranch = 'all';
-    this.userFilterRole = 'all';
-    this.userSearchTerm = '';
-    this.userCurrentPage = 1;
-  }
-
-  // Check if current role has permission
-  isRolePermitted(key: string): boolean {
-    return !!this.rolePermissionsMap[this.selectedRoleName]?.[key];
-  }
-
-  // Toggle role permission
-  toggleRolePermission(key: string) {
-    if (!this.rolePermissionsMap[this.selectedRoleName]) {
-      this.rolePermissionsMap[this.selectedRoleName] = {};
-    }
-    this.rolePermissionsMap[this.selectedRoleName][key] = !this.rolePermissionsMap[this.selectedRoleName][key];
-  }
-
-  // Grant or Revoke all permissions in a module for current role
-  toggleModuleForRole(module: PermissionModule, grantAll: boolean) {
-    module.permissions.forEach(p => {
-      this.rolePermissionsMap[this.selectedRoleName][p.key] = grantAll;
-    });
-    this.showNotification(`${grantAll ? 'Granted all' : 'Revoked all'} permissions in "${module.name}" for ${this.selectedRoleName}.`);
-  }
-
-  // Count active permissions for role
-  getRoleActiveCount(roleName: string): number {
-    const map = this.rolePermissionsMap[roleName] || {};
-    return Object.values(map).filter(v => v === true).length;
-  }
-
-  // Count active permissions for user
-  getUserActiveCount(staffId: string): number {
-    const map = this.userOverridesMap[staffId] || {};
-    return Object.values(map).filter(v => v === true).length;
-  }
-
-  // Reset role to built-in template
-  resetRoleToDefaults() {
-    const def = this.currentRoleDef;
-    if (!def) return;
-    this.modules.forEach(m => {
-      m.permissions.forEach(p => {
-        this.rolePermissionsMap[def.role][p.key] = def.allowedKeys.includes(p.key);
-      });
-    });
-    this.showNotification(`Permissions for ${def.role} reset to recommended defaults.`);
-  }
-
-  // Save Role Permissions
-  saveRolePermissions() {
-    const activeCount = this.getRoleActiveCount(this.selectedRoleName);
-    void showSaveSuccess(`Role permissions for "${this.selectedRoleName}" updated (${activeCount}/${this.totalPermissionsCount} permissions granted).`);
-  }
-
-  // Check user permission (user override or base role)
-  isUserPermitted(staffId: string, key: string): boolean {
-    return !!this.userOverridesMap[staffId]?.[key];
-  }
-
-  // Toggle user permission
-  toggleUserPermission(staffId: string, key: string) {
-    if (!this.userOverridesMap[staffId]) {
-      this.userOverridesMap[staffId] = {};
-    }
-    this.userOverridesMap[staffId][key] = !this.userOverridesMap[staffId][key];
-  }
-
-  // Reset user permissions to their base role defaults
-  resetUserToRoleDefaults(user: UserPermissionProfile) {
-    const baseRole = this.rolePermissionsMap[user.role] || {};
-    this.modules.forEach(m => {
-      m.permissions.forEach(p => {
-        this.userOverridesMap[user.staffId][p.key] = baseRole[p.key] ?? false;
-      });
-    });
-    user.lastUpdated = 'Just now (Role Defaults Applied)';
-    this.showNotification(`Permissions for ${user.staffName} reset to official ${user.role} defaults.`);
-  }
-
-  // Open User Customization Modal
-  openUserCustomModal(user: UserPermissionProfile, content: any) {
-    this.modalSelectedUser = user;
-    this.modalService.open(content, { size: 'xl', centered: true, backdrop: 'static' });
-  }
-
-  saveUserPermissions(modalRef?: any) {
-    if (this.modalSelectedUser) {
-      this.modalSelectedUser.lastUpdated = 'Just now (Customized)';
-      const count = this.getUserActiveCount(this.modalSelectedUser.staffId);
-      void showSaveSuccess(`Custom permissions saved for ${this.modalSelectedUser.staffName} (${count}/${this.totalPermissionsCount} authorized).`);
-    }
-    if (modalRef) {
-      modalRef.close();
     }
   }
 
-  showNotification(msg: string) {
-    this.actionFeedback = msg;
-    setTimeout(() => {
-      this.actionFeedback = null;
-    }, 4500);
+  isUserExpanded(id: string): boolean { return this.expanded.has(id); }
+  isRolePermitted(key: string): boolean { return this.roleDraft.has(key); }
+  getRoleActiveCount(role: string): number {
+    return role === this.selectedRoleName ? this.roleDraft.size : this.roles.find(item => item.role === role)?.allowedKeys.length ?? 0;
+  }
+  getUserActiveCount(id: string): number | null { return this.profiles.get(id)?.effectivePermissions.length ?? null; }
+
+  toggleRolePermission(key: string): void {
+    if (!this.canEditRole) return;
+    if (this.roleDraft.has(key)) this.roleDraft.delete(key);
+    else this.roleDraft.add(key);
   }
 
-  exportPermissionsToCsv() {
-    const headers = ['Staff ID', 'Name', 'Role', 'Branch', 'Authorized Actions Count', 'Last Updated'];
-    const rows = this.filteredUsers.map(u => [
-      u.staffId,
-      `"${u.staffName}"`,
-      `"${u.role}"`,
-      `"${u.branchName}"`,
-      this.getUserActiveCount(u.staffId),
-      `"${u.lastUpdated}"`
-    ]);
+  toggleModuleForRole(module: PermissionModule, grant: boolean): void {
+    if (!this.canEditRole) return;
+    for (const key of module.permissions.filter(item => item.isSupported).map(item => item.key)) {
+      if (grant) this.roleDraft.add(key);
+      else this.roleDraft.delete(key);
+    }
+  }
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `rainbow-permissions-${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  resetRoleToDefaults(): void { this.selectRole(this.selectedRoleName); }
+
+  saveRolePermissions(): void {
+    const role = this.currentRoleDef;
+    if (!role || !this.canEditRole) return;
+    const keys = [...this.roleDraft];
+    this.busy = true;
+    this.error = '';
+    this.api.saveRole(role.id, keys).pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; })).subscribe({
+      next: () => {
+        role.allowedKeys = keys;
+        this.profiles.clear();
+        this.actionFeedback = 'Role permissions saved.';
+      },
+      error: error => { this.error = error.error?.title || 'Could not save role permissions.'; },
+    });
+  }
+
+  runPreview(): void {
+    this.preview = null;
+    this.previewError = '';
+    this.previewQuery();
+  }
+
+  isUserPermitted(id: string, key: string): boolean {
+    return this.draftOverrides[key] ?? this.profiles.get(id)?.effectivePermissions.includes(key) ?? false;
+  }
+
+  toggleUserPermission(id: string, key: string): void {
+    if (!this.canEditUser) return;
+    const original = this.modalProfile!;
+    const next = !this.isUserPermitted(id, key);
+    if (next !== original.effectivePermissions.includes(key)) this.draftOverrides[key] = next;
+    else if (Object.hasOwn(original.overrides, key)) this.draftOverrides[key] = original.overrides[key];
+    else delete this.draftOverrides[key];
+  }
+
+  openUserCustomModal(user: PermissionsComponent['userProfiles'][number], content: TemplateRef<unknown>): void {
+    if (!user.userId || this.busy) return;
+    this.busy = true;
+    this.error = '';
+    this.api.profile(user.userId).pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; })).subscribe({
+      next: profile => {
+        this.modalSelectedUser = user;
+        this.modalProfile = profile;
+        this.profiles.set(user.staffId, profile);
+        this.draftOverrides = { ...profile.overrides };
+        this.modalService.open(content, { size: 'xl', centered: true, backdrop: 'static', beforeDismiss: () => !this.busy });
+      },
+      error: () => { this.error = 'Could not load the selected user’s permissions.'; },
+    });
+  }
+
+  resetUserToRoleDefaults(user: PermissionsComponent['userProfiles'][number]): void {
+    if (!user.userId || this.busy) return;
+    this.busy = true;
+    this.error = '';
+    this.api.resetOverrides(user.userId).pipe(
+      switchMap(() => this.api.profile(user.userId!)),
+      takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; }),
+    ).subscribe({
+      next: profile => {
+        this.profiles.set(user.staffId, profile);
+        this.actionFeedback = 'User overrides reset.';
+      },
+      error: error => { this.error = error.error?.title || 'Could not reset user overrides.'; },
+    });
+  }
+
+  saveUserPermissions(modal: NgbActiveModal): void {
+    const user = this.modalSelectedUser;
+    if (!user?.userId || !this.canEditUser) return;
+    this.busy = true;
+    this.error = '';
+    this.api.saveOverrides(user.userId, this.draftOverrides).pipe(
+      takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; }),
+    ).subscribe({
+      next: () => {
+        this.profiles.delete(user.staffId);
+        this.actionFeedback = 'User permissions saved.';
+        modal.close();
+      },
+      error: error => { this.error = error.error?.title || 'Could not save user permissions.'; },
+    });
+  }
+
+  exportPermissionsToCsv(): void {
+    if (this.activeTab === 'role-matrix') {
+      this.exportRows(['Role', 'Permissions'], this.roles.map(role => [role.role, role.allowedKeys.join(', ')]));
+      return;
+    }
+    const query = { ...this.userFilters, page: 1, pageSize: 100 };
+    this.api.directory(query).pipe(
+      expand(result => result.data.length && result.page * result.pageSize < result.total
+        ? this.api.directory({ ...query, page: result.page + 1 }) : EMPTY),
+      reduce((rows, result) => rows.concat(result.data), [] as StaffRow[]),
+      takeUntilDestroyed(this.destroy),
+    ).subscribe({
+      next: rows => this.exportRows(['Staff ID', 'Name', 'Role'], rows.map(row => [row.id, row.name, row.role])),
+      error: () => { this.error = 'Could not export personnel.'; },
+    });
+  }
+
+  private exportRows(headers: string[], rows: string[][]): void {
+    const csv = [headers, ...rows].map(row => row.map(value => {
+      const safe = /^(?:\s*[=+@-]|[\t\r\n])/.test(value) ? "'" + value : value;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    }).join(',')).join('\r\n');
+    downloadOperationsFile(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'al-amin-access');
   }
 }
 

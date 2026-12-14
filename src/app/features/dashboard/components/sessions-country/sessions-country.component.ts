@@ -25,8 +25,8 @@ export class SessionsCountryComponent {
       { name: "United States", coords: [37.0902, -95.7129] }
     ],
     markerStyle: {
-      initial: { fill: "#7f56da" },
-      selected: { fill: "#22c55e" }
+      initial: { fill: "#9F85BD" },
+      selected: { fill: "#9F85BD" }
     },
     labels: {
       markers: {
@@ -35,7 +35,7 @@ export class SessionsCountryComponent {
     },
     regionStyle: {
       initial: {
-        fill: 'rgba(169,183,197, 0.3)',
+        fill: 'rgba(192, 175, 211, 0.3)',
         fillOpacity: 1,
       },
     },

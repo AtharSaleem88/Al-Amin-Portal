@@ -18,7 +18,7 @@ export interface ThemedSelectOption {
       <button type="button" class="themed-select-trigger" ngbDropdownToggle
               [disabled]="disabled" [attr.aria-label]="ariaLabel" [title]="selectedLabel">
         <span class="themed-select-value">{{ selectedLabel }}</span>
-        <iconify-icon icon="solar:alt-arrow-down-linear" aria-hidden="true"></iconify-icon>
+        <i class="portal-icon ti ti-chevron-down" aria-hidden="true"></i>
       </button>
       <div class="themed-select-menu" ngbDropdownMenu [attr.aria-label]="ariaLabel">
         @for (option of options; track option.value) {
@@ -26,7 +26,7 @@ export interface ThemedSelectOption {
                   [class.selected]="value === option.value" (click)="select(option.value)">
             <span>{{ option.label }}</span>
             @if (value === option.value) {
-              <iconify-icon icon="solar:check-circle-bold" aria-hidden="true"></iconify-icon>
+              <i class="portal-icon ti ti-circle-check" aria-hidden="true"></i>
             }
           </button>
         }
@@ -42,33 +42,33 @@ export interface ThemedSelectOption {
     .themed-select-trigger {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       width: 100%; min-height: 36px; padding: 7px 11px 7px 13px;
-      border: 1px solid #cbd5e1; border-radius: 8px; background: #fff;
-      color: #26315f; font-size: 12px; font-weight: 600; text-align: left;
+      border: 1px solid #DAD0E6; border-radius: 8px; background: #fff;
+      color: #571C51; font-size: 12px; font-weight: 600; text-align: left;
       transition: border-color .15s ease, box-shadow .15s ease;
     }
     .themed-select-trigger::after { display: none; }
     .themed-select-trigger:hover, .themed-select-trigger:focus-visible, .themed-select-trigger.show {
-      border-color: #2e3192; box-shadow: 0 0 0 3px rgba(46, 49, 146, .09); outline: 0;
+      border-color: #53174D; box-shadow: 0 0 0 3px rgba(83, 23, 77, .09); outline: 0;
     }
     .themed-select-trigger:disabled { opacity: .6; cursor: not-allowed; }
     .themed-select-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .themed-select-trigger iconify-icon { flex-shrink: 0; color: #64748b; font-size: 14px; transition: transform .15s ease; }
-    .themed-select-trigger.show iconify-icon { transform: rotate(180deg); }
+    .themed-select-trigger :is(iconify-icon, .portal-icon) { flex-shrink: 0; color: #836999; font-size: 14px; transition: transform .15s ease; }
+    .themed-select-trigger.show :is(iconify-icon, .portal-icon) { transform: rotate(180deg); }
     .themed-select-menu {
       z-index: 1100;
       min-width: 220px; max-width: min(360px, calc(100vw - 24px)); max-height: 270px; overflow-y: auto;
-      padding: 5px; border: 1px solid #e0e5ee; border-radius: 10px; background: #fff;
-      box-shadow: 0 12px 28px rgba(30, 38, 82, .14);
+      padding: 5px; border: 1px solid #E9E3F0; border-radius: 10px; background: #fff;
+      box-shadow: 0 12px 28px rgba(71, 21, 67, .14);
     }
     .themed-select-option {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       width: 100%; min-height: 36px; padding: 8px 10px; border: 0; border-radius: 7px;
-      background: transparent; color: #475569; font-size: 12px; font-weight: 500;
+      background: transparent; color: #654A73; font-size: 12px; font-weight: 500;
       white-space: normal; text-align: left;
     }
-    .themed-select-option:hover, .themed-select-option:focus-visible { background: #f3f4fc; color: #2e3192; outline: 0; }
-    .themed-select-option.selected { background: #eef0fb; color: #2e3192; font-weight: 700; }
-    .themed-select-option iconify-icon { flex-shrink: 0; font-size: 15px; }
+    .themed-select-option:hover, .themed-select-option:focus-visible { background: #F6F3F9; color: #53174D; outline: 0; }
+    .themed-select-option.selected { background: #F3EFF7; color: #53174D; font-weight: 700; }
+    .themed-select-option :is(iconify-icon, .portal-icon) { flex-shrink: 0; font-size: 15px; }
   `],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ThemedSelectComponent), multi: true }],
 })

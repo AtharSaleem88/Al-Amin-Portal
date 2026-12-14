@@ -2,7 +2,6 @@ import { showSaveSuccess } from '@shared/utils/save-alert';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
 import { NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import {
   WalletSystemConfig,
@@ -16,7 +15,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
 @Component({
   selector: 'app-customer-wallets',
   standalone: true,
-  imports: [CommonModule, FormsModule, DecimalPipe, RouterModule, NgbModalModule, NgbPaginationModule, NgbTooltipModule, ThemedNativeSelectDirective],
+  imports: [CommonModule, FormsModule, DecimalPipe, NgbModalModule, NgbPaginationModule, NgbTooltipModule, ThemedNativeSelectDirective],
   templateUrl: './wallets.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   styles: [`
@@ -26,18 +25,18 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
 
     /* Console Container Card */
     .cat-main-card {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 3px rgba(41, 14, 40, 0.04);
       background: #ffffff;
       overflow: hidden;
     }
 
     /* KPI Metrics Cards */
     .cat-metric-card {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 3px rgba(41, 14, 40, 0.04);
       background: #ffffff;
       padding: 16px 18px;
       height: 100%;
@@ -45,8 +44,8 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
 
       &:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-        border-color: #cbd5e1;
+        box-shadow: 0 6px 16px rgba(41, 14, 40, 0.08);
+        border-color: #DAD0E6;
       }
     }
     .cat-metric-icon {
@@ -65,10 +64,10 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      background: #f1f5f9;
+      background: #F6F3F9;
       padding: 4px;
       border-radius: 8px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
     }
     .segment-btn {
       padding: 5px 12px;
@@ -77,7 +76,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       border-radius: 6px;
       border: none;
       background: transparent;
-      color: #64748b;
+      color: #836999;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -85,27 +84,27 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       transition: all 0.15s ease;
 
       &:hover:not(.active) {
-        color: #0f172a;
+        color: #290E28;
         background: rgba(255, 255, 255, 0.6);
       }
 
       &.active {
         background: #ffffff;
-        color: #2e3192;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        color: #53174D;
+        box-shadow: 0 1px 3px rgba(41, 14, 40, 0.08);
       }
     }
     .count-pill {
       font-size: 11px;
       padding: 1px 7px;
       border-radius: 10px;
-      background: #e2e8f0;
-      color: #475569;
+      background: #EBE5F1;
+      color: #654A73;
       font-weight: 600;
 
       .active & {
-        background: #eef2ff;
-        color: #2e3192;
+        background: #F4F1F7;
+        color: #53174D;
       }
     }
 
@@ -120,7 +119,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         left: 11px;
         top: 50%;
         transform: translateY(-50%);
-        color: #94a3b8;
+        color: #AE98C8;
         font-size: 15px;
         pointer-events: none;
       }
@@ -130,15 +129,15 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         padding-right: 30px;
         height: 34px;
         border-radius: 7px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #DAD0E6;
         font-size: 12.5px;
-        color: #0f172a;
+        color: #290E28;
         background: #ffffff;
         transition: all 0.15s ease;
 
         &:focus {
-          border-color: #2e3192;
-          box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1);
+          border-color: #53174D;
+          box-shadow: 0 0 0 3px rgba(83, 23, 77, 0.1);
         }
       }
 
@@ -149,7 +148,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         transform: translateY(-50%);
         border: none;
         background: transparent;
-        color: #94a3b8;
+        color: #AE98C8;
         padding: 0;
         cursor: pointer;
         display: flex;
@@ -157,15 +156,15 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         font-size: 14px;
 
         &:hover {
-          color: #475569;
+          color: #654A73;
         }
       }
     }
 
     /* Secondary Filter Strip */
     .filter-bar-strip {
-      background: #fafbfc;
-      border-top: 1px solid #f1f5f9;
+      background: #FBFAFD;
+      border-top: 1px solid #F6F3F9;
       padding: 10px 16px;
     }
     .filter-control-wrap {
@@ -176,7 +175,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       .filter-title {
         font-size: 11.5px;
         font-weight: 600;
-        color: #64748b;
+        color: #836999;
         text-transform: uppercase;
         letter-spacing: 0.4px;
         white-space: nowrap;
@@ -185,17 +184,17 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       .filter-dropdown {
         height: 32px;
         border-radius: 6px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #DAD0E6;
         font-size: 12px;
         font-weight: 500;
-        color: #1e293b;
+        color: #391E3D;
         background-color: #ffffff;
         padding: 4px 10px;
         cursor: pointer;
 
         &:focus {
-          border-color: #2e3192;
-          box-shadow: 0 0 0 2px rgba(46, 49, 146, 0.1);
+          border-color: #53174D;
+          box-shadow: 0 0 0 2px rgba(83, 23, 77, 0.1);
         }
       }
     }
@@ -207,22 +206,22 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         font-weight: 600;
         letter-spacing: 0.5px;
         text-transform: uppercase;
-        color: #475569;
-        background: #f8fafc;
-        border-bottom: 1px solid #e2e8f0;
+        color: #654A73;
+        background: #FBFAFC;
+        border-bottom: 1px solid #EBE5F1;
         padding: 11px 16px;
         user-select: none;
       }
       td {
         padding: 12px 16px;
         font-size: 13px;
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid #F6F3F9;
         vertical-align: middle;
       }
       tbody tr {
         transition: background-color 0.15s ease;
         &:hover {
-          background-color: #f8fafc;
+          background-color: #FBFAFC;
         }
       }
     }
@@ -232,9 +231,9 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       width: 30px;
       height: 30px;
       border-radius: 6px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       background: #ffffff;
-      color: #64748b;
+      color: #836999;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -243,29 +242,29 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       text-decoration: none;
 
       &:hover {
-        background: #f1f5f9;
-        color: #2e3192;
-        border-color: #cbd5e1;
+        background: #F6F3F9;
+        color: #53174D;
+        border-color: #DAD0E6;
       }
 
       &.btn-delete:hover {
-        background: #fef2f2;
-        color: #ef4444;
-        border-color: #fca5a5;
+        background: #F6F3F9;
+        color: #53174D;
+        border-color: #C9B6C7;
       }
     }
 
     /* Form Controls */
     .form-control-sleek {
-      border: 1px solid #cbd5e1;
+      border: 1px solid #DAD0E6;
       border-radius: 7px;
       font-size: 12.5px;
-      color: #0f172a;
+      color: #290E28;
       transition: all 0.15s ease;
 
       &:focus {
-        border-color: #2e3192;
-        box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1);
+        border-color: #53174D;
+        box-shadow: 0 0 0 3px rgba(83, 23, 77, 0.1);
       }
     }
 
@@ -275,14 +274,14 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       font-size: 12.5px;
       font-weight: 600;
       border-radius: 7px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #DAD0E6;
       background: #ffffff;
-      color: #475569;
+      color: #654A73;
       cursor: pointer;
       transition: all 0.15s ease;
       &:hover {
-        background: #f8fafc;
-        color: #0f172a;
+        background: #FBFAFC;
+        color: #290E28;
       }
     }
 
@@ -291,18 +290,18 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       font-size: 12.5px;
       font-weight: 600;
       border-radius: 7px;
-      border: 1px solid #2e3192;
-      background: #2e3192;
+      border: 1px solid #53174D;
+      background: #53174D;
       color: #ffffff;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       transition: all 0.15s ease;
-      box-shadow: 0 1px 2px rgba(46, 49, 146, 0.2);
+      box-shadow: 0 1px 2px rgba(83, 23, 77, 0.2);
       &:hover {
-        background: #25287a;
-        border-color: #25287a;
+        background: #561A50;
+        border-color: #561A50;
       }
     }
   `]

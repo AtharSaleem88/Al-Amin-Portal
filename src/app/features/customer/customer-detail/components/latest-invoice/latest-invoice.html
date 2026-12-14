@@ -14,7 +14,7 @@
     @for(item of invoiceList;track $index;let first = $first;let last=$last){
     <div class="d-flex p-2 rounded align-items-center gap-2 bg-light-subtle" [ngClass]="{'mt-2':!first,'mb-1':last}">
       <div class="avatar bg-primary-subtle d-flex align-items-center justify-content-center rounded-circle">
-        <iconify-icon icon="solar:file-download-bold" class="text-primary fs-3"></iconify-icon>
+        <i  class="portal-icon ti ti-file-download text-primary fs-3" aria-hidden="true"></i>
       </div>
       <div class="d-block">
         <a href="javascript:void(0);" class="text-dark fw-medium">Invoice Id {{item.invoice_id}}</a>

@@ -10,7 +10,7 @@ export const CUSTOMERS_ROUTES: Route[] = [
   {
     path: 'list',
     component: CustomerListComponent,
-    data: { title: 'Customer List' },
+    data: { title: 'Customers' },
   },
   {
     path: 'detail',

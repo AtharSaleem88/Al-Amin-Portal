@@ -171,7 +171,7 @@ export const MOCK_PUSH_NOTIFICATIONS: PushNotificationCampaign[] = [
   },
   {
     id: 'NOTIF-1006',
-    title: 'Special Reminder: Your Order #32440315 is Out for Delivery',
+    title: 'Special Reminder: Your Order #60295A15 is Out for Delivery',
     message: 'Rider Tariq is arriving in 15 minutes with your Rainbow order from Valencia Branch.',
     targetType: 'individual',
     targetCustomerId: 'CUST-1007',
@@ -425,8 +425,8 @@ export const MOCK_LOYALTY_CONFIG: LoyaltyProgramConfig = {
     {
       id: 'tier-1',
       name: 'Bronze Member',
-      color: '#cd7f32',
-      icon: 'solar:medal-star-bold',
+      color: '#CE7F25',
+      icon: 'solar:medal-star-linear',
       minPoints: 0,
       pointsMultiplier: 1.0,
       perks: ['1 Point per Rs. 100 spent', 'Member-only promotional deals', 'Digital receipt in App'],
@@ -435,8 +435,8 @@ export const MOCK_LOYALTY_CONFIG: LoyaltyProgramConfig = {
     {
       id: 'tier-2',
       name: 'Silver Preferred',
-      color: '#9e9e9e',
-      icon: 'solar:medal-ribbons-star-bold',
+      color: '#AB95C5',
+      icon: 'solar:medal-ribbons-star-linear',
       minPoints: 1000,
       pointsMultiplier: 1.25,
       perks: ['1.25x Points on all purchases', '5% Birthday discount voucher', 'Free home delivery on orders > Rs. 2,000'],
@@ -445,8 +445,8 @@ export const MOCK_LOYALTY_CONFIG: LoyaltyProgramConfig = {
     {
       id: 'tier-3',
       name: 'Gold VIP Member',
-      color: '#f57f17',
-      icon: 'solar:crown-bold',
+      color: '#E08C24',
+      icon: 'solar:crown-linear',
       minPoints: 3000,
       pointsMultiplier: 1.5,
       perks: ['1.5x Points on all purchases', 'Priority Express Checkout counter', 'Free delivery on all orders', 'Double points on Weekend Fresh Produce'],
@@ -504,9 +504,9 @@ export const MOCK_CUSTOMER_LOYALTY_RECORDS: CustomerLoyaltyRecord[] = [
     totalPointsRedeemed: 4050,
     lastActivityDate: '2026-10-14',
     history: [
-      { id: 'LP-9102', date: '2026-10-14', type: 'Earned', points: 134, amountPkr: 8950, description: 'Order #32440150 Checkout (1.5x Gold Tier)', branch: 'Clifton Superstore' },
+      { id: 'LP-9102', date: '2026-10-14', type: 'Earned', points: 134, amountPkr: 8950, description: 'Order #60295A50 Checkout (1.5x Gold Tier)', branch: 'Clifton Superstore' },
       { id: 'LP-9081', date: '2026-10-04', type: 'Converted to Wallet', points: -1000, amountPkr: 1000, description: 'Transferred 1,000 Points into Rainbow Wallet', branch: 'App Wallet' },
-      { id: 'LP-8990', date: '2026-09-28', type: 'Redeemed', points: -500, amountPkr: 500, description: 'Direct Rs. 500 Discount on Order #32435110', branch: 'Clifton Superstore' },
+      { id: 'LP-8990', date: '2026-09-28', type: 'Redeemed', points: -500, amountPkr: 500, description: 'Direct Rs. 500 Discount on Order #52375B10', branch: 'Clifton Superstore' },
       { id: 'LP-8840', date: '2026-09-15', type: 'Admin Bonus', points: 500, amountPkr: 500, description: 'VIP Loyalty Anniversary Reward', branch: 'Head Office' },
     ],
   },
@@ -524,7 +524,7 @@ export const MOCK_CUSTOMER_LOYALTY_RECORDS: CustomerLoyaltyRecord[] = [
     totalPointsRedeemed: 1310,
     lastActivityDate: '2026-10-12',
     history: [
-      { id: 'LP-8711', date: '2026-10-12', type: 'Earned', points: 111, amountPkr: 8900, description: 'Order #32439982 Checkout', branch: 'DHA Phase 6' },
+      { id: 'LP-8711', date: '2026-10-12', type: 'Earned', points: 111, amountPkr: 8900, description: 'Order #6C386682 Checkout', branch: 'DHA Phase 6' },
       { id: 'LP-8650', date: '2026-09-20', type: 'Redeemed', points: -500, amountPkr: 500, description: 'Checkout Points Redemption', branch: 'DHA Phase 6' },
     ],
   },
@@ -559,7 +559,7 @@ export const MOCK_CUSTOMER_LOYALTY_RECORDS: CustomerLoyaltyRecord[] = [
     totalPointsRedeemed: 200,
     lastActivityDate: '2026-10-10',
     history: [
-      { id: 'LP-8201', date: '2026-10-10', type: 'Earned', points: 72, amountPkr: 7200, description: 'Order #32439702 Checkout', branch: 'Gulshan Superstore' },
+      { id: 'LP-8201', date: '2026-10-10', type: 'Earned', points: 72, amountPkr: 7200, description: 'Order #6C386602 Checkout', branch: 'Gulshan Superstore' },
     ],
   },
   {
@@ -576,7 +576,7 @@ export const MOCK_CUSTOMER_LOYALTY_RECORDS: CustomerLoyaltyRecord[] = [
     totalPointsRedeemed: 150,
     lastActivityDate: '2026-10-14',
     history: [
-      { id: 'LP-8110', date: '2026-10-14', type: 'Earned', points: 60, amountPkr: 5957, description: 'Order #32440315 Checkout', branch: 'Valencia Cash & Carry' },
+      { id: 'LP-8110', date: '2026-10-14', type: 'Earned', points: 60, amountPkr: 5957, description: 'Order #60295A15 Checkout', branch: 'Valencia Cash & Carry' },
     ],
   },
   {
@@ -592,7 +592,7 @@ export const MOCK_CUSTOMER_LOYALTY_RECORDS: CustomerLoyaltyRecord[] = [
     totalPointsRedeemed: 0,
     lastActivityDate: '2026-10-11',
     history: [
-      { id: 'LP-8012', date: '2026-10-11', type: 'Earned', points: 38, amountPkr: 3800, description: 'Order #32439811 Checkout', branch: 'Canal Road' },
+      { id: 'LP-8012', date: '2026-10-11', type: 'Earned', points: 38, amountPkr: 3800, description: 'Order #6C386611 Checkout', branch: 'Canal Road' },
     ],
   },
   {
@@ -694,7 +694,7 @@ export const MOCK_CUSTOMER_WALLETS: CustomerWalletAccount[] = [
     lastTransactionDate: '2026-10-10',
     transactions: [
       { id: 'WT-991', date: '2026-10-10', time: '02:30 PM', type: 'Cashback Bonus', isCredit: true, amount: 500, balanceAfter: 12450, reference: 'Weekend Grocery Promo', channel: 'Automated System', branch: 'Clifton Superstore' },
-      { id: 'WT-982', date: '2026-10-04', time: '11:15 AM', type: 'Order Checkout', isCredit: false, amount: 2000, balanceAfter: 11950, reference: 'Order #32438920 Checkout', channel: 'App Online', branch: 'Clifton Superstore' },
+      { id: 'WT-982', date: '2026-10-04', time: '11:15 AM', type: 'Order Checkout', isCredit: false, amount: 2000, balanceAfter: 11950, reference: 'Order #69356420 Checkout', channel: 'App Online', branch: 'Clifton Superstore' },
       { id: 'WT-970', date: '2026-09-28', time: '06:40 PM', type: 'Top-up', isCredit: true, amount: 10000, balanceAfter: 13950, reference: 'JazzCash Instant Top-up', channel: 'App Online', branch: 'Clifton Superstore' },
       { id: 'WT-955', date: '2026-09-18', time: '04:10 PM', type: 'Points Conversion', isCredit: true, amount: 1000, balanceAfter: 3950, reference: '1,000 Loyalty Points Converted', channel: 'App Online', branch: 'Head Office' },
     ],
@@ -716,7 +716,7 @@ export const MOCK_CUSTOMER_WALLETS: CustomerWalletAccount[] = [
     lastTransactionDate: '2026-10-12',
     transactions: [
       { id: 'WT-540', date: '2026-10-12', time: '05:20 PM', type: 'Order Refund', isCredit: true, amount: 940, balanceAfter: 3200, reference: 'Damaged item refund (Tea)', channel: 'Customer Care', branch: 'DHA Phase 6' },
-      { id: 'WT-520', date: '2026-10-02', time: '01:45 PM', type: 'Order Checkout', isCredit: false, amount: 4500, balanceAfter: 2260, reference: 'Order #32431201', channel: 'App Online', branch: 'DHA Phase 6' },
+      { id: 'WT-520', date: '2026-10-02', time: '01:45 PM', type: 'Order Checkout', isCredit: false, amount: 4500, balanceAfter: 2260, reference: 'Order #5F285A01', channel: 'App Online', branch: 'DHA Phase 6' },
       { id: 'WT-501', date: '2026-09-25', time: '10:00 AM', type: 'Top-up', isCredit: true, amount: 5000, balanceAfter: 6760, reference: 'Counter Cash Deposit', channel: 'POS Counter', branch: 'DHA Phase 6' },
     ],
   },
@@ -757,7 +757,7 @@ export const MOCK_CUSTOMER_WALLETS: CustomerWalletAccount[] = [
     lastTransactionDate: '2026-10-10',
     transactions: [
       { id: 'WT-410', date: '2026-10-10', time: '04:15 PM', type: 'Order Refund', isCredit: true, amount: 295, balanceAfter: 890, reference: 'Pack item refund: Milkpak', channel: 'Customer Care', branch: 'Gulshan Superstore' },
-      { id: 'WT-402', date: '2026-09-29', time: '11:20 AM', type: 'Order Checkout', isCredit: false, amount: 3200, balanceAfter: 595, reference: 'Order #32429811', channel: 'App Online', branch: 'Gulshan Superstore' },
+      { id: 'WT-402', date: '2026-09-29', time: '11:20 AM', type: 'Order Checkout', isCredit: false, amount: 3200, balanceAfter: 595, reference: 'Order #6B376611', channel: 'App Online', branch: 'Gulshan Superstore' },
     ],
   },
   {

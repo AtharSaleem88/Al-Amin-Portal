@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { APP_CONFIG } from '@core/config/runtime-config';
+import { map } from 'rxjs';
 
 // SearchProductsWithPagination in ProductService.cs returns Product entities.
 export interface ProductSearchItem {
@@ -10,6 +11,7 @@ export interface ProductSearchItem {
   price: number | null;
   quantity: number;
   imageBasePath: string | null;
+  image?: string | null;
 }
 
 export interface ProductSearchResult {
@@ -54,6 +56,12 @@ export interface ProductDetails extends ProductSearchItem {
 export class ProductApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(APP_CONFIG).apiBaseUrl;
+
+  listImagesByCategory(categoryId: string) {
+    return this.http.get<(Omit<ProductSearchItem, 'image'> & { imageUrl: string | null })[]>(
+      this.baseUrl + '/Product/GetProductsByCategory/' + encodeURIComponent(categoryId),
+    ).pipe(map(products => products.map(({ imageUrl, ...product }) => ({ ...product, image: imageUrl }))));
+  }
 
   search(query: string, page: number, pageSize: number) {
     return this.http.get<ProductSearchResult>(this.baseUrl + '/Product/SearchProductsWithPagination', {

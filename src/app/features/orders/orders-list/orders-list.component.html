@@ -1,35 +1,19 @@
 <!-- ========================================================
-     Executive Page Header & Navigation
+     Executive Page Header & Actions
      ======================================================== -->
 <div class="d-flex flex-wrap align-items-center justify-content-end gap-3 mb-3">
   @if (isBranchLocked) {
-    <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><iconify-icon icon="solar:lock-keyhole-bold" class="align-middle me-1"></iconify-icon>{{currentBranchDisplayName}}</span>
+    <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><i  class="portal-icon ti ti-lock align-middle me-1" aria-hidden="true"></i>{{currentBranchDisplayName}}</span>
   }
 
   <div class="d-flex align-items-center gap-2 flex-wrap">
-    <!-- Hub Navigation Segmented Control -->
-    <div class="filter-segmented-control">
-      <a routerLink="/orders/list" class="segment-btn active text-decoration-none">
-        <iconify-icon icon="solar:bag-3-bold" class="fs-14"></iconify-icon>
-        <span>Customer Orders</span>
-      </a>
-      <a routerLink="/orders/returns" class="segment-btn text-decoration-none">
-        <iconify-icon icon="solar:restart-bold" class="fs-14"></iconify-icon>
-        <span>Returns &amp; Refunds</span>
-      </a>
-      <a routerLink="/orders/feedback" class="segment-btn text-decoration-none">
-        <iconify-icon icon="solar:chat-round-dots-bold" class="fs-14"></iconify-icon>
-        <span>Feedback &amp; Reviews</span>
-      </a>
-    </div>
-
     <!-- Actions -->
     <button type="button" (click)="resetFilters()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Reload / Reset Filters">
-      <iconify-icon icon="solar:restart-linear" class="fs-14"></iconify-icon>
+      <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
       <span>Reload</span>
     </button>
     <button type="button" (click)="exportToExcel()" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Export Excel / CSV">
-      <iconify-icon icon="solar:file-download-bold" class="fs-14"></iconify-icon>
+      <i  class="portal-icon ti ti-file-download fs-14" aria-hidden="true"></i>
       <span>Export CSV</span>
     </button>
   </div>
@@ -40,7 +24,7 @@
      ======================================================== -->
 @if (assignmentToast) {
   <div class="alert alert-dismissible fade show d-flex align-items-center gap-2 py-2 px-3 mb-3 border fs-12 shadow-sm alert-success border-success-subtle bg-success-subtle text-success">
-    <iconify-icon icon="solar:check-circle-bold" class="fs-16 flex-shrink-0"></iconify-icon>
+    <i  class="portal-icon ti ti-circle-check fs-16 flex-shrink-0" aria-hidden="true"></i>
     <div class="flex-grow-1 fw-medium">{{ assignmentToast }}</div>
     <button type="button" class="btn-close p-2 fs-10" (click)="assignmentToast = null"></button>
   </div>
@@ -55,12 +39,11 @@
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
         <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Total Orders</span>
-        <div class="cat-metric-icon bg-primary-subtle text-primary">
-          <iconify-icon icon="solar:bag-check-bold-duotone"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-shopping-bag-check" aria-hidden="true"></i>
         </div>
       </div>
       <div class="fs-22 fw-bold text-dark font-jost mb-0">{{ statusCounts.all }}</div>
-      <small class="text-muted fs-11">Consolidated customer volume</small>
     </div>
   </div>
 
@@ -69,12 +52,11 @@
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
         <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Pending Confirmation</span>
-        <div class="cat-metric-icon bg-warning-subtle text-warning">
-          <iconify-icon icon="solar:clock-circle-bold-duotone"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-clock" aria-hidden="true"></i>
         </div>
       </div>
       <div class="fs-22 fw-bold text-dark font-jost mb-0">{{ statusCounts.pending }}</div>
-      <small class="text-muted fs-11">Awaiting store acceptance</small>
     </div>
   </div>
 
@@ -83,12 +65,11 @@
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
         <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Out for Delivery</span>
-        <div class="cat-metric-icon bg-info-subtle text-info">
-          <iconify-icon icon="solar:scooter-bold-duotone"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-moped" aria-hidden="true"></i>
         </div>
       </div>
       <div class="fs-22 fw-bold text-dark font-jost mb-0">{{ statusCounts.dispatch }}</div>
-      <small class="text-muted fs-11">Assigned &amp; on fleet transit</small>
     </div>
   </div>
 
@@ -97,12 +78,11 @@
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
         <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Delivered Orders</span>
-        <div class="cat-metric-icon bg-success-subtle text-success">
-          <iconify-icon icon="solar:check-circle-bold-duotone"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-circle-check" aria-hidden="true"></i>
         </div>
       </div>
       <div class="fs-22 fw-bold text-dark font-jost mb-0">{{ statusCounts.delivered }}</div>
-      <small class="text-muted fs-11">Completed customer drop-offs</small>
     </div>
   </div>
 </div>
@@ -145,13 +125,13 @@
       <!-- Search Box with Clear Button & Page Size -->
       <div class="d-flex align-items-center gap-2 ms-auto flex-wrap flex-sm-nowrap">
         <div class="search-box-wrapper flex-grow-1">
-          <iconify-icon icon="solar:magnifer-linear" class="search-icon"></iconify-icon>
+          <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
           <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
                  class="form-control search-input shadow-none"
-                 placeholder="Search Order#, customer, rider...">
+                 placeholder="Search orders" aria-label="Search orders">
           @if (searchTerm) {
             <button class="clear-search-btn" type="button" (click)="clearSearch()" title="Clear search">
-              <iconify-icon icon="solar:close-circle-bold"></iconify-icon>
+              <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
             </button>
           }
         </div>
@@ -166,47 +146,16 @@
     </div>
   </div>
 
-  <!-- Secondary Filter Strip: Priority Tiers Filter -->
-  <div class="filter-bar-strip d-flex flex-wrap align-items-center justify-content-between gap-3">
-    <div class="d-flex flex-wrap align-items-center gap-3">
-      <!-- Priority Filter Segmented Control -->
-      <div class="filter-segmented-control flex-wrap">
-        <button type="button" class="segment-btn" [class.active]="selectedPriority === 'all'" (click)="setPriorityTab('all')">
-          <span>All Orders</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="selectedPriority === 'urgent'" (click)="setPriorityTab('urgent')">
-          <iconify-icon icon="solar:bolt-bold" class="text-danger fs-13 align-middle"></iconify-icon>
-          <span>Urgent (ASAP)</span>
-          <span class="count-pill">{{ statusCounts.urgent }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="selectedPriority === 'standard'" (click)="setPriorityTab('standard')">
-          <iconify-icon icon="solar:box-bold" class="text-primary fs-13 align-middle"></iconify-icon>
-          <span>Standard</span>
-          <span class="count-pill">{{ statusCounts.standard }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="selectedPriority === 'scheduled'" (click)="setPriorityTab('scheduled')">
-          <iconify-icon icon="solar:calendar-bold" class="text-secondary fs-13 align-middle"></iconify-icon>
-          <span>Scheduled</span>
-          <span class="count-pill">{{ statusCounts.scheduled }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="selectedPriority === 'exceptions'" (click)="setPriorityTab('exceptions')"
-                [ngClass]="statusCounts.exceptions > 0 ? 'border border-danger-subtle bg-danger-subtle text-danger' : ''">
-          <iconify-icon icon="solar:danger-triangle-bold" class="fs-13 align-middle"></iconify-icon>
-          <span>Issues / Flagged</span>
-          <span class="count-pill bg-danger text-white">{{ statusCounts.exceptions }}</span>
-        </button>
-      </div>
-    </div>
-
+  <div class="filter-bar-strip d-flex flex-wrap align-items-center justify-content-end gap-3">
     <!-- Active Filter Counter & Reset -->
     <div class="d-flex align-items-center gap-2">
       <span class="text-muted fs-11">
         Found <strong>{{ filteredOrders.length }}</strong> orders
       </span>
-      @if (searchTerm || selectedStatus !== 'all' || selectedPriority !== 'all') {
+      @if (searchTerm || selectedStatus !== 'all') {
         <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 fs-11 text-danger d-inline-flex align-items-center gap-1"
                 (click)="resetFilters()">
-          <iconify-icon icon="solar:trash-bin-minimalistic-linear"></iconify-icon>
+          <i class="portal-icon ti ti-trash" aria-hidden="true"></i>
           <span>Reset</span>
         </button>
       }
@@ -224,7 +173,6 @@
           <th class="d-none d-md-table-cell" style="min-width: 135px;">Priority &amp; SLA</th>
           <th style="min-width: 160px;">Customer Details</th>
           <th class="d-none d-lg-table-cell" style="min-width: 130px;">Date &amp; Time</th>
-          <th class="d-none d-lg-table-cell" style="min-width: 130px;">Store Branch</th>
           <th class="d-none d-lg-table-cell text-center" style="width: 110px;">Status</th>
           <th class="d-none d-lg-table-cell text-end" style="width: 110px;">Net Total</th>
           <th class="d-none d-lg-table-cell text-end" style="width: 100px;">Actions</th>
@@ -241,9 +189,9 @@
                       [attr.aria-expanded]="isRowExpanded(item.id)"
                       [title]="isRowExpanded(item.id) ? 'Collapse details' : 'Expand details'">
                 @if (isRowExpanded(item.id)) {
-                  <iconify-icon icon="solar:minus-circle-bold" class="fs-18 text-danger align-middle"></iconify-icon>
+                  <i  class="portal-icon ti ti-circle-minus fs-18 text-danger align-middle" aria-hidden="true"></i>
                 } @else {
-                  <iconify-icon icon="solar:add-circle-bold" class="fs-18 text-primary align-middle"></iconify-icon>
+                  <i  class="portal-icon ti ti-circle-plus fs-18 text-primary align-middle" aria-hidden="true"></i>
                 }
               </button>
             </td>
@@ -260,21 +208,21 @@
                   <button type="button" class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 fs-11 fw-bold cursor-pointer"
                           (click)="openPriorityModal(item, priorityModal); $event.stopPropagation()"
                           title="Click to adjust urgency">
-                    <iconify-icon icon="solar:bolt-bold" class="align-middle me-1"></iconify-icon>Urgent (ASAP)
+                    <i  class="portal-icon ti ti-bolt align-middle me-1" aria-hidden="true"></i>Urgent (ASAP)
                   </button>
                   <small class="text-muted fs-10 d-block">10m Pick Target</small>
                 } @else if (item.urgency === 'Scheduled' || item.priorityTier === 'P4') {
                   <button type="button" class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1 fs-11 fw-bold cursor-pointer"
                           (click)="openPriorityModal(item, priorityModal); $event.stopPropagation()"
                           title="Click to adjust urgency">
-                    <iconify-icon icon="solar:calendar-bold" class="align-middle me-1"></iconify-icon>Scheduled
+                    <i  class="portal-icon ti ti-calendar align-middle me-1" aria-hidden="true"></i>Scheduled
                   </button>
                   <small class="text-muted fs-10 d-block">Slot Hold</small>
                 } @else {
                   <button type="button" class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 fs-11 fw-bold cursor-pointer"
                           (click)="openPriorityModal(item, priorityModal); $event.stopPropagation()"
                           title="Click to adjust urgency">
-                    <iconify-icon icon="solar:box-bold" class="align-middle me-1"></iconify-icon>Standard
+                    <i  class="portal-icon ti ti-box align-middle me-1" aria-hidden="true"></i>Standard
                   </button>
                   <small class="text-muted fs-10 d-block">20m Pick Target</small>
                 }
@@ -307,10 +255,6 @@
               <small class="text-muted fs-11">{{item.date}}</small>
             </td>
 
-            <!-- Col 5: STORE BRANCH (Desktop) -->
-            <td class="d-none d-lg-table-cell">
-              <span class="text-dark fw-semibold fs-12">{{item.branch}}</span>
-            </td>
 
             <!-- Col 6: STATUS (Desktop) -->
             <td class="text-center d-none d-lg-table-cell">
@@ -329,12 +273,12 @@
               <div class="d-flex gap-1.5 justify-content-end align-items-center">
                 <!-- Details Button (Opens full modal with all operational workflows) -->
                 <button type="button" class="cat-action-btn text-primary border-primary-subtle bg-primary-subtle" (click)="openOrderModal(item, orderDetailsModal)" ngbTooltip="View Order Details &amp; Actions">
-                  <iconify-icon icon="solar:eye-linear" class="fs-15"></iconify-icon>
+                  <i  class="portal-icon ti ti-eye fs-15" aria-hidden="true"></i>
                 </button>
                 <!-- Cancel Order Button (Opens reason popup) -->
                 @if(item.status !== 'Delivered' && item.status !== 'Cancelled' && item.status !== 'Refunded'){
                   <button type="button" class="cat-action-btn text-danger border-danger-subtle bg-danger-subtle" (click)="openCancelOrderModal(item, cancelReasonModal)" ngbTooltip="Cancel Order">
-                    <iconify-icon icon="solar:close-circle-linear" class="fs-15"></iconify-icon>
+                    <i  class="portal-icon ti ti-circle-x fs-15" aria-hidden="true"></i>
                   </button>
                 }
               </div>
@@ -344,7 +288,7 @@
           <!-- Child Details Row (Mobile / Small Screens: Rendered when expanded) -->
           @if (isRowExpanded(item.id)) {
             <tr class="dtr-child-row d-lg-none">
-              <td colspan="100%" class="p-0 border-0">
+              <td colspan="8" class="p-0 border-0">
                 <div class="dtr-child-box">
                   <table class="table dtr-child-table mb-0">
                     <tbody>
@@ -354,15 +298,15 @@
                           <div class="d-flex align-items-center gap-2">
                             @if (item.urgency === 'Urgent' || item.priorityTier === 'P1' || item.priorityTier === 'P2') {
                               <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 fs-11 fw-bold">
-                                <iconify-icon icon="solar:bolt-bold" class="align-middle me-1"></iconify-icon>Urgent (ASAP)
+                                <i  class="portal-icon ti ti-bolt align-middle me-1" aria-hidden="true"></i>Urgent (ASAP)
                               </span>
                             } @else if (item.urgency === 'Scheduled' || item.priorityTier === 'P4') {
                               <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1 fs-11 fw-bold">
-                                <iconify-icon icon="solar:calendar-bold" class="align-middle me-1"></iconify-icon>Scheduled
+                                <i  class="portal-icon ti ti-calendar align-middle me-1" aria-hidden="true"></i>Scheduled
                               </span>
                             } @else {
                               <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 fs-11 fw-bold">
-                                <iconify-icon icon="solar:box-bold" class="align-middle me-1"></iconify-icon>Standard
+                                <i  class="portal-icon ti ti-box align-middle me-1" aria-hidden="true"></i>Standard
                               </span>
                             }
                             <button type="button" class="btn btn-xs btn-outline-secondary py-0.5 px-2 fs-10"
@@ -395,12 +339,6 @@
                         </td>
                       </tr>
                       <tr>
-                        <th class="dtr-child-title">Store Branch</th>
-                        <td class="dtr-child-data">
-                          <span class="text-dark fw-semibold fs-12">{{item.branch}}</span>
-                        </td>
-                      </tr>
-                      <tr>
                         <th class="dtr-child-title">Net Total</th>
                         <td class="dtr-child-data">
                           <span class="fw-bold text-dark fs-13 font-monospace font-jost">Rs {{item.totalAmount | number:'1.2-2'}}</span>
@@ -413,15 +351,15 @@
                             <div class="d-flex align-items-center gap-1.5 flex-wrap">
                               @if(item.substitutionPreference === 'Call Me'){
                                 <span class="badge bg-warning-subtle text-dark border border-warning-subtle fs-11">
-                                  <iconify-icon icon="solar:phone-calling-bold" class="text-warning align-middle me-1"></iconify-icon>Call for Replacement
+                                  <i  class="portal-icon ti ti-phone text-warning align-middle me-1" aria-hidden="true"></i>Call for Replacement
                                 </span>
                               } @else if(item.substitutionPreference === 'Best Alternative'){
                                 <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fs-11">
-                                  <iconify-icon icon="solar:refresh-circle-bold" class="align-middle me-1"></iconify-icon>Best Alternative
+                                  <i  class="portal-icon ti ti-refresh align-middle me-1" aria-hidden="true"></i>Best Alternative
                                 </span>
                               } @else if(item.substitutionPreference === 'Remove & Refund'){
                                 <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle fs-11">
-                                  <iconify-icon icon="solar:trash-bin-trash-bold" class="align-middle me-1"></iconify-icon>Remove &amp; Refund
+                                  <i  class="portal-icon ti ti-trash align-middle me-1" aria-hidden="true"></i>Remove &amp; Refund
                                 </span>
                               } @else {
                                 <span class="badge bg-secondary-subtle text-dark border border-secondary-subtle fs-11">
@@ -451,13 +389,13 @@
                           <div class="d-flex align-items-center gap-2">
                             <button type="button" class="btn btn-sm btn-primary-subtle d-inline-flex align-items-center gap-1 py-1 px-3 fs-12 cursor-pointer"
                                     (click)="openOrderModal(item, orderDetailsModal)">
-                              <iconify-icon icon="solar:eye-linear" class="fs-14"></iconify-icon>
+                              <i  class="portal-icon ti ti-eye fs-14" aria-hidden="true"></i>
                               <span>Details</span>
                             </button>
                             @if(item.status !== 'Delivered' && item.status !== 'Cancelled' && item.status !== 'Refunded'){
                               <button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 py-1 px-3 fs-12 cursor-pointer"
                                       (click)="openCancelOrderModal(item, cancelReasonModal)">
-                                <iconify-icon icon="solar:close-circle-linear" class="fs-14"></iconify-icon>
+                                <i  class="portal-icon ti ti-circle-x fs-14" aria-hidden="true"></i>
                                 <span>Cancel Order</span>
                               </button>
                             }
@@ -473,9 +411,8 @@
         } @empty {
           <tr>
             <td colspan="8" class="text-center py-5">
-              <iconify-icon icon="solar:bag-3-linear" class="fs-36 text-muted mb-2"></iconify-icon>
+              <i  class="portal-icon ti ti-shopping-bag fs-36 text-muted mb-2" aria-hidden="true"></i>
               <h6 class="text-dark font-jost fs-14 fw-bold">No orders match current criteria</h6>
-              <p class="text-muted fs-12 mb-0">Try clearing your search keyword or relaxing status filters.</p>
             </td>
           </tr>
         }
@@ -526,17 +463,17 @@
             <span class="fs-12 fw-bold text-dark font-jost text-uppercase" style="letter-spacing: 0.5px;">Queue Priority:</span>
             @if (isOrderPriority(selectedOrder)) {
               <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1 fs-12 fw-bold d-inline-flex align-items-center gap-1.5">
-                <iconify-icon icon="solar:bolt-bold" class="fs-14 flex-shrink-0"></iconify-icon>
+                <i  class="portal-icon ti ti-bolt fs-14 flex-shrink-0" aria-hidden="true"></i>
                 <span>Priority Order (Rider Fast-Track)</span>
               </span>
             } @else if (selectedOrder.urgency === 'Scheduled' || selectedOrder.priorityTier === 'P4') {
               <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2.5 py-1 fs-12 fw-semibold d-inline-flex align-items-center gap-1.5">
-                <iconify-icon icon="solar:calendar-bold" class="fs-14 flex-shrink-0"></iconify-icon>
+                <i  class="portal-icon ti ti-calendar fs-14 flex-shrink-0" aria-hidden="true"></i>
                 <span>Scheduled Order (Slot: {{ selectedOrder.deliverySlotWindow || selectedOrder.deliveryTimeType }})</span>
               </span>
             } @else {
               <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1 fs-12 fw-semibold d-inline-flex align-items-center gap-1.5">
-                <iconify-icon icon="solar:box-bold" class="fs-14 flex-shrink-0"></iconify-icon>
+                <i  class="portal-icon ti ti-box fs-14 flex-shrink-0" aria-hidden="true"></i>
                 <span>Standard Store Order</span>
               </span>
             }
@@ -549,7 +486,7 @@
                     [ngClass]="isOrderPriority(selectedOrder) ? 'btn-outline-danger' : 'btn-outline-primary'"
                     (click)="togglePriority(selectedOrder)"
                     title="Toggle Priority fast-track for the rider queue">
-              <iconify-icon [icon]="isOrderPriority(selectedOrder) ? 'solar:bolt-bold' : 'solar:bolt-linear'" class="fs-14 flex-shrink-0"></iconify-icon>
+              <iconify-icon [icon]="isOrderPriority(selectedOrder) ? 'solar:bolt-linear' : 'solar:bolt-linear'" class="fs-14 flex-shrink-0"></iconify-icon>
               <span>{{ isOrderPriority(selectedOrder) ? 'Priority Active (Click to Revert)' : 'Set as Priority Order' }}</span>
             </button>
           </div>
@@ -590,15 +527,14 @@
             <a href="https://maps.google.com/?q={{selectedOrder.customer.locationCoordinates?.lat}},{{selectedOrder.customer.locationCoordinates?.lng}}" 
                target="_blank" 
                class="btn btn-xs btn-outline-primary py-0 px-2 fw-semibold d-inline-flex align-items-center gap-1 fs-10">
-              <iconify-icon icon="solar:map-point-bold"></iconify-icon>
+              <i class="portal-icon ti ti-map-pin" aria-hidden="true"></i>
               <span>View Map</span>
             </a>
           </div>
 
-          <!-- Branch & Payment -->
+          <!-- Payment -->
           <div class="col-md-3 col-sm-6">
-            <small class="text-muted d-block fs-11 text-uppercase fw-semibold mb-1">Branch &amp; Payment</small>
-            <p class="fw-bold text-dark mb-1 fs-12">{{selectedOrder.branch}}</p>
+            <small class="text-muted d-block fs-11 text-uppercase fw-semibold mb-1">Payment</small>
             <div class="d-flex align-items-center gap-1">
               <span class="badge bg-light text-dark border fs-10">{{selectedOrder.paymentType}}</span>
               <span class="badge bg-info-subtle text-info border fs-10">{{selectedOrder.deliveryTimeType}}</span>
@@ -608,7 +544,7 @@
           <!-- Total Amount -->
           <div class="col-md-2 col-sm-6 text-md-end">
             <small class="text-muted d-block fs-11 text-uppercase fw-semibold mb-1">Net Amount</small>
-            <h5 class="fw-bold text-primary mb-0 font-jost" style="color: #2e3192 !important;">Rs {{selectedOrder.totalAmount | number:'1.2-2'}}</h5>
+            <h5 class="fw-bold text-primary mb-0 font-jost" style="color: #53174D !important;">Rs {{selectedOrder.totalAmount | number:'1.2-2'}}</h5>
             <small class="text-muted fs-11">{{selectedOrder.items.length}} items</small>
           </div>
         </div>
@@ -617,10 +553,10 @@
 
       <!-- Dedicated Rider Card -->
       @if(selectedOrder.assignedRider){
-        <div class="card border rounded-3 p-3 mb-3 bg-white shadow-none" style="border-left: 3px solid #198754 !important;">
+        <div class="card border rounded-3 p-3 mb-3 bg-white shadow-none" style="border-left: 3px solid #866C9D !important;">
           <div class="rider-row order-rider-row">
             <div class="rider-info d-flex align-items-center gap-3">
-              <div class="cat-metric-icon bg-success-subtle text-success flex-shrink-0" style="width: 38px; height: 38px; font-size: 16px; border-radius: 8px;">
+              <div class="cat-metric-icon">
                 {{selectedOrder.assignedRider.name.charAt(0)}}
               </div>
               <div>
@@ -629,7 +565,7 @@
                   <span class="badge bg-success-subtle text-success border border-success-subtle fs-10">Fleet Rider</span>
                 </div>
                 <div class="d-flex align-items-center gap-3 mt-1 text-muted fs-11 flex-wrap">
-                  <span class="d-inline-flex align-items-center gap-1.5"><iconify-icon icon="solar:scooter-bold" class="text-primary fs-14 flex-shrink-0"></iconify-icon><span>{{selectedOrder.assignedRider.vehicleType}} ({{selectedOrder.assignedRider.vehicleRegNo}})</span></span>
+                  <span class="d-inline-flex align-items-center gap-1.5"><i  class="portal-icon ti ti-moped text-primary fs-14 flex-shrink-0" aria-hidden="true"></i><span>{{selectedOrder.assignedRider.vehicleType}} ({{selectedOrder.assignedRider.vehicleRegNo}})</span></span>
                   <span class="badge bg-light text-dark border fs-10">Assigned</span>
                   <a [href]="'tel:' + selectedOrder.assignedRider.phone" class="text-primary text-decoration-none fw-medium">
                     {{selectedOrder.assignedRider.phone}}
@@ -640,22 +576,22 @@
 
             <div class="d-flex align-items-center gap-2 flex-wrap">
               <button type="button" (click)="openAssignRiderModal(selectedOrder, assignRiderModal)" class="btn btn-sm btn-outline-secondary py-1 px-2.5 fs-11 d-inline-flex align-items-center gap-1.5">
-                <iconify-icon icon="solar:pen-linear" class="fs-13 flex-shrink-0"></iconify-icon>
+                <i  class="portal-icon ti ti-pencil fs-13 flex-shrink-0" aria-hidden="true"></i>
                 <span>Change</span>
               </button>
               <button type="button" (click)="unassignRider(selectedOrder)" class="btn btn-sm btn-outline-danger py-1 px-2.5 fs-11 d-inline-flex align-items-center gap-1.5" title="Unassign Rider">
-                <iconify-icon icon="solar:close-circle-linear" class="fs-13 flex-shrink-0"></iconify-icon>
+                <i  class="portal-icon ti ti-circle-x fs-13 flex-shrink-0" aria-hidden="true"></i>
                 <span>Unassign</span>
               </button>
             </div>
           </div>
         </div>
       } @else {
-        <div class="card border rounded-3 p-3 mb-3 bg-white shadow-none" style="border-left: 3px solid #f59e0b !important;">
+        <div class="card border rounded-3 p-3 mb-3 bg-white shadow-none" style="border-left: 3px solid #F89C24 !important;">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div class="d-flex align-items-center gap-2.5">
               <div class="rounded-circle bg-warning-subtle text-warning d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
-                <iconify-icon icon="solar:danger-circle-bold" class="fs-20"></iconify-icon>
+                <i  class="portal-icon ti ti-alert-circle fs-20" aria-hidden="true"></i>
               </div>
               <div>
                 <h6 class="fw-bold text-dark mb-0 fs-12">No Rider Assigned Yet</h6>
@@ -665,8 +601,8 @@
             <button type="button" (click)="openAssignRiderModal(selectedOrder, assignRiderModal)"
                     [disabled]="selectedOrder.status !== 'Accepted' && selectedOrder.status !== 'Confirmed' && selectedOrder.status !== 'Packed'"
                     class="btn btn-sm btn-primary py-1.5 px-3 fs-11 fw-semibold d-inline-flex align-items-center gap-2 cursor-pointer shadow-sm"
-                    style="background: #2e3192; border-color: #2e3192;">
-              <iconify-icon icon="solar:scooter-bold" class="fs-15 flex-shrink-0"></iconify-icon>
+                    style="background: #53174D; border-color: #53174D;">
+              <i  class="portal-icon ti ti-moped fs-15 flex-shrink-0" aria-hidden="true"></i>
               <span>Assign Available Rider</span>
             </button>
           </div>
@@ -680,22 +616,22 @@
             <div class="rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0"
                  [ngClass]="selectedOrder.hasOutOfStockItems ? 'bg-warning-subtle text-warning' : 'bg-primary-subtle text-primary'"
                  style="width: 40px; height: 40px;">
-              <iconify-icon [icon]="selectedOrder.substitutionPreference === 'Call Me' ? 'solar:phone-calling-bold' : (selectedOrder.substitutionPreference === 'Remove & Refund' ? 'solar:trash-bin-trash-bold' : 'solar:tag-price-bold')" class="fs-20"></iconify-icon>
+              <iconify-icon [icon]="selectedOrder.substitutionPreference === 'Call Me' ? 'solar:phone-calling-linear' : (selectedOrder.substitutionPreference === 'Remove & Refund' ? 'solar:trash-bin-trash-linear' : 'solar:tag-price-linear')" class="fs-20"></iconify-icon>
             </div>
             <div>
               <div class="d-flex align-items-center gap-2 flex-wrap">
                 <h6 class="fw-bold text-dark mb-0 fs-12">Customer Out-of-Stock Preference:</h6>
                 @if(selectedOrder.substitutionPreference === 'Call Me'){
                   <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2.5 py-1 fs-11 fw-bold">
-                    <iconify-icon icon="solar:phone-calling-bold" class="align-middle me-1"></iconify-icon>Call Me
+                    <i  class="portal-icon ti ti-phone align-middle me-1" aria-hidden="true"></i>Call Me
                   </span>
                 } @else if(selectedOrder.substitutionPreference === 'Remove & Refund'){
                   <span class="badge bg-secondary-subtle text-dark border border-secondary-subtle px-2.5 py-1 fs-11 fw-bold">
-                    <iconify-icon icon="solar:trash-bin-trash-bold" class="align-middle me-1"></iconify-icon>Remove &amp; Refund
+                    <i  class="portal-icon ti ti-trash align-middle me-1" aria-hidden="true"></i>Remove &amp; Refund
                   </span>
                 } @else {
                   <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-2.5 py-1 fs-11 fw-bold">
-                    <iconify-icon icon="solar:tag-price-bold" class="align-middle me-1"></iconify-icon>Best Price
+                    <i  class="portal-icon ti ti-tag align-middle me-1" aria-hidden="true"></i>Best Price
                   </span>
                 }
                 @if(selectedOrder.hasOutOfStockItems){
@@ -706,8 +642,8 @@
           </div>
           <button type="button" class="btn btn-sm btn-primary py-1.5 px-3 fs-11 fw-semibold d-inline-flex align-items-center cursor-pointer shadow-sm"
                   (click)="openEditOrderModal(selectedOrder, editOrderModal)"
-                  style="background: #2e3192; border-color: #2e3192; gap: 8px;">
-            <iconify-icon icon="solar:pen-new-square-linear" class="fs-15 flex-shrink-0" style="margin-right: 4px;"></iconify-icon>
+                  style="background: #53174D; border-color: #53174D; gap: 8px;">
+            <i  class="portal-icon ti ti-edit fs-15 flex-shrink-0" style="margin-right: 4px;" aria-hidden="true"></i>
             <span>Edit Items &amp; Substitutions</span>
           </button>
         </div>
@@ -760,21 +696,21 @@
                             <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2 fs-10 rounded-pill d-inline-flex align-items-center gap-1 cursor-pointer"
                                     (click)="showCustomerChoicesAlert(item)"
                                     title="Click to view customer preferred choices">
-                              <iconify-icon icon="solar:info-circle-bold" class="fs-12"></iconify-icon>
+                              <i  class="portal-icon ti ti-info-circle fs-12" aria-hidden="true"></i>
                               <span>Customer Choice ({{ item.specificReplacements.length }})</span>
                             </button>
                           </div>
                         } @else if(item.substitutionOption === 'best_match'){
                           <div class="mt-0.5">
                             <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fs-10">
-                              <iconify-icon icon="solar:tag-price-bold" class="align-middle me-0.5"></iconify-icon>
+                              <i  class="portal-icon ti ti-tag align-middle me-0.5" aria-hidden="true"></i>
                               Customer Choice: Best Price
                             </span>
                           </div>
                         } @else if(item.substitutionOption === 'notify_me'){
                           <div class="mt-0.5">
                             <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle fs-10">
-                              <iconify-icon icon="solar:phone-calling-bold" class="align-middle me-0.5"></iconify-icon>
+                              <i  class="portal-icon ti ti-phone align-middle me-0.5" aria-hidden="true"></i>
                               Customer Choice: Call Me
                             </span>
                           </div>
@@ -823,7 +759,7 @@
               <hr class="my-2">
               <div class="d-flex justify-content-between align-items-baseline">
                 <span class="fw-bold text-dark fs-13">Net Total:</span>
-                <h5 class="fw-bold text-primary mb-0 font-jost" style="color: #2e3192 !important;">Rs {{selectedOrder.totalAmount | number:'1.2-2'}}</h5>
+                <h5 class="fw-bold text-primary mb-0 font-jost" style="color: #53174D !important;">Rs {{selectedOrder.totalAmount | number:'1.2-2'}}</h5>
               </div>
             </div>
           </div>
@@ -837,55 +773,55 @@
         <small class="text-muted fw-semibold fs-11 me-1">Update Status:</small>
 
         @if(selectedOrder.status === 'Placed' || selectedOrder.status === 'Pending'){
-          <button type="button" (click)="updateStatus(selectedOrder, 'Accepted')" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm" style="background: #2e3192; border-color: #2e3192;">
-            <iconify-icon icon="solar:check-circle-bold" class="fs-15 flex-shrink-0"></iconify-icon>
+          <button type="button" (click)="updateStatus(selectedOrder, 'Accepted')" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm" style="background: #53174D; border-color: #53174D;">
+            <i  class="portal-icon ti ti-circle-check fs-15 flex-shrink-0" aria-hidden="true"></i>
             <span>Accept Order</span>
           </button>
         }
 
         @if(selectedOrder.status === 'Confirmed'){
           <button type="button" (click)="updateStatus(selectedOrder, 'Picking')" class="btn btn-sm btn-info text-white fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm">
-            <iconify-icon icon="solar:cart-bold" class="fs-15 flex-shrink-0"></iconify-icon>
+            <i  class="portal-icon ti ti-shopping-cart fs-15 flex-shrink-0" aria-hidden="true"></i>
             <span>Start Picking</span>
           </button>
         }
 
         @if(selectedOrder.status === 'Picking'){
-          <button type="button" (click)="updateStatus(selectedOrder, 'Packed')" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm" style="background: #2e3192; border-color: #2e3192;">
-            <iconify-icon icon="solar:box-bold" class="fs-15 flex-shrink-0"></iconify-icon>
+          <button type="button" (click)="updateStatus(selectedOrder, 'Packed')" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm" style="background: #53174D; border-color: #53174D;">
+            <i  class="portal-icon ti ti-box fs-15 flex-shrink-0" aria-hidden="true"></i>
             <span>Mark Packed &amp; Ready</span>
           </button>
         }
 
         @if(selectedOrder.status === 'Packed' || selectedOrder.status === 'Accepted' || selectedOrder.status === 'Confirmed'){
-          <button type="button" (click)="openAssignRiderModal(selectedOrder, assignRiderModal)" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm" style="background: #2e3192; border-color: #2e3192;">
-            <iconify-icon icon="solar:scooter-bold" class="fs-15 flex-shrink-0"></iconify-icon>
+          <button type="button" (click)="openAssignRiderModal(selectedOrder, assignRiderModal)" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm" style="background: #53174D; border-color: #53174D;">
+            <i  class="portal-icon ti ti-moped fs-15 flex-shrink-0" aria-hidden="true"></i>
             <span>Assign Rider</span>
           </button>
         }
 
         @if(selectedOrder.status === 'Rider assigned'){
           <button type="button" (click)="updateStatus(selectedOrder, 'Out for delivery')" class="btn btn-sm btn-info text-white fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm">
-            <iconify-icon icon="solar:scooter-bold" class="fs-15 flex-shrink-0"></iconify-icon>
+            <i  class="portal-icon ti ti-moped fs-15 flex-shrink-0" aria-hidden="true"></i>
             <span>Out for Delivery</span>
           </button>
         }
 
         @if(selectedOrder.status === 'Out for delivery' || selectedOrder.status === 'Dispatch'){
           <button type="button" (click)="updateStatus(selectedOrder, 'Delivered')" class="btn btn-sm btn-success fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm">
-            <iconify-icon icon="solar:check-circle-bold" class="fs-15 flex-shrink-0"></iconify-icon>
+            <i  class="portal-icon ti ti-circle-check fs-15 flex-shrink-0" aria-hidden="true"></i>
             <span>Mark Delivered</span>
           </button>
         }
 
         <button type="button" (click)="openEditOrderModal(selectedOrder, editOrderModal)" class="btn btn-sm btn-outline-primary fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2">
-          <iconify-icon icon="solar:pen-new-square-linear" class="fs-15 flex-shrink-0"></iconify-icon>
+          <i  class="portal-icon ti ti-edit fs-15 flex-shrink-0" aria-hidden="true"></i>
           <span>Edit Items &amp; Substitutions</span>
         </button>
 
         @if(selectedOrder.status === 'Delivered' && selectedOrder.refundStatus !== 'Approved'){
           <button type="button" (click)="openRefundDialog(selectedOrder, refundModal)" class="btn btn-sm btn-outline-warning fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2">
-            <iconify-icon icon="solar:wallet-money-linear" class="fs-15 flex-shrink-0"></iconify-icon>
+            <i  class="portal-icon ti ti-wallet fs-15 flex-shrink-0" aria-hidden="true"></i>
             <span>Issue Refund</span>
           </button>
         }
@@ -949,8 +885,8 @@
         </div>
 
         <div class="search-box-wrapper rider-search">
-          <iconify-icon icon="solar:magnifer-linear" class="search-icon"></iconify-icon>
-          <input type="text" [(ngModel)]="riderSearchTerm" class="form-control search-input shadow-none" placeholder="Search rider name or reg#...">
+          <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
+          <input type="text" [(ngModel)]="riderSearchTerm" class="form-control search-input shadow-none" placeholder="Search riders" aria-label="Search riders">
         </div>
       </div>
 
@@ -963,7 +899,7 @@
               <!-- Rider Info -->
               <div class="rider-info d-flex align-items-center gap-3">
                 <div class="position-relative flex-shrink-0">
-                  <div class="cat-metric-icon d-flex align-items-center justify-content-center fw-bold fs-14 border"
+                  <div class="cat-metric-icon"
                        [ngClass]="rider.status === 'Active' ? 'bg-success-subtle text-success border-success-subtle' : 'bg-light text-muted'"
                        style="width: 40px; height: 40px; border-radius: 8px;">
                     {{rider.name.charAt(0)}}
@@ -997,7 +933,7 @@
                   <button type="button" 
                           (click)="assignRider(targetOrderForAssignment, rider, modal)"
                           class="rider-dispatch btn btn-sm btn-primary py-2 px-3 fw-semibold shadow-sm"
-                          style="background: #2e3192; border-color: #2e3192;">
+                          style="background: #53174D; border-color: #53174D;">
                     <span>Assign &amp; Dispatch</span>
                   </button>
                 } @else {
@@ -1008,7 +944,7 @@
           </div>
         } @empty {
           <div class="text-center py-4 text-muted bg-white rounded border">
-            <iconify-icon icon="solar:scooter-broken" class="fs-32 text-muted opacity-50 mb-1"></iconify-icon>
+            <i  class="portal-icon ti ti-moped fs-32 text-muted opacity-50 mb-1" aria-hidden="true"></i>
             <p class="fs-12 fw-semibold text-dark mb-1">No Riders Match Criteria</p>
             <p class="fs-11 text-muted mb-2">Switch tab to "All Fleet" or clear search filter.</p>
             <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2 fs-11" (click)="riderFilterTab = 'all'; riderSearchTerm = ''">Show All Riders</button>
@@ -1030,14 +966,13 @@
   @if(targetOrderForPriority){
     <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
       <div class="d-flex align-items-center gap-2">
-        <div class="cat-metric-icon bg-warning-subtle text-warning" style="width: 32px; height: 32px; border-radius: 8px; font-size: 16px;">
-          <iconify-icon icon="solar:shield-warning-bold"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-shield-exclamation" aria-hidden="true"></i>
         </div>
         <div>
           <h5 class="modal-title fw-bold text-dark mb-0 fs-15 font-jost">
             Adjust Order Urgency &bull; #{{targetOrderForPriority.id}}
           </h5>
-          <small class="text-muted fs-11">Authorized Moderator &amp; Store Action</small>
         </div>
       </div>
       <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.close()"></button>
@@ -1046,7 +981,7 @@
     <div class="modal-body p-4 bg-white">
       @if (overrideError) {
         <div class="alert alert-danger py-2 px-3 fs-12 mb-3 d-flex align-items-center gap-2">
-          <iconify-icon icon="solar:danger-circle-bold" class="fs-16"></iconify-icon>
+          <i  class="portal-icon ti ti-alert-circle fs-16" aria-hidden="true"></i>
           <span>{{ overrideError }}</span>
         </div>
       }
@@ -1056,9 +991,6 @@
         <div class="row g-2">
           <div class="col-6">
             <span class="text-muted fw-bold">Customer:</span> <strong class="text-dark">{{ targetOrderForPriority.customer.name }}</strong>
-          </div>
-          <div class="col-6">
-            <span class="text-muted fw-bold">Store Branch:</span> <strong class="text-dark">{{ targetOrderForPriority.branch }}</strong>
           </div>
           <div class="col-6">
             <span class="text-muted fw-bold">Promised Slot:</span> <span class="badge bg-white text-dark border">{{ targetOrderForPriority.deliverySlotWindow || targetOrderForPriority.deliveryTimeType }}</span>
@@ -1076,19 +1008,19 @@
           <button type="button" class="btn btn-sm flex-grow-1 py-2 px-3 fw-semibold border"
                   [ngClass]="selectedOverrideUrgency === 'Urgent' ? 'btn-danger text-white shadow-sm' : 'btn-outline-danger'"
                   (click)="selectedOverrideUrgency = 'Urgent'">
-            <div><iconify-icon icon="solar:bolt-bold" class="align-middle me-1"></iconify-icon>Urgent (ASAP)</div>
+            <div><i  class="portal-icon ti ti-bolt align-middle me-1" aria-hidden="true"></i>Urgent (ASAP)</div>
             <small class="fs-10 d-block opacity-75">10 min fast-track picking</small>
           </button>
           <button type="button" class="btn btn-sm flex-grow-1 py-2 px-3 fw-semibold border"
                   [ngClass]="selectedOverrideUrgency === 'Standard' ? 'btn-primary text-white shadow-sm' : 'btn-outline-primary'"
                   (click)="selectedOverrideUrgency = 'Standard'">
-            <div><iconify-icon icon="solar:box-bold" class="align-middle me-1"></iconify-icon>Standard Order</div>
+            <div><i  class="portal-icon ti ti-box align-middle me-1" aria-hidden="true"></i>Standard Order</div>
             <small class="fs-10 d-block opacity-75">20 min normal picking</small>
           </button>
           <button type="button" class="btn btn-sm flex-grow-1 py-2 px-3 fw-semibold border"
                   [ngClass]="selectedOverrideUrgency === 'Scheduled' ? 'btn-secondary text-white shadow-sm' : 'btn-outline-secondary'"
                   (click)="selectedOverrideUrgency = 'Scheduled'">
-            <div><iconify-icon icon="solar:calendar-bold" class="align-middle me-1"></iconify-icon>Scheduled Slot</div>
+            <div><i  class="portal-icon ti ti-calendar align-middle me-1" aria-hidden="true"></i>Scheduled Slot</div>
             <small class="fs-10 d-block opacity-75">Hold until 45m before slot</small>
           </button>
         </div>
@@ -1115,8 +1047,8 @@
 
     <div class="modal-footer border-top py-2.5 px-4 bg-light d-flex justify-content-between">
       <button type="button" class="btn btn-sm btn-outline-secondary" (click)="modal.close()">Cancel</button>
-      <button type="button" class="btn btn-sm btn-primary" (click)="confirmPriorityOverride()" style="background-color: #2e3192; border-color: #2e3192;">
-        <iconify-icon icon="solar:check-circle-bold" class="align-middle me-1"></iconify-icon>
+      <button type="button" class="btn btn-sm btn-primary" (click)="confirmPriorityOverride()" style="background-color: #53174D; border-color: #53174D;">
+        <i  class="portal-icon ti ti-circle-check align-middle me-1" aria-hidden="true"></i>
         Save Priority Adjustment
       </button>
     </div>
@@ -1130,8 +1062,8 @@
   @if(targetOrderForException && targetOrderForException.exception){
     <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
       <div class="d-flex align-items-center gap-2">
-        <div class="cat-metric-icon bg-danger-subtle text-danger" style="width: 32px; height: 32px; border-radius: 8px; font-size: 16px;">
-          <iconify-icon icon="solar:danger-triangle-bold"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-alert-triangle" aria-hidden="true"></i>
         </div>
         <div>
           <h5 class="modal-title fw-bold text-dark mb-0 fs-15 font-jost">
@@ -1149,7 +1081,7 @@
       <!-- Exception Details Card -->
       <div class="alert alert-danger bg-danger-subtle border-danger-subtle text-danger py-2.5 px-3 fs-12 mb-3 rounded-3">
         <div class="fw-bold mb-1">
-          <iconify-icon icon="solar:shield-warning-bold" class="align-middle me-1 fs-14"></iconify-icon>
+          <i  class="portal-icon ti ti-shield-exclamation align-middle me-1 fs-14" aria-hidden="true"></i>
           Automated Rule Trigger: {{ targetOrderForException.exception.type }}
         </div>
         <p class="mb-0 text-dark">{{ targetOrderForException.exception.details }}</p>
@@ -1179,7 +1111,7 @@
       <button type="button" class="btn-modal-cancel" (click)="modal.close()">Close</button>
       <button type="button" class="btn btn-sm btn-success px-3 fw-semibold d-inline-flex align-items-center gap-1"
               (click)="confirmResolveException()">
-        <iconify-icon icon="solar:check-circle-bold" class="fs-15"></iconify-icon>
+        <i  class="portal-icon ti ti-circle-check fs-15" aria-hidden="true"></i>
         <span>Execute Resolution</span>
       </button>
     </div>
@@ -1201,7 +1133,7 @@
     <div class="modal-body p-4 bg-white">
       @if (refundError) {
         <div class="alert alert-danger py-2 px-3 fs-12 mb-3 d-flex align-items-center gap-2">
-          <iconify-icon icon="solar:danger-circle-bold" class="fs-16"></iconify-icon>
+          <i  class="portal-icon ti ti-alert-circle fs-16" aria-hidden="true"></i>
           <span>{{ refundError }}</span>
         </div>
       }
@@ -1211,10 +1143,6 @@
           <span>Customer:</span>
           <strong class="text-dark">{{ targetOrderForRefund.customer.name }} ({{ targetOrderForRefund.customer.phone }})</strong>
         </div>
-        <div class="d-flex justify-content-between mb-1">
-          <span>Branch:</span>
-          <strong class="text-dark">{{ targetOrderForRefund.branch }}</strong>
-        </div>
         <div class="d-flex justify-content-between">
           <span>Order Total:</span>
           <strong class="text-primary font-monospace fs-13">Rs {{ targetOrderForRefund.totalAmount | number:'1.2-2' }}</strong>
@@ -1222,8 +1150,8 @@
       </div>
 
       <div class="alert alert-info py-2 px-3 fs-11 mb-3">
-        <iconify-icon icon="solar:shield-check-bold" class="align-middle me-1"></iconify-icon>
-        Role Limit: Moderator &le; Rs 5,000 &bull; Admin: Unlimited.
+        <i  class="portal-icon ti ti-shield-check align-middle me-1" aria-hidden="true"></i>
+        Role Limit: Staff &le; Rs 5,000 &bull; Admin: Unlimited.
       </div>
 
       <div class="mb-3">
@@ -1243,7 +1171,7 @@
       <button type="button" class="btn btn-sm px-3 fw-semibold"
               [ngClass]="refundActionType === 'Cancel' ? 'btn-danger' : 'btn-success'"
               (click)="confirmRefundOrCancel()">
-        <iconify-icon icon="solar:check-circle-bold" class="align-middle me-1"></iconify-icon>
+        <i  class="portal-icon ti ti-circle-check align-middle me-1" aria-hidden="true"></i>
         Confirm {{ refundActionType }}
       </button>
     </div>
@@ -1258,7 +1186,7 @@
     <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
       <div class="d-flex align-items-center gap-2.5">
         <div class="rounded-circle bg-danger-subtle text-danger p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
-          <iconify-icon icon="solar:close-circle-bold" class="fs-18"></iconify-icon>
+          <i  class="portal-icon ti ti-circle-x fs-18" aria-hidden="true"></i>
         </div>
         <div>
           <h5 class="modal-title fw-bold text-dark mb-0 fs-15 font-jost">
@@ -1272,7 +1200,7 @@
     <div class="modal-body p-4 bg-white">
       @if (cancelError) {
         <div class="alert alert-danger py-2 px-3 fs-12 mb-3 d-flex align-items-center gap-2 rounded-2">
-          <iconify-icon icon="solar:danger-circle-bold" class="fs-16"></iconify-icon>
+          <i  class="portal-icon ti ti-alert-circle fs-16" aria-hidden="true"></i>
           <span>{{ cancelError }}</span>
         </div>
       }
@@ -1288,13 +1216,12 @@
           <div class="col-sm-6 text-sm-end">
             <span class="text-muted d-block fs-11">Net Total:</span>
             <strong class="text-primary font-monospace fs-14 font-jost">Rs {{ targetOrderForCancel.totalAmount | number:'1.2-2' }}</strong>
-            <small class="text-muted d-block">{{ targetOrderForCancel.branch }}</small>
           </div>
         </div>
 
         @if(targetOrderForCancel.hasOutOfStockItems){
           <div class="alert alert-warning py-1.5 px-2.5 fs-11 mb-0 mt-2 rounded-2 d-flex align-items-center gap-2">
-            <iconify-icon icon="solar:danger-triangle-bold" class="fs-14 text-warning flex-shrink-0"></iconify-icon>
+            <i  class="portal-icon ti ti-alert-triangle fs-14 text-warning flex-shrink-0" aria-hidden="true"></i>
             <div>This order contains items marked out of stock. Customer preference: <strong>{{ targetOrderForCancel.substitutionPreference || 'Call Me' }}</strong>.</div>
           </div>
         }
@@ -1335,7 +1262,7 @@
       <button type="button" class="btn-modal-cancel" (click)="modal.close()">Keep Order</button>
       <button type="button" class="btn btn-sm btn-danger px-3.5 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5 shadow-sm"
               (click)="confirmOrderCancellation()">
-        <iconify-icon icon="solar:close-circle-bold" class="fs-15"></iconify-icon>
+        <i  class="portal-icon ti ti-circle-x fs-15" aria-hidden="true"></i>
         <span>Confirm Cancellation</span>
       </button>
     </div>
@@ -1350,7 +1277,7 @@
     <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
       <div class="d-flex align-items-center gap-2.5">
         <div class="rounded-circle bg-primary-subtle text-primary p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
-          <iconify-icon icon="solar:pen-new-square-bold" class="fs-18"></iconify-icon>
+          <i  class="portal-icon ti ti-edit fs-18" aria-hidden="true"></i>
         </div>
         <div>
           <h5 class="modal-title fw-bold text-dark mb-0 fs-15 font-jost">
@@ -1366,7 +1293,7 @@
       <div class="mb-3 position-relative">
         <div class="input-group">
           <input type="text" [(ngModel)]="newProductSearchTerm"
-                 placeholder="Search product by name, barcode, or SKU to add to order..."
+                 placeholder="Search products" aria-label="Search products"
                  class="form-control fs-12 shadow-none py-2 px-3">
           @if(newProductSearchTerm){
             <button type="button" class="btn btn-outline-secondary btn-sm" (click)="newProductSearchTerm = ''">Clear</button>
@@ -1386,7 +1313,7 @@
                   </div>
                 </div>
                 <button type="button" class="btn btn-xs btn-primary py-1 px-3 fs-11 fw-semibold d-inline-flex align-items-center gap-1 flex-shrink-0 cursor-pointer shadow-sm"
-                        style="background: #2e3192; border-color: #2e3192;"
+                        style="background: #53174D; border-color: #53174D;"
                         (click)="addNewProductToOrder(prod)">
                   <span>+ Add</span>
                 </button>
@@ -1445,21 +1372,21 @@
                             <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2 fs-10 rounded-pill d-inline-flex align-items-center gap-1 cursor-pointer"
                                     (click)="showCustomerChoicesAlert(item)"
                                     title="Click to view and select customer preferred alternative">
-                              <iconify-icon icon="solar:info-circle-bold" class="fs-12"></iconify-icon>
+                              <i  class="portal-icon ti ti-info-circle fs-12" aria-hidden="true"></i>
                               <span>Customer Choice ({{ item.specificReplacements.length }})</span>
                             </button>
                           </div>
                         } @else if(item.substitutionOption === 'best_match'){
                           <div class="mt-0.5">
                             <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fs-10">
-                              <iconify-icon icon="solar:tag-price-bold" class="align-middle me-0.5"></iconify-icon>
+                              <i  class="portal-icon ti ti-tag align-middle me-0.5" aria-hidden="true"></i>
                               Customer Choice: Best Price
                             </span>
                           </div>
                         } @else if(item.substitutionOption === 'notify_me'){
                           <div class="mt-0.5">
                             <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle fs-10">
-                              <iconify-icon icon="solar:phone-calling-bold" class="align-middle me-0.5"></iconify-icon>
+                              <i  class="portal-icon ti ti-phone align-middle me-0.5" aria-hidden="true"></i>
                               Customer Choice: Call Me
                             </span>
                           </div>
@@ -1473,11 +1400,11 @@
                     @if(item.substitutionStatus !== 'Removed'){
                       <div class="d-inline-flex align-items-center border rounded-2 bg-white">
                         <button type="button" class="btn btn-xs btn-link p-1 text-dark" (click)="adjustItemQty(item, -1)">
-                          <iconify-icon icon="solar:minus-linear" class="fs-12"></iconify-icon>
+                          <i  class="portal-icon ti ti-minus fs-12" aria-hidden="true"></i>
                         </button>
                         <span class="px-2 font-monospace fw-bold fs-11">{{item.deliveredQty}}</span>
                         <button type="button" class="btn btn-xs btn-link p-1 text-dark" (click)="adjustItemQty(item, 1)">
-                          <iconify-icon icon="solar:add-linear" class="fs-12"></iconify-icon>
+                          <i  class="portal-icon ti ti-plus fs-12" aria-hidden="true"></i>
                         </button>
                       </div>
                     } @else {
@@ -1507,11 +1434,11 @@
                         @if(item.substitutionStatus === 'Substituted'){
                           <button type="button" class="btn btn-xs btn-link text-muted p-0 fs-11"
                                   (click)="restoreOriginalItem(item)" title="Revert to Original">
-                            <iconify-icon icon="solar:restart-linear" class="fs-14"></iconify-icon>
+                            <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
                           </button>
                         }
                         <button type="button" class="cat-action-btn text-danger" (click)="removeItemFromOrder(item)" title="Remove Item &amp; Refund">
-                          <iconify-icon icon="solar:trash-bin-trash-linear" class="fs-14"></iconify-icon>
+                          <i  class="portal-icon ti ti-trash fs-14" aria-hidden="true"></i>
                         </button>
                       </div>
                     }
@@ -1559,9 +1486,9 @@
     <div class="modal-footer border-top py-3 px-4 bg-light d-flex justify-content-between align-items-center">
       <button type="button" class="btn-modal-cancel cursor-pointer" (click)="modal.close()">Discard Changes</button>
       <button type="button" class="btn btn-sm btn-primary px-3.5 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5 shadow-sm cursor-pointer"
-              style="background: #2e3192; border-color: #2e3192;"
+              style="background: #53174D; border-color: #53174D;"
               (click)="saveOrderItemsEdit()">
-        <iconify-icon icon="solar:check-circle-bold" class="fs-15"></iconify-icon>
+        <i  class="portal-icon ti ti-circle-check fs-15" aria-hidden="true"></i>
         <span>Save &amp; Update Order</span>
       </button>
     </div>

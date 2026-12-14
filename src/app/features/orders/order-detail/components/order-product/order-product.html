@@ -25,7 +25,7 @@
                       (click)="toggleRowExpand(item.name + $index)" 
                       [attr.aria-expanded]="isRowExpanded(item.name + $index)"
                       [title]="isRowExpanded(item.name + $index) ? 'Collapse details' : 'Expand details'">
-                <iconify-icon [icon]="isRowExpanded(item.name + $index) ? 'solar:minus-circle-bold' : 'solar:add-circle-bold'" 
+                <iconify-icon [icon]="isRowExpanded(item.name + $index) ? 'solar:minus-circle-linear' : 'solar:add-circle-linear'"
                               [class.text-danger]="isRowExpanded(item.name + $index)" 
                               [class.text-primary]="!isRowExpanded(item.name + $index)" 
                               class="fs-18"></iconify-icon>

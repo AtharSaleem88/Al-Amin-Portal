@@ -229,7 +229,7 @@ export class TimeLogService {
     target.originalTimestamp = target.originalTimestamp || oldTimestamp;
     target.timestamp = newTimestamp;
     target.isCorrected = true;
-    target.correctedBy = actor?.name || 'Moderator';
+    target.correctedBy = actor?.name || 'Staff';
     target.correctionReason = reason;
     target.correctedAt = this.formatNow();
 
@@ -238,8 +238,8 @@ export class TimeLogService {
 
     this.auditService.logAction({
       actorId: actor?.id?.toString() || 'MOD-01',
-      actorName: actor?.name || 'Moderator',
-      actorRole: actor?.role || 'Moderator',
+      actorName: actor?.name || 'Staff',
+      actorRole: actor?.role || 'Staff',
       branchCode: target.branchCode,
       action: 'Correct TimeLog Entry',
       entityType: 'TimeLog',

@@ -212,8 +212,8 @@ export class Candlestick {
     plotOptions: {
       candlestick: {
         colors: {
-          upward: '#ef5f5f',
-          downward: '#22c55e',
+          upward: '#53174D',
+          downward: '#9F85BD',
         },
       },
     },
@@ -231,7 +231,7 @@ export class Candlestick {
       type: 'datetime',
     },
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
   }
 
@@ -254,8 +254,8 @@ export class Candlestick {
     plotOptions: {
       candlestick: {
         colors: {
-          upward: '#ef5f5f',
-          downward: '#22c55e',
+          upward: '#53174D',
+          downward: '#9F85BD',
         },
       },
     },
@@ -263,7 +263,7 @@ export class Candlestick {
       type: 'datetime',
     },
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
   }
 
@@ -281,11 +281,11 @@ export class Candlestick {
           max: new Date('10 Dec 2017').getTime(),
         },
         fill: {
-          color: '#6c757d',
+          color: '#846A9B',
           opacity: 0.4,
         },
         stroke: {
-          color: '#6c757d',
+          color: '#846A9B',
         },
       },
     },
@@ -300,12 +300,12 @@ export class Candlestick {
             {
               from: -1000,
               to: 0,
-              color: '#1c84ee',
+              color: '#53174D',
             },
             {
               from: 1,
               to: 10000,
-              color: '#4ecac2',
+              color: '#9F85BD',
             },
           ],
         },
@@ -329,7 +329,7 @@ export class Candlestick {
       },
     },
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
   }
 
@@ -604,13 +604,13 @@ export class Candlestick {
       xaxis: [
         {
           x: 'Oct 06 14:00',
-          borderColor: '#22c55e',
+          borderColor: '#9F85BD',
           label: {
-            borderColor: '#22c55e',
+            borderColor: '#9F85BD',
             style: {
               fontSize: '12px',
               color: '#fff',
-              background: '#22c55e',
+              background: '#9F85BD',
             },
             orientation: 'horizontal',
             offsetY: 7,
@@ -622,15 +622,15 @@ export class Candlestick {
     plotOptions: {
       candlestick: {
         colors: {
-          upward: '#ef5f5f',
-          downward: '#22c55e',
+          upward: '#53174D',
+          downward: '#9F85BD',
         },
       },
     },
     tooltip: {
       enabled: true,
     },
-    colors: ['#ef5f5f', '#22c55e'],
+    colors: ['#53174D', '#9F85BD'],
     xaxis: {
       type: 'category',
       labels: {
@@ -945,12 +945,12 @@ export class Candlestick {
         left: 10,
       },
     },
-    colors: ['#22c55e', '#ef5f5f'],
+    colors: ['#9F85BD', '#53174D'],
     plotOptions: {
       candlestick: {
         colors: {
-          upward: '#ef5f5f',
-          downward: '#ef5f5f',
+          upward: '#53174D',
+          downward: '#53174D',
         },
       },
     },

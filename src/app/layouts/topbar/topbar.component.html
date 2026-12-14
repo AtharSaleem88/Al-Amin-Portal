@@ -5,7 +5,7 @@
         
         <div class="topbar-item">
           <button type="button" (click)="toggleMobileMenu()" class="button-toggle-menu me-2">
-            <iconify-icon icon="solar:hamburger-menu-broken" class="fs-24 align-middle"></iconify-icon>
+            <i  class="portal-icon ti ti-menu-2 fs-24 align-middle" aria-hidden="true"></i>
           </button>
         </div>
 
@@ -19,7 +19,7 @@
 
         <div ngbDropdown class="dropdown topbar-item">
           <button ngbDropdownToggle type="button" class="topbar-button position-relative arrow-none" id="page-header-notifications-dropdown">
-            <iconify-icon icon="solar:bell-bing-bold-duotone" class="fs-24 align-middle"></iconify-icon>
+            <i  class="portal-icon ti ti-bell fs-24 align-middle" aria-hidden="true"></i>
             <span class="position-absolute topbar-badge fs-10 translate-middle badge bg-danger rounded-pill">{{notificationList.length}}<span class="visually-hidden">unread messages</span></span>
           </button>
           <div ngbDropdownMenu class="dropdown-menu py-0 dropdown-lg dropdown-menu-end" aria-labelledby="page-header-notifications-dropdown">
@@ -68,7 +68,7 @@
         
         <div class="topbar-item d-flex">
           <button type="button" class="topbar-button" id="theme-settings-btn" (click)="settingMenu()"  aria-controls="theme-settings-offcanvas">
-            <iconify-icon icon="solar:settings-bold-duotone" class="fs-24 align-middle"></iconify-icon>
+            <i  class="portal-icon ti ti-settings fs-24 align-middle" aria-hidden="true"></i>
           </button>
         </div>
 
@@ -77,13 +77,13 @@
           <a ngbDropdownToggle type="button" class="topbar-button arrow-none d-flex align-items-center gap-2" id="page-header-user-dropdown">
             <span class="d-flex align-items-center">
               <img class="rounded-circle border border-2" 
-                   [ngClass]="currentUser?.role === 'Moderator' ? 'border-warning' : 'border-primary'"
+                   [ngClass]="currentUser?.role === 'Staff' ? 'border-warning' : 'border-primary'"
                    width="34" height="34" [src]="currentUser?.avatar || 'assets/images/users/avatar-1.jpg'" alt="avatar">
             </span>
             <div class="d-none d-lg-flex flex-column text-start" style="line-height: 1.2;">
-              <span class="fs-13 fw-bold text-dark">{{ currentUser?.name || currentUser?.username || 'Rainbow Admin' }}</span>
+              <span class="fs-13 fw-bold text-dark">{{ currentUser?.name || currentUser?.username || 'Al-Amin Admin' }}</span>
               <span class="badge py-1 px-2 text-uppercase align-self-start" style="font-size: 10px;"
-                    [ngClass]="currentUser?.role === 'Moderator' ? 'bg-warning text-dark' : 'bg-primary text-white'">
+                    [ngClass]="currentUser?.role === 'Staff' ? 'bg-warning text-dark' : 'bg-primary text-white'">
                 {{ currentUser?.role || 'Admin' }}
               </span>
             </div>
@@ -91,8 +91,8 @@
           <div ngbDropdownMenu class="dropdown-menu dropdown-menu-end shadow-lg border-0" style="min-width: 260px;">
             <div class="p-3 border-bottom bg-light bg-opacity-50">
               <div class="d-flex align-items-center justify-content-between mb-1">
-                <h6 class="m-0 fw-bold text-dark">{{ currentUser?.name || 'Rainbow Admin' }}</h6>
-                <span class="badge" [ngClass]="currentUser?.role === 'Moderator' ? 'bg-warning text-dark' : 'bg-primary text-white'">
+                <h6 class="m-0 fw-bold text-dark">{{ currentUser?.name || 'Al-Amin Admin' }}</h6>
+                <span class="badge" [ngClass]="currentUser?.role === 'Staff' ? 'bg-warning text-dark' : 'bg-primary text-white'">
                   {{ currentUser?.role || 'Admin' }}
                 </span>
               </div>
@@ -100,14 +100,11 @@
               <small class="text-primary fw-medium d-block mt-1">{{ currentUser?.role }}</small>
             </div>
             
-            @if(currentUser?.role === 'Admin' || currentUser?.role === 'Moderator'){
+            @if(currentUser?.role === 'Admin' || currentUser?.role === 'Staff'){
             <a class="dropdown-item py-2" routerLink="/index">
               <i class="bx bx-tachometer text-muted fs-18 align-middle me-2"></i><span class="align-middle">Dashboard & Operations</span>
             </a>
             }
-            <a class="dropdown-item py-2" routerLink="/role/branches">
-              <i class="bx bx-store text-muted fs-18 align-middle me-2"></i><span class="align-middle">Branch Management</span>
-            </a>
             <a class="dropdown-item py-2" routerLink="/orders/list">
               <i class="bx bx-cart text-muted fs-18 align-middle me-2"></i><span class="align-middle">Orders Control</span>
             </a>
@@ -118,7 +115,7 @@
               <i class="bx bx-shield-quarter text-muted fs-18 align-middle me-2"></i><span class="align-middle">Roles & Permissions</span>
             </a>
             }
-            @if(currentUser?.role === 'Admin' || currentUser?.role === 'Moderator'){
+            @if(currentUser?.role === 'Admin' || currentUser?.role === 'Staff'){
             <a class="dropdown-item py-2" routerLink="/role/audit-logs">
               <i class="bx bx-history text-muted fs-18 align-middle me-2"></i><span class="align-middle">Operational Audit Trail</span>
             </a>

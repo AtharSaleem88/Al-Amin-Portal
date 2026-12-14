@@ -10,7 +10,7 @@ export const COUPON_ROUTES: Route[] = [
   {
     path: 'list',
     component: CouponsListComponent,
-    data: { title: 'Customer Coupons & Vouchers' },
+    data: { title: 'Coupons' },
   },
   {
     path: 'add',

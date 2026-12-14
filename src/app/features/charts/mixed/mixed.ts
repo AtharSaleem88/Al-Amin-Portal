@@ -52,7 +52,7 @@ export class Mixed {
     xaxis: {
       type: 'datetime',
     },
-    colors: ['#1c84ee', '#4ecac2'],
+    colors: ['#53174D', '#9F85BD'],
     yaxis: [
       {
         title: {
@@ -70,7 +70,7 @@ export class Mixed {
       offsetY: 7,
     },
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
       padding: {
         bottom: 5,
       },
@@ -109,7 +109,7 @@ export class Mixed {
         data: [20, 29, 37, 36, 44, 45, 50, 58],
       },
     ],
-    colors: ['#1c84ee', '#4ecac2', '#f9b931'],
+    colors: ['#53174D', '#9F85BD', '#F89C24'],
     xaxis: {
       categories: [2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016],
     },
@@ -120,11 +120,11 @@ export class Mixed {
         },
         axisBorder: {
           show: true,
-          color: '#727cf5',
+          color: '#9F85BD',
         },
         labels: {
           // style: {
-          //   color: '#727cf5',
+          //   color: '#9F85BD',
           // },
         },
         title: {
@@ -138,11 +138,11 @@ export class Mixed {
         },
         axisBorder: {
           show: true,
-          color: '#4ecac2',
+          color: '#9F85BD',
         },
         labels: {
           style: {
-            colors: '#39afd1',
+            colors: '#AF9AC8',
           },
           offsetX: 10,
         },
@@ -157,11 +157,11 @@ export class Mixed {
         },
         axisBorder: {
           show: true,
-          color: '#fa5c7c',
+          color: '#A98BA6',
         },
         labels: {
           style: {
-            colors: '#fa5c7c',
+            colors: '#A98BA6',
           },
         },
         title: {
@@ -181,7 +181,7 @@ export class Mixed {
       },
     },
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
       padding: {
         bottom: 5,
       },
@@ -251,7 +251,7 @@ export class Mixed {
     legend: {
       offsetY: 7,
     },
-    colors: ['#4ecac2', '#1c84ee'],
+    colors: ['#9F85BD', '#53174D'],
 
     yaxis: [
       {
@@ -279,7 +279,7 @@ export class Mixed {
       },
     },
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
       padding: {
         bottom: 5,
       },
@@ -317,7 +317,7 @@ export class Mixed {
         columnWidth: '50%',
       },
     },
-    colors: ['#4ecac2', '#f9b931', '#ff6c2f'],
+    colors: ['#9F85BD', '#F89C24', '#F89C24'],
     series: [
       {
         name: 'Team A',
@@ -386,7 +386,7 @@ export class Mixed {
       },
     },
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
       padding: {
         bottom: 5,
       },

@@ -71,7 +71,7 @@ export class Treemap {
         ],
       },
     ],
-    colors: ['#1c84ee'],
+    colors: ['#53174D'],
     legend: {
       show: false,
     },
@@ -147,7 +147,7 @@ export class Treemap {
         show: false,
       },
     },
-    colors: ['#f9b931', '#22c55e'],
+    colors: ['#F89C24', '#9F85BD'],
     title: {
       text: 'Multi-dimensional Treemap',
       align: 'center',
@@ -227,7 +227,7 @@ export class Treemap {
       text: 'Distibuted Treemap (different color for each cell)',
       align: 'center',
     },
-    colors: ['#1c84ee', '#ff6c2f', '#f9b931'],
+    colors: ['#53174D', '#F89C24', '#F89C24'],
     plotOptions: {
       treemap: {
         distributed: true,
@@ -326,12 +326,12 @@ export class Treemap {
             {
               from: -6,
               to: 0,
-              color: '#1c84ee',
+              color: '#53174D',
             },
             {
               from: 0.001,
               to: 6,
-              color: '#4ecac2',
+              color: '#9F85BD',
             },
           ],
         },

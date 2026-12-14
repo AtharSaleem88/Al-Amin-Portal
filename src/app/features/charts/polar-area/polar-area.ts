@@ -31,7 +31,7 @@ export class PolarArea {
     legend: {
       position: 'bottom',
     },
-    colors: ['#1c84ee', '#f9b931', '#4ecac2'],
+    colors: ['#53174D', '#F89C24', '#9F85BD'],
     responsive: [
       {
         breakpoint: 480,
@@ -80,7 +80,7 @@ export class PolarArea {
       monochrome: {
         enabled: true,
         shadeTo: 'light',
-        color: '#727cf5',
+        color: '#9F85BD',
         shadeIntensity: 0.6,
       },
     },

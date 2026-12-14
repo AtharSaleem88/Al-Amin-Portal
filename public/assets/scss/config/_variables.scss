@@ -21,35 +21,35 @@ $font-family-secondary:                           "Poppins", sans-serif;
 
 // scss-docs-start gray-color-variables
 $white:    #ffffff;
-$gray-100: #f8f9fa;
-$gray-200: #eef2f7;
-$gray-300: #d8dfe7;
-$gray-400: #b0b0bb;
-$gray-500: #8486a7;
-$gray-600: #5d7186;
-$gray-700: #424e5a;
-$gray-800: #36404a;
-$gray-900: #323a46;
-$black:    #000000;
+$gray-100: #FAF8FB;
+$gray-200: #F4F1F7;
+$gray-300: #E3DCEC;
+$gray-400: #BCAAD1;
+$gray-500: #987DB4;
+$gray-600: #7F6594;
+$gray-700: #5D436A;
+$gray-800: #503559;
+$gray-900: #4A3052;
+$black:    #290E28;
 // scss-docs-end gray-color-variables
 
 
 // scss-docs-start color-variables
-$blue:    #2e3192;
-$indigo:  #4a4db5;
-$purple:  #7f56da;
-$pink:    #ff86c8;
-$red:     #e8101f;
-$orange:  #ff6c2f;
-$yellow:  #f59e0b;
-$green:   #2bbf4e;
-$teal:    #040505;
-$cyan:    #25aae1;
+$blue:    #53174D;
+$indigo:  #784974;
+$purple:  #9F85BD;
+$pink:    #9F85BD;
+$red:     #53174D;
+$orange:  #F89C24;
+$yellow:  #F89C24;
+$green:   #9F85BD;
+$teal:    #290E28;
+$cyan:    #9F85BD;
 // scss-docs-end color-variables
 
 // scss-docs-start theme-color-variables
-$primary:       #2e3192;
-$secondary:     #25aae1;
+$primary:       #53174D;
+$secondary:     #F89C24;
 $blue:          $blue;
 $indigo:        $indigo;
 $purple:        $purple;
@@ -451,12 +451,12 @@ $position-values: (
 //
 
 $body-bg:                   #ffffff;
-$body-color:                #5d7186;
+$body-color:                #7F6594;
 $body-text-align:           null;
 
 // Dark Mode
-$body-dark-bg:              #22282e;
-$body-dark-color:           #aab8c5;
+$body-dark-bg:              #381D3B;
+$body-dark-color:           #C0AFD4;
 
 $body-secondary-color:      $gray-600;
 $body-secondary-bg:         $white;
@@ -562,7 +562,7 @@ $border-widths: (
 );
 
 $border-style:                solid;
-$border-color:                #eaedf1;
+$border-color:                #EFEBF4;
 $border-color-translucent:    rgba($black, .175);
 // scss-docs-end border-variables
 
@@ -579,9 +579,9 @@ $border-radius-2xl:           $border-radius-xxl; // Deprecated in v5.3.0
 // fusv-enable
 
 // scss-docs-start box-shadow-variables
-$box-shadow:                                0px 3px 4px 0px rgba(0, 0, 0, 0.03);
+$box-shadow:                                0px 3px 4px 0px rgba(41, 14, 40, 0.03);
 $box-shadow-sm:                             0 .125rem .25rem rgba($black, .075);
-$box-shadow-lg:                             0 5px 10px rgba(30, 32, 37, 0.12);
+$box-shadow-lg:                             0 5px 10px rgba(49, 22, 49, 0.12);
 $box-shadow-inset:                          inset 0 1px 2px rgba($black, .075);
 // scss-docs-end box-shadow-variables
 

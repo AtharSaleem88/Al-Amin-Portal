@@ -159,42 +159,42 @@ export type CartType = {
 export const StatusData: StateType[] = [
   {
     title: 'Payment Refund',
-    icon: 'solar:chat-round-money-broken',
+    icon: 'solar:chat-round-money-linear',
     value: 490,
   },
   {
     title: 'Order Cancel',
-    icon: 'solar:cart-cross-broken',
+    icon: 'solar:cart-cross-linear',
     value: 241,
   },
   {
     title: 'Order Shipped',
-    icon: 'solar:box-broken',
+    icon: 'solar:box-linear',
     value: 630,
   },
   {
     title: 'Order Delivering',
-    icon: 'solar:tram-broken',
+    icon: 'solar:tram-linear',
     value: 170,
   },
   {
     title: 'Pending Review',
-    icon: 'solar:clipboard-remove-broken',
+    icon: 'solar:clipboard-remove-linear',
     value: 210,
   },
   {
     title: 'Pending Payment',
-    icon: 'solar:clock-circle-broken',
+    icon: 'solar:clock-circle-linear',
     value: 608,
   },
   {
     title: 'Delivered',
-    icon: 'solar:clipboard-check-broken',
+    icon: 'solar:clipboard-check-linear',
     value: 200,
   },
   {
     title: 'In Progress',
-    icon: 'solar:inbox-line-broken',
+    icon: 'solar:inbox-line-linear',
     value: 656,
   },
 ];
@@ -1295,7 +1295,7 @@ export const RAINBOW_RETURNS: RainbowOrderReturn[] = [
     refundChannel: 'Rainbow Wallet',
     status: 'Approved & Refunded',
     moderatorNotes: 'Produce freshness warranty honored. Refund credited to user wallet.',
-    reviewedBy: 'Moderator Imran',
+    reviewedBy: 'Staff Imran',
     reviewedAt: '07/Oct/2026 10:15 AM',
   },
   {
@@ -1475,7 +1475,7 @@ export const RAINBOW_RETURNS: RainbowOrderReturn[] = [
     refundChannel: 'Rainbow Wallet',
     status: 'Approved & Refunded',
     moderatorNotes: 'Partial pack refund of 1 unit Rs. 295 credited to customer wallet.',
-    reviewedBy: 'Moderator Karachi',
+    reviewedBy: 'Staff Karachi',
     reviewedAt: '10/Oct/2026 12:10 PM',
   },
 ];
@@ -1620,7 +1620,7 @@ export const RAINBOW_FEEDBACK: RainbowOrderFeedback[] = [
     status: 'Rejected',
     displayOnStorefront: false,
     moderatorNotes: 'Rejected due to derogatory abuse and violation of fresh perishable return guidelines.',
-    reviewedBy: 'Content Moderator',
+    reviewedBy: 'Content Staff',
     reviewedAt: '11/Oct/2026 07:15 PM',
   },
   {

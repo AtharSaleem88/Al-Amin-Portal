@@ -6,14 +6,14 @@
     <!-- Export CSV Button -->
     <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer"
             (click)="exportCSV()" ngbTooltip="Export catalog SKUs to CSV">
-      <iconify-icon icon="solar:download-linear" class="fs-15"></iconify-icon>
+      <i  class="portal-icon ti ti-download fs-15" aria-hidden="true"></i>
       <span>Export CSV</span>
     </button>
 
     <!-- Add Product Action -->
     <a routerLink="/product/manage" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer shadow-sm"
-       style="background: #2e3192; border-color: #2e3192;">
-      <iconify-icon icon="solar:add-circle-bold" class="fs-16"></iconify-icon>
+       style="background: #53174D; border-color: #53174D;">
+      <i  class="portal-icon ti ti-circle-plus fs-16" aria-hidden="true"></i>
       <span>Add New Product</span>
     </a>
   </div>
@@ -38,7 +38,7 @@
          'alert-info border-info-subtle bg-info-subtle text-info': toastType === 'info',
          'alert-warning border-warning-subtle bg-warning-subtle text-warning': toastType === 'warning'
        }">
-    <iconify-icon icon="solar:check-circle-bold" class="fs-16 flex-shrink-0"></iconify-icon>
+    <i  class="portal-icon ti ti-circle-check fs-16 flex-shrink-0" aria-hidden="true"></i>
     <div class="flex-grow-1 fw-medium">{{ toastMessage }}</div>
     <button type="button" class="btn-close p-2 fs-10" (click)="toastMessage = null"></button>
   </div>
@@ -74,13 +74,13 @@
       <div class="d-flex align-items-center gap-2 ms-auto" style="gap: 12px;">
         <!-- Search Input with Clear Action -->
         <div class="search-box-wrapper">
-          <iconify-icon icon="solar:magnifer-linear" class="search-icon"></iconify-icon>
+          <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
           <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
                  class="form-control search-input shadow-none"
-                 placeholder="Search by name, barcode, brand...">
+                 placeholder="Search products" aria-label="Search products">
           @if (searchTerm) {
             <button class="clear-search-btn" type="button" (click)="clearSearch()" title="Clear search">
-              <iconify-icon icon="solar:close-circle-bold"></iconify-icon>
+              <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
             </button>
           }
         </div>
@@ -89,13 +89,13 @@
         <div class="page-size-dropdown" ngbDropdown>
           <button type="button" class="page-size-trigger" ngbDropdownToggle aria-label="Products per page">
             <span>{{ pageSize }} / page</span>
-            <iconify-icon icon="solar:alt-arrow-down-linear" aria-hidden="true"></iconify-icon>
+            <i class="portal-icon ti ti-chevron-down"  aria-hidden="true"></i>
           </button>
           <div class="page-size-menu" ngbDropdownMenu aria-label="Products per page">
             @for (size of [10, 20, 50]; track size) {
               <button type="button" ngbDropdownItem class="page-size-option" [class.selected]="pageSize === size" (click)="onPageSizeChange(size)">
                 <span>{{ size }} / page</span>
-                @if (pageSize === size) { <iconify-icon icon="solar:check-circle-bold" aria-hidden="true"></iconify-icon> }
+                @if (pageSize === size) { <i class="portal-icon ti ti-circle-check"  aria-hidden="true"></i> }
               </button>
             }
           </div>
@@ -130,7 +130,7 @@
       <!-- Reset Filters Button -->
       <button type="button" class="btn btn-sm btn-light border text-muted fs-12 d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer btn-reset-filters"
               (click)="resetAllFilters()">
-        <iconify-icon icon="solar:restart-linear" class="fs-14"></iconify-icon>
+        <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
         <span>Reset Filters</span>
       </button>
 
@@ -141,12 +141,12 @@
   @if (selectedCount > 0) {
     <div class="p-2.5 px-3 bg-primary-subtle border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
       <div class="d-flex align-items-center gap-2">
-        <iconify-icon icon="solar:check-square-bold" class="text-primary fs-18"></iconify-icon>
+        <i  class="portal-icon ti ti-square-check text-primary fs-18" aria-hidden="true"></i>
         <span class="fs-12 fw-semibold text-primary">{{ selectedCount }} product(s) selected</span>
       </div>
       <div class="d-flex align-items-center gap-2">
         <button type="button" class="btn btn-xs btn-outline-danger fs-11 py-1 px-2.5 cursor-pointer bg-white" (click)="bulkDelete()">
-          <iconify-icon icon="solar:trash-bin-minimalistic-2-broken" class="align-middle me-1"></iconify-icon>
+          <i  class="portal-icon ti ti-trash align-middle me-1" aria-hidden="true"></i>
           Delete Selected
         </button>
         <button type="button" class="btn btn-xs btn-link text-muted fs-11 text-decoration-none cursor-pointer" (click)="clearSelection()">
@@ -166,18 +166,17 @@
 
           <th style="width: 38px;" class="text-center">
             <div class="form-check m-0 d-flex justify-content-center">
-              <input type="checkbox" class="form-check-input cursor-pointer" 
+              <input type="checkbox" class="form-check-input cursor-pointer" aria-label="Select all products"
                      [checked]="isAllSelected" 
                      (change)="toggleSelectAll($event)">
             </div>
           </th>
           <th class="product-name-column">Product</th>
           <th class="d-none d-xxl-table-cell">Barcode</th>
-          <th class="d-none d-lg-table-cell">Category</th>
+          <th class="d-none d-lg-table-cell product-category-column">Category</th>
           <th class="d-none d-xxl-table-cell">Sub Category</th>
           <th class="d-none d-xxl-table-cell">Brand</th>
           <th class="d-none d-md-table-cell product-price-column">Price</th>
-          <th class="d-none d-lg-table-cell">Branch Stock</th>
           <th class="d-none d-lg-table-cell text-end product-actions-column">Actions</th>
         </tr>
       </thead>
@@ -191,11 +190,12 @@
                       [class.expanded]="isRowExpanded(item.id)"
                       (click)="toggleRowExpand(item.id); $event.stopPropagation()"
                       [attr.aria-expanded]="isRowExpanded(item.id)"
+                      [attr.aria-label]="(isRowExpanded(item.id) ? 'Collapse details for ' : 'Expand details for ') + item.name"
                       [title]="isRowExpanded(item.id) ? 'Collapse details' : 'Expand details'">
                 @if (isRowExpanded(item.id)) {
-                  <iconify-icon icon="solar:minus-circle-bold" class="fs-18 text-danger align-middle"></iconify-icon>
+                  <i  class="portal-icon ti ti-circle-minus fs-18 text-danger align-middle" aria-hidden="true"></i>
                 } @else {
-                  <iconify-icon icon="solar:add-circle-bold" class="fs-18 text-primary align-middle"></iconify-icon>
+                  <i  class="portal-icon ti ti-circle-plus fs-18 text-primary align-middle" aria-hidden="true"></i>
                 }
               </button>
             </td>
@@ -204,6 +204,7 @@
             <td class="text-center">
               <div class="form-check m-0 d-flex justify-content-center">
                 <input type="checkbox" class="form-check-input cursor-pointer"
+                       [attr.aria-label]="'Select ' + item.name"
                        [checked]="isSelected(item.id)"
                        (change)="toggleSelect(item.id)">
               </div>
@@ -211,8 +212,8 @@
 
             <!-- 1. Product -->
             <td>
-              <div class="overflow-hidden">
-                <span class="fw-bold text-dark fs-13 d-block text-truncate" [title]="item.name">
+              <div>
+                <span class="fw-bold text-dark fs-13 d-block product-name" [title]="item.name">
                   {{ item.name }}
                 </span>
                 <span class="d-md-none fw-bold text-primary fs-12 font-jost mt-0.5 d-block">
@@ -230,7 +231,7 @@
 
             <!-- 3. Category (Desktop) -->
             <td class="d-none d-lg-table-cell">
-              <span class="text-dark fs-12 fw-medium d-block text-truncate" [title]="item.category">
+              <span class="text-dark fs-12 fw-medium d-block product-category" [title]="item.category">
                 {{ item.category }}
               </span>
             </td>
@@ -252,32 +253,23 @@
               <span class="text-dark fw-bold fs-14 font-jost">Rs. {{ (item.discountPrice || item.sellingPrice || item.price) | number }}</span>
             </td>
 
-            <!-- 7. Branch Stock (Geo Fulfillment) (Desktop) -->
-            <td class="d-none d-lg-table-cell">
-              @let stockStatus = getBranchStockForProduct(item);
-              <div>
-                <span class="badge" [ngClass]="stockStatus.stock > 30 ? 'bg-success-subtle text-success border border-success-subtle' : (stockStatus.stock > 0 ? 'bg-warning-subtle text-warning border border-warning-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle')">
-                  {{ stockStatus.inStock ? 'In Stock (' + stockStatus.stock + ')' : 'Out of Stock' }}
-                </span>
-              </div>
-            </td>
 
             <!-- 8. Action Buttons (Desktop) -->
             <td class="text-end d-none d-lg-table-cell">
-              <div class="d-flex align-items-center justify-content-end gap-1.5">
+              <div class="d-flex align-items-center justify-content-end gap-1.5 product-row-actions">
                 <a [routerLink]="['/product/manage']" [queryParams]="{ id: item.id }"
-                   class="cat-action-btn cursor-pointer" ngbTooltip="Edit Product">
-                  <iconify-icon icon="solar:pen-2-broken" class="fs-16"></iconify-icon>
+                   class="cat-action-btn cursor-pointer" aria-label="Edit product" ngbTooltip="Edit Product">
+                  <i  class="portal-icon ti ti-pencil fs-16" aria-hidden="true"></i>
                 </a>
 
                 <button type="button" class="cat-action-btn btn-geo cursor-pointer" 
-                        (click)="openBranchStockModal(branchModal, item)" ngbTooltip="Branch Stock Matrix">
-                  <iconify-icon icon="solar:point-on-map-bold" class="fs-16"></iconify-icon>
+                        (click)="openBranchStockModal(branchModal, item)" aria-label="Stock details" ngbTooltip="Stock Details">
+                  <i  class="portal-icon ti ti-map-pin fs-16" aria-hidden="true"></i>
                 </button>
 
                 <button type="button" class="cat-action-btn btn-delete cursor-pointer" 
-                        (click)="deleteProduct(item)" ngbTooltip="Delete SKU">
-                  <iconify-icon icon="solar:trash-bin-minimalistic-2-broken" class="fs-16"></iconify-icon>
+                        (click)="deleteProduct(item)" aria-label="Delete product" ngbTooltip="Delete SKU">
+                  <i  class="portal-icon ti ti-trash fs-16" aria-hidden="true"></i>
                 </button>
               </div>
             </td>
@@ -287,7 +279,7 @@
           <!-- Child Details Row (Mobile / Small Screens: Rendered when expanded) -->
           @if (isRowExpanded(item.id)) {
             <tr class="dtr-child-row d-xxl-none">
-              <td colspan="100%" class="p-0 border-0">
+              <td [attr.colspan]="visibleColumns()" class="p-0 border-0">
                 <div class="dtr-child-box">
                   <table class="table dtr-child-table mb-0">
                     <tbody>
@@ -318,41 +310,22 @@
                         </td>
                       </tr>
                       <tr class="d-lg-none">
-                        <th class="dtr-child-title">Price</th>
-                        <td class="dtr-child-data">
-                          <span class="fw-bold text-dark fs-13 font-jost">
-                            Rs. {{ (item.discountPrice || item.sellingPrice || item.price) | number }}
-                          </span>
-                        </td>
-                      </tr>
-                      <tr class="d-lg-none">
-                        <th class="dtr-child-title">Branch Stock</th>
-                        <td class="dtr-child-data">
-                          @let stockStatusM = getBranchStockForProduct(item);
-                          <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <span class="badge" [ngClass]="stockStatusM.stock > 30 ? 'bg-success-subtle text-success border border-success-subtle' : (stockStatusM.stock > 0 ? 'bg-warning-subtle text-warning border border-warning-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle')">
-                              {{ stockStatusM.inStock ? 'In Stock (' + stockStatusM.stock + ')' : 'Out of Stock' }}
-                            </span>
-                          </div>
-                        </td>
-                      </tr>
-                      <tr class="d-lg-none">
                         <th class="dtr-child-title">Action</th>
                         <td class="dtr-child-data">
                           <div class="d-flex align-items-center gap-1.5 flex-wrap">
                             <a [routerLink]="['/product/manage']" [queryParams]="{ id: item.id }"
                                class="btn btn-xs btn-primary-subtle d-inline-flex align-items-center gap-1 py-1 px-2 fs-11 cursor-pointer text-decoration-none">
-                              <iconify-icon icon="solar:pen-2-broken" class="fs-13"></iconify-icon>
+                              <i  class="portal-icon ti ti-pencil fs-13" aria-hidden="true"></i>
                               <span>Edit</span>
                             </a>
                             <button type="button" (click)="openBranchStockModal(branchModal, item)"
                                     class="btn btn-xs btn-light border d-inline-flex align-items-center gap-1 py-1 px-2 fs-11 cursor-pointer">
-                              <iconify-icon icon="solar:point-on-map-bold" class="fs-13 text-primary"></iconify-icon>
+                              <i  class="portal-icon ti ti-map-pin fs-13 text-primary" aria-hidden="true"></i>
                               <span>Stock</span>
                             </button>
                             <button type="button" (click)="deleteProduct(item)"
                                     class="btn btn-xs btn-danger-subtle d-inline-flex align-items-center gap-1 py-1 px-2 fs-11 cursor-pointer">
-                              <iconify-icon icon="solar:trash-bin-minimalistic-2-broken" class="fs-13"></iconify-icon>
+                              <i  class="portal-icon ti ti-trash fs-13" aria-hidden="true"></i>
                               <span>Delete</span>
                             </button>
                           </div>
@@ -366,13 +339,12 @@
           }
         } @empty {
           <tr>
-            <td colspan="9" class="text-center py-5">
+            <td [attr.colspan]="visibleColumns()" class="text-center py-5">
               <div class="d-flex flex-column align-items-center justify-content-center">
                 <div class="rounded-circle p-3 bg-light text-muted mb-2">
-                  <iconify-icon icon="solar:box-minimalistic-linear" class="fs-32"></iconify-icon>
+                  <i  class="portal-icon ti ti-package fs-32" aria-hidden="true"></i>
                 </div>
                 <h6 class="fw-bold text-dark mb-1">No Supermarket Products Found</h6>
-                <p class="text-muted fs-12 mb-3">No products match your search query or selected catalog filters.</p>
                 <button type="button" class="btn btn-sm btn-outline-primary fs-12 cursor-pointer" 
                         (click)="resetAllFilters()">
                   Reset All Filters
@@ -424,7 +396,7 @@
     <!-- Customer GPS simulator banner -->
     <div class="p-2.5 px-3 bg-light rounded-3 border d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div class="d-flex align-items-center gap-2">
-        <iconify-icon icon="solar:compass-bold-duotone" class="text-primary fs-22"></iconify-icon>
+        <i  class="portal-icon ti ti-compass text-primary fs-22" aria-hidden="true"></i>
         <div>
           <span class="fw-semibold text-dark fs-12">Customer GPS Geolocation Engine:</span>
           <p class="text-muted fs-11 mb-0">Servicing Hub: <span class="text-primary fw-bold">{{ nearestDetectedBranch }}</span></p>
@@ -439,26 +411,14 @@
       </div>
     </div>
 
-    <!-- Branch Stock Table -->
+    <!-- Stock Details -->
     <div class="table-responsive border rounded-3 overflow-hidden">
       <table class="table table-sm align-middle table-hover mb-0">
         <thead class="bg-light">
-          <tr>
-            <th class="ps-3 py-2 fs-11 fw-semibold text-muted text-uppercase">Superstore Branch</th>
-            <th class="py-2 fs-11 fw-semibold text-muted text-uppercase">City / Zone</th>
-            <th class="py-2 fs-11 fw-semibold text-muted text-uppercase">Geo Coordinates</th>
-            <th class="py-2 fs-11 fw-semibold text-muted text-uppercase text-center" style="width: 100px;">Live Stock</th>
-            <th class="py-2 fs-11 fw-semibold text-muted text-uppercase text-center">App Visibility</th>
-            <th class="pe-3 py-2 fs-11 fw-semibold text-muted text-uppercase text-end">Status</th>
-          </tr>
         </thead>
         <tbody>
           @for(stock of activeModalProduct?.branchStock; track stock.branchId){
             <tr [ngClass]="{ 'bg-light-subtle opacity-75': !stock.inStock }">
-              <td class="ps-3">
-                <span class="fw-bold text-dark fs-12 d-block">{{ stock.branchName }}</span>
-                <small class="text-muted font-monospace fs-10">ID: {{ stock.branchId }}</small>
-              </td>
               <td>
                 <span class="badge bg-light text-dark border fs-11">{{ stock.city }}</span>
               </td>
@@ -500,9 +460,9 @@
         Cancel
       </button>
       <button type="button" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3" 
-              style="background: #2e3192; border-color: #2e3192;"
+              style="background: #53174D; border-color: #53174D;"
               (click)="saveBranchStock(modal)">
-        <iconify-icon icon="solar:check-circle-bold" class="fs-15 align-middle me-1"></iconify-icon>
+        <i  class="portal-icon ti ti-circle-check fs-15 align-middle me-1" aria-hidden="true"></i>
         Save & Apply Changes
       </button>
     </div>

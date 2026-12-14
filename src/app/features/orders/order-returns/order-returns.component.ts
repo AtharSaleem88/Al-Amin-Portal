@@ -1,7 +1,6 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { RAINBOW_RETURNS, RainbowOrderReturn } from '../data';
 import { AuthenticationService } from '@core/auth/auth.service';
@@ -15,7 +14,6 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
     CommonModule,
     FormsModule,
     DecimalPipe,
-    RouterLink,
     NgbDropdownModule,
     NgbPaginationModule,
     NgbModalModule,
@@ -106,7 +104,7 @@ export class OrderReturnsComponent implements OnInit {
   }
 
   get isBranchLocked(): boolean {
-    return this.currentUser?.role === 'Branch Manager';
+    return false;
   }
 
   get currentBranchDisplayName(): string {
@@ -252,12 +250,11 @@ export class OrderReturnsComponent implements OnInit {
   }
 
   exportToCsv() {
-    const headers = ['Return ID', 'Order ID', 'Return Date', 'Branch', 'Customer Name', 'Phone', 'Item', 'Qty', 'Unit Price', 'Refund Amount', 'Channel', 'Status', 'Reason'];
+    const headers = ['Return ID', 'Order ID', 'Return Date', 'Customer Name', 'Phone', 'Item', 'Qty', 'Unit Price', 'Refund Amount', 'Channel', 'Status', 'Reason'];
     const rows = this.filteredReturns.map(r => [
       r.id,
       r.orderId,
       r.returnDate,
-      `"${r.branch}"`,
       `"${r.customer.name}"`,
       r.customer.phone,
       `"${r.item.name}"`,
@@ -273,7 +270,7 @@ export class OrderReturnsComponent implements OnInit {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `rainbow-returns-${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `al-amin-portal-returns-${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

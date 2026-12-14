@@ -1,12 +1,15 @@
 import { confirmAction } from '@shared/utils/confirmation';
 import { showSaveSuccess } from '@shared/utils/save-alert';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { AuthenticationService } from '@core/auth/auth.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductList, ProductType, RAINBOW_SUPERSTORE_BRANCHES, BranchStock } from '../data';
 import { NgbDropdownModule, NgbPaginationModule, NgbModal, NgbModalModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import { ProductMetricsComponent } from './components/product-metrics/product-metrics.component';
 import { ThemedSelectComponent, ThemedSelectOption } from '../themed-select/themed-select.component';
 
@@ -32,6 +35,19 @@ export class ProductListComponent implements OnInit {
   title = 'Product Catalog & Inventory';
   private modalService = inject(NgbModal);
   private authService = inject(AuthenticationService);
+  readonly visibleColumns = toSignal(
+    inject(BreakpointObserver).observe([
+      '(min-width: 768px)',
+      '(min-width: 992px)',
+      '(min-width: 1400px)',
+    ]).pipe(map(({ breakpoints }) => {
+      if (breakpoints['(min-width: 1400px)']) return 8;
+      if (breakpoints['(min-width: 992px)']) return 6;
+      if (breakpoints['(min-width: 768px)']) return 4;
+      return 3;
+    })),
+    { requireSync: true },
+  );
   currentUser = this.authService.user;
 
   products: ProductType[] = ProductList;
@@ -80,14 +96,11 @@ export class ProductListComponent implements OnInit {
   ngOnInit(): void {
     this.authService.currentUser$.subscribe(u => {
       this.currentUser = u;
-      if (u?.role === 'Branch Manager') {
-        this.selectedBranchId = 'b1';
-      }
     });
   }
 
   get isBranchLocked(): boolean {
-    return this.currentUser?.role === 'Branch Manager';
+    return false;
   }
 
   // Metrics getters
@@ -379,7 +392,7 @@ export class ProductListComponent implements OnInit {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `Rainbow_Product_Catalog_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute('download', `al-amin-portal-Product_Catalog_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

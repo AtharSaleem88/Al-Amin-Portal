@@ -32,6 +32,6 @@ describe('Sidebar', () => {
       '/marketing/loyalty-points',
       '/marketing/wallets',
     ]);
-    expect(component.filterMenuByRole('Moderator').some(item => item.key === 'marketing')).toBeFalse();
+    expect(component.filterMenuByRole('Staff').some(item => item.key === 'marketing')).toBeFalse();
   });
 });

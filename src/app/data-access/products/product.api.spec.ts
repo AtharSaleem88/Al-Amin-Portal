@@ -22,6 +22,13 @@ describe('ProductApi', () => {
 
   afterEach(() => http.verify());
 
+  it('requests catalog images for the selected category only', () => {
+    api.listImagesByCategory('c1').subscribe(products => expect(products[0].image).toBe('/legacy/milk.jpg'));
+    const request = http.expectOne('/api/Product/GetProductsByCategory/c1');
+    expect(request.request.method).toBe('GET');
+    request.flush([{ id: 'p1', imageUrl: '/legacy/milk.jpg' }]);
+  });
+
   it('sends the actual product paging query', () => {
     api.search('Lemon', 2, 25).subscribe();
     const request = http.expectOne('/api/Product/SearchProductsWithPagination?query=Lemon&page=2&pageSize=25');

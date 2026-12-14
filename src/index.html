@@ -3,38 +3,102 @@
 
 <head>
   <meta charset="utf-8">
-  <title>Rainbow Cash & Carry</title>
+  <title>Al-Amin Portal</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="assets/images/al-amin-smile.svg">
   <style>
     #splash-screen {
       position: fixed;
-      top: 50%;
-      left: 50%;
-      background: white;
-      display: flex;
-      height: 100%;
-      width: 100%;
-      transform: translate(-50%, -50%);
-      align-items: center;
-      justify-content: center;
+      inset: 0;
       z-index: 9999;
-      opacity: 1;
-      transition: all 15s linear;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 1.5rem;
+      padding: 1.5rem;
+      background: radial-gradient(circle at center, #9f85bd26 0%, #fff 55%);
+      color: #290e28;
+      text-align: center;
+    }
+
+    .smile-loader {
+      position: relative;
+      display: grid;
+      width: 8rem;
+      aspect-ratio: 1;
+      place-items: center;
+    }
+
+    .smile-loader::before,
+    .smile-loader::after {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      content: "";
+    }
+
+    .smile-loader::before {
+      border: 1px solid #9f85bd66;
+    }
+
+    .smile-loader::after {
+      border: 2px solid transparent;
+      border-top-color: #f89c24;
+      border-right-color: #f89c24;
+      animation: smile-orbit 1.8s cubic-bezier(.55, .2, .45, .8) infinite;
+    }
+
+    .smile-loader img {
+      width: 5.5rem;
+      height: 5.5rem;
+      filter: drop-shadow(0 .5rem 1rem #53174d33);
+      animation: smile-lift 2.4s ease-in-out infinite;
+    }
+
+    #splash-message {
+      position: absolute;
+      width: 1px;
+      height: 1px;
       overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
 
-    #splash-screen.remove {
-      animation: fadeout 0.7s forwards;
-      z-index: 0;
+    #splash-screen[data-failed] .smile-loader::after,
+    #splash-screen[data-failed] .smile-loader img {
+      animation: none;
     }
 
-    @keyframes fadeout {
-      to {
-        opacity: 0;
-        visibility: hidden;
-      }
+    #splash-screen[data-failed] #splash-message {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+      white-space: normal;
+    }
+
+    #splash-retry {
+      padding: .625rem 1rem;
+      border: 1px solid #53174d;
+      border-radius: .5rem;
+      background: #53174d;
+      color: #fff;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    @keyframes smile-orbit {
+      to { transform: rotate(1turn); }
+    }
+
+    @keyframes smile-lift {
+      50% { transform: translateY(-.25rem) scale(1.025); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .smile-loader::after,
+      .smile-loader img { animation: none; }
     }
   </style>
 </head>
@@ -42,15 +106,16 @@
 <body>
   <app-root></app-root>
   <div id="splash-screen">
-    <img alt="Rainbow Logo" class="light" src="./assets/images/logo-dark.png" style="height: 65px; max-width: 220px; object-fit: contain;" />
+    <div class="smile-loader" aria-hidden="true">
+      <img alt="" src="assets/images/al-amin-smile.svg" width="88" height="88" fetchpriority="high">
+    </div>
+    <p id="splash-message" role="status">Loading Al-Amin Portal</p>
+    <button id="splash-retry" type="button" hidden>Try again</button>
   </div>
-  <script>
-    const splashScreen = document.querySelector('#splash-screen');
-    if (splashScreen) {
-      splashScreen.classList.add('remove');
-    }
-  </script>
-  <noscript>You need to enable JavaScript to run this app.</noscript>
+  <noscript>
+    <style>#splash-screen { display: none; }</style>
+    You need to enable JavaScript to run this app.
+  </noscript>
 </body>
 
 </html>

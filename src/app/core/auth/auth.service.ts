@@ -8,7 +8,7 @@ interface PortalUser {
   username: string;
   name: string;
   email: string;
-  role: 'Admin' | 'Moderator' | 'Branch Manager' | 'Dispatcher';
+  role: 'Admin' | 'Staff';
   avatar: null;
   branchCode?: string;
   branchName?: string;
@@ -36,7 +36,7 @@ export class AuthenticationService {
         const claims = token ? this.readClaims(token) : null;
         const role = claims?.['alamin_admin'] === 'true' || claims?.['alamin_admin'] === true
           ? 'Admin'
-          : details.userRole.find(role => role.toLowerCase() === 'moderator') ? 'Moderator' : null;
+          : details.userRole.some(role => ['staff', 'moderator'].includes(role.trim().toLowerCase())) ? 'Staff' : null;
 
         if (!token || !role) {
           throw new Error('This account does not have portal access.');

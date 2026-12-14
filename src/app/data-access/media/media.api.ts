@@ -34,10 +34,20 @@ interface MediaUploadProgress {
   assetId: string | null;
 }
 
+export interface MediaCatalogConfig {
+  cdnBaseUrl: string | null;
+  placeholderBasePath: string | null;
+  catalogPathsEnabled: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class MediaApi {
   private readonly http = inject(HttpClient);
   private readonly endpoint = inject(APP_CONFIG).apiBaseUrl + '/media';
+
+  config() {
+    return this.http.get<MediaCatalogConfig>(this.endpoint + '/config');
+  }
 
   requestUpload(request: MediaUploadRequest) {
     return this.http.post<MediaUploadTicket>(this.endpoint + '/upload-url', request);

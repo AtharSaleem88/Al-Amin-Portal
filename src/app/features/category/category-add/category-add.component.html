@@ -7,7 +7,7 @@
 <!-- Header & Navigation -->
 <div class="d-flex flex-wrap align-items-center justify-content-end gap-3 mb-3">
   <a routerLink="/category/list" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1.5 py-1.5 px-3 fs-12 cursor-pointer">
-    <iconify-icon icon="solar:arrow-left-linear" class="fs-15"></iconify-icon>
+    <i  class="portal-icon ti ti-arrow-left fs-15" aria-hidden="true"></i>
     <span>Back to Categories</span>
   </a>
 </div>
@@ -29,14 +29,12 @@
             <input type="text" class="form-control form-control-sm fs-13" 
                    [(ngModel)]="category.name" name="name" 
                    placeholder="e.g. Dairy, Bread & Eggs" required>
-            <small class="text-muted fs-11">The primary department name shown to customers and staff</small>
           </div>
 
           <!-- Status -->
           <div class="col-md-4 col-12">
             <label class="form-label fs-12 fw-semibold text-dark mb-1">Status</label>
             <app-themed-select ariaLabel="Status" [options]="statusOptions" [(ngModel)]="category.status" name="status" />
-            <small class="text-muted fs-11">Visibility in store ordering</small>
           </div>
 
           <!-- Image URL -->
@@ -64,8 +62,8 @@
             Cancel
           </button>
           <button type="submit" [disabled]="saving" class="btn btn-sm btn-primary px-4 fs-12 cursor-pointer"
-                  style="background: #2e3192; border-color: #2e3192;">
-            <iconify-icon icon="solar:check-circle-bold" class="fs-15 align-middle me-1"></iconify-icon>
+                  style="background: #53174D; border-color: #53174D;">
+            <i  class="portal-icon ti ti-circle-check fs-15 align-middle me-1" aria-hidden="true"></i>
             Save Master Category
           </button>
         </div>

@@ -101,7 +101,7 @@ export class Bubble {
     fill: {
       opacity: 0.8,
     },
-    colors: ['#1c84ee', '#7f56da'],
+    colors: ['#53174D', '#9F85BD'],
     xaxis: {
       tickAmount: 12,
       type: 'category',
@@ -110,7 +110,7 @@ export class Bubble {
       max: 70,
     },
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
       padding: {
         bottom: 5,
       },
@@ -180,7 +180,7 @@ export class Bubble {
     fill: {
       type: 'gradient',
     },
-    colors: ['#1c84ee', '#7f56da', '#ff6c2f', '#4ecac2'],
+    colors: ['#53174D', '#9F85BD', '#F89C24', '#9F85BD'],
     xaxis: {
       tickAmount: 12,
       type: 'datetime',
@@ -196,7 +196,7 @@ export class Bubble {
       offsetY: 7,
     },
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
       padding: {
         bottom: 5,
       },

@@ -533,7 +533,7 @@ export class WorkflowConfigService {
       this.auditService.logAction({
         actorId: actor?.id?.toString() || 'MOD-01',
         actorName: actor?.name || 'Operational Actor',
-        actorRole: actor?.role || 'Moderator',
+        actorRole: actor?.role || 'Staff',
         branchCode,
         action: `Change Branch Status (${newStatus})`,
         entityType: 'Branch',

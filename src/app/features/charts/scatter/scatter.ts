@@ -140,9 +140,9 @@ export class Scatter {
     yaxis: {
       tickAmount: 7,
     },
-    colors: ['#1c84ee', '#f9b931', '#4ecac2'],
+    colors: ['#53174D', '#F89C24', '#9F85BD'],
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
       padding: {
         bottom: 5,
       },
@@ -235,9 +235,9 @@ export class Scatter {
     dataLabels: {
       enabled: false,
     },
-    colors: ['#1c84ee', '#7f56da', '#ef5f5f', '#f9b931', '#22c55e'],
+    colors: ['#53174D', '#9F85BD', '#53174D', '#F89C24', '#9F85BD'],
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
       padding: {
         bottom: 5,
       },
@@ -300,7 +300,7 @@ export class Scatter {
         show: false,
       },
     },
-    colors: ['#3b5998', '#e1306c'],
+    colors: ['#794B75', '#936E8F'],
     series: [
       {
         name: 'Dribbble',

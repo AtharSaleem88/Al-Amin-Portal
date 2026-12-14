@@ -5,6 +5,7 @@ export interface PermissionItem {
   label: string;
   description: string;
   isDangerous?: boolean;
+  isSupported?: boolean;
 }
 
 export interface PermissionModule {
@@ -44,8 +45,8 @@ export const RAINBOW_PERMISSION_MODULES: PermissionModule[] = [
   {
     id: 'orders',
     name: 'Orders & Fulfillment',
-    icon: 'solar:bag-smile-bold',
-    badgeColor: '#1e88e5',
+    icon: 'solar:bag-smile-linear',
+    badgeColor: '#957AB0',
     description: 'Order processing, packing, dispatch, return authorizations and customer feedback moderation',
     permissions: [
       { key: 'orders.view', label: 'View Branch Orders', description: 'Access order listing, items breakdown and delivery addresses' },
@@ -59,8 +60,8 @@ export const RAINBOW_PERMISSION_MODULES: PermissionModule[] = [
   {
     id: 'products',
     name: 'Product & Catalog Management',
-    icon: 'solar:box-bold',
-    badgeColor: '#5e35b1',
+    icon: 'solar:box-linear',
+    badgeColor: '#703F6C',
     description: 'Product master data, selling prices, stock levels, and category organization',
     permissions: [
       { key: 'products.view', label: 'View Products & Stock', description: 'View supermarket products, SKU codes, and inventory levels' },
@@ -72,8 +73,8 @@ export const RAINBOW_PERMISSION_MODULES: PermissionModule[] = [
   {
     id: 'promotions',
     name: 'Promotions & Coupons',
-    icon: 'solar:tag-price-bold',
-    badgeColor: '#f57f17',
+    icon: 'solar:tag-price-linear',
+    badgeColor: '#E08C24',
     description: 'Branch discount promotions, multi-buy deals, and customer coupon codes',
     permissions: [
       { key: 'promotions.view', label: 'View Promotions & Coupons', description: 'View active promotional campaigns and discount codes' },
@@ -84,8 +85,8 @@ export const RAINBOW_PERMISSION_MODULES: PermissionModule[] = [
   {
     id: 'marketing',
     name: 'Marketing & Push Notifications',
-    icon: 'solar:megaphone-loud-bold',
-    badgeColor: '#e91e63',
+    icon: 'solar:megaphone-loud-linear',
+    badgeColor: '#936E8F',
     description: 'Broadcast push notifications, loyalty points rules, and promotional bonus credits',
     permissions: [
       { key: 'marketing.push_send', label: 'Send Push Notifications', description: 'Broadcast notifications to branch patrons or individual shoppers' },
@@ -96,8 +97,8 @@ export const RAINBOW_PERMISSION_MODULES: PermissionModule[] = [
   {
     id: 'customers',
     name: 'Customers & Wallets',
-    icon: 'solar:users-group-two-rounded-bold',
-    badgeColor: '#00897b',
+    icon: 'solar:users-group-two-rounded-linear',
+    badgeColor: '#896FA2',
     description: 'Customer profiles, contact phone numbers, blacklist controls, and wallet balance adjustments',
     permissions: [
       { key: 'customers.view', label: 'View Customer Directory', description: 'Search and inspect customer profiles, orders, and addresses' },
@@ -110,8 +111,8 @@ export const RAINBOW_PERMISSION_MODULES: PermissionModule[] = [
   {
     id: 'branch',
     name: 'Branch Settings & Timings',
-    icon: 'solar:shop-2-bold',
-    badgeColor: '#43a047',
+    icon: 'solar:shop-2-linear',
+    badgeColor: '#9D82BA',
     description: 'Store operating hours, delivery radius polygons, minimum order thresholds, and POS float',
     permissions: [
       { key: 'branch.view_settings', label: 'View Store Settings', description: 'Inspect store address, geofencing, delivery zones and timings' },
@@ -122,8 +123,8 @@ export const RAINBOW_PERMISSION_MODULES: PermissionModule[] = [
   {
     id: 'staff',
     name: 'Staff & Roles Administration',
-    icon: 'solar:user-speak-rounded-bold',
-    badgeColor: '#d32f2f',
+    icon: 'solar:user-speak-rounded-linear',
+    badgeColor: '#8B6287',
     description: 'Hiring branch staff, assigning shifts, vehicle logs, and security permission management',
     permissions: [
       { key: 'staff.view', label: 'View Branch Staff Directory', description: 'View staff members, shifts, contact numbers and ratings' },
@@ -138,8 +139,8 @@ export const RAINBOW_ROLE_DEFINITIONS: RolePermissionDefinition[] = [
     role: 'Admin',
     label: 'Admin',
     description: 'Unrestricted master access with all rights across all branches, operations, orders, and system settings',
-    icon: 'solar:shield-star-bold',
-    color: '#d32f2f',
+    icon: 'solar:shield-star-linear',
+    color: '#8B6287',
     badgeClass: 'bg-danger-subtle text-danger',
     allowedKeys: [
       'orders.view', 'orders.status_update', 'orders.dispatch', 'orders.cancel', 'orders.returns_approve', 'orders.feedback_moderate',
@@ -155,8 +156,8 @@ export const RAINBOW_ROLE_DEFINITIONS: RolePermissionDefinition[] = [
     role: 'Branch Manager',
     label: 'Branch Manager',
     description: 'Can see only his branch operations: branch orders, stock, customers, staff, and branch timings',
-    icon: 'solar:shop-2-bold',
-    color: '#1e88e5',
+    icon: 'solar:shop-2-linear',
+    color: '#957AB0',
     badgeClass: 'bg-primary-subtle text-primary',
     allowedKeys: [
       'orders.view', 'orders.status_update', 'orders.dispatch', 'orders.cancel', 'orders.returns_approve', 'orders.feedback_moderate',
@@ -168,11 +169,11 @@ export const RAINBOW_ROLE_DEFINITIONS: RolePermissionDefinition[] = [
     ],
   },
   {
-    role: 'Moderator',
-    label: 'Branch Moderator',
+    role: 'Staff',
+    label: 'Branch Staff',
     description: 'Can only see his branch orders and dispatch them, changes status',
-    icon: 'solar:checklist-bold',
-    color: '#f57f17',
+    icon: 'solar:checklist-linear',
+    color: '#E08C24',
     badgeClass: 'bg-warning-subtle text-warning-emphasis',
     allowedKeys: [
       'orders.view',
@@ -184,8 +185,8 @@ export const RAINBOW_ROLE_DEFINITIONS: RolePermissionDefinition[] = [
     role: 'Rider',
     label: 'Rider',
     description: 'Can deliver things, can only view the order',
-    icon: 'solar:scooter-bold',
-    color: '#43a047',
+    icon: 'solar:scooter-linear',
+    color: '#9D82BA',
     badgeClass: 'bg-success-subtle text-success',
     allowedKeys: [
       'orders.view',
@@ -224,7 +225,7 @@ export const INITIAL_USER_PERMISSIONS: UserPermissionProfile[] = [
   {
     staffId: 'MOD-VAL-01',
     staffName: 'Imran Tariq',
-    role: 'Moderator',
+    role: 'Staff',
     branchName: 'Rainbow Cash & Carry - Valencia',
     branchCode: 'VAL-01',
     avatar: 'assets/images/users/avatar-2.jpg',
@@ -263,7 +264,7 @@ export const INITIAL_USER_PERMISSIONS: UserPermissionProfile[] = [
   {
     staffId: 'MOD-CLF-01',
     staffName: 'Zeeshan Baig',
-    role: 'Moderator',
+    role: 'Staff',
     branchName: 'Rainbow Superstore - Clifton',
     branchCode: 'CLF-01',
     avatar: 'assets/images/users/avatar-5.jpg',
@@ -289,21 +290,21 @@ export const permissionState = [
   {
     title: 'Staff Roles Defined',
     value: 4,
-    icon: 'solar:shield-star-bold-duotone',
+    icon: 'solar:shield-star-linear',
   },
   {
     title: 'Total Permissions',
     value: 24,
-    icon: 'solar:key-minimalistic-square-3-bold-duotone',
+    icon: 'solar:key-minimalistic-square-3-linear',
   },
   {
     title: 'Authorized Staff',
     value: 54,
-    icon: 'solar:users-group-two-rounded-bold-duotone',
+    icon: 'solar:users-group-two-rounded-linear',
   },
   {
     title: 'Superstore Branches',
     value: 6,
-    icon: 'solar:shop-2-bold-duotone',
+    icon: 'solar:shop-2-linear',
   },
 ];

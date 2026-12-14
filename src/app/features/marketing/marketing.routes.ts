@@ -17,12 +17,12 @@ export const MARKETING_ROUTES: Route[] = [
   {
     path: 'loyalty-points',
     component: LoyaltyPointsComponent,
-    data: { title: 'Customer Loyalty Points' },
+    data: { title: 'Loyalty Points' },
   },
   {
     path: 'wallets',
     component: CustomerWalletsComponent,
-    data: { title: 'Customer Wallets Management' },
+    data: { title: 'Customer Wallets' },
   },
 ];
 

@@ -4,7 +4,7 @@
 
   
   <button type="button" class="button-sm-hover" (click)="changeSidebarSize()" aria-label="Show Full Sidebar">
-    <iconify-icon icon="solar:double-alt-arrow-right-bold-duotone" class="button-sm-hover-icon"></iconify-icon>
+    <i  class="portal-icon ti ti-chevrons-right button-sm-hover-icon" aria-hidden="true"></i>
   </button>
 
   <ngx-simplebar class="scrollbar" id="leftside-menu-container" data-simplebar>
@@ -47,7 +47,7 @@
     <button type="button" [class]="linkClassName" [ngClass]="{ active: activeMenuItems.includes(menu.key) }" (click)="toggleMenuItem(menu, collapse)" [attr.aria-label]="menu.label" [attr.aria-expanded]="!menu.collapsed" [attr.aria-controls]="menu.key">
       @if (menu.icon) {
       <span class="nav-icon">
-        <iconify-icon [icon]="menu.icon"></iconify-icon>
+        <i class="portal-icon ti" [ngClass]="menu.icon" aria-hidden="true"></i>
       </span>
       }
       <span class="nav-text"> {{ menu.label }} </span>
@@ -97,7 +97,7 @@
   <a [routerLink]="menu.link" [class]="className" [ngClass]="{ active: activeMenuItems.includes(menu.key) }" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: false}" [attr.aria-label]="menu.label">
     @if (menu.icon) {
     <span class="nav-icon">
-      <iconify-icon [icon]="menu.icon"></iconify-icon>
+      <i class="portal-icon ti" [ngClass]="menu.icon" aria-hidden="true"></i>
     </span>
     }
     <span class="nav-text">{{ menu.label }}</span>

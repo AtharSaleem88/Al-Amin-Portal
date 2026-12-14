@@ -7,8 +7,8 @@
       Cancel
     </a>
     <button type="button" (click)="saveProduct()" class="btn btn-sm btn-primary fs-12 px-3 cursor-pointer shadow-sm d-flex align-items-center gap-1.5"
-            style="background: #2e3192; border-color: #2e3192;">
-      <iconify-icon icon="solar:check-circle-bold" class="fs-16"></iconify-icon>
+            style="background: #53174D; border-color: #53174D;">
+      <i  class="portal-icon ti ti-circle-check fs-16" aria-hidden="true"></i>
       <span>{{ isEditMode ? 'Update Product' : 'Save & Publish Product' }}</span>
     </button>
   </div>
@@ -22,7 +22,7 @@
       <div class="card-header-sleek">
         <div class="header-title-wrap">
           <div class="header-icon">
-            <iconify-icon icon="solar:layers-minimalistic-bold-duotone"></iconify-icon>
+            <i class="portal-icon ti ti-layers-subtract" aria-hidden="true"></i>
           </div>
           <h5>Category & Brand Classification</h5>
         </div>
@@ -55,7 +55,7 @@
       <div class="card-header-sleek">
         <div class="header-title-wrap">
           <div class="header-icon">
-            <iconify-icon icon="solar:box-bold-duotone"></iconify-icon>
+            <i class="portal-icon ti ti-box" aria-hidden="true"></i>
           </div>
           <h5>Product Essentials</h5>
         </div>
@@ -74,7 +74,7 @@
             <label class="form-label fs-12 fw-semibold text-dark mb-1">Product Barcode <span class="text-danger">*</span></label>
             <div class="input-group input-group-sm">
               <span class="input-group-text bg-light text-muted border-end-0">
-                <iconify-icon icon="solar:barcode-linear"></iconify-icon>
+                <i class="portal-icon ti ti-barcode" aria-hidden="true"></i>
               </span>
               <input type="text" [(ngModel)]="product.barcode" class="form-control form-control-sleek border-start-0 font-monospace" placeholder="e.g. 8964000123456">
             </div>
@@ -93,19 +93,19 @@
                     <div class="image-hover-actions">
                       <button type="button" class="btn btn-sm btn-light shadow-sm text-dark px-2.5 py-1.5 d-inline-flex align-items-center gap-1.5 cursor-pointer"
                               (click)="fileInput.click()" title="Change Image">
-                        <iconify-icon icon="solar:camera-bold" class="fs-14"></iconify-icon>
+                        <i  class="portal-icon ti ti-camera fs-14" aria-hidden="true"></i>
                         <span class="fs-11 fw-semibold">Change</span>
                       </button>
                       <button type="button" class="btn btn-sm btn-danger shadow-sm px-2.5 py-1.5 d-inline-flex align-items-center gap-1.5 cursor-pointer"
                               (click)="removeImage()" title="Remove Image">
-                        <iconify-icon icon="solar:trash-bin-minimalistic-bold" class="fs-14"></iconify-icon>
+                        <i  class="portal-icon ti ti-trash fs-14" aria-hidden="true"></i>
                         <span class="fs-11 fw-semibold">Remove</span>
                       </button>
                     </div>
                   } @else {
                     <div class="no-image-placeholder text-center p-3 cursor-pointer" (click)="fileInput.click()">
                       <div class="placeholder-icon mb-2">
-                        <iconify-icon icon="solar:gallery-add-bold-duotone" class="fs-32 text-muted opacity-75"></iconify-icon>
+                        <i  class="portal-icon ti ti-photo-plus fs-32 text-muted opacity-75" aria-hidden="true"></i>
                       </div>
                       <span class="fs-12 fw-semibold text-dark d-block">No Product Image</span>
                       <span class="fs-11 text-muted d-block mt-0.5">Click to upload photo</span>
@@ -120,16 +120,16 @@
                   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                     <div class="d-flex align-items-center gap-2">
                       <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1.5 px-3 py-1.5 cursor-pointer shadow-sm"
-                              style="background: #2e3192; border-color: #2e3192;"
+                              style="background: #53174D; border-color: #53174D;"
                               (click)="fileInput.click()">
-                        <iconify-icon icon="solar:upload-track-2-bold" class="fs-16"></iconify-icon>
+                        <i  class="portal-icon ti ti-upload fs-16" aria-hidden="true"></i>
                         <span class="fw-semibold">{{ product.image ? 'Change Product Photo' : 'Upload Product Photo' }}</span>
                       </button>
 
                       @if (product.image) {
                         <button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 px-2.5 py-1.5 cursor-pointer"
                                 (click)="removeImage()">
-                          <iconify-icon icon="solar:trash-bin-trash-bold" class="fs-15"></iconify-icon>
+                          <i  class="portal-icon ti ti-trash fs-15" aria-hidden="true"></i>
                           <span>Remove</span>
                         </button>
                       }
@@ -149,7 +149,7 @@
                        [class.dragover]="isDraggingOver">
                     <div class="d-flex align-items-center gap-3">
                       <div class="dropzone-icon-circle flex-shrink-0">
-                        <iconify-icon icon="solar:cloud-upload-bold-duotone" class="fs-22 text-primary" style="color: #2e3192 !important;"></iconify-icon>
+                        <i  class="portal-icon ti ti-cloud-upload fs-22 text-primary" style="color: #53174D !important;" aria-hidden="true"></i>
                       </div>
                       <div class="flex-grow-1">
                         <div class="fs-12 fw-semibold text-dark">
@@ -165,12 +165,12 @@
                   <!-- Bottom: Direct Image URL Input (clearly separated with pt-3 and border-top) -->
                   <div class="url-input-section pt-3">
                     <label class="form-label fs-11 fw-semibold text-muted text-uppercase mb-2 d-flex align-items-center gap-1.5">
-                      <iconify-icon icon="solar:link-minimalistic-2-linear" class="fs-13 text-primary"></iconify-icon>
+                      <i  class="portal-icon ti ti-link fs-13 text-primary" aria-hidden="true"></i>
                       <span>Or specify direct image URL</span>
                     </label>
                     <div class="input-group input-group-sm">
                       <span class="input-group-text bg-light border-end-0 text-muted">
-                        <iconify-icon icon="solar:link-linear" class="fs-14"></iconify-icon>
+                        <i  class="portal-icon ti ti-link fs-14" aria-hidden="true"></i>
                       </span>
                       <input type="text" [(ngModel)]="product.image" class="form-control form-control-sm form-control-sleek border-start-0" 
                              placeholder="https://images.unsplash.com/... or hosted CDN image link">
@@ -198,7 +198,7 @@
       <div class="card-header-sleek">
         <div class="header-title-wrap">
           <div class="header-icon">
-            <iconify-icon icon="solar:tag-price-bold-duotone"></iconify-icon>
+            <i class="portal-icon ti ti-tag" aria-hidden="true"></i>
           </div>
           <h5>Pricing</h5>
         </div>
@@ -228,52 +228,13 @@
       </div>
     </div>
 
-    <!-- Card 4: Competitor Price Match Guarantee (Multiple Competitors) -->
-    <div class="manage-card">
-      <div class="card-header-sleek">
-        <div class="header-title-wrap">
-          <div class="header-icon" style="color: #059669; background: #ecfdf5;">
-            <iconify-icon icon="solar:shield-check-bold-duotone"></iconify-icon>
-          </div>
-          <h5>Competitor Price Match Guarantee</h5>
-        </div>
-        <div class="form-check form-switch m-0 cursor-pointer">
-          <input class="form-check-input cursor-pointer" type="checkbox" role="switch" id="priceMatchToggle" 
-                 [(ngModel)]="product.priceMatch">
-          <label class="form-check-label fs-12 fw-semibold text-dark cursor-pointer ms-1" for="priceMatchToggle">
-            {{ product.priceMatch ? 'Price Match Enabled' : 'Disabled' }}
-          </label>
-        </div>
-      </div>
-
-      @if (product.priceMatch) {
-        <div class="card-body-sleek">
-          <label class="form-label fs-12 fw-semibold text-dark mb-2 d-block">
-            Guaranteed Lower Price than Competitor Superstores:
-          </label>
-          <div class="d-flex flex-wrap gap-2">
-            @for(comp of competitors; track comp){
-              <div class="competitor-pill-modern" 
-                   [class.active]="isCompetitorSelected(comp)"
-                   (click)="toggleCompetitor(comp)">
-                <iconify-icon [icon]="isCompetitorSelected(comp) ? 'solar:check-circle-bold' : 'solar:shop-linear'" class="fs-14"></iconify-icon>
-                <span>{{ comp }}</span>
-              </div>
-            }
-          </div>
-          <small class="text-muted fs-11 d-block mt-2">
-            Customers will see a verified badge indicating Rainbow guarantees a lower or matched price against the selected competitors.
-          </small>
-        </div>
-      }
-    </div>
 
     <!-- Card 5: Product Cart & Storefront Labels (Input by User) -->
     <div class="manage-card">
       <div class="card-header-sleek">
         <div class="header-title-wrap">
           <div class="header-icon">
-            <iconify-icon icon="solar:ticket-bold-duotone"></iconify-icon>
+            <i class="portal-icon ti ti-ticket" aria-hidden="true"></i>
           </div>
           <h5>Product Cart & Storefront Labels</h5>
         </div>
@@ -285,9 +246,9 @@
           <input type="text" [(ngModel)]="newLabelInput" (keydown.enter)="addLabel($event)" 
                  class="form-control form-control-sleek" placeholder="Type custom label (e.g. 100% Halal, Pre-Cut & Cleaned, Farm Fresh, Deal of the Day)...">
           <button type="button" class="btn btn-primary fs-12 px-3 cursor-pointer d-inline-flex align-items-center gap-1" 
-                  style="background: #2e3192; border-color: #2e3192;"
+                  style="background: #53174D; border-color: #53174D;"
                   (click)="addLabel()">
-            <iconify-icon icon="solar:add-circle-bold" class="fs-15"></iconify-icon>
+            <i  class="portal-icon ti ti-circle-plus fs-15" aria-hidden="true"></i>
             <span>Add Label</span>
           </button>
         </div>
@@ -296,17 +257,16 @@
         <div class="d-flex flex-wrap align-items-center gap-2">
           @for(lbl of product.labels; track lbl){
             <span class="label-chip-modern">
-              <iconify-icon icon="solar:tag-linear" class="fs-12 text-muted"></iconify-icon>
+              <i  class="portal-icon ti ti-tag fs-12 text-muted" aria-hidden="true"></i>
               <span>{{ lbl }}</span>
               <button type="button" class="chip-remove-btn" (click)="removeLabel(lbl)" title="Remove label">
-                <iconify-icon icon="solar:close-circle-bold"></iconify-icon>
+                <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
               </button>
             </span>
           } @empty {
             <div class="text-muted fs-12 fst-italic py-1">No custom badges added yet. Type a label above and press Enter or click Add Label.</div>
           }
         </div>
-        <small class="text-muted fs-11 d-block mt-2.5">These badges highlight key product benefits on the customer storefront and cart drawer.</small>
       </div>
     </div>
 
@@ -315,11 +275,10 @@
       <div class="card-header-sleek">
         <div class="header-title-wrap">
           <div class="header-icon">
-            <iconify-icon icon="solar:point-on-map-bold-duotone"></iconify-icon>
+            <i class="portal-icon ti ti-map-pin" aria-hidden="true"></i>
           </div>
           <div>
             <h5>Multi-Branch Geolocation Inventory</h5>
-            <small class="text-muted fs-11">Stock quantities and visibility across 10 superstores</small>
           </div>
         </div>
         <span class="badge bg-primary text-white fs-11">Total: {{ product.items_left }} Units</span>
@@ -330,7 +289,6 @@
             <thead>
               <tr>
                 <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
-                <th class="ps-3">Superstore Branch</th>
                 <th class="d-none d-lg-table-cell">City / Zone</th>
                 <th class="d-none d-lg-table-cell">Coordinates & Radius</th>
                 <th class="text-center" style="width: 110px;">Stock (Units)</th>
@@ -347,15 +305,11 @@
                             (click)="toggleBranchExpand(stock.branchId)" 
                             [attr.aria-expanded]="isBranchExpanded(stock.branchId)"
                             [title]="isBranchExpanded(stock.branchId) ? 'Collapse details' : 'Expand details'">
-                      <iconify-icon [icon]="isBranchExpanded(stock.branchId) ? 'solar:minus-circle-bold' : 'solar:add-circle-bold'" 
+                      <iconify-icon [icon]="isBranchExpanded(stock.branchId) ? 'solar:minus-circle-linear' : 'solar:add-circle-linear'"
                                     [class.text-danger]="isBranchExpanded(stock.branchId)" 
                                     [class.text-primary]="!isBranchExpanded(stock.branchId)" 
                                     class="fs-18"></iconify-icon>
                     </button>
-                  </td>
-                  <td class="ps-3">
-                    <strong class="text-dark fs-12 d-block">{{ stock.branchName }}</strong>
-                    <small class="text-muted font-monospace fs-10">ID: {{ stock.branchId }}</small>
                   </td>
                   <td class="d-none d-lg-table-cell">
                     <span class="badge bg-light text-dark border fs-11">{{ stock.city }}</span>
@@ -387,7 +341,7 @@
                 <!-- Mobile Child Row -->
                 @if (isBranchExpanded(stock.branchId)) {
                   <tr class="dtr-child-row d-lg-none">
-                    <td colspan="100%" class="p-0 border-0">
+                    <td colspan="5" class="p-0 border-0">
                       <div class="dtr-child-box">
                         <table class="table dtr-child-table mb-0">
                           <tbody>
@@ -421,8 +375,8 @@
     <div class="p-3 bg-white border rounded-3 shadow-sm mb-4 d-flex justify-content-end gap-2">
       <a routerLink="/product/list" class="btn btn-sm btn-outline-secondary px-3 cursor-pointer">Cancel</a>
       <button type="button" (click)="saveProduct()" class="btn btn-sm btn-primary px-4 cursor-pointer shadow-sm d-flex align-items-center gap-1.5"
-              style="background: #2e3192; border-color: #2e3192;">
-        <iconify-icon icon="solar:check-circle-bold" class="fs-16"></iconify-icon>
+              style="background: #53174D; border-color: #53174D;">
+        <i  class="portal-icon ti ti-circle-check fs-16" aria-hidden="true"></i>
         <span>{{ isEditMode ? 'Update Product' : 'Save & Publish Product' }}</span>
       </button>
     </div>

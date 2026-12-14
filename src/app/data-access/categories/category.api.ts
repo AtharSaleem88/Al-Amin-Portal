@@ -7,6 +7,8 @@ export interface Category {
   id: string;
   name: string;
   isActive: boolean;
+  image?: string | null;
+  imageBasePath?: string | null;
 }
 
 // Additional field from Sparedy.Data/Entities/Department.cs.

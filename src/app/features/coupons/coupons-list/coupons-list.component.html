@@ -1,3 +1,4 @@
+@if (loadError || actionError) { <p class="alert alert-danger" role="alert">{{ actionError || loadError }}</p> }
 <!-- ========================================================
      Executive Page Header & Actions
      ======================================================== -->
@@ -5,14 +6,14 @@
   <div class="d-flex align-items-center gap-2 flex-wrap">
     <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer"
             (click)="resetFilters()" ngbTooltip="Reset all filters">
-      <iconify-icon icon="solar:restart-linear" class="fs-15"></iconify-icon>
+      <i  class="portal-icon ti ti-refresh fs-15" aria-hidden="true"></i>
       <span>Reset Filters</span>
     </button>
 
     <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer shadow-sm"
-            style="background: #2e3192; border-color: #2e3192;"
+            style="background: #53174D; border-color: #53174D;"
             (click)="openCreateModal(couponModal)">
-      <iconify-icon icon="solar:add-circle-bold" class="fs-16"></iconify-icon>
+      <i  class="portal-icon ti ti-circle-plus fs-16" aria-hidden="true"></i>
       <span>Create Customer Coupon</span>
     </button>
   </div>
@@ -23,7 +24,7 @@
      ======================================================== -->
 @if (actionFeedback) {
   <div class="alert alert-dismissible fade show d-flex align-items-center gap-2 py-2 px-3 mb-3 border fs-12 shadow-sm alert-success border-success-subtle bg-success-subtle text-success">
-    <iconify-icon icon="solar:check-circle-bold" class="fs-16 flex-shrink-0"></iconify-icon>
+    <i  class="portal-icon ti ti-circle-check fs-16 flex-shrink-0" aria-hidden="true"></i>
     <div class="flex-grow-1 fw-medium">{{ actionFeedback }}</div>
     <button type="button" class="btn-close p-2 fs-10" (click)="actionFeedback = null"></button>
   </div>
@@ -67,13 +68,13 @@
       <!-- Right: Search Box with Clear Button & Page Size -->
       <div class="d-flex align-items-center gap-2 ms-auto" style="gap: 12px;">
         <div class="search-box-wrapper">
-          <iconify-icon icon="solar:magnifer-linear" class="search-icon"></iconify-icon>
-          <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
+          <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
+          <input type="text" [(ngModel)]="searchTerm" maxlength="150" (ngModelChange)="onSearchChange()"
                  class="form-control search-input shadow-none"
-                 placeholder="Search coupon code...">
+                 placeholder="Search coupons" aria-label="Search coupons">
           @if (searchTerm) {
             <button class="clear-search-btn" type="button" (click)="clearSearch()" title="Clear search">
-              <iconify-icon icon="solar:close-circle-bold"></iconify-icon>
+              <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
             </button>
           }
         </div>
@@ -93,7 +94,7 @@
       <!-- Discount Type Filter -->
       <div class="filter-control-wrap">
         <span class="filter-title">Discount:</span>
-        <select appThemedDropdown [(ngModel)]="selectedDiscountType" (change)="onSearchChange()" class="form-select filter-dropdown shadow-none" style="min-width: 170px;">
+        <select appThemedDropdown [(ngModel)]="selectedDiscountType" (ngModelChange)="onPageChange(1)" class="form-select filter-dropdown shadow-none" style="min-width: 170px;">
           <option value="all">All Discount Types</option>
           <option value="percentage">Percentage</option>
           <option value="fixed_amount">Fixed Amount</option>
@@ -104,7 +105,7 @@
       <!-- Customer Segment Filter -->
       <div class="filter-control-wrap">
         <span class="filter-title">Customer:</span>
-        <select appThemedDropdown [(ngModel)]="selectedSegment" (change)="onSearchChange()" class="form-select filter-dropdown shadow-none" style="min-width: 170px;">
+        <select appThemedDropdown [(ngModel)]="selectedSegment" (ngModelChange)="onPageChange(1)" class="form-select filter-dropdown shadow-none" style="min-width: 170px;">
           <option value="all">All Customer Types</option>
           <option value="All Customers">All Shoppers</option>
           <option value="New Customers (First Order)">New Customers</option>
@@ -115,7 +116,7 @@
       <!-- Reset Action Button -->
       <button type="button" class="btn btn-sm btn-light border text-muted fs-12 ms-auto d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer"
               (click)="resetFilters()">
-        <iconify-icon icon="solar:restart-linear" class="fs-14"></iconify-icon>
+        <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
         <span>Reset Filters</span>
       </button>
 
@@ -130,7 +131,6 @@
           <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
           <th style="min-width: 160px;">Coupon Code</th>
           <th style="min-width: 160px;">Offer & Min Spend</th>
-          <th class="d-none d-lg-table-cell" style="width: 170px;">Branch Coverage</th>
           <th class="d-none d-lg-table-cell" style="width: 150px;">Target Customers</th>
           <th class="d-none d-lg-table-cell" style="min-width: 160px;">Usage & Limits</th>
           <th class="d-none d-lg-table-cell" style="width: 110px;">Status</th>
@@ -138,7 +138,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (coupon of paginatedCoupons; track coupon.id) {
+        @for (coupon of (loading ? [] : paginatedCoupons); track coupon.id) {
           <tr>
             <!-- 0. Mobile expand/collapse control -->
             <td class="dtr-control-col d-lg-none text-center">
@@ -147,7 +147,7 @@
                       (click)="toggleRowExpand(coupon.id)" 
                       [attr.aria-expanded]="isRowExpanded(coupon.id)"
                       [title]="isRowExpanded(coupon.id) ? 'Collapse details' : 'Expand details'">
-                <iconify-icon [icon]="isRowExpanded(coupon.id) ? 'solar:minus-circle-bold' : 'solar:add-circle-bold'" 
+                <iconify-icon [icon]="isRowExpanded(coupon.id) ? 'solar:minus-circle-linear' : 'solar:add-circle-linear'"
                               [class.text-danger]="isRowExpanded(coupon.id)" 
                               [class.text-primary]="!isRowExpanded(coupon.id)" 
                               class="fs-18"></iconify-icon>
@@ -165,7 +165,7 @@
                         [ngbTooltip]="copiedCode === coupon.code ? 'Copied!' : 'Copy Code'" 
                         class="cat-action-btn cursor-pointer" 
                         style="width: 24px; height: 24px;">
-                  <iconify-icon [icon]="copiedCode === coupon.code ? 'solar:check-circle-bold' : 'solar:copy-bold'" [class.text-success]="copiedCode === coupon.code" class="fs-13"></iconify-icon>
+                  <iconify-icon [icon]="copiedCode === coupon.code ? 'solar:check-circle-linear' : 'solar:copy-linear'" [class.text-success]="copiedCode === coupon.code" class="fs-13"></iconify-icon>
                 </button>
               </div>
             </td>
@@ -183,7 +183,7 @@
                     <span class="text-success">Rs. {{ coupon.discountValue | number }} OFF</span>
                   } @else {
                     <span class="text-info d-inline-flex align-items-center gap-1">
-                      <iconify-icon icon="solar:delivery-bold" class="fs-13"></iconify-icon>
+                      <i  class="portal-icon ti ti-truck-delivery fs-13" aria-hidden="true"></i>
                       Free Delivery
                     </span>
                   }
@@ -194,25 +194,6 @@
               </div>
             </td>
 
-            <!-- 3. Branch Coverage -->
-            <td class="d-none d-lg-table-cell">
-              @if (coupon.branchSelection === 'all') {
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-11 d-inline-flex align-items-center gap-1">
-                  <iconify-icon icon="solar:shop-2-bold" class="fs-12"></iconify-icon>
-                  <span>All 10 Superstores</span>
-                </span>
-              } @else {
-                <div>
-                  <span class="badge bg-info-subtle text-info border border-info-subtle fs-11 d-inline-flex align-items-center gap-1">
-                    <iconify-icon icon="solar:buildings-bold" class="fs-12"></iconify-icon>
-                    <span>{{ coupon.targetBranchIds.length }} Branches</span>
-                  </span>
-                  <div class="text-muted fs-11 text-truncate mt-0.5" style="max-width: 160px;" [title]="coupon.targetBranchNames.join(', ')">
-                    {{ coupon.targetBranchNames.join(', ') }}
-                  </div>
-                </div>
-              }
-            </td>
 
             <!-- 4. Target Customers -->
             <td class="d-none d-lg-table-cell">
@@ -231,7 +212,7 @@
                   </span>
                 }
                 <small class="text-muted fs-11 d-block mt-0.5">
-                  Limit: {{ coupon.usageLimitPerCustomer }}x per user
+                  Limit: {{ coupon.usageLimitPerCustomer == null ? 'Unlimited per user' : coupon.usageLimitPerCustomer + 'x per user' }}
                 </small>
               </div>
             </td>
@@ -240,18 +221,18 @@
             <td class="d-none d-lg-table-cell">
               <div>
                 <div class="d-flex justify-content-between fs-11 mb-1">
-                  <span class="text-dark fw-semibold">{{ coupon.usageCount | number }} / {{ coupon.usageLimitTotal | number }}</span>
-                  <span class="text-muted">{{ getUsagePercent(coupon.usageCount, coupon.usageLimitTotal) }}%</span>
+                  <span class="text-dark fw-semibold">{{ coupon.usageCount | number }} / {{ (coupon.usageLimitTotal | number) ?? 'Unlimited' }}</span>
+                  <span class="text-muted">{{ coupon.usageLimitTotal == null ? '—' : getUsagePercent(coupon.usageCount, coupon.usageLimitTotal) + '%' }}</span>
                 </div>
                 <div class="progress" style="height: 5px; border-radius: 4px;">
                   <div class="progress-bar" 
                        role="progressbar" 
-                       style="background-color: #2e3192;"
+                       style="background-color: #53174D;"
                        [style.width.%]="getUsagePercent(coupon.usageCount, coupon.usageLimitTotal)">
                   </div>
                 </div>
                 <small class="text-muted fs-10 d-block mt-1">
-                  Saved: Rs. {{ coupon.totalSavingsAwarded | number }}
+                  Saved: {{ coupon.totalSavingsAwarded == null ? '—' : 'Rs. ' + (coupon.totalSavingsAwarded | number) }}
                 </small>
               </div>
             </td>
@@ -285,15 +266,15 @@
                         (click)="openEditModal(coupon, couponModal)" 
                         class="cat-action-btn cursor-pointer"
                         ngbTooltip="Edit Coupon">
-                  <iconify-icon icon="solar:pen-2-broken" class="fs-15"></iconify-icon>
+                  <i  class="portal-icon ti ti-pencil fs-15" aria-hidden="true"></i>
                 </button>
 
-                <!-- Delete Coupon -->
+                <!-- Retire Coupon -->
                 <button type="button" 
-                        (click)="deleteCoupon(coupon)" 
+                        [disabled]="busy" (click)="deleteCoupon(coupon)"
                         class="cat-action-btn btn-delete cursor-pointer"
-                        ngbTooltip="Delete Coupon">
-                  <iconify-icon icon="solar:trash-bin-minimalistic-2-broken" class="fs-15"></iconify-icon>
+                        ngbTooltip="Retire Coupon">
+                  <i  class="portal-icon ti ti-trash fs-15" aria-hidden="true"></i>
                 </button>
               </div>
             </td>
@@ -302,31 +283,10 @@
           <!-- Mobile Child Row -->
           @if (isRowExpanded(coupon.id)) {
             <tr class="dtr-child-row d-lg-none">
-              <td colspan="100%" class="p-0 border-0">
+              <td colspan="7" class="p-0 border-0">
                 <div class="dtr-child-box">
                   <table class="table dtr-child-table mb-0">
                     <tbody>
-                      <tr>
-                        <th class="dtr-child-title">Branch Coverage</th>
-                        <td class="dtr-child-data">
-                          @if (coupon.branchSelection === 'all') {
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-11 d-inline-flex align-items-center gap-1">
-                              <iconify-icon icon="solar:shop-2-bold" class="fs-12"></iconify-icon>
-                              <span>All 10 Superstores</span>
-                            </span>
-                          } @else {
-                            <div>
-                              <span class="badge bg-info-subtle text-info border border-info-subtle fs-11 d-inline-flex align-items-center gap-1">
-                                <iconify-icon icon="solar:buildings-bold" class="fs-12"></iconify-icon>
-                                <span>{{ coupon.targetBranchIds.length }} Branches</span>
-                              </span>
-                              <div class="text-muted fs-11 mt-0.5">
-                                {{ coupon.targetBranchNames.join(', ') }}
-                              </div>
-                            </div>
-                          }
-                        </td>
-                      </tr>
                       <tr>
                         <th class="dtr-child-title">Target Customers</th>
                         <td class="dtr-child-data">
@@ -344,7 +304,7 @@
                             </span>
                           }
                           <div class="text-muted fs-11 mt-0.5">
-                            Limit: {{ coupon.usageLimitPerCustomer }}x per user
+                            Limit: {{ coupon.usageLimitPerCustomer == null ? 'Unlimited per user' : coupon.usageLimitPerCustomer + 'x per user' }}
                           </div>
                         </td>
                       </tr>
@@ -352,18 +312,18 @@
                         <th class="dtr-child-title">Usage & Limits</th>
                         <td class="dtr-child-data">
                           <div class="d-flex justify-content-between fs-11 mb-1" style="max-width: 220px;">
-                            <span class="text-dark fw-semibold">{{ coupon.usageCount | number }} / {{ coupon.usageLimitTotal | number }}</span>
-                            <span class="text-muted">{{ getUsagePercent(coupon.usageCount, coupon.usageLimitTotal) }}%</span>
+                            <span class="text-dark fw-semibold">{{ coupon.usageCount | number }} / {{ (coupon.usageLimitTotal | number) ?? 'Unlimited' }}</span>
+                            <span class="text-muted">{{ coupon.usageLimitTotal == null ? '—' : getUsagePercent(coupon.usageCount, coupon.usageLimitTotal) + '%' }}</span>
                           </div>
                           <div class="progress" style="height: 5px; border-radius: 4px; max-width: 220px;">
                             <div class="progress-bar" 
                                  role="progressbar" 
-                                 style="background-color: #2e3192;"
+                                 style="background-color: #53174D;"
                                  [style.width.%]="getUsagePercent(coupon.usageCount, coupon.usageLimitTotal)">
                             </div>
                           </div>
                           <small class="text-muted fs-10 d-block mt-1">
-                            Saved: Rs. {{ coupon.totalSavingsAwarded | number }}
+                            Saved: {{ coupon.totalSavingsAwarded == null ? '—' : 'Rs. ' + (coupon.totalSavingsAwarded | number) }}
                           </small>
                         </td>
                       </tr>
@@ -388,14 +348,14 @@
                             <button type="button" 
                                     (click)="openEditModal(coupon, couponModal)" 
                                     class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1">
-                              <iconify-icon icon="solar:pen-2-broken" class="fs-14 text-primary"></iconify-icon>
+                              <i  class="portal-icon ti ti-pencil fs-14 text-primary" aria-hidden="true"></i>
                               <span>Edit</span>
                             </button>
                             <button type="button" 
-                                    (click)="deleteCoupon(coupon)" 
+                                    [disabled]="busy" (click)="deleteCoupon(coupon)"
                                     class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1 text-danger">
-                              <iconify-icon icon="solar:trash-bin-minimalistic-2-broken" class="fs-14"></iconify-icon>
-                              <span>Delete</span>
+                              <i  class="portal-icon ti ti-trash fs-14" aria-hidden="true"></i>
+                              <span>Retire</span>
                             </button>
                           </div>
                         </td>
@@ -408,13 +368,12 @@
           }
         } @empty {
           <tr>
-            <td colspan="8" class="text-center py-5">
+            <td colspan="7" class="text-center py-5">
               <div class="d-flex flex-column align-items-center justify-content-center">
                 <div class="rounded-circle p-3 bg-light text-muted mb-2">
-                  <iconify-icon icon="solar:ticket-sale-bold-duotone" class="fs-32"></iconify-icon>
+                  <i  class="portal-icon ti ti-ticket fs-32" aria-hidden="true"></i>
                 </div>
-                <h6 class="fw-bold text-dark mb-1">No Coupons Found</h6>
-                <p class="text-muted fs-12 mb-3">No promotional coupons match the selected discount or status filters.</p>
+                <h6 class="fw-bold text-dark mb-1">{{ loading ? 'Loading coupons…' : loadError ? 'Coupons unavailable' : 'No Coupons Found' }}</h6>
                 <button type="button" class="btn btn-sm btn-outline-primary fs-12 cursor-pointer" (click)="resetFilters()">
                   Reset All Filters
                 </button>
@@ -429,16 +388,16 @@
   <!-- Footer Pagination -->
   <div class="p-2.5 p-sm-3 bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
     <div class="fs-11 fs-sm-12 text-muted">
-      Showing <span class="fw-semibold text-dark">{{ filteredCoupons.length ? ((currentPage - 1) * pageSize) + 1 : 0 }}</span> to
+      Showing <span class="fw-semibold text-dark">{{ total ? ((currentPage - 1) * pageSize) + 1 : 0 }}</span> to
       <span class="fw-semibold text-dark">{{ currentEndIndex }}</span> of
-      <span class="fw-semibold text-dark">{{ filteredCoupons.length }}</span>
+      <span class="fw-semibold text-dark">{{ total }}</span>
     </div>
 
-    @if (filteredCoupons.length > pageSize) {
+    @if (total > pageSize) {
       <ngb-pagination
-        [(page)]="currentPage"
+        [page]="currentPage"
         [pageSize]="pageSize"
-        [collectionSize]="filteredCoupons.length"
+        [collectionSize]="total"
         [maxSize]="3"
         [rotate]="true"
         [boundaryLinks]="false"
@@ -464,13 +423,14 @@
 
   <!-- Modal Body -->
   <div class="modal-body p-4">
+    @if (formError) { <p class="alert alert-danger" role="alert">{{ formError }}</p> }
     <!-- Coupon Promo Code -->
     <div class="mb-3">
       <label class="form-label fs-12 fw-semibold text-dark mb-1">Coupon Promo Code <span class="text-danger">*</span></label>
       <div class="input-group input-group-sm">
-        <input type="text" [(ngModel)]="formCoupon.code" class="form-control form-control-sleek font-monospace fw-bold text-uppercase" placeholder="e.g. RAINBOW10">
+        <input type="text" [(ngModel)]="formCoupon.code" maxlength="150" class="form-control form-control-sleek font-monospace fw-bold text-uppercase" placeholder="e.g. SAVE10">
         <button type="button" (click)="generateRandomCode()" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1.5 px-3" title="Generate Random Code">
-          <iconify-icon icon="solar:magic-stick-3-bold" class="fs-15"></iconify-icon>
+          <i  class="portal-icon ti ti-wand fs-15" aria-hidden="true"></i>
           <span class="fs-11 fw-semibold">Generate Code</span>
         </button>
       </div>
@@ -491,7 +451,7 @@
         <div class="col-md-4">
           <label class="form-label fs-11 text-muted mb-1">Discount Value</label>
           <div class="input-group input-group-sm">
-            <input type="number" [(ngModel)]="formCoupon.discountValue" class="form-control form-control-sleek font-jost fw-bold" placeholder="e.g. 15">
+            <input type="number" [(ngModel)]="formCoupon.discountValue" [disabled]="formCoupon.discountType === 'free_delivery'" class="form-control form-control-sleek font-jost fw-bold" placeholder="e.g. 15">
             <span class="input-group-text bg-light text-muted fw-semibold">
               {{ formCoupon.discountType === 'percentage' ? '%' : 'PKR' }}
             </span>
@@ -529,11 +489,11 @@
       </div>
       <div class="col-md-4">
         <label class="form-label fs-11 text-muted mb-1">Total Redemptions Pool</label>
-        <input type="number" [(ngModel)]="formCoupon.usageLimitTotal" class="form-control form-control-sm form-control-sleek font-jost" placeholder="e.g. 1000">
+        <input type="number" [(ngModel)]="formCoupon.usageLimitTotal" class="form-control form-control-sm form-control-sleek font-jost" placeholder="Unlimited">
       </div>
       <div class="col-md-4">
         <label class="form-label fs-11 text-muted mb-1">Usage Per Customer</label>
-        <input type="number" [(ngModel)]="formCoupon.usageLimitPerCustomer" class="form-control form-control-sm form-control-sleek font-jost" placeholder="e.g. 1">
+        <input type="number" [(ngModel)]="formCoupon.usageLimitPerCustomer" class="form-control form-control-sm form-control-sleek font-jost" placeholder="Unlimited">
       </div>
     </div>
 
@@ -556,9 +516,9 @@
       Cancel
     </button>
     <button type="button" class="btn btn-sm btn-primary px-3 cursor-pointer shadow-sm d-flex align-items-center gap-1.5"
-            style="background: #2e3192; border-color: #2e3192;"
-            (click)="saveCoupon()">
-      <iconify-icon icon="solar:check-circle-bold" class="fs-16"></iconify-icon>
+            style="background: #53174D; border-color: #53174D;"
+            [disabled]="busy" (click)="saveCoupon()">
+      <i  class="portal-icon ti ti-circle-check fs-16" aria-hidden="true"></i>
       <span>{{ isEditing ? 'Update Coupon' : 'Publish Coupon' }}</span>
     </button>
   </div>

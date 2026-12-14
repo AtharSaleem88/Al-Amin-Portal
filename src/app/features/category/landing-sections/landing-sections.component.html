@@ -10,10 +10,10 @@
         <p>Drag a handle or use the arrows to change the order.</p>
       </div>
       <div class="panel-actions">
-        <span class="section-count"><iconify-icon icon="solar:layers-minimalistic-bold-duotone" aria-hidden="true"></iconify-icon> {{ sections.length }} sections</span>
+        <span class="section-count"><i class="portal-icon ti ti-layers-subtract"  aria-hidden="true"></i> {{ sections.length }} sections</span>
         @if (isDirty) { <button type="button" class="btn discard-button" (click)="discardChanges()">Discard</button> }
         <button type="button" class="btn btn-primary save-button" (click)="save()" [disabled]="!isDirty">
-          <iconify-icon icon="solar:diskette-bold" aria-hidden="true"></iconify-icon>
+          <i class="portal-icon ti ti-device-floppy"  aria-hidden="true"></i>
           Save changes
         </button>
       </div>
@@ -27,7 +27,7 @@
         <div class="section-row" cdkDrag>
           <div class="order-cell">
             <button type="button" class="drag-handle" cdkDragHandle [attr.aria-label]="'Drag ' + section.displayName + ' to reorder'" title="Drag to reorder">
-              <iconify-icon icon="solar:hamburger-menu-linear" aria-hidden="true"></iconify-icon>
+              <i class="portal-icon ti ti-menu-2"  aria-hidden="true"></i>
             </button>
             <span class="order-number">{{ (index + 1).toString().padStart(2, '0') }}</span>
           </div>
@@ -36,10 +36,10 @@
           <label class="mobile-label" [for]="'name-' + section.id">Display name</label>
           <input class="form-control" [id]="'name-' + section.id" [(ngModel)]="section.displayName" [name]="'name-' + section.id" maxlength="80" placeholder="Section heading">
           <div class="row-actions">
-            <button type="button" class="move-button" (click)="moveSection(index, -1)" [disabled]="index === 0" [attr.aria-label]="'Move ' + section.displayName + ' up'" title="Move up"><iconify-icon icon="solar:alt-arrow-up-linear" aria-hidden="true"></iconify-icon></button>
-            <button type="button" class="move-button" (click)="moveSection(index, 1)" [disabled]="index === sections.length - 1" [attr.aria-label]="'Move ' + section.displayName + ' down'" title="Move down"><iconify-icon icon="solar:alt-arrow-down-linear" aria-hidden="true"></iconify-icon></button>
+            <button type="button" class="move-button" (click)="moveSection(index, -1)" [disabled]="index === 0" [attr.aria-label]="'Move ' + section.displayName + ' up'" title="Move up"><i class="portal-icon ti ti-chevron-up"  aria-hidden="true"></i></button>
+            <button type="button" class="move-button" (click)="moveSection(index, 1)" [disabled]="index === sections.length - 1" [attr.aria-label]="'Move ' + section.displayName + ' down'" title="Move down"><i class="portal-icon ti ti-chevron-down"  aria-hidden="true"></i></button>
             <button type="button" class="remove-button" (click)="removeSection(section.id)" [attr.aria-label]="'Remove ' + section.displayName" title="Remove section">
-              <iconify-icon icon="solar:trash-bin-trash-linear" aria-hidden="true"></iconify-icon>
+              <i class="portal-icon ti ti-trash"  aria-hidden="true"></i>
             </button>
           </div>
         </div>
@@ -51,7 +51,7 @@
 
   <aside class="preview-panel" aria-label="Section outline preview">
     <div class="preview-head">
-      <span class="preview-icon"><iconify-icon icon="solar:widget-2-bold-duotone" aria-hidden="true"></iconify-icon></span>
+      <span class="preview-icon"><i class="portal-icon ti ti-category"  aria-hidden="true"></i></span>
       <div><h3>Homepage outline</h3><p>Headings and order update as you edit.</p></div>
     </div>
     <div class="preview-content">
@@ -85,7 +85,7 @@
         <input id="new-section-name" class="form-control" [(ngModel)]="newDisplayName" maxlength="80" placeholder="Heading shown on the landing page">
       </div>
       <button type="button" class="btn btn-outline-primary add-button" (click)="addSection()">
-        <iconify-icon icon="solar:add-circle-linear" aria-hidden="true"></iconify-icon>
+        <i class="portal-icon ti ti-circle-plus"  aria-hidden="true"></i>
         Add section
       </button>
     </div>

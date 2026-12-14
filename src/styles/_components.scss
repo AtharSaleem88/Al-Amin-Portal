@@ -1,5 +1,5 @@
 /* ========================================================
-   Rainbow Portal — Consolidated Design System & UI Components
+   Al-Amin Portal — Consolidated Design System & UI Components
    ======================================================== */
 
 .font-jost {
@@ -14,9 +14,9 @@
    1. Container Cards & Surfaces
    -------------------------------------------------------- */
 .cat-main-card {
-  border: 1px solid #e2e8f0;
+  border: 1px solid #EBE5F1;
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 1px 3px rgba(41, 14, 40, 0.05);
   background: #ffffff;
   overflow: hidden;
 }
@@ -25,9 +25,9 @@
    2. Executive KPI Metrics Cards
    -------------------------------------------------------- */
 .cat-metric-card {
-  border: 1px solid #e2e8f0;
+  border: 1px solid #EBE5F1;
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 3px rgba(41, 14, 40, 0.04);
   background: #ffffff;
   padding: 16px 18px;
   height: 100%;
@@ -35,20 +35,42 @@
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-    border-color: #cbd5e1;
+    box-shadow: 0 6px 16px rgba(41, 14, 40, 0.08);
+    border-color: #DAD0E6;
   }
 }
 
 .cat-metric-icon {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 20px;
   flex-shrink: 0;
+}
+
+.portal-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+.cat-metric-icon,
+.stat-icon,
+div.rounded-circle:has(> .portal-icon:only-child) {
+  color: var(--rh-primary) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-bs-theme="dark"] {
+  .cat-metric-icon,
+  .stat-icon,
+  div.rounded-circle:has(> .portal-icon:only-child) {
+    color: var(--rh-lavender) !important;
+  }
 }
 
 /* --------------------------------------------------------
@@ -58,10 +80,10 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  background: #f1f5f9;
+  background: #F6F3F9;
   padding: 4px;
   border-radius: 8px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #EBE5F1;
 }
 
 .segment-btn {
@@ -71,7 +93,7 @@
   border-radius: 6px;
   border: none;
   background: transparent;
-  color: #64748b;
+  color: #836999;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -80,14 +102,14 @@
   text-decoration: none;
 
   &:hover:not(.active) {
-    color: #0f172a;
+    color: #290E28;
     background: rgba(255, 255, 255, 0.6);
   }
 
   &.active {
     background: #ffffff;
-    color: #2e3192;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    color: #53174D;
+    box-shadow: 0 1px 3px rgba(41, 14, 40, 0.08);
   }
 }
 
@@ -95,13 +117,13 @@
   font-size: 11px;
   padding: 1px 7px;
   border-radius: 10px;
-  background: #e2e8f0;
-  color: #475569;
+  background: #EBE5F1;
+  color: #654A73;
   font-weight: 600;
 
   .active & {
-    background: #eef2ff;
-    color: #2e3192;
+    background: #F4F1F7;
+    color: #53174D;
   }
 }
 
@@ -118,7 +140,7 @@
     left: 11px;
     top: 50%;
     transform: translateY(-50%);
-    color: #94a3b8;
+    color: #AE98C8;
     font-size: 15px;
     pointer-events: none;
   }
@@ -128,15 +150,15 @@
     padding-right: 30px;
     height: 34px;
     border-radius: 7px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #DAD0E6;
     font-size: 12.5px;
-    color: #0f172a;
+    color: #290E28;
     background: #ffffff;
     transition: all 0.15s ease;
 
     &:focus {
-      border-color: #2e3192;
-      box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1);
+      border-color: #53174D;
+      box-shadow: 0 0 0 3px rgba(83, 23, 77, 0.1);
     }
   }
 
@@ -148,7 +170,7 @@
     transform: translateY(-50%);
     border: none;
     background: transparent;
-    color: #94a3b8;
+    color: #AE98C8;
     padding: 0;
     cursor: pointer;
     display: flex;
@@ -156,7 +178,7 @@
     font-size: 14px;
 
     &:hover {
-      color: #475569;
+      color: #654A73;
     }
   }
 }
@@ -166,9 +188,9 @@
   width: 120px;
   min-width: 120px;
   border-radius: 7px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #DAD0E6;
   font-size: 12px;
-  color: #334155;
+  color: #51365B;
   font-weight: 500;
   padding-left: 10px;
   padding-right: 28px;
@@ -177,8 +199,8 @@
   transition: all 0.15s ease;
 
   &:focus {
-    border-color: #2e3192;
-    box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1);
+    border-color: #53174D;
+    box-shadow: 0 0 0 3px rgba(83, 23, 77, 0.1);
   }
 }
 
@@ -186,8 +208,8 @@
    5. Secondary Filter Strip
    -------------------------------------------------------- */
 .filter-bar-strip {
-  background: #fafbfc;
-  border-top: 1px solid #f1f5f9;
+  background: #FBFAFD;
+  border-top: 1px solid #F6F3F9;
   padding: 10px 16px;
 }
 
@@ -199,7 +221,7 @@
   .filter-title {
     font-size: 11.5px;
     font-weight: 600;
-    color: #64748b;
+    color: #836999;
     text-transform: uppercase;
     letter-spacing: 0.4px;
     white-space: nowrap;
@@ -208,17 +230,17 @@
   .filter-dropdown {
     height: 32px;
     border-radius: 6px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #DAD0E6;
     font-size: 12px;
     font-weight: 500;
-    color: #1e293b;
+    color: #391E3D;
     background-color: #ffffff;
     padding: 4px 10px;
     cursor: pointer;
 
     &:focus {
-      border-color: #2e3192;
-      box-shadow: 0 0 0 2px rgba(46, 49, 146, 0.1);
+      border-color: #53174D;
+      box-shadow: 0 0 0 2px rgba(83, 23, 77, 0.1);
     }
   }
 }
@@ -232,9 +254,9 @@
     font-weight: 600;
     letter-spacing: 0.5px;
     text-transform: uppercase;
-    color: #475569;
-    background: #f8fafc;
-    border-bottom: 1px solid #e2e8f0;
+    color: #654A73;
+    background: #FBFAFC;
+    border-bottom: 1px solid #EBE5F1;
     padding: 12px 16px;
     user-select: none;
   }
@@ -242,7 +264,7 @@
   td {
     padding: 13px 16px;
     font-size: 13px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid #F6F3F9;
     vertical-align: middle;
   }
 
@@ -251,11 +273,11 @@
 
     &:hover,
     &.cat-row:hover {
-      background-color: #f8fafc;
+      background-color: #FBFAFC;
     }
 
     &.selected-row {
-      background-color: #eef2ff !important;
+      background-color: #F4F1F7 !important;
     }
   }
 }
@@ -267,9 +289,9 @@
   width: 30px;
   height: 30px;
   border-radius: 6px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #EBE5F1;
   background: #ffffff;
-  color: #64748b;
+  color: #836999;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -278,44 +300,44 @@
   text-decoration: none;
 
   &:hover {
-    background: #f1f5f9;
-    color: #2e3192;
-    border-color: #cbd5e1;
+    background: #F6F3F9;
+    color: #53174D;
+    border-color: #DAD0E6;
   }
 
   &.edit:hover,
   &.btn-edit:hover {
-    background: #eff6ff;
-    color: #2563eb;
-    border-color: #bfdbfe;
+    background: #F7F5F9;
+    color: #895F85;
+    border-color: #DED5E8;
   }
 
   &.delete:hover,
   &.btn-delete:hover {
-    background: #fef2f2;
-    color: #ef4444;
-    border-color: #fca5a5;
+    background: #F6F3F9;
+    color: #53174D;
+    border-color: #C9B6C7;
   }
 
   &.view:hover,
   &.btn-view:hover,
   &.btn-geo:hover {
-    background: #ecfdf5;
-    color: #059669;
-    border-color: #a7f3d0;
+    background: #FAF8FB;
+    color: #9378AD;
+    border-color: #E7E0EE;
   }
 
   &.toggle:hover,
   &.btn-pause:hover {
-    background: #fffbeb;
-    color: #d97706;
-    border-color: #fcd34d;
+    background: #FBFAFD;
+    color: #CD7E25;
+    border-color: #FCCF96;
   }
 
   &.btn-play:hover {
-    background: #ecfdf5;
-    color: #059669;
-    border-color: #a7f3d0;
+    background: #FAF8FB;
+    color: #9378AD;
+    border-color: #E7E0EE;
   }
 }
 
@@ -323,15 +345,15 @@
    8. Form Controls & Sleek Inputs
    -------------------------------------------------------- */
 .form-control-sleek {
-  border: 1px solid #cbd5e1;
+  border: 1px solid #DAD0E6;
   border-radius: 7px;
   font-size: 12.5px;
-  color: #0f172a;
+  color: #290E28;
   transition: all 0.15s ease;
 
   &:focus {
-    border-color: #2e3192;
-    box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1);
+    border-color: #53174D;
+    box-shadow: 0 0 0 3px rgba(83, 23, 77, 0.1);
   }
 }
 
@@ -339,22 +361,22 @@
    9. Standard Modal Buttons
    -------------------------------------------------------- */
 .btn-modal-cancel {
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  color: #475569;
+  background: #F6F3F9;
+  border: 1px solid #EBE5F1;
+  color: #654A73;
   font-weight: 600;
   border-radius: 6px;
   transition: all 0.15s ease;
 
   &:hover {
-    background: #e2e8f0;
-    color: #1e293b;
+    background: #EBE5F1;
+    color: #391E3D;
   }
 }
 
 .btn-modal-primary {
-  background: #2e3192;
-  border: 1px solid #2e3192;
+  background: #53174D;
+  border: 1px solid #53174D;
   color: #ffffff;
   font-weight: 600;
   border-radius: 6px;
@@ -363,8 +385,8 @@
   &:hover,
   &:focus,
   &:active {
-    background: #242775 !important;
-    border-color: #242775 !important;
+    background: #54194E !important;
+    border-color: #54194E !important;
     color: #ffffff !important;
   }
 }
@@ -410,7 +432,7 @@
   transition: background-color 0.15s ease;
   cursor: default;
   &:hover {
-    background-color: #f8fafc;
+    background-color: #FBFAFC;
   }
 }
 
@@ -459,8 +481,8 @@
 
 .dtr-child-box {
   background: #ffffff;
-  border-bottom: 2px solid #e2e8f0;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.02);
+  border-bottom: 2px solid #EBE5F1;
+  box-shadow: inset 0 1px 3px rgba(41, 14, 40, 0.02);
 }
 
 .dtr-child-table {
@@ -468,7 +490,7 @@
   border-collapse: collapse;
 
   tr {
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid #F6F3F9;
     &:last-child {
       border-bottom: none;
     }
@@ -480,9 +502,9 @@
     padding: 8px 10px !important;
     font-size: 11.5px !important;
     font-weight: 600;
-    color: #475569;
-    background: #f8fafc;
-    border-right: 1px solid #f1f5f9;
+    color: #654A73;
+    background: #FBFAFC;
+    border-right: 1px solid #F6F3F9;
     vertical-align: middle;
     white-space: normal !important;
     text-transform: none !important;
@@ -493,7 +515,7 @@
   .dtr-child-data {
     padding: 8px 10px !important;
     font-size: 12px !important;
-    color: #1e293b;
+    color: #391E3D;
     vertical-align: middle;
     background: #ffffff;
     word-break: break-word;

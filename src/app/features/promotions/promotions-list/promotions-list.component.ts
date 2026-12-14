@@ -1,18 +1,20 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Observable, Subject, Subscription, catchError, finalize, map, merge, of, switchMap, timer } from 'rxjs';
+import { Promotion, PromotionApi, PromotionCounts, PromotionProduct, PromotionSave, PromotionTarget, PromotionTargets } from '@data/promotions/promotion.api';
 import { showSaveSuccess, showSaveValidation } from '@shared/utils/save-alert';
 import { confirmAction } from '@shared/utils/confirmation';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, TemplateRef, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
-import { ProductPromotion, RAINBOW_PROMOTIONS, RAINBOW_BRANCH_OPTIONS, BranchOption } from '../data';
-import { ProductList, ProductType } from '../../products/data';
-import { MASTER_CATEGORIES, SUB_CATEGORIES, SUB_SUB_CATEGORIES, BRANDS, MasterCategory, SubCategory, SubSubCategory, Brand, getBrandsForCategoryAndSubCategory } from '../../category/data';
+import { NgbDropdownModule, NgbModal, NgbModalRef, NgbModalModule, NgbPaginationModule, NgbTooltipModule, NgbTypeaheadModule, NgbTypeaheadSelectItemEvent } from '@ng-bootstrap/ng-bootstrap';
 import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';
+
+const PRICE_DROPS_TITLE = 'Price Drops';
 
 @Component({
   selector: 'app-promotions-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, DecimalPipe, NgbDropdownModule, NgbPaginationModule, NgbModalModule, NgbTooltipModule, ThemedNativeSelectDirective],
+  imports: [CommonModule, FormsModule, DecimalPipe, NgbDropdownModule, NgbPaginationModule, NgbModalModule, NgbTooltipModule, NgbTypeaheadModule, ThemedNativeSelectDirective],
   templateUrl: './promotions-list.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   styles: [`
@@ -22,18 +24,18 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
 
     /* Console Container Card */
     .cat-main-card {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 3px rgba(41, 14, 40, 0.04);
       background: #ffffff;
       overflow: hidden;
     }
 
     /* KPI Metrics Cards */
     .cat-metric-card {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 3px rgba(41, 14, 40, 0.04);
       background: #ffffff;
       padding: 16px 18px;
       height: 100%;
@@ -41,8 +43,8 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
 
       &:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-        border-color: #cbd5e1;
+        box-shadow: 0 6px 16px rgba(41, 14, 40, 0.08);
+        border-color: #DAD0E6;
       }
     }
     .cat-metric-icon {
@@ -61,10 +63,10 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      background: #f1f5f9;
+      background: #F6F3F9;
       padding: 4px;
       border-radius: 8px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
     }
     .segment-btn {
       padding: 5px 12px;
@@ -73,7 +75,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       border-radius: 6px;
       border: none;
       background: transparent;
-      color: #64748b;
+      color: #836999;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -81,27 +83,27 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       transition: all 0.15s ease;
 
       &:hover:not(.active) {
-        color: #0f172a;
+        color: #290E28;
         background: rgba(255, 255, 255, 0.6);
       }
 
       &.active {
         background: #ffffff;
-        color: #2e3192;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        color: #53174D;
+        box-shadow: 0 1px 3px rgba(41, 14, 40, 0.08);
       }
     }
     .count-pill {
       font-size: 11px;
       padding: 1px 7px;
       border-radius: 10px;
-      background: #e2e8f0;
-      color: #475569;
+      background: #EBE5F1;
+      color: #654A73;
       font-weight: 600;
 
       .active & {
-        background: #eef2ff;
-        color: #2e3192;
+        background: #F4F1F7;
+        color: #53174D;
       }
     }
 
@@ -111,21 +113,21 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       font-size: 12px;
       font-weight: 600;
       border-radius: 6px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       background: #ffffff;
-      color: #64748b;
+      color: #836999;
       cursor: pointer;
       transition: all 0.15s ease;
 
       &:hover:not(.active) {
-        background: #f8fafc;
-        border-color: #cbd5e1;
-        color: #0f172a;
+        background: #FBFAFC;
+        border-color: #DAD0E6;
+        color: #290E28;
       }
 
       &.active {
-        background: #2e3192;
-        border-color: #2e3192;
+        background: #53174D;
+        border-color: #53174D;
         color: #ffffff;
       }
     }
@@ -141,7 +143,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         left: 11px;
         top: 50%;
         transform: translateY(-50%);
-        color: #94a3b8;
+        color: #AE98C8;
         font-size: 15px;
         pointer-events: none;
       }
@@ -151,15 +153,15 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         padding-right: 30px;
         height: 34px;
         border-radius: 7px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #DAD0E6;
         font-size: 12.5px;
-        color: #0f172a;
+        color: #290E28;
         background: #ffffff;
         transition: all 0.15s ease;
 
         &:focus {
-          border-color: #2e3192;
-          box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1);
+          border-color: #53174D;
+          box-shadow: 0 0 0 3px rgba(83, 23, 77, 0.1);
         }
       }
 
@@ -170,7 +172,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         transform: translateY(-50%);
         border: none;
         background: transparent;
-        color: #94a3b8;
+        color: #AE98C8;
         padding: 0;
         cursor: pointer;
         display: flex;
@@ -178,15 +180,15 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         font-size: 14px;
 
         &:hover {
-          color: #475569;
+          color: #654A73;
         }
       }
     }
 
     /* Secondary Filter Strip */
     .filter-bar-strip {
-      background: #fafbfc;
-      border-top: 1px solid #f1f5f9;
+      background: #FBFAFD;
+      border-top: 1px solid #F6F3F9;
       padding: 10px 16px;
     }
     .filter-control-wrap {
@@ -197,7 +199,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       .filter-title {
         font-size: 11.5px;
         font-weight: 600;
-        color: #64748b;
+        color: #836999;
         text-transform: uppercase;
         letter-spacing: 0.4px;
         white-space: nowrap;
@@ -206,17 +208,17 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       .filter-dropdown {
         height: 32px;
         border-radius: 6px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #DAD0E6;
         font-size: 12px;
         font-weight: 500;
-        color: #1e293b;
+        color: #391E3D;
         background-color: #ffffff;
         padding: 4px 10px;
         cursor: pointer;
 
         &:focus {
-          border-color: #2e3192;
-          box-shadow: 0 0 0 2px rgba(46, 49, 146, 0.1);
+          border-color: #53174D;
+          box-shadow: 0 0 0 2px rgba(83, 23, 77, 0.1);
         }
       }
     }
@@ -228,22 +230,22 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         font-weight: 600;
         letter-spacing: 0.5px;
         text-transform: uppercase;
-        color: #475569;
-        background: #f8fafc;
-        border-bottom: 1px solid #e2e8f0;
+        color: #654A73;
+        background: #FBFAFC;
+        border-bottom: 1px solid #EBE5F1;
         padding: 11px 16px;
         user-select: none;
       }
       td {
         padding: 12px 16px;
         font-size: 13px;
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid #F6F3F9;
         vertical-align: middle;
       }
       tbody tr {
         transition: background-color 0.15s ease;
         &:hover {
-          background-color: #f8fafc;
+          background-color: #FBFAFC;
         }
       }
     }
@@ -253,9 +255,9 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       width: 30px;
       height: 30px;
       border-radius: 6px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       background: #ffffff;
-      color: #64748b;
+      color: #836999;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -264,41 +266,41 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       text-decoration: none;
 
       &:hover {
-        background: #f1f5f9;
-        color: #2e3192;
-        border-color: #cbd5e1;
+        background: #F6F3F9;
+        color: #53174D;
+        border-color: #DAD0E6;
       }
 
       &.btn-delete:hover {
-        background: #fef2f2;
-        color: #ef4444;
-        border-color: #fca5a5;
+        background: #F6F3F9;
+        color: #53174D;
+        border-color: #C9B6C7;
       }
 
       &.btn-pause:hover {
-        background: #fffbeb;
-        color: #d97706;
-        border-color: #fcd34d;
+        background: #FBFAFD;
+        color: #CD7E25;
+        border-color: #FCCF96;
       }
 
       &.btn-play:hover {
-        background: #ecfdf5;
-        color: #059669;
-        border-color: #a7f3d0;
+        background: #FAF8FB;
+        color: #9378AD;
+        border-color: #E7E0EE;
       }
     }
 
     /* Form Controls */
     .form-control-sleek {
-      border: 1px solid #cbd5e1;
+      border: 1px solid #DAD0E6;
       border-radius: 7px;
       font-size: 12.5px;
-      color: #0f172a;
+      color: #290E28;
       transition: all 0.15s ease;
 
       &:focus {
-        border-color: #2e3192;
-        box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1);
+        border-color: #53174D;
+        box-shadow: 0 0 0 3px rgba(83, 23, 77, 0.1);
       }
     }
 
@@ -361,661 +363,318 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
 
     /* Branch Checkbox Card */
     .branch-card-select {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       border-radius: 7px;
       padding: 8px 12px;
       background: #ffffff;
       transition: all 0.15s ease;
 
       &:hover {
-        border-color: #cbd5e1;
-        background: #f8fafc;
+        border-color: #DAD0E6;
+        background: #FBFAFC;
       }
     }
   `]
 })
 export class PromotionsListComponent implements OnInit {
-  title = 'Product Promotions & Discount Deals';
-  promotions: ProductPromotion[] = RAINBOW_PROMOTIONS;
-  branches: BranchOption[] = RAINBOW_BRANCH_OPTIONS;
-  availableProducts: ProductType[] = ProductList;
+  private readonly api = inject(PromotionApi);
+  private readonly destroy = inject(DestroyRef);
+  private listRequest?: Subscription;
+  private targetsRequest?: Subscription;
+  private countRequest?: Subscription;
+  readonly expandedRowIds = new Set<string>();
 
-  // Responsive row expand state (mobile child rows)
-  expandedRowIds = new Set<string>();
-
-  toggleRowExpand(id: string): void {
-    if (this.expandedRowIds.has(id)) {
-      this.expandedRowIds.delete(id);
-    } else {
-      this.expandedRowIds.add(id);
-    }
-  }
-
-  isRowExpanded(id: string): boolean {
-    return this.expandedRowIds.has(id);
-  }
-
-  // Filters
-  selectedBranch: string = 'all';
-  selectedStatus: string = 'all';
-  selectedScope: string = 'all';
-  selectedDiscountType: string = 'all';
-  searchTerm: string = '';
-
-  // Pagination
-  pageSize: number = 8;
-  currentPage: number = 1;
-
-  // Modal State for Add / Edit
-  isEditing: boolean = false;
-  activePromoModalRef: any = null;
-  formPromo: Partial<ProductPromotion> = {};
-  selectedBranchMap: { [branchId: string]: boolean } = {};
+  counts: PromotionCounts = { all: 0, active: 0, scheduled: 0, expired: 0, paused: 0, individual: 0, bulk: 0, totalSavingsGiven: null };
+  paginatedPromotions: Promotion[] = [];
+  total = 0;
+  selectedStatus = 'all';
+  selectedScope = 'all';
+  selectedDiscountType = 'all';
+  searchTerm = '';
+  pageSize = 8;
+  currentPage = 1;
+  loading = false;
+  error = '';
+  actionError = '';
+  busy = false;
   actionFeedback: string | null = null;
 
-  masterCategories: MasterCategory[] = MASTER_CATEGORIES;
-  allSubCategories: SubCategory[] = SUB_CATEGORIES;
-  allSubSubCategories: SubSubCategory[] = SUB_SUB_CATEGORIES;
-  allBrands: Brand[] = BRANDS;
-
-  // Individual Cascading Selection: Category -> Sub Category -> Sub Sub Category -> Brand -> Product
-  individualCategory: string = '';
-  individualSubCategory: string = '';
-  individualSubSubCategory: string = '';
-  individualBrand: string = '';
-
-  // Bulk Cascading Selection: Category -> Sub Category -> Sub Sub Category -> Brand
-  bulkCategory: string = '';
-  bulkSubCategory: string = '';
-  bulkSubSubCategory: string = '';
-  bulkBrand: string = '';
+  isEditing = false;
+  private activePromoModalRef?: NgbModalRef;
+  formPromo: Partial<Promotion> = {};
+  formError = '';
+  targetsLoading = false;
+  targetsError = '';
+  countError = '';
+  masterCategories: PromotionTargets['categories'] = [];
+  allSubCategories: PromotionTargets['subcategories'] = [];
+  brands: PromotionTargets['brands'] = [];
+  readonly productFocus = new Subject<string>();
+  productSearch = '';
+  productSearchError = '';
+  private bulkTitle = '';
+  bulkCategory = '';
+  bulkSubCategory = '';
+  bulkBrand = '';
 
   constructor(private modalService: NgbModal) {}
 
-  ngOnInit(): void {
-    this.refreshAllStatuses();
+  ngOnInit(): void { this.onPageChange(1); }
+
+  get currentEndIndex(): number { return Math.min(this.currentPage * this.pageSize, this.total); }
+  get bulkFilteredSubCategories() { return this.subcategories(this.bulkCategory); }
+  get bulkFilteredBrands() { return this.brands; }
+
+  private subcategories(categoryId: string) {
+    return this.allSubCategories.filter(item => !categoryId || item.categoryId === categoryId);
   }
 
-  // Automatically refresh campaign statuses relying on start & end dates
-  refreshAllStatuses(): void {
-    for (const p of this.promotions) {
-      if (p.status !== 'Paused') {
-        p.status = this.computeStatusFromDates(p.startDate, p.endDate);
-      }
-    }
+  toggleRowExpand(id: string): void {
+    if (this.expandedRowIds.has(id)) this.expandedRowIds.delete(id);
+    else this.expandedRowIds.add(id);
   }
 
-  computeStatusFromDates(startDateStr?: string, endDateStr?: string): 'Active' | 'Scheduled' | 'Expired' {
-    if (!startDateStr || !endDateStr) return 'Active';
-    const todayStr = new Date().toISOString().substring(0, 10);
-    if (todayStr < startDateStr) {
-      return 'Scheduled';
-    } else if (todayStr > endDateStr) {
-      return 'Expired';
-    } else {
-      return 'Active';
-    }
-  }
+  isRowExpanded(id: string): boolean { return this.expandedRowIds.has(id); }
 
-  // ==========================================
-  // Individual Cascading Hierarchy (Cat -> Sub -> SubSub -> Brand -> Product)
-  // ==========================================
-  get individualFilteredSubCategories(): SubCategory[] {
-    const cat = this.masterCategories.find(c => c.name === this.individualCategory);
-    if (!cat) return this.allSubCategories;
-    const subs = this.allSubCategories.filter(s => s.parentCategoryId === cat.id);
-    return subs.length > 0 ? subs : this.allSubCategories;
-  }
+  setStatusTab(status: string): void { this.selectedStatus = status; this.onPageChange(1); }
+  setScopeTab(scope: string): void { this.selectedScope = scope; this.onPageChange(1); }
+  onSearchChange(): void { this.onPageChange(1, 300); }
+  clearSearch(): void { this.searchTerm = ''; this.onPageChange(1); }
 
-  get individualFilteredSubSubCategories(): SubSubCategory[] {
-    const cat = this.masterCategories.find(c => c.name === this.individualCategory);
-    const catId = cat ? cat.id : undefined;
-    const sub = this.allSubCategories.find(s => s.name === this.individualSubCategory && (!catId || s.parentCategoryId === catId));
-    const subId = sub ? sub.id : undefined;
-
-    let sscs = this.allSubSubCategories;
-    if (catId) {
-      sscs = sscs.filter(s => s.parentCategoryId === catId);
-    }
-    if (subId) {
-      sscs = sscs.filter(s => s.subCategoryId === subId);
-    }
-    return sscs.length > 0 ? sscs : this.allSubSubCategories;
-  }
-
-  get individualFilteredBrands(): Brand[] {
-    const cat = this.masterCategories.find(c => c.name === this.individualCategory);
-    const catId = cat ? cat.id : undefined;
-    const sub = this.allSubCategories.find(s => s.name === this.individualSubCategory && s.parentCategoryId === catId);
-    const subId = sub ? sub.id : undefined;
-
-    let brands = getBrandsForCategoryAndSubCategory(catId, subId);
-    if (!brands || brands.length === 0) {
-      brands = getBrandsForCategoryAndSubCategory(catId);
-    }
-    if (!brands || brands.length === 0) {
-      brands = this.allBrands;
-    }
-    return brands;
-  }
-
-  get individualFilteredProducts(): ProductType[] {
-    let prods = this.availableProducts;
-    if (this.individualCategory) {
-      const byCat = prods.filter(p => p.category?.toLowerCase() === this.individualCategory.toLowerCase());
-      if (byCat.length > 0) prods = byCat;
-    }
-    if (this.individualSubCategory) {
-      const bySub = prods.filter(p => p.subCategory?.toLowerCase() === this.individualSubCategory.toLowerCase());
-      if (bySub.length > 0) prods = bySub;
-    }
-    if (this.individualBrand) {
-      const byBrand = prods.filter(p => p.brand?.toLowerCase() === this.individualBrand.toLowerCase());
-      if (byBrand.length > 0) prods = byBrand;
-    }
-    return prods.length > 0 ? prods : this.availableProducts;
-  }
-
-  onIndividualCategoryChange() {
-    const subs = this.individualFilteredSubCategories;
-    this.individualSubCategory = subs[0]?.name || '';
-    this.onIndividualSubCategoryChange();
-  }
-
-  onIndividualSubCategoryChange() {
-    const sscs = this.individualFilteredSubSubCategories;
-    this.individualSubSubCategory = sscs[0]?.name || '';
-    this.onIndividualSubSubCategoryChange();
-  }
-
-  onIndividualSubSubCategoryChange() {
-    const brands = this.individualFilteredBrands;
-    this.individualBrand = brands[0]?.name || '';
-    this.onIndividualBrandChange();
-  }
-
-  onIndividualBrandChange() {
-    const prods = this.individualFilteredProducts;
-    if (prods.length > 0) {
-      const exists = prods.some(p => p.id === this.formPromo.productId);
-      if (!exists) {
-        this.formPromo.productId = prods[0].id;
-        this.onProductSelectChange();
-      }
-    }
-  }
-
-  // ==========================================
-  // Bulk Cascading Hierarchy (Cat -> Sub -> SubSub -> Brand)
-  // ==========================================
-  get bulkFilteredSubCategories(): SubCategory[] {
-    const cat = this.masterCategories.find(c => c.name === this.bulkCategory);
-    if (!cat) return this.allSubCategories;
-    const subs = this.allSubCategories.filter(s => s.parentCategoryId === cat.id);
-    return subs.length > 0 ? subs : this.allSubCategories;
-  }
-
-  get bulkFilteredSubSubCategories(): SubSubCategory[] {
-    const cat = this.masterCategories.find(c => c.name === this.bulkCategory);
-    const catId = cat ? cat.id : undefined;
-    const sub = this.allSubCategories.find(s => s.name === this.bulkSubCategory && (!catId || s.parentCategoryId === catId));
-    const subId = sub ? sub.id : undefined;
-
-    let sscs = this.allSubSubCategories;
-    if (catId) {
-      sscs = sscs.filter(s => s.parentCategoryId === catId);
-    }
-    if (subId) {
-      sscs = sscs.filter(s => s.subCategoryId === subId);
-    }
-    return sscs.length > 0 ? sscs : this.allSubSubCategories;
-  }
-
-  get bulkFilteredBrands(): Brand[] {
-    const cat = this.masterCategories.find(c => c.name === this.bulkCategory);
-    const catId = cat ? cat.id : undefined;
-    const sub = this.allSubCategories.find(s => s.name === this.bulkSubCategory && s.parentCategoryId === catId);
-    const subId = sub ? sub.id : undefined;
-
-    let brands = getBrandsForCategoryAndSubCategory(catId, subId);
-    if (!brands || brands.length === 0) {
-      brands = getBrandsForCategoryAndSubCategory(catId);
-    }
-    if (!brands || brands.length === 0) {
-      brands = this.allBrands;
-    }
-    return brands;
-  }
-
-  onBulkTargetTypeChange() {
-    if (this.formPromo.bulkTargetType === 'category') {
-      this.formPromo.bulkTargetValue = this.bulkCategory || this.masterCategories[0]?.name;
-    } else if (this.formPromo.bulkTargetType === 'subcategory') {
-      const subs = this.bulkFilteredSubCategories;
-      this.bulkSubCategory = subs[0]?.name || '';
-      this.formPromo.bulkTargetValue = this.bulkSubCategory;
-    } else if (this.formPromo.bulkTargetType === 'subsubcategory') {
-      const subs = this.bulkFilteredSubCategories;
-      this.bulkSubCategory = subs[0]?.name || '';
-      const sscs = this.bulkFilteredSubSubCategories;
-      this.bulkSubSubCategory = sscs[0]?.name || '';
-      this.formPromo.bulkTargetValue = this.bulkSubSubCategory;
-    } else if (this.formPromo.bulkTargetType === 'brand') {
-      const brands = this.bulkFilteredBrands;
-      this.bulkBrand = brands[0]?.name || '';
-      this.formPromo.bulkTargetValue = this.bulkBrand;
-    }
-    this.updateEstimatedSkus();
-  }
-
-  onBulkCategoryChange() {
-    if (this.formPromo.bulkTargetType === 'category') {
-      this.formPromo.bulkTargetValue = this.bulkCategory;
-    } else {
-      const subs = this.bulkFilteredSubCategories;
-      this.bulkSubCategory = subs[0]?.name || '';
-      if (this.formPromo.bulkTargetType === 'subcategory') {
-        this.formPromo.bulkTargetValue = this.bulkSubCategory;
-      } else if (this.formPromo.bulkTargetType === 'subsubcategory') {
-        const sscs = this.bulkFilteredSubSubCategories;
-        this.bulkSubSubCategory = sscs[0]?.name || '';
-        this.formPromo.bulkTargetValue = this.bulkSubSubCategory;
-      } else if (this.formPromo.bulkTargetType === 'brand') {
-        const brands = this.bulkFilteredBrands;
-        this.bulkBrand = brands[0]?.name || '';
-        this.formPromo.bulkTargetValue = this.bulkBrand;
-      }
-    }
-    this.updateEstimatedSkus();
-  }
-
-  onBulkSubCategoryChange() {
-    if (this.formPromo.bulkTargetType === 'subcategory') {
-      this.formPromo.bulkTargetValue = this.bulkSubCategory;
-    } else if (this.formPromo.bulkTargetType === 'subsubcategory') {
-      const sscs = this.bulkFilteredSubSubCategories;
-      this.bulkSubSubCategory = sscs[0]?.name || '';
-      this.formPromo.bulkTargetValue = this.bulkSubSubCategory;
-    } else if (this.formPromo.bulkTargetType === 'brand') {
-      const brands = this.bulkFilteredBrands;
-      this.bulkBrand = brands[0]?.name || '';
-      this.formPromo.bulkTargetValue = this.bulkBrand;
-    }
-    this.updateEstimatedSkus();
-  }
-
-  onBulkSubSubCategoryChange() {
-    if (this.formPromo.bulkTargetType === 'subsubcategory') {
-      this.formPromo.bulkTargetValue = this.bulkSubSubCategory;
-    }
-    this.updateEstimatedSkus();
-  }
-
-  onBulkBrandChange() {
-    if (this.formPromo.bulkTargetType === 'brand') {
-      this.formPromo.bulkTargetValue = this.bulkBrand;
-    }
-    this.updateEstimatedSkus();
-  }
-
-  updateEstimatedSkus() {
-    const val = this.formPromo.bulkTargetValue;
-    if (!val) {
-      this.formPromo.estimatedItemsCount = 0;
-      return;
-    }
-    let count = 0;
-    const targetType = this.formPromo.bulkTargetType;
-    if (targetType === 'category') {
-      count = this.availableProducts.filter(p => p.category?.toLowerCase() === val.toLowerCase()).length;
-    } else if (targetType === 'subcategory') {
-      count = this.availableProducts.filter(p => p.subCategory?.toLowerCase() === val.toLowerCase()).length;
-    } else if (targetType === 'subsubcategory') {
-      count = this.availableProducts.filter(p => p.subSubCategory?.toLowerCase() === val.toLowerCase()).length;
-    } else if (targetType === 'brand') {
-      count = this.availableProducts.filter(p => p.brand?.toLowerCase() === val.toLowerCase()).length;
-    }
-    this.formPromo.estimatedItemsCount = count > 0 ? count : 12;
-  }
-
-  get counts() {
-    return {
-      all: this.promotions.length,
-      active: this.promotions.filter(p => p.status === 'Active').length,
-      scheduled: this.promotions.filter(p => p.status === 'Scheduled').length,
-      expired: this.promotions.filter(p => p.status === 'Expired' || p.status === 'Paused').length,
-      individual: this.promotions.filter(p => p.scope === 'individual').length,
-      bulk: this.promotions.filter(p => p.scope === 'bulk').length,
-      totalSavings: this.promotions.reduce((acc, p) => acc + (p.totalSavingsGiven || 0), 0),
+  onPageChange(page: number, delay = 0): void {
+    this.listRequest?.unsubscribe();
+    this.currentPage = page;
+    this.loading = true;
+    this.error = '';
+    this.expandedRowIds.clear();
+    const query = {
+      search: this.searchTerm.trim(), status: this.selectedStatus, scope: this.selectedScope,
+      discountType: this.selectedDiscountType, page, pageSize: this.pageSize,
     };
-  }
-
-  get filteredPromotions(): ProductPromotion[] {
-    return this.promotions.filter(p => {
-      // Branch filter
-      if (this.selectedBranch !== 'all') {
-        if (p.branchSelection === 'all') {
-          // Applies to all branches
-        } else if (!p.targetBranchIds.includes(this.selectedBranch)) {
-          return false;
+    this.listRequest = timer(delay).pipe(
+      switchMap(() => this.api.list(query)),
+      takeUntilDestroyed(this.destroy),
+      finalize(() => { this.loading = false; }),
+    ).subscribe({
+      next: result => {
+        this.paginatedPromotions = result.data;
+        this.total = result.total;
+        this.counts = result.summary;
+        const lastPage = Math.max(1, Math.ceil(result.total / result.pageSize));
+        if (page > lastPage) {
+          // Schedule the replacement after this request completes.
+          this.loading = false;
+          queueMicrotask(() => { if (!this.destroy.destroyed && this.currentPage === page) this.onPageChange(lastPage); });
         }
-      }
-      // Status filter
-      if (this.selectedStatus !== 'all' && p.status !== this.selectedStatus) {
-        return false;
-      }
-      // Scope filter
-      if (this.selectedScope !== 'all' && p.scope !== this.selectedScope) {
-        return false;
-      }
-      // Discount type
-      if (this.selectedDiscountType !== 'all' && p.discountType !== this.selectedDiscountType) {
-        return false;
-      }
-      // Search
-      if (this.searchTerm.trim()) {
-        const q = this.searchTerm.toLowerCase();
-        const matchesTitle = p.title.toLowerCase().includes(q);
-        const matchesProduct = p.productName ? p.productName.toLowerCase().includes(q) : false;
-        const matchesTarget = p.bulkTargetValue ? p.bulkTargetValue.toLowerCase().includes(q) : false;
-        const matchesBadge = p.badgeText.toLowerCase().includes(q);
-        if (!matchesTitle && !matchesProduct && !matchesTarget && !matchesBadge) {
-          return false;
-        }
-      }
-      return true;
+      },
+      error: () => {
+        this.paginatedPromotions = [];
+        this.total = 0;
+        this.error = 'Could not load promotions. Use Reload to try again.';
+      },
     });
   }
 
-  get paginatedPromotions(): ProductPromotion[] {
-    const start = (this.currentPage - 1) * this.pageSize;
-    return this.filteredPromotions.slice(start, start + this.pageSize);
+  resetFilters(): void {
+    this.selectedStatus = this.selectedScope = this.selectedDiscountType = 'all';
+    this.clearSearch();
   }
 
-  get currentEndIndex(): number {
-    return Math.min(this.currentPage * this.pageSize, this.filteredPromotions.length);
-  }
-
-  setStatusTab(status: string) {
-    this.selectedStatus = status;
-    this.currentPage = 1;
-  }
-
-  setScopeTab(scope: string) {
-    this.selectedScope = scope;
-    this.currentPage = 1;
-  }
-
-  onSearchChange(): void {
-    this.currentPage = 1;
-  }
-
-  clearSearch(): void {
-    this.searchTerm = '';
-    this.currentPage = 1;
-  }
-
-  onPageChange(page: number): void {
-    this.currentPage = page;
-  }
-
-  resetFilters() {
-    this.selectedBranch = 'all';
-    this.selectedStatus = 'all';
-    this.selectedScope = 'all';
-    this.selectedDiscountType = 'all';
-    this.searchTerm = '';
-    this.currentPage = 1;
-  }
-
-  // Open modal for Create
-  openCreateModal(content: any) {
+  openCreateModal(content: TemplateRef<unknown>): void {
+    const format = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit' });
+    const now = Date.now();
     this.isEditing = false;
-
-    // Initialize Individual Cascading Selectors: Category -> Sub Category -> Sub Sub Category -> Brand -> Product
-    this.individualCategory = this.masterCategories[0]?.name || 'Frozen Food';
-    const indSubs = this.individualFilteredSubCategories;
-    this.individualSubCategory = indSubs[0]?.name || 'Frozen Chicken';
-    const indSscs = this.individualFilteredSubSubCategories;
-    this.individualSubSubCategory = indSscs[0]?.name || 'Shashlik & Skewers';
-    const indBrands = this.individualFilteredBrands;
-    this.individualBrand = indBrands[0]?.name || 'Rainbow Frozen';
-
-    const prods = this.individualFilteredProducts;
-    const defaultProd = prods.length > 0 ? prods[0] : this.availableProducts[0];
-
-    // Initialize Bulk Cascading Selectors: Category -> Sub Category -> Sub Sub Category -> Brand
-    this.bulkCategory = this.masterCategories[0]?.name || 'Frozen Food';
-    const bSubs = this.bulkFilteredSubCategories;
-    this.bulkSubCategory = bSubs[0]?.name || 'Frozen Chicken';
-    const bSscs = this.bulkFilteredSubSubCategories;
-    this.bulkSubSubCategory = bSscs[0]?.name || 'Shashlik & Skewers';
-    const bBrands = this.bulkFilteredBrands;
-    this.bulkBrand = bBrands[0]?.name || 'Rainbow Frozen';
-
     this.formPromo = {
-      title: '',
-      badgeText: 'SPECIAL OFFER',
-      scope: 'individual',
-      productId: defaultProd?.id || '',
-      productName: defaultProd?.name || '',
-      productImage: defaultProd?.image || '',
-      productSku: defaultProd?.barcode || defaultProd?.sku || '',
-      originalPrice: defaultProd?.sellingPrice || defaultProd?.mrp || defaultProd?.price || 900,
-      promoPrice: 800,
-      bulkTargetType: 'category',
-      bulkTargetValue: this.bulkCategory,
-      estimatedItemsCount: 15,
-      discountType: 'percentage',
-      discountValue: 10,
-      branchSelection: 'all',
-      targetBranchIds: [],
-      targetBranchNames: [],
-      startDate: new Date().toISOString().substring(0, 10),
-      endDate: new Date(Date.now() + 14 * 86400000).toISOString().substring(0, 10),
+      title: PRICE_DROPS_TITLE, badgeText: 'SPECIAL OFFER', scope: 'individual', bulkTargetType: 'category',
+      discountType: 'percentage', discountValue: 10,
+      startDate: format.format(now), endDate: format.format(now + 14 * 86400000),
     };
-    this.formPromo.status = this.computeStatusFromDates(this.formPromo.startDate, this.formPromo.endDate);
-    this.updateEstimatedSkus();
-
-    // Initialize branch selection map
-    this.selectedBranchMap = {};
-    for (const b of this.branches) {
-      this.selectedBranchMap[b.id] = true;
-    }
-
-    this.calculatePromoPrice();
-    this.activePromoModalRef = this.modalService.open(content, { size: 'lg', centered: true, backdrop: 'static' });
+    this.openModal(content);
   }
 
-  // Open modal for Edit
-  openEditModal(p: ProductPromotion, content: any) {
+  openEditModal(promotion: Promotion, content: TemplateRef<unknown>): void {
     this.isEditing = true;
-    this.formPromo = { ...p };
-
-    // Sync Individual Cascading Selectors
-    if (p.scope === 'individual' && p.productId) {
-      const prod = this.availableProducts.find(item => item.id === p.productId);
-      if (prod) {
-        if (prod.category) this.individualCategory = prod.category;
-        if (prod.subCategory) this.individualSubCategory = prod.subCategory;
-        if (prod.subSubCategory) this.individualSubSubCategory = prod.subSubCategory;
-        if (prod.brand) this.individualBrand = prod.brand;
-      }
-    } else if (p.scope === 'bulk') {
-      // Sync Bulk Cascading Selectors
-      if (p.bulkTargetType === 'category') {
-        this.bulkCategory = p.bulkTargetValue || this.masterCategories[0]?.name;
-      } else if (p.bulkTargetType === 'subcategory') {
-        const sub = this.allSubCategories.find(s => s.name === p.bulkTargetValue);
-        if (sub) {
-          const parent = this.masterCategories.find(c => c.id === sub.parentCategoryId);
-          if (parent) this.bulkCategory = parent.name;
-        }
-        this.bulkSubCategory = p.bulkTargetValue || '';
-      } else if (p.bulkTargetType === 'subsubcategory') {
-        const ssc = this.allSubSubCategories.find(s => s.name === p.bulkTargetValue);
-        if (ssc) {
-          const parentCat = this.masterCategories.find(c => c.id === ssc.parentCategoryId);
-          if (parentCat) this.bulkCategory = parentCat.name;
-          this.bulkSubCategory = ssc.subCategoryName || '';
-        }
-        this.bulkSubSubCategory = p.bulkTargetValue || '';
-      } else if (p.bulkTargetType === 'brand') {
-        const brand = this.allBrands.find(b => b.name === p.bulkTargetValue);
-        if (brand && brand.categoryNames && brand.categoryNames.length > 0) {
-          this.bulkCategory = brand.categoryNames[0];
-          if (brand.subCategoryNames && brand.subCategoryNames.length > 0) {
-            this.bulkSubCategory = brand.subCategoryNames[0];
-          }
-        }
-        this.bulkBrand = p.bulkTargetValue || '';
-      }
-    }
-
-    this.selectedBranchMap = {};
-    for (const b of this.branches) {
-      this.selectedBranchMap[b.id] = p.branchSelection === 'all' || p.targetBranchIds.includes(b.id);
-    }
-    this.updateEstimatedSkus();
-    this.activePromoModalRef = this.modalService.open(content, { size: 'lg', centered: true, backdrop: 'static' });
+    this.formPromo = { ...promotion, title: promotion.scope === 'individual' ? PRICE_DROPS_TITLE : promotion.title };
+    this.openModal(content);
   }
 
-  onProductSelectChange() {
-    const prod = this.availableProducts.find(p => p.id === this.formPromo.productId);
-    if (prod) {
-      this.formPromo.productName = prod.name;
-      this.formPromo.productImage = prod.image;
-      this.formPromo.productSku = prod.barcode || prod.sku;
-      this.formPromo.originalPrice = prod.sellingPrice || prod.mrp || prod.price || 900;
+  private openModal(content: TemplateRef<unknown>): void {
+    const form = this.formPromo;
+    this.bulkTitle = form.scope === 'bulk' ? form.title ?? '' : '';
+    this.bulkCategory = form.bulkTargetType === 'category' ? form.bulkTargetId ?? '' : '';
+    this.bulkSubCategory = form.bulkTargetType === 'subcategory' ? form.bulkTargetId ?? '' : '';
+    this.bulkBrand = form.bulkTargetType === 'brand' ? form.bulkTargetId ?? '' : '';
+    this.productSearch = form.productName ?? '';
+    this.productSearchError = this.formError = this.targetsError = this.countError = '';
+    this.activePromoModalRef = this.modalService.open(content, { size: 'lg', centered: true, backdrop: 'static', beforeDismiss: () => !this.busy });
+    this.activePromoModalRef.hidden.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => {
+      this.targetsRequest?.unsubscribe();
+      this.countRequest?.unsubscribe();
+    });
+    if (form.scope === 'bulk') {
+      this.loadTargets();
+      this.updateEstimatedSkus();
+    }
+  }
+
+  setFormScope(scope: PromotionSave['scope']): void {
+    if (this.formPromo.scope === scope) return;
+    if (this.formPromo.scope === 'bulk') this.bulkTitle = this.formPromo.title ?? '';
+    this.formPromo.scope = scope;
+    this.formPromo.title = scope === 'individual' ? PRICE_DROPS_TITLE : this.bulkTitle;
+    this.formError = '';
+    if (scope === 'bulk') {
+      this.loadTargets();
+      this.updateEstimatedSkus();
+    } else {
+      this.targetsRequest?.unsubscribe();
+      this.targetsError = '';
       this.calculatePromoPrice();
     }
   }
 
-  calculatePromoPrice() {
-    const orig = this.formPromo.originalPrice || 0;
-    const discVal = Number(this.formPromo.discountValue) || 0;
-    if (this.formPromo.discountType === 'percentage') {
-      const savings = Math.round((orig * discVal) / 100);
-      this.formPromo.promoPrice = Math.max(0, orig - savings);
-      if (!this.isEditing) {
-        this.formPromo.badgeText = `${discVal}% OFF`;
-      }
-    } else {
-      this.formPromo.promoPrice = Math.max(0, orig - discVal);
-      if (!this.isEditing) {
-        this.formPromo.badgeText = `SAVE RS. ${discVal}`;
-      }
+  readonly searchProducts = (input: Observable<string>): Observable<PromotionProduct[]> => merge(
+    input.pipe(map(value => ({ value, delay: 250 }))),
+    this.productFocus.pipe(map(value => ({ value, delay: 0 }))),
+  ).pipe(
+    switchMap(({ value, delay }) => {
+      this.productSearchError = '';
+      const search = value.trim();
+      return timer(delay).pipe(
+        switchMap(() => this.api.targets({ search, page: 1, pageSize: 8 })),
+        map(result => result.products.data),
+        catchError(() => {
+          this.productSearchError = 'Could not search products. Try again.';
+          return of([]);
+        }),
+      );
+    }),
+  );
+
+  readonly formatProduct = (product: PromotionProduct): string =>
+    product.sku ? product.name + ' · ' + product.sku : product.name;
+
+  changeProductSearch(value: string): void {
+    this.productSearch = value;
+    this.formPromo.productId = null;
+    this.formPromo.productName = null;
+    this.formPromo.productImage = null;
+    this.formPromo.originalPrice = null;
+    this.calculatePromoPrice();
+  }
+
+  selectProduct(event: NgbTypeaheadSelectItemEvent<PromotionProduct>): void {
+    event.preventDefault();
+    const product = event.item;
+    this.productSearch = this.formatProduct(product);
+    this.formPromo.productId = product.id;
+    this.formPromo.productName = product.name;
+    this.formPromo.productImage = product.image;
+    this.formPromo.originalPrice = product.price;
+    this.calculatePromoPrice();
+  }
+
+  loadTargets(): void {
+    this.targetsRequest?.unsubscribe();
+    this.targetsLoading = true;
+    this.targetsError = '';
+    this.targetsRequest = this.api.targets({
+      page: 1, pageSize: 1,
+      ...(this.bulkCategory ? { categoryId: this.bulkCategory } : {}),
+      ...(this.bulkSubCategory ? { subcategoryId: this.bulkSubCategory } : {}),
+    }).pipe(
+      takeUntilDestroyed(this.destroy),
+      finalize(() => { this.targetsLoading = false; }),
+    ).subscribe({
+      next: result => {
+        this.masterCategories = result.categories;
+        this.allSubCategories = result.subcategories;
+        this.brands = result.brands;
+      },
+      error: () => { this.targetsError = 'Could not load the catalog. Try again.'; },
+    });
+  }
+
+  onBulkTargetTypeChange(): void {
+    this.bulkCategory = this.bulkSubCategory = this.bulkBrand = '';
+    this.loadTargets();
+    this.updateEstimatedSkus();
+  }
+  onBulkCategoryChange(): void { this.bulkSubCategory = ''; this.onBulkSubCategoryChange(); }
+  onBulkSubCategoryChange(): void {
+    this.bulkBrand = '';
+    this.loadTargets();
+    this.updateEstimatedSkus();
+  }
+  onBulkBrandChange(): void { this.updateEstimatedSkus(); }
+
+  private get bulkTargetId(): string {
+    switch (this.formPromo.bulkTargetType) {
+      case 'category': return this.bulkCategory;
+      case 'subcategory': return this.bulkSubCategory;
+      case 'brand': return this.bulkBrand;
+      default: return '';
     }
   }
 
-  selectAllBranches(select: boolean) {
-    for (const b of this.branches) {
-      this.selectedBranchMap[b.id] = select;
-    }
+  private updateEstimatedSkus(): void {
+    this.countRequest?.unsubscribe();
+    this.countError = '';
+    this.formPromo.estimatedItemsCount = undefined;
+    const type = this.formPromo.bulkTargetType;
+    const id = this.bulkTargetId;
+    if (!type || !id) return;
+    this.countRequest = this.api.count(type, id).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: result => { this.formPromo.estimatedItemsCount = result.count; },
+      error: () => { this.countError = 'SKU count unavailable.'; },
+    });
   }
 
-  savePromotion() {
-    if (!this.formPromo.title?.trim()) {
-      void showSaveValidation('Please enter a promotion title.');
+
+  calculatePromoPrice(): void {
+    const price = this.formPromo.originalPrice ?? 0;
+    const value = Number(this.formPromo.discountValue) || 0;
+    const discount = this.formPromo.discountType === 'percentage' ? price * value / 100 : value;
+    this.formPromo.promoPrice = Math.max(0, Math.round((price - discount) * 100) / 100);
+  }
+
+  savePromotion(): void {
+    if (this.busy) return;
+    const { id, scope, discountType, startDate, endDate } = this.formPromo;
+    const title = scope === 'individual' ? PRICE_DROPS_TITLE : this.formPromo.title?.trim();
+    const badgeText = this.formPromo.badgeText?.trim() || null;
+    const discountValue = Number(this.formPromo.discountValue);
+    const productId = scope === 'individual' ? this.formPromo.productId ?? null : null;
+    const bulkTargetType = scope === 'bulk' ? this.formPromo.bulkTargetType ?? null : null;
+    const bulkTargetId = scope === 'bulk' ? this.bulkTargetId || null : null;
+
+    if (!title || !scope || !discountType || !startDate || !endDate || endDate < startDate ||
+        !Number.isFinite(discountValue) || discountValue <= 0 || (discountType === 'percentage' && discountValue > 100) ||
+        (scope === 'individual' ? !productId : !bulkTargetId || !bulkTargetType)) {
+      void showSaveValidation('Enter a title, badge, target, valid discount, and a valid date range.');
       return;
     }
-
-    // Determine targeted branches
-    let targetedIds: string[] = [];
-    let targetedNames: string[] = [];
-
-    if (this.formPromo.branchSelection === 'all') {
-      targetedIds = this.branches.map(b => b.id);
-      targetedNames = ['All 10 Superstores'];
-    } else {
-      targetedIds = this.branches.filter(b => this.selectedBranchMap[b.id]).map(b => b.id);
-      if (targetedIds.length === 0) {
-        void showSaveValidation('Please select at least one branch for this promotion.');
-        return;
-      }
-      if (targetedIds.length === this.branches.length) {
-        this.formPromo.branchSelection = 'all';
-        targetedNames = ['All 10 Superstores'];
-      } else {
-        targetedNames = this.branches.filter(b => targetedIds.includes(b.id)).map(b => b.name.replace(/Branch \d+ - /, ''));
-      }
-    }
-
-    // Automatically compute promotion status relying strictly on the active schedule dates
-    const computedStatus = this.computeStatusFromDates(this.formPromo.startDate, this.formPromo.endDate);
-    this.formPromo.status = computedStatus;
-
-    if (this.isEditing && this.formPromo.id) {
-      const idx = this.promotions.findIndex(p => p.id === this.formPromo.id);
-      if (idx !== -1) {
-        this.promotions[idx] = {
-          ...this.promotions[idx],
-          ...this.formPromo,
-          status: computedStatus,
-          targetBranchIds: targetedIds,
-          targetBranchNames: targetedNames,
-        } as ProductPromotion;
-        void showSaveSuccess(`Promotion "${this.formPromo.title}" updated successfully.`);
-      }
-    } else {
-      const newPromo: ProductPromotion = {
-        id: `PRM-2026-0${this.promotions.length + 1}`,
-        title: this.formPromo.title!,
-        badgeText: this.formPromo.badgeText || 'SPECIAL DEAL',
-        scope: this.formPromo.scope as 'individual' | 'bulk',
-        productId: this.formPromo.productId,
-        productName: this.formPromo.productName,
-        productImage: this.formPromo.productImage,
-        productSku: this.formPromo.productSku,
-        originalPrice: this.formPromo.originalPrice,
-        promoPrice: this.formPromo.promoPrice,
-        bulkTargetType: this.formPromo.bulkTargetType,
-        bulkTargetValue: this.formPromo.bulkTargetValue,
-        estimatedItemsCount: this.formPromo.estimatedItemsCount || 12,
-        discountType: this.formPromo.discountType as 'percentage' | 'fixed_amount',
-        discountValue: Number(this.formPromo.discountValue) || 10,
-        branchSelection: this.formPromo.branchSelection as 'all' | 'specific',
-        targetBranchIds: targetedIds,
-        targetBranchNames: targetedNames,
-        startDate: this.formPromo.startDate || new Date().toISOString().substring(0, 10),
-        endDate: this.formPromo.endDate || new Date(Date.now() + 14 * 86400000).toISOString().substring(0, 10),
-        status: computedStatus,
-        ordersCount: 0,
-        totalSavingsGiven: 0,
-        createdBy: 'Administrator',
-        createdAt: new Date().toLocaleDateString(),
-      };
-      this.promotions.unshift(newPromo);
-      void showSaveSuccess(`Promotion "${newPromo.title}" created successfully.`);
-    }
-
-    if (this.activePromoModalRef) {
-      this.activePromoModalRef.close();
-    }
+    this.busy = true;
+    this.formError = '';
+    this.api.save({ title, badgeText, scope, productId, bulkTargetId, bulkTargetType, discountType, discountValue, startDate, endDate }, id)
+      .pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; })).subscribe({
+        next: () => {
+          this.activePromoModalRef?.close();
+          this.onPageChange(id ? this.currentPage : 1);
+          void showSaveSuccess('Promotion saved.');
+        },
+        error: error => { this.formError = error.error?.title || error.error?.message || 'Could not save the promotion.'; },
+      });
   }
 
-  toggleStatus(p: ProductPromotion) {
-    if (p.status === 'Active') {
-      p.status = 'Paused';
-      this.showNotification(`Promotion "${p.title}" paused.`);
-    } else {
-      p.status = 'Active';
-      this.showNotification(`Promotion "${p.title}" activated.`);
-    }
-  }
-
-  async deletePromotion(p: ProductPromotion): Promise<void> {
-    if (await confirmAction(`Are you sure you want to delete promotion "${p.title}"?`)) {
-      this.promotions = this.promotions.filter(item => item.id !== p.id);
-      this.showNotification(`Promotion "${p.title}" deleted.`);
-    }
-  }
-
-  showNotification(msg: string) {
-    this.actionFeedback = msg;
-    setTimeout(() => {
-      this.actionFeedback = null;
-    }, 4500);
+  async deletePromotion(promotion: Promotion): Promise<void> {
+    if (this.busy || !await confirmAction('Delete promotion "' + promotion.title + '"?') || this.destroy.destroyed || this.busy) return;
+    this.busy = true;
+    this.actionError = '';
+    this.api.delete(promotion.id).pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; })).subscribe({
+      next: () => { this.actionFeedback = 'Promotion deleted.'; this.onPageChange(this.currentPage); },
+      error: error => { this.actionError = error.error?.title || 'Could not delete the promotion.'; },
+    });
   }
 }
 

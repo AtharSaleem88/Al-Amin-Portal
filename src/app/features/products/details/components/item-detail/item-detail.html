@@ -14,7 +14,7 @@
       </li>
       <li class="nav-item">
         <button class="nav-link fw-semibold fs-14 py-3 px-4" [ngClass]="{ 'active text-primary border-primary border-bottom-2': activeTab === 'branches' }" (click)="activeTab = 'branches'">
-          <iconify-icon icon="solar:point-on-map-bold-duotone" class="align-middle me-1 text-primary"></iconify-icon>
+          <i  class="portal-icon ti ti-map-pin align-middle me-1 text-primary" aria-hidden="true"></i>
           Multi-Branch Geolocation Stock (10 Stores)
         </button>
       </li>
@@ -93,7 +93,7 @@
     @if(activeTab === 'branches'){
     <div>
       <div class="alert alert-primary-subtle border-0 mb-3 d-flex align-items-center gap-2">
-        <iconify-icon icon="solar:info-circle-bold" class="fs-20 text-primary"></iconify-icon>
+        <i  class="portal-icon ti ti-info-circle fs-20 text-primary" aria-hidden="true"></i>
         <span class="fs-13">Customer app matches user geolocation to the nearest store within its delivery radius. Stock availability is controlled per branch below:</span>
       </div>
 
@@ -102,7 +102,6 @@
           <thead class="bg-light">
             <tr>
               <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
-              <th>Superstore Branch</th>
               <th class="d-none d-lg-table-cell">Zone / City</th>
               <th class="d-none d-lg-table-cell">GPS Geolocation</th>
               <th class="d-none d-lg-table-cell">Delivery Radius</th>
@@ -121,15 +120,11 @@
                         (click)="toggleBranchExpand(b.branchId)" 
                         [attr.aria-expanded]="isBranchExpanded(b.branchId)"
                         [title]="isBranchExpanded(b.branchId) ? 'Collapse details' : 'Expand details'">
-                  <iconify-icon [icon]="isBranchExpanded(b.branchId) ? 'solar:minus-circle-bold' : 'solar:add-circle-bold'" 
+                  <iconify-icon [icon]="isBranchExpanded(b.branchId) ? 'solar:minus-circle-linear' : 'solar:add-circle-linear'"
                                 [class.text-danger]="isBranchExpanded(b.branchId)" 
                                 [class.text-primary]="!isBranchExpanded(b.branchId)" 
                                 class="fs-18"></iconify-icon>
                 </button>
-              </td>
-              <td>
-                <strong class="text-dark">{{b.branchName}}</strong>
-                <small class="text-muted d-block font-monospace">ID: {{b.branchId}}</small>
               </td>
               <td class="d-none d-lg-table-cell"><span class="badge bg-light text-dark border">{{b.city}}</span></td>
               <td class="d-none d-lg-table-cell"><span class="text-muted font-monospace fs-12">{{b.latitude}}, {{b.longitude}}</span></td>
@@ -152,7 +147,7 @@
             <!-- Mobile Child Row -->
             @if (isBranchExpanded(b.branchId)) {
               <tr class="dtr-child-row d-lg-none">
-                <td colspan="100%" class="p-0 border-0">
+                <td colspan="7" class="p-0 border-0">
                   <div class="dtr-child-box">
                     <table class="table dtr-child-table mb-0">
                       <tbody>

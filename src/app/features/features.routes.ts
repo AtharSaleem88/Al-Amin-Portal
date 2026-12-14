@@ -6,7 +6,7 @@ export const FEATURES_ROUTES: Route[] = [
     path: 'index',
     loadComponent: () => import('./dashboard/dashboard.component').then(module => module.DashboardComponent),
     canActivate: [roleGuard],
-    data: { title: 'Dashboard', roles: ['Admin', 'Moderator'] },
+    data: { title: 'Dashboard', roles: ['Admin', 'Staff'] },
   },
   {
     path: 'product',
@@ -30,7 +30,7 @@ export const FEATURES_ROUTES: Route[] = [
   {
     path: 'orders',
     canActivate: [roleGuard],
-    data: { roles: ['Admin', 'Moderator'] },
+    data: { roles: ['Admin', 'Staff'] },
     loadChildren: () =>
       import('./orders/orders.routes').then((mod) => mod.ORDER_ROUTES),
   },
@@ -44,7 +44,7 @@ export const FEATURES_ROUTES: Route[] = [
   {
     path: 'role',
     canActivate: [roleGuard],
-    data: { roles: ['Admin', 'Moderator'] },
+    data: { roles: ['Admin', 'Staff'] },
     loadChildren: () =>
       import('./roles/roles.routes').then((mod) => mod.ROLE_ROUTES),
   },

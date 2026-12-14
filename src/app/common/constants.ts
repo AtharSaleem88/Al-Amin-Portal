@@ -6,7 +6,7 @@ export const currentYear = new Date().getFullYear()
 
 export const credits = {
   website: 'https://rainbowcashcarry.com/',
-  name: 'Rainbow Cash & Carry',
+  name: 'Al-Amin Portal',
   buyLink: '',
 }
 

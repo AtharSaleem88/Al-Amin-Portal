@@ -206,7 +206,7 @@ export class Column {
       width: 0,
       colors: ['transparent'],
     },
-    colors: ['#f9b931', '#ef5f5f', '#4ecac2'],
+    colors: ['#F89C24', '#53174D', '#9F85BD'],
     series: [
       {
         name: 'Net Profit',
@@ -250,7 +250,7 @@ export class Column {
         colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
         opacity: 0.2,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
       padding: {
         bottom: 5,
       },
@@ -288,10 +288,10 @@ export class Column {
       offsetY: -25,
       style: {
         fontSize: '12px',
-        colors: ['#4ecac2'],
+        colors: ['#9F85BD'],
       },
     },
-    colors: ['#4ecac2'],
+    colors: ['#9F85BD'],
     legend: {
       show: true,
       horizontalAlign: 'center',
@@ -333,8 +333,8 @@ export class Column {
         fill: {
           type: 'gradient',
           gradient: {
-            colorFrom: '#D8E3F0',
-            colorTo: '#BED1E6',
+            colorFrom: '#E6E0EE',
+            colorTo: '#D6CBE3',
             stops: [0, 100],
             opacityFrom: 0.4,
             opacityTo: 0.5,
@@ -378,7 +378,7 @@ export class Column {
       offsetY: 360,
       align: 'center',
       style: {
-        color: '#444',
+        color: '#543A5F',
       },
     },
     grid: {
@@ -386,7 +386,7 @@ export class Column {
         colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
         opacity: 0.2,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
   }
 
@@ -431,7 +431,7 @@ export class Column {
         '2012 Q4',
       ],
     },
-    colors: ['#1c84ee', '#f9b931', '#4ecac2'],
+    colors: ['#53174D', '#F89C24', '#9F85BD'],
     fill: {
       opacity: 1,
     },
@@ -443,7 +443,7 @@ export class Column {
         colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
         opacity: 0.2,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
       padding: {
         bottom: 5,
       },
@@ -497,13 +497,13 @@ export class Column {
     legend: {
       offsetY: 7,
     },
-    colors: ['#e3eaef', '#1c84ee', '#323a46'],
+    colors: ['#ECE7F2', '#53174D', '#4A3052'],
     grid: {
       row: {
         colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
         opacity: 0.2,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
       padding: {
         bottom: 5,
       },
@@ -523,7 +523,7 @@ export class Column {
                 name: 'Expected',
                 value: 1400,
                 strokeHeight: 5,
-                strokeColor: '#57606c',
+                strokeColor: '#705581',
               },
             ],
           },
@@ -535,7 +535,7 @@ export class Column {
                 name: 'Expected',
                 value: 5400,
                 strokeHeight: 5,
-                strokeColor: '#57606c',
+                strokeColor: '#705581',
               },
             ],
           },
@@ -547,7 +547,7 @@ export class Column {
                 name: 'Expected',
                 value: 5200,
                 strokeHeight: 5,
-                strokeColor: '#57606c',
+                strokeColor: '#705581',
               },
             ],
           },
@@ -559,7 +559,7 @@ export class Column {
                 name: 'Expected',
                 value: 6500,
                 strokeHeight: 5,
-                strokeColor: '#57606c',
+                strokeColor: '#705581',
               },
             ],
           },
@@ -573,7 +573,7 @@ export class Column {
                 strokeHeight: 13,
                 strokeWidth: 0,
                 strokeLineCap: 'round',
-                strokeColor: '#57606c',
+                strokeColor: '#705581',
               },
             ],
           },
@@ -585,7 +585,7 @@ export class Column {
                 name: 'Expected',
                 value: 7500,
                 strokeHeight: 5,
-                strokeColor: '#57606c',
+                strokeColor: '#705581',
               },
             ],
           },
@@ -597,7 +597,7 @@ export class Column {
                 name: 'Expected',
                 value: 8700,
                 strokeHeight: 5,
-                strokeColor: '#57606c',
+                strokeColor: '#705581',
               },
             ],
           },
@@ -610,7 +610,7 @@ export class Column {
                 value: 7300,
                 strokeHeight: 2,
                 strokeDashArray: 2,
-                strokeColor: '#57606c',
+                strokeColor: '#705581',
               },
             ],
           },
@@ -626,7 +626,7 @@ export class Column {
         columnWidth: '60%',
       },
     },
-    colors: ['#ff6c2f', '#57606c'],
+    colors: ['#F89C24', '#705581'],
     dataLabels: {
       enabled: false,
     },
@@ -635,7 +635,7 @@ export class Column {
       showForSingleSeries: true,
       customLegendItems: ['Actual', 'Expected'],
       markers: {
-        fillColors: ['#ff6c2f', '#57606c'],
+        fillColors: ['#F89C24', '#705581'],
       },
     },
   }
@@ -693,7 +693,7 @@ export class Column {
         columnWidth: '45%',
       },
     },
-    colors: ['#1c84ee', '#fa5c7c'],
+    colors: ['#53174D', '#A98BA6'],
     xaxis: {
       type: 'category',
       group: {
@@ -722,11 +722,11 @@ export class Column {
           x: 'Bananas',
           seriesIndex: 0,
           label: {
-            borderColor: '#727cf5',
+            borderColor: '#9F85BD',
             offsetY: 0,
             style: {
               color: '#fff',
-              background: '#727cf5',
+              background: '#9F85BD',
             },
             text: 'Bananas are good',
           },
@@ -751,7 +751,7 @@ export class Column {
     stroke: {
       width: 2,
     },
-    colors: ['#f9b931'],
+    colors: ['#F89C24'],
     series: [
       {
         name: 'Servings',
@@ -759,7 +759,7 @@ export class Column {
       },
     ],
     grid: {
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
       padding: {
         top: 0,
         right: -2,
@@ -822,12 +822,12 @@ export class Column {
             {
               from: -100,
               to: -46,
-              color: '#ff86c8',
+              color: '#9F85BD',
             },
             {
               from: -45,
               to: 0,
-              color: '#7f56da',
+              color: '#9F85BD',
             },
           ],
         },
@@ -837,7 +837,7 @@ export class Column {
     dataLabels: {
       enabled: false,
     },
-    colors: ['#22c55e'],
+    colors: ['#9F85BD'],
     series: [
       {
         name: 'Cash Flow',
@@ -906,7 +906,7 @@ export class Column {
         colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
         opacity: 0.2,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
   }
 
@@ -919,14 +919,14 @@ export class Column {
       },
     },
     colors: [
-      '#1c84ee',
-      '#53389f',
-      '#7f56da',
-      '#ff86c8',
-      '#ef5f5f',
-      '#ff6c2f',
-      '#f9b931',
-      '#22c55e',
+      '#53174D',
+      '#6D3A67',
+      '#9F85BD',
+      '#9F85BD',
+      '#53174D',
+      '#F89C24',
+      '#F89C24',
+      '#9F85BD',
     ],
     plotOptions: {
       bar: {
@@ -956,14 +956,14 @@ export class Column {
       labels: {
         style: {
           colors: [
-            '#1c84ee',
-            '#53389f',
-            '#7f56da',
-            '#ff86c8',
-            '#ef5f5f',
-            '#ff6c2f',
-            '#f9b931',
-            '#22c55e',
+            '#53174D',
+            '#6D3A67',
+            '#9F85BD',
+            '#9F85BD',
+            '#53174D',
+            '#F89C24',
+            '#F89C24',
+            '#9F85BD',
           ],
           fontSize: '14px',
         },
@@ -977,7 +977,7 @@ export class Column {
         colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
         opacity: 0.2,
       },
-      borderColor: '#f1f3fa',
+      borderColor: '#F5F3F8',
     },
   }
 
@@ -1000,7 +1000,7 @@ export class Column {
     legend: {
       offsetY: 7,
     },
-    colors: ['#1c84ee', '#7f56da'],
+    colors: ['#53174D', '#9F85BD'],
     series: [
       {
         name: 'Product A',
@@ -1053,37 +1053,37 @@ export class Column {
       {
         x: '2011',
         y: dataSet[0].y,
-        color: '#727cf5',
+        color: '#9F85BD',
         quarters: dataSet[0].quarters,
       },
       {
         x: '2012',
         y: dataSet[1].y,
-        color: '#6c757d',
+        color: '#846A9B',
         quarters: dataSet[1].quarters,
       },
       {
         x: '2013',
         y: dataSet[2].y,
-        color: '#0acf97',
+        color: '#9F85BD',
         quarters: dataSet[2].quarters,
       },
       {
         x: '2014',
         y: dataSet[3].y,
-        color: '#fa5c7c',
+        color: '#A98BA6',
         quarters: dataSet[3].quarters,
       },
       {
         x: '2015',
         y: dataSet[4].y,
-        color: '#ffbc00',
+        color: '#F89C24',
         quarters: dataSet[4].quarters,
       },
       {
         x: '2016',
         y: dataSet[5].y,
-        color: '#39afd1',
+        color: '#AF9AC8',
         quarters: dataSet[5].quarters,
       },
     ]
@@ -1157,7 +1157,7 @@ export class Column {
     legend: {
       show: false,
     },
-    colors: ['#727cf5', '#6c757d', '#0acf97', '#fa5c7c', '#ffbc00', '#39afd1'],
+    colors: ['#9F85BD', '#846A9B', '#9F85BD', '#A98BA6', '#F89C24', '#AF9AC8'],
 
     states: {
       active: {
@@ -1209,7 +1209,7 @@ export class Column {
     legend: {
       show: false,
     },
-    colors: ['#1c84ee', '#7f56da', '#ff86c8', '#ef5f5f', '#f9b931', '#22c55e'],
+    colors: ['#53174D', '#9F85BD', '#9F85BD', '#53174D', '#F89C24', '#9F85BD'],
     grid: {
       yaxis: {
         lines: {

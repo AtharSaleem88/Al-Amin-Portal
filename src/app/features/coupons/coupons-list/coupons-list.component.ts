@@ -1,11 +1,12 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Observable, Subscription, finalize, switchMap, timer } from 'rxjs';
+import { Coupon, CouponApi, CouponSummary } from '@data/coupons/coupon.api';
 import { showSaveSuccess, showSaveValidation } from '@shared/utils/save-alert';
 import { confirmAction } from '@shared/utils/confirmation';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, TemplateRef, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
-import { CustomerCoupon, RAINBOW_COUPONS } from './data';
-import { RAINBOW_BRANCH_OPTIONS, BranchOption } from '../../promotions/data';
+import { NgbDropdownModule, NgbModal, NgbModalRef, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { CouponMetricsComponent } from './components/coupon-metrics/coupon-metrics.component';
 import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';
 
@@ -28,325 +29,180 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CouponsListComponent implements OnInit {
-  title = 'Customer Coupons & Vouchers';
-  coupons: CustomerCoupon[] = RAINBOW_COUPONS;
-  branches: BranchOption[] = RAINBOW_BRANCH_OPTIONS;
+  private readonly api = inject(CouponApi);
+  private readonly destroy = inject(DestroyRef);
+  private listRequest?: Subscription;
+  private activeModalRef?: NgbModalRef;
+  readonly expandedRowIds = new Set<string>();
 
-  // Responsive row expand state (mobile child rows)
-  expandedRowIds = new Set<string>();
+  paginatedCoupons: Coupon[] = [];
+  counts: CouponSummary = { all: 0, active: 0, scheduled: 0, expired: 0, paused: 0, totalRedemptions: null, totalSavings: null };
+  total = 0;
+  currentPage = 1;
+  pageSize = 8;
+  searchTerm = '';
+  selectedStatus = 'all';
+  selectedDiscountType = 'all';
+  selectedSegment = 'all';
 
-  toggleRowExpand(id: string): void {
-    if (this.expandedRowIds.has(id)) {
-      this.expandedRowIds.delete(id);
-    } else {
-      this.expandedRowIds.add(id);
-    }
-  }
-
-  isRowExpanded(id: string): boolean {
-    return this.expandedRowIds.has(id);
-  }
-
-  // Filters
-  selectedBranch: string = 'all';
-  selectedStatus: string = 'all';
-  selectedDiscountType: string = 'all';
-  selectedSegment: string = 'all';
-  searchTerm: string = '';
-
-  // Pagination
-  pageSize: number = 8;
-  currentPage: number = 1;
-
-  // Modal State for Add / Edit
-  isEditing: boolean = false;
-  activeModalRef: any = null;
-  formCoupon: Partial<CustomerCoupon> = {};
-  selectedBranchMap: { [branchId: string]: boolean } = {};
+  loading = false;
+  busy = false;
+  loadError = '';
+  actionError = '';
+  formError = '';
+  isEditing = false;
+  formCoupon: Partial<Coupon> = {};
   actionFeedback: string | null = null;
   copiedCode: string | null = null;
 
   constructor(private modalService: NgbModal) {}
 
-  ngOnInit(): void {
-    this.refreshAllStatuses();
+  ngOnInit(): void { this.onPageChange(1); }
+
+  get currentEndIndex(): number { return Math.min(this.currentPage * this.pageSize, this.total); }
+
+  toggleRowExpand(id: string): void {
+    if (this.expandedRowIds.has(id)) this.expandedRowIds.delete(id);
+    else this.expandedRowIds.add(id);
   }
 
-  // Automatically refresh coupon statuses relying on start & end dates
-  refreshAllStatuses(): void {
-    for (const c of this.coupons) {
-      if (c.status !== 'Paused') {
-        c.status = this.computeStatusFromDates(c.startDate, c.endDate);
-      }
-    }
+  isRowExpanded(id: string): boolean { return this.expandedRowIds.has(id); }
+
+  setStatusTab(status: string): void { this.selectedStatus = status; this.onPageChange(1); }
+  onSearchChange(): void { this.onPageChange(1, 300); }
+  clearSearch(): void { this.searchTerm = ''; this.onPageChange(1); }
+  onPageSizeChange(size: number): void { this.pageSize = Number(size); this.onPageChange(1); }
+
+  resetFilters(): void {
+    this.selectedStatus = this.selectedDiscountType = this.selectedSegment = 'all';
+    this.clearSearch();
   }
 
-  computeStatusFromDates(startDateStr?: string, endDateStr?: string): 'Active' | 'Scheduled' | 'Expired' {
-    if (!startDateStr || !endDateStr) return 'Active';
-    const todayStr = new Date().toISOString().substring(0, 10);
-    if (todayStr < startDateStr) {
-      return 'Scheduled';
-    } else if (todayStr > endDateStr) {
-      return 'Expired';
-    } else {
-      return 'Active';
-    }
-  }
-
-  get counts() {
-    return {
-      all: this.coupons.length,
-      active: this.coupons.filter(c => c.status === 'Active').length,
-      scheduled: this.coupons.filter(c => c.status === 'Scheduled').length,
-      expired: this.coupons.filter(c => c.status === 'Expired' || c.status === 'Paused').length,
-      paused: this.coupons.filter(c => c.status === 'Paused').length,
-      totalRedemptions: this.coupons.reduce((acc, c) => acc + (c.usageCount || 0), 0),
-      totalSavings: this.coupons.reduce((acc, c) => acc + (c.totalSavingsAwarded || 0), 0),
-    };
-  }
-
-  get filteredCoupons(): CustomerCoupon[] {
-    return this.coupons.filter(c => {
-      // Branch filter
-      if (this.selectedBranch !== 'all') {
-        if (c.branchSelection === 'all') {
-          // Applies everywhere
-        } else if (!c.targetBranchIds.includes(this.selectedBranch)) {
-          return false;
-        }
-      }
-      // Status filter
-      if (this.selectedStatus !== 'all' && c.status !== this.selectedStatus) {
-        return false;
-      }
-      // Discount type
-      if (this.selectedDiscountType !== 'all' && c.discountType !== this.selectedDiscountType) {
-        return false;
-      }
-      // Customer Segment
-      if (this.selectedSegment !== 'all' && c.customerSegment !== this.selectedSegment) {
-        return false;
-      }
-      // Search term
-      if (this.searchTerm.trim()) {
-        const q = this.searchTerm.toLowerCase();
-        const matchesCode = c.code.toLowerCase().includes(q);
-        const matchesTitle = c.title.toLowerCase().includes(q);
-        const matchesDesc = c.description.toLowerCase().includes(q);
-        if (!matchesCode && !matchesTitle && !matchesDesc) {
-          return false;
-        }
-      }
-      return true;
-    });
-  }
-
-  get paginatedCoupons(): CustomerCoupon[] {
-    const start = (this.currentPage - 1) * this.pageSize;
-    return this.filteredCoupons.slice(start, start + this.pageSize);
-  }
-
-  get currentEndIndex(): number {
-    return Math.min(this.currentPage * this.pageSize, this.filteredCoupons.length);
-  }
-
-  setStatusTab(status: string) {
-    this.selectedStatus = status;
-    this.currentPage = 1;
-  }
-
-  onSearchChange(): void {
-    this.currentPage = 1;
-  }
-
-  clearSearch(): void {
-    this.searchTerm = '';
-    this.currentPage = 1;
-  }
-
-  onPageChange(page: number): void {
+  onPageChange(page: number, delay = 0): void {
+    this.listRequest?.unsubscribe();
     this.currentPage = page;
-  }
+    this.loading = true;
+    this.loadError = '';
+    this.expandedRowIds.clear();
+    const query = { search: this.searchTerm.trim(), status: this.selectedStatus, discountType: this.selectedDiscountType,
+      segment: this.selectedSegment, page, pageSize: this.pageSize };
 
-  onPageSizeChange(size: number): void {
-    this.pageSize = size;
-    this.currentPage = 1;
-  }
-
-  resetFilters() {
-    this.selectedBranch = 'all';
-    this.selectedStatus = 'all';
-    this.selectedDiscountType = 'all';
-    this.selectedSegment = 'all';
-    this.searchTerm = '';
-    this.currentPage = 1;
-  }
-
-  copyCode(code: string) {
-    navigator.clipboard.writeText(code).then(() => {
-      this.copiedCode = code;
-      this.showNotification(`Coupon code "${code}" copied to clipboard!`);
-      setTimeout(() => {
-        this.copiedCode = null;
-      }, 2500);
+    this.listRequest = timer(delay).pipe(
+      switchMap(() => this.api.list(query)),
+      takeUntilDestroyed(this.destroy),
+      finalize(() => { this.loading = false; }),
+    ).subscribe({
+      next: result => {
+        this.paginatedCoupons = result.data;
+        this.total = result.total;
+        this.counts = result.summary;
+        const lastPage = Math.max(1, Math.ceil(result.total / result.pageSize));
+        if (page > lastPage) {
+          queueMicrotask(() => {
+            if (!this.destroy.destroyed && this.currentPage === page) this.onPageChange(lastPage);
+          });
+        }
+      },
+      error: () => {
+        this.paginatedCoupons = [];
+        this.total = 0;
+        this.loadError = 'Could not load coupons. Reset filters to retry.';
+      },
     });
   }
 
-  generateRandomCode() {
-    const prefixes = ['RAINBOW', 'SUPER', 'SAVE', 'DISCOUNT', 'DEAL', 'FRESH'];
-    const p = prefixes[Math.floor(Math.random() * prefixes.length)];
-    const n = Math.floor(100 + Math.random() * 900);
-    this.formCoupon.code = `${p}${n}`;
+  async copyCode(code: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(code);
+      this.copiedCode = code;
+      this.actionFeedback = 'Coupon code copied.';
+      setTimeout(() => { if (this.copiedCode === code) this.copiedCode = null; }, 2500);
+    } catch {
+      this.actionError = 'Could not copy the coupon code.';
+    }
   }
 
-  openCreateModal(content: any) {
+  generateRandomCode(): void {
+    this.formCoupon.code = 'SAVE' + crypto.randomUUID().slice(0, 8).toUpperCase();
+  }
+
+  openCreateModal(content: TemplateRef<unknown>): void {
+    const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit' });
     this.isEditing = false;
     this.formCoupon = {
-      code: 'RAINBOW15',
-      title: 'RAINBOW15',
-      description: '',
-      discountType: 'percentage',
-      discountValue: 15,
-      maxDiscountCap: 600,
-      minCartValue: 2500,
-      customerSegment: 'All Customers',
-      branchSelection: 'all',
-      targetBranchIds: [],
-      targetBranchNames: [],
-      usageLimitTotal: 1000,
-      usageCount: 0,
-      usageLimitPerCustomer: 1,
-      startDate: new Date().toISOString().substring(0, 10),
-      endDate: new Date(Date.now() + 30 * 86400000).toISOString().substring(0, 10),
+      code: '', discountType: 'percentage', discountValue: 15, maxDiscountCap: null, minCartValue: 0,
+      customerSegment: 'All Customers', usageLimitTotal: null, usageLimitPerCustomer: 1,
+      startDate: date.format(Date.now()), endDate: date.format(Date.now() + 30 * 86400000),
     };
-    this.formCoupon.status = this.computeStatusFromDates(this.formCoupon.startDate, this.formCoupon.endDate);
-
-    this.selectedBranchMap = {};
-    for (const b of this.branches) {
-      this.selectedBranchMap[b.id] = true;
-    }
-
-    this.activeModalRef = this.modalService.open(content, { size: 'lg', centered: true, backdrop: 'static' });
+    this.openModal(content);
   }
 
-  openEditModal(c: CustomerCoupon, content: any) {
+  openEditModal(coupon: Coupon, content: TemplateRef<unknown>): void {
     this.isEditing = true;
-    this.formCoupon = { ...c };
-    this.selectedBranchMap = {};
-    for (const b of this.branches) {
-      this.selectedBranchMap[b.id] = c.branchSelection === 'all' || c.targetBranchIds.includes(b.id);
-    }
-    this.activeModalRef = this.modalService.open(content, { size: 'lg', centered: true, backdrop: 'static' });
+    this.formCoupon = { ...coupon };
+    this.openModal(content);
   }
 
-  selectAllBranches(select: boolean) {
-    for (const b of this.branches) {
-      this.selectedBranchMap[b.id] = select;
-    }
+  private openModal(content: TemplateRef<unknown>): void {
+    this.formError = '';
+    this.activeModalRef = this.modalService.open(content, {
+      size: 'lg', centered: true, backdrop: 'static', beforeDismiss: () => !this.busy,
+    });
   }
 
-  saveCoupon() {
-    if (!this.formCoupon.code?.trim()) {
-      void showSaveValidation('Please enter a coupon code.');
+  saveCoupon(): void {
+    if (this.busy) return;
+    const form = this.formCoupon;
+    const code = form.code?.trim().toUpperCase();
+    const { discountType, customerSegment } = form;
+    const startDate = form.startDate || null;
+    const endDate = form.endDate || null;
+    const discountValue = discountType === 'free_delivery' ? 0 : Number(form.discountValue);
+    const minCartValue = Number(form.minCartValue ?? 0);
+    const maxDiscountCap = discountType === 'percentage' ? form.maxDiscountCap ?? null : null;
+    const usageLimitTotal = form.usageLimitTotal ?? null;
+    const usageLimitPerCustomer = form.usageLimitPerCustomer ?? null;
+    const invalidLimits = [usageLimitTotal, usageLimitPerCustomer].some(limit =>
+      limit !== null && (!Number.isInteger(limit) || limit < 1 || limit > 2_147_483_647));
+
+    if (!code || !/^[A-Z0-9_-]{1,150}$/.test(code) || !discountType || !customerSegment ||
+        !Number.isFinite(discountValue) || (discountType !== 'free_delivery' && discountValue <= 0) ||
+        (discountType === 'percentage' && discountValue > 100) ||
+        !Number.isFinite(minCartValue) || minCartValue < 0 ||
+        (maxDiscountCap !== null && (!Number.isFinite(maxDiscountCap) || maxDiscountCap <= 0)) ||
+        invalidLimits || (usageLimitTotal !== null && usageLimitPerCustomer !== null && usageLimitPerCustomer > usageLimitTotal) ||
+        (startDate && endDate && endDate < startDate)) {
+      void showSaveValidation('Enter a code using letters, digits, hyphens or underscores, a valid discount, valid usage limits, and a valid date range.');
       return;
     }
 
-    let targetedIds: string[] = [];
-    let targetedNames: string[] = [];
-
-    if (this.formCoupon.branchSelection === 'all') {
-      targetedIds = this.branches.map(b => b.id);
-      targetedNames = ['All 10 Superstores'];
-    } else {
-      targetedIds = this.branches.filter(b => this.selectedBranchMap[b.id]).map(b => b.id);
-      if (targetedIds.length === 0) {
-        void showSaveValidation('Please select at least one branch for this coupon.');
-        return;
-      }
-      if (targetedIds.length === this.branches.length) {
-        this.formCoupon.branchSelection = 'all';
-        targetedNames = ['All 10 Superstores'];
-      } else {
-        targetedNames = this.branches.filter(b => targetedIds.includes(b.id)).map(b => b.name.replace(/Branch \d+ - /, ''));
-      }
-    }
-
-    const computedStatus = this.computeStatusFromDates(this.formCoupon.startDate, this.formCoupon.endDate);
-    const couponCode = this.formCoupon.code.toUpperCase().trim();
-
-    if (this.isEditing && this.formCoupon.id) {
-      const idx = this.coupons.findIndex(c => c.id === this.formCoupon.id);
-      if (idx !== -1) {
-        this.coupons[idx] = {
-          ...this.coupons[idx],
-          ...this.formCoupon,
-          code: couponCode,
-          title: this.formCoupon.title || couponCode,
-          targetBranchIds: targetedIds,
-          targetBranchNames: targetedNames,
-          status: computedStatus,
-        } as CustomerCoupon;
-        void showSaveSuccess(`Coupon "${couponCode}" updated successfully.`);
-      }
-    } else {
-      const newCoupon: CustomerCoupon = {
-        id: `CPN-00${this.coupons.length + 1}`,
-        code: couponCode,
-        title: this.formCoupon.title || couponCode,
-        description: '',
-        discountType: this.formCoupon.discountType as any,
-        discountValue: Number(this.formCoupon.discountValue) || 10,
-        maxDiscountCap: this.formCoupon.maxDiscountCap ? Number(this.formCoupon.maxDiscountCap) : undefined,
-        minCartValue: Number(this.formCoupon.minCartValue) || 1500,
-        customerSegment: (this.formCoupon.customerSegment as any) || 'All Customers',
-        branchSelection: this.formCoupon.branchSelection as any,
-        targetBranchIds: targetedIds,
-        targetBranchNames: targetedNames,
-        usageLimitTotal: Number(this.formCoupon.usageLimitTotal) || 1000,
-        usageCount: 0,
-        usageLimitPerCustomer: Number(this.formCoupon.usageLimitPerCustomer) || 1,
-        startDate: this.formCoupon.startDate || new Date().toISOString().substring(0, 10),
-        endDate: this.formCoupon.endDate || new Date(Date.now() + 30 * 86400000).toISOString().substring(0, 10),
-        status: computedStatus,
-        totalSavingsAwarded: 0,
-        createdAt: new Date().toLocaleDateString(),
-      };
-      this.coupons.unshift(newCoupon);
-      void showSaveSuccess(`Coupon "${newCoupon.code}" created successfully for customers.`);
-    }
-
-    if (this.activeModalRef) {
-      this.activeModalRef.close();
-    }
+    this.busy = true;
+    this.formError = '';
+    const request: Observable<unknown> = this.api.save({ code, discountType, discountValue, customerSegment,
+      startDate, endDate, minCartValue, maxDiscountCap, usageLimitTotal, usageLimitPerCustomer }, form.id);
+    request.pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; })).subscribe({
+      next: () => {
+        this.activeModalRef?.close();
+        this.onPageChange(form.id ? this.currentPage : 1);
+        void showSaveSuccess('Coupon saved.');
+      },
+      error: error => { this.formError = error.error?.title || error.error?.message || 'Could not save the coupon.'; },
+    });
   }
 
-  toggleStatus(c: CustomerCoupon) {
-    if (c.status === 'Active') {
-      c.status = 'Paused';
-      this.showNotification(`Coupon "${c.code}" paused.`);
-    } else {
-      c.status = 'Active';
-      this.showNotification(`Coupon "${c.code}" activated.`);
-    }
+  async deleteCoupon(coupon: Coupon): Promise<void> {
+    if (this.busy || !await confirmAction('Retire coupon "' + coupon.code + '"?', 'Retire this coupon?', 'Retire') ||
+        this.destroy.destroyed || this.busy) return;
+    this.busy = true;
+    this.actionError = '';
+    this.api.delete(coupon.id).pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; })).subscribe({
+      next: () => { this.actionFeedback = 'Coupon retired.'; this.onPageChange(this.currentPage); },
+      error: error => { this.actionError = error.error?.title || 'Could not retire the coupon.'; },
+    });
   }
 
-  async deleteCoupon(c: CustomerCoupon): Promise<void> {
-    if (await confirmAction(`Are you sure you want to delete coupon code "${c.code}"?`)) {
-      this.coupons = this.coupons.filter(item => item.id !== c.id);
-      this.showNotification(`Coupon "${c.code}" deleted.`);
-    }
-  }
-
-  showNotification(msg: string) {
-    this.actionFeedback = msg;
-    setTimeout(() => {
-      this.actionFeedback = null;
-    }, 4500);
-  }
-
-  getUsagePercent(used: number, total: number): number {
-    if (!total || total === 0) return 0;
-    return Math.min(100, Math.round((used / total) * 100));
+  getUsagePercent(used: number, total: number | null): number {
+    return total ? Math.min(100, Math.round(used / total * 100)) : 0;
   }
 }
 

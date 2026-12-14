@@ -20,9 +20,9 @@ import { ThemedSelectComponent, ThemedSelectOption } from '../../products/themed
     }
     .cat-form-card {
       background: #ffffff;
-      border: 1px solid #eaedf1;
+      border: 1px solid #EFEBF4;
       border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+      box-shadow: 0 1px 3px rgba(41, 14, 40, 0.02);
     }
     .cursor-pointer {
       cursor: pointer;
@@ -31,10 +31,10 @@ import { ThemedSelectComponent, ThemedSelectOption } from '../../products/themed
       font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
     }
     .preview-box {
-      border: 1px dashed #cbd5e1;
+      border: 1px dashed #DAD0E6;
       border-radius: 10px;
       padding: 16px;
-      background: #f8fafc;
+      background: #FBFAFC;
     }
   `]
 })
@@ -63,7 +63,7 @@ export class CategoryAddComponent {
     description: '',
     status: 'Active',
     image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&auto=format&fit=crop&q=80',
-    icon: 'solar:box-minimalistic-bold-duotone',
+    icon: 'solar:box-minimalistic-linear',
     subCategoryCount: 0,
     totalProducts: 0,
     createdBy: 'Admin'
@@ -109,7 +109,7 @@ export class CategoryAddComponent {
       description: this.category.description || 'Master supermarket department.',
       status: this.category.status as 'Active' | 'Inactive',
       image: this.category.image || 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&auto=format&fit=crop&q=80',
-      icon: 'solar:box-minimalistic-bold-duotone',
+      icon: 'solar:box-minimalistic-linear',
       subCategoryCount: 0,
       totalProducts: 0,
       createdBy: 'Admin'

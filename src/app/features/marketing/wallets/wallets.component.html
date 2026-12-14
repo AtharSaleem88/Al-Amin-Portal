@@ -1,32 +1,9 @@
 <!-- ========================================================
-     Executive Page Header & Navigation
-     ======================================================== -->
-<div class="d-flex flex-wrap align-items-center justify-content-end gap-3 mb-3">
-  <div class="d-flex align-items-center gap-2 flex-wrap">
-    <!-- Hub Navigation Segmented Control -->
-    <div class="filter-segmented-control">
-      <a routerLink="/marketing/push-notifications" class="segment-btn text-decoration-none">
-        <iconify-icon icon="solar:bell-bing-bold" class="fs-14"></iconify-icon>
-        <span>Push Notifications</span>
-      </a>
-      <a routerLink="/marketing/loyalty-points" class="segment-btn text-decoration-none">
-        <iconify-icon icon="solar:medal-star-bold" class="fs-14"></iconify-icon>
-        <span>Loyalty Points</span>
-      </a>
-      <a routerLink="/marketing/wallets" class="segment-btn active text-decoration-none">
-        <iconify-icon icon="solar:wallet-money-bold" class="fs-14"></iconify-icon>
-        <span>Customer Wallets</span>
-      </a>
-    </div>
-  </div>
-</div>
-
-<!-- ========================================================
      Operational Feedback Toast Alert
      ======================================================== -->
 @if (actionFeedback) {
   <div class="alert alert-dismissible fade show d-flex align-items-center gap-2 py-2 px-3 mb-3 border fs-12 shadow-sm alert-success border-success-subtle bg-success-subtle text-success">
-    <iconify-icon icon="solar:check-circle-bold" class="fs-16 flex-shrink-0"></iconify-icon>
+    <i  class="portal-icon ti ti-circle-check fs-16 flex-shrink-0" aria-hidden="true"></i>
     <div class="flex-grow-1 fw-medium">{{ actionFeedback }}</div>
     <button type="button" class="btn-close p-2 fs-10" (click)="actionFeedback = null"></button>
   </div>
@@ -41,12 +18,11 @@
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
         <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Total Float Balance</span>
-        <div class="cat-metric-icon bg-warning-subtle text-warning">
-          <iconify-icon icon="solar:wallet-money-bold-duotone"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-wallet" aria-hidden="true"></i>
         </div>
       </div>
       <div class="fs-22 fw-bold text-dark font-jost mb-0">Rs {{ config.totalFloatCirculation | number:'1.0-0' }}</div>
-      <small class="text-muted fs-11">Circulating in customer wallets</small>
     </div>
   </div>
 
@@ -55,12 +31,11 @@
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
         <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Monthly Top-ups</span>
-        <div class="cat-metric-icon bg-success-subtle text-success">
-          <iconify-icon icon="solar:card-recive-bold-duotone"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-credit-card" aria-hidden="true"></i>
         </div>
       </div>
       <div class="fs-22 fw-bold text-dark font-jost mb-0">Rs {{ config.monthlyTopups | number:'1.0-0' }}</div>
-      <small class="text-muted fs-11"><span class="text-success fw-semibold">+14.2%</span> customer load growth</small>
     </div>
   </div>
 
@@ -68,13 +43,12 @@
   <div class="col-6 col-lg-3">
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
-        <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Order Payments</span>
-        <div class="cat-metric-icon bg-primary-subtle text-primary">
-          <iconify-icon icon="solar:bag-check-bold-duotone"></iconify-icon>
+        <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Monthly Order Payments</span>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-shopping-bag-check" aria-hidden="true"></i>
         </div>
       </div>
       <div class="fs-22 fw-bold text-dark font-jost mb-0">Rs {{ config.monthlySpend | number:'1.0-0' }}</div>
-      <small class="text-muted fs-11">Wallet checkouts this month</small>
     </div>
   </div>
 
@@ -83,8 +57,8 @@
     <div class="cat-metric-card">
       <div class="d-flex align-items-center justify-content-between mb-2">
         <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Cashback Awarded</span>
-        <div class="cat-metric-icon bg-info-subtle text-info">
-          <iconify-icon icon="solar:gift-bold-duotone"></iconify-icon>
+        <div class="cat-metric-icon">
+          <i class="portal-icon ti ti-gift" aria-hidden="true"></i>
         </div>
       </div>
       <div class="fs-22 fw-bold text-dark font-jost mb-0">Rs {{ config.monthlyCashbackAwarded | number:'1.0-0' }}</div>
@@ -102,8 +76,8 @@
     <div class="cat-main-card h-100 d-flex flex-column">
       <div class="p-3 border-bottom bg-white d-flex align-items-center justify-content-between">
         <div class="d-flex align-items-center gap-2">
-          <div class="cat-metric-icon bg-primary-subtle text-primary" style="width: 34px; height: 34px; font-size: 17px;">
-            <iconify-icon icon="solar:settings-bold"></iconify-icon>
+          <div class="cat-metric-icon">
+            <i class="portal-icon ti ti-settings" aria-hidden="true"></i>
           </div>
           <div>
             <h5 class="fs-14 fw-bold text-dark mb-0 font-jost">Wallet Policy &amp; Financial Limits</h5>
@@ -172,7 +146,7 @@
           <div class="d-flex align-items-center justify-content-between">
             <div>
               <div class="fw-semibold text-dark fs-12 d-flex align-items-center gap-1">
-                <iconify-icon icon="solar:restart-bold" class="text-success"></iconify-icon>
+                <i  class="portal-icon ti ti-refresh text-success" aria-hidden="true"></i>
                 Instant Order Return Refund to Wallet
               </div>
               <div class="text-muted fs-11">
@@ -187,9 +161,9 @@
 
         <div class="d-flex justify-content-end">
           <button type="button" class="btn btn-sm btn-primary px-3 py-1.5 fw-semibold shadow-sm"
-                  style="background: #2e3192; border-color: #2e3192;"
+                  style="background: #53174D; border-color: #53174D;"
                   (click)="saveConfig()">
-            <iconify-icon icon="solar:check-circle-bold" class="align-middle me-1 fs-15"></iconify-icon> Save Wallet Policies
+            <i  class="portal-icon ti ti-circle-check align-middle me-1 fs-15" aria-hidden="true"></i> Save Wallet Policies
           </button>
         </div>
       </div>
@@ -201,17 +175,13 @@
     <div class="cat-main-card h-100 d-flex flex-column">
       <div class="p-3 border-bottom bg-white">
         <h6 class="fs-14 fw-bold text-dark mb-0 font-jost d-flex align-items-center gap-2">
-          <iconify-icon icon="solar:magic-stick-3-bold" class="text-warning fs-16"></iconify-icon>
-          Promotional Cashback Distributor
+          <i  class="portal-icon ti ti-wand text-warning fs-16" aria-hidden="true"></i>
+          Cashback
         </h6>
       </div>
 
       <div class="p-3 p-md-4 flex-grow-1 bg-light bg-opacity-50 d-flex flex-column justify-content-between">
         <div>
-          <p class="text-muted fs-11 mb-2.5">
-            Credit surprise promotional wallet funds to customer cohorts to drive retail supermarket traffic.
-          </p>
-
           <div class="p-3 bg-white border rounded-3 mb-3 shadow-sm">
             <div class="d-flex align-items-center justify-content-between mb-1.5 fs-11">
               <span class="text-muted">VIP Shoppers:</span>
@@ -231,7 +201,7 @@
         <div>
           <button type="button" class="btn btn-sm btn-outline-primary w-100 py-1.5 fw-semibold d-flex align-items-center justify-content-center gap-1.5"
                   (click)="openBulkModal(bulkModal)">
-            <iconify-icon icon="solar:gift-bold" class="fs-15"></iconify-icon>
+            <i  class="portal-icon ti ti-gift fs-15" aria-hidden="true"></i>
             <span>Launch Bulk Cashback Campaign</span>
           </button>
           <div class="text-muted text-center mt-1.5 fs-10">
@@ -269,13 +239,13 @@
       <!-- Search Box with Clear Button -->
       <div class="d-flex align-items-center gap-2 ms-auto">
         <div class="search-box-wrapper">
-          <iconify-icon icon="solar:magnifer-linear" class="search-icon"></iconify-icon>
+          <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
           <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
                  class="form-control search-input shadow-none"
-                 placeholder="Search customer name, email...">
+                 placeholder="Search customers" aria-label="Search customers">
           @if (searchTerm) {
             <button class="clear-search-btn" type="button" (click)="clearSearch()" title="Clear search">
-              <iconify-icon icon="solar:close-circle-bold"></iconify-icon>
+              <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
             </button>
           }
         </div>
@@ -306,7 +276,7 @@
       @if (searchTerm || selectedStatus !== 'all' || selectedBalanceRange !== 'all') {
         <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 fs-11 text-danger d-inline-flex align-items-center gap-1"
                 (click)="resetFilters()">
-          <iconify-icon icon="solar:trash-bin-minimalistic-linear"></iconify-icon>
+          <i class="portal-icon ti ti-trash" aria-hidden="true"></i>
           <span>Reset</span>
         </button>
       }
@@ -320,7 +290,7 @@
         <tr>
           <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
           <th>CUSTOMER</th>
-          <th class="d-none d-lg-table-cell">PREFERRED BRANCH</th>
+          <th class="d-none d-lg-table-cell">CITY</th>
           <th class="d-none d-lg-table-cell text-center">STATUS</th>
           <th class="d-none d-lg-table-cell">WALLET BALANCE</th>
           <th class="d-none d-lg-table-cell">LIFETIME ACTIVITY</th>
@@ -338,7 +308,7 @@
                       (click)="toggleWalletExpand(wallet.customerId)" 
                       [attr.aria-expanded]="isWalletExpanded(wallet.customerId)"
                       [title]="isWalletExpanded(wallet.customerId) ? 'Collapse details' : 'Expand details'">
-                <iconify-icon [icon]="isWalletExpanded(wallet.customerId) ? 'solar:minus-circle-bold' : 'solar:add-circle-bold'" 
+                <iconify-icon [icon]="isWalletExpanded(wallet.customerId) ? 'solar:minus-circle-linear' : 'solar:add-circle-linear'"
                               [class.text-danger]="isWalletExpanded(wallet.customerId)" 
                               [class.text-primary]="!isWalletExpanded(wallet.customerId)" 
                               class="fs-18"></iconify-icon>
@@ -351,9 +321,8 @@
               <div class="text-muted fs-11">{{ wallet.email }}</div>
             </td>
 
-            <!-- Branch & City -->
+            <!-- City -->
             <td class="d-none d-lg-table-cell">
-              <div class="fs-12 fw-medium text-dark">{{ wallet.preferredBranch }}</div>
               <span class="text-muted fs-10">{{ wallet.city }}</span>
             </td>
 
@@ -363,7 +332,7 @@
                     [ngClass]="wallet.walletStatus === 'Active' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'"
                     (click)="toggleWalletFreeze(wallet)"
                     [title]="wallet.walletStatus === 'Active' ? 'Click to Freeze Wallet' : 'Click to Unfreeze Wallet'">
-                <iconify-icon [icon]="wallet.walletStatus === 'Active' ? 'solar:shield-check-bold' : 'solar:lock-bold'" class="align-middle me-1"></iconify-icon>
+                <iconify-icon [icon]="wallet.walletStatus === 'Active' ? 'solar:shield-check-linear' : 'solar:lock-linear'" class="align-middle me-1"></iconify-icon>
                 {{ wallet.walletStatus }}
               </span>
             </td>
@@ -371,8 +340,8 @@
             <!-- Current Wallet Balance -->
             <td class="d-none d-lg-table-cell">
               <span class="badge rounded-pill px-2.5 py-1 fw-bold fs-12 border"
-                    style="background-color: #fff8e1; color: #f57f17; border-color: #ffe082 !important;">
-                <iconify-icon icon="solar:wallet-money-bold" class="fs-13 me-1 align-middle"></iconify-icon>
+                    style="background-color: #F9F8FB; color: #E08C24; border-color: #FDDDB5 !important;">
+                <i  class="portal-icon ti ti-wallet fs-13 me-1 align-middle" aria-hidden="true"></i>
                 Rs {{ wallet.currentBalance | number:'1.2-2' }}
               </span>
             </td>
@@ -396,10 +365,10 @@
             <td class="d-none d-lg-table-cell text-end">
               <div class="d-flex gap-1 justify-content-end">
                 <button type="button" class="cat-action-btn" (click)="openAdjustModal(wallet, adjustModal)" ngbTooltip="Credit or Debit Balance">
-                  <iconify-icon icon="solar:pen-new-square-linear" class="fs-15"></iconify-icon>
+                  <i  class="portal-icon ti ti-edit fs-15" aria-hidden="true"></i>
                 </button>
                 <button type="button" class="cat-action-btn" (click)="openStatementModal(wallet, statementModal)" ngbTooltip="View Account Statement">
-                  <iconify-icon icon="solar:document-text-linear" class="fs-15"></iconify-icon>
+                  <i  class="portal-icon ti ti-file-text fs-15" aria-hidden="true"></i>
                 </button>
               </div>
             </td>
@@ -413,10 +382,9 @@
                   <table class="table dtr-child-table mb-0">
                     <tbody>
                       <tr>
-                        <th class="dtr-child-title">Branch &amp; City</th>
+                        <th class="dtr-child-title">City</th>
                         <td class="dtr-child-data">
-                          <span class="fw-medium text-dark fs-12">{{ wallet.preferredBranch }}</span>
-                          <span class="text-muted fs-11 ms-1">({{ wallet.city }})</span>
+                          <span class="text-muted fs-11 ms-1">{{ wallet.city }}</span>
                         </td>
                       </tr>
                       <tr>
@@ -425,7 +393,7 @@
                           <span class="badge px-2 py-1 fs-11 cursor-pointer"
                                 [ngClass]="wallet.walletStatus === 'Active' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'"
                                 (click)="toggleWalletFreeze(wallet)">
-                            <iconify-icon [icon]="wallet.walletStatus === 'Active' ? 'solar:shield-check-bold' : 'solar:lock-bold'" class="align-middle me-1"></iconify-icon>
+                            <iconify-icon [icon]="wallet.walletStatus === 'Active' ? 'solar:shield-check-linear' : 'solar:lock-linear'" class="align-middle me-1"></iconify-icon>
                             {{ wallet.walletStatus }}
                           </span>
                         </td>
@@ -434,8 +402,8 @@
                         <th class="dtr-child-title">Wallet Balance</th>
                         <td class="dtr-child-data">
                           <span class="badge rounded-pill px-2.5 py-1 fw-bold fs-12 border"
-                                style="background-color: #fff8e1; color: #f57f17; border-color: #ffe082 !important;">
-                            <iconify-icon icon="solar:wallet-money-bold" class="fs-13 me-1 align-middle"></iconify-icon>
+                                style="background-color: #F9F8FB; color: #E08C24; border-color: #FDDDB5 !important;">
+                            <i  class="portal-icon ti ti-wallet fs-13 me-1 align-middle" aria-hidden="true"></i>
                             Rs {{ wallet.currentBalance | number:'1.2-2' }}
                           </span>
                         </td>
@@ -458,11 +426,11 @@
                         <td class="dtr-child-data">
                           <div class="d-flex gap-2">
                             <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1 text-primary" (click)="openAdjustModal(wallet, adjustModal)">
-                              <iconify-icon icon="solar:pen-new-square-linear" class="fs-14"></iconify-icon>
+                              <i  class="portal-icon ti ti-edit fs-14" aria-hidden="true"></i>
                               <span>Adjust</span>
                             </button>
                             <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1" (click)="openStatementModal(wallet, statementModal)">
-                              <iconify-icon icon="solar:document-text-linear" class="fs-14"></iconify-icon>
+                              <i  class="portal-icon ti ti-file-text fs-14" aria-hidden="true"></i>
                               <span>Statement</span>
                             </button>
                           </div>
@@ -477,9 +445,8 @@
         } @empty {
           <tr>
             <td colspan="8" class="text-center py-5">
-              <iconify-icon icon="solar:wallet-money-bold" class="fs-36 text-muted mb-2"></iconify-icon>
+              <i  class="portal-icon ti ti-wallet fs-36 text-muted mb-2" aria-hidden="true"></i>
               <h6 class="text-dark font-jost fs-14 fw-bold">No customer wallets match criteria</h6>
-              <p class="text-muted fs-12 mb-0">Try clearing your search keyword or relaxing status filters.</p>
             </td>
           </tr>
         }
@@ -529,7 +496,7 @@
           <div class="form-check mb-0">
             <input class="form-check-input" type="radio" name="wType" id="wCredit" value="Credit" [(ngModel)]="adjustType">
             <label class="form-check-label fw-semibold text-dark fs-12 cursor-pointer ms-1" for="wCredit">
-              <iconify-icon icon="solar:add-circle-bold" class="text-success me-1 align-middle"></iconify-icon> Credit (+) Add Balance
+              <i  class="portal-icon ti ti-circle-plus text-success me-1 align-middle" aria-hidden="true"></i> Credit (+) Add Balance
             </label>
           </div>
         </div>
@@ -539,7 +506,7 @@
           <div class="form-check mb-0">
             <input class="form-check-input" type="radio" name="wType" id="wDebit" value="Debit" [(ngModel)]="adjustType">
             <label class="form-check-label fw-semibold text-dark fs-12 cursor-pointer ms-1" for="wDebit">
-              <iconify-icon icon="solar:minus-circle-bold" class="text-danger me-1 align-middle"></iconify-icon> Debit (-) Deduct Balance
+              <i  class="portal-icon ti ti-circle-minus text-danger me-1 align-middle" aria-hidden="true"></i> Debit (-) Deduct Balance
             </label>
           </div>
         </div>
@@ -580,7 +547,7 @@
     <!-- Reference / Note -->
     <div class="mb-3">
       <label class="form-label fw-semibold fs-12 text-dark mb-1">Reference / Note (Optional)</label>
-      <input type="text" class="form-control form-control-sleek" [(ngModel)]="adjustReference" placeholder="e.g. Order #32440150 or Receipt #7821">
+      <input type="text" class="form-control form-control-sleek" [(ngModel)]="adjustReference" placeholder="e.g. Order #60295A50 or Receipt #9076AA11">
     </div>
 
     <!-- Live Result Preview -->
@@ -599,9 +566,9 @@
       Cancel
     </button>
     <button type="button" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3" 
-            style="background: #2e3192; border-color: #2e3192;"
+            style="background: #53174D; border-color: #53174D;"
             (click)="applyBalanceAdjustment(modal)">
-      <iconify-icon icon="solar:check-circle-bold" class="fs-15 align-middle me-1"></iconify-icon>
+      <i  class="portal-icon ti ti-circle-check fs-15 align-middle me-1" aria-hidden="true"></i>
       Confirm {{ adjustType }} Adjustment
     </button>
   </div>
@@ -727,7 +694,7 @@
     </div>
 
     <div class="alert alert-warning py-2 px-3 fs-11 mb-0 border-0 d-flex align-items-center gap-1.5">
-      <iconify-icon icon="solar:info-circle-linear" class="fs-15 flex-shrink-0"></iconify-icon>
+      <i  class="portal-icon ti ti-info-circle fs-15 flex-shrink-0" aria-hidden="true"></i>
       <span>This will instantly credit Rs. <strong>{{ bulkAmount }}</strong> to every active wallet in the selected cohort.</span>
     </div>
   </div>
@@ -737,9 +704,9 @@
       Cancel
     </button>
     <button type="button" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3" 
-            style="background: #2e3192; border-color: #2e3192;"
+            style="background: #53174D; border-color: #53174D;"
             (click)="applyBulkCashback(modal)">
-      <iconify-icon icon="solar:check-circle-bold" class="fs-15 align-middle me-1"></iconify-icon>
+      <i  class="portal-icon ti ti-circle-check fs-15 align-middle me-1" aria-hidden="true"></i>
       Confirm &amp; Distribute
     </button>
   </div>

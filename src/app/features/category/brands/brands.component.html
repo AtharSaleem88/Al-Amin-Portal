@@ -6,20 +6,20 @@
     <!-- Export CSV Button -->
     <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer"
             (click)="exportCSV()" ngbTooltip="Export brands list to CSV">
-      <iconify-icon icon="solar:download-linear" class="fs-15"></iconify-icon>
+      <i  class="portal-icon ti ti-download fs-15" aria-hidden="true"></i>
       <span><span class="d-none d-sm-inline">Export </span>CSV</span>
     </button>
 
     <!-- Sub Categories Link -->
     <a routerLink="/category/sub-category" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer">
-      <iconify-icon icon="solar:layers-minimalistic-bold-duotone" class="fs-15"></iconify-icon>
+      <i  class="portal-icon ti ti-layers-subtract fs-15" aria-hidden="true"></i>
       <span>Sub Categories</span>
     </a>
 
     <!-- Add Brand Action -->
     <button type="button" (click)="openAddModal(brandModal)" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer shadow-sm ms-auto ms-sm-0"
-            style="background: #2e3192; border-color: #2e3192;">
-      <iconify-icon icon="solar:add-circle-bold" class="fs-16"></iconify-icon>
+            style="background: #53174D; border-color: #53174D;">
+      <i  class="portal-icon ti ti-circle-plus fs-16" aria-hidden="true"></i>
       <span>Add Brand</span>
     </button>
   </div>
@@ -39,7 +39,7 @@
      ======================================================== -->
 @if (toastMessage) {
   <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 py-2 px-3 mb-3 border fs-12 shadow-sm">
-    <iconify-icon icon="solar:check-circle-bold" class="fs-16 flex-shrink-0 text-success"></iconify-icon>
+    <i  class="portal-icon ti ti-circle-check fs-16 flex-shrink-0 text-success" aria-hidden="true"></i>
     <div class="flex-grow-1 fw-medium text-dark">{{ toastMessage }}</div>
     <button type="button" class="btn-close p-2 fs-10" (click)="toastMessage = null"></button>
   </div>
@@ -74,13 +74,13 @@
       <!-- Right: Search Box & Page Size -->
       <div class="d-flex align-items-center gap-2 toolbar-search-group">
         <div class="search-box-wrapper flex-grow-1">
-          <iconify-icon icon="solar:magnifer-linear" class="search-icon"></iconify-icon>
+          <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
           <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
                  class="form-control search-input shadow-none"
-                 placeholder="Search brands...">
+                 placeholder="Search brands" aria-label="Search brands">
           @if (searchTerm) {
             <button class="clear-search-btn" type="button" (click)="clearSearch()" title="Clear search">
-              <iconify-icon icon="solar:close-circle-bold"></iconify-icon>
+              <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
             </button>
           }
         </div>
@@ -108,7 +108,7 @@
       <!-- Reset Action Button -->
       <button type="button" class="btn btn-sm btn-light border text-muted fs-12 ms-auto d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer"
               (click)="resetFilters()">
-        <iconify-icon icon="solar:restart-linear" class="fs-14"></iconify-icon>
+        <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
         <span>Reset Filters</span>
       </button>
 
@@ -155,9 +155,9 @@
                       [attr.aria-expanded]="isRowExpanded(b.id)"
                       [title]="isRowExpanded(b.id) ? 'Collapse details' : 'Expand details'">
                 @if (isRowExpanded(b.id)) {
-                  <iconify-icon icon="solar:minus-circle-bold" class="fs-18 text-danger align-middle"></iconify-icon>
+                  <i  class="portal-icon ti ti-circle-minus fs-18 text-danger align-middle" aria-hidden="true"></i>
                 } @else {
-                  <iconify-icon icon="solar:add-circle-bold" class="fs-18 text-primary align-middle"></iconify-icon>
+                  <i  class="portal-icon ti ti-circle-plus fs-18 text-primary align-middle" aria-hidden="true"></i>
                 }
               </button>
             </td>
@@ -218,11 +218,11 @@
             <td class="text-end d-none d-lg-table-cell">
               <div class="d-flex align-items-center justify-content-end gap-1.5">
                 <button type="button" class="cat-action-btn cursor-pointer" (click)="openEditModal(b, brandModal)" ngbTooltip="Edit Brand">
-                  <iconify-icon icon="solar:pen-2-broken" class="fs-16"></iconify-icon>
+                  <i  class="portal-icon ti ti-pencil fs-16" aria-hidden="true"></i>
                 </button>
 
                 <button type="button" class="cat-action-btn btn-delete cursor-pointer" (click)="deleteBrand(b)" ngbTooltip="Delete Brand">
-                  <iconify-icon icon="solar:trash-bin-minimalistic-2-broken" class="fs-16"></iconify-icon>
+                  <i  class="portal-icon ti ti-trash fs-16" aria-hidden="true"></i>
                 </button>
               </div>
             </td>
@@ -289,12 +289,12 @@
                           <div class="d-flex align-items-center gap-2">
                             <button type="button" (click)="openEditModal(b, brandModal)"
                                     class="btn btn-sm btn-primary-subtle d-inline-flex align-items-center gap-1 py-1 px-2.5 fs-12 cursor-pointer">
-                              <iconify-icon icon="solar:pen-2-broken" class="fs-14"></iconify-icon>
+                              <i  class="portal-icon ti ti-pencil fs-14" aria-hidden="true"></i>
                               <span>Edit</span>
                             </button>
                             <button type="button" (click)="deleteBrand(b)"
                                     class="btn btn-sm btn-danger-subtle d-inline-flex align-items-center gap-1 py-1 px-2.5 fs-12 cursor-pointer">
-                              <iconify-icon icon="solar:trash-bin-minimalistic-2-broken" class="fs-14"></iconify-icon>
+                              <i  class="portal-icon ti ti-trash fs-14" aria-hidden="true"></i>
                               <span>Delete</span>
                             </button>
                           </div>
@@ -311,10 +311,9 @@
             <td colspan="7" class="text-center py-5">
               <div class="d-flex flex-column align-items-center justify-content-center">
                 <div class="rounded-circle p-3 bg-light text-muted mb-2">
-                  <iconify-icon icon="solar:shop-2-bold-duotone" class="fs-32"></iconify-icon>
+                  <i  class="portal-icon ti ti-building-store fs-32" aria-hidden="true"></i>
                 </div>
                 <h6 class="fw-bold text-dark mb-1">No Brands Found</h6>
-                <p class="text-muted fs-12 mb-3">No brands match your search or filter criteria.</p>
                 <button type="button" class="btn btn-sm btn-outline-primary fs-12 cursor-pointer" 
                         (click)="clearSearch(); selectedCategoryFilter = 'all'; setStatusFilter('all')">
                   Reset All Filters
@@ -368,7 +367,6 @@
       <div class="col-lg-6">
         <div class="d-flex align-items-center justify-content-between mb-2">
           <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Brand Identity</span>
-          <span class="badge bg-light text-muted border fs-11">Profile</span>
         </div>
 
         <!-- Brand Name -->
@@ -392,7 +390,7 @@
               @if (newBrand.logo) {
                 <img [src]="newBrand.logo" alt="Logo" (error)="onImageError($event)">
               } @else {
-                <iconify-icon icon="solar:gallery-wide-linear" class="text-muted fs-20"></iconify-icon>
+                <i  class="portal-icon ti ti-photo text-muted fs-20" aria-hidden="true"></i>
               }
             </div>
           </div>
@@ -403,7 +401,6 @@
       <div class="col-lg-6">
         <div class="d-flex align-items-center justify-content-between mb-2">
           <span class="fs-12 fw-bold text-uppercase text-muted" style="letter-spacing: 0.5px;">Department Mapping</span>
-          <span class="badge bg-light text-muted border fs-11">Taxonomy</span>
         </div>
 
         <!-- Master Category -->
@@ -425,7 +422,7 @@
                       class="chip-select-btn"
                       [class.selected]="isSubSelected(sub.id)"
                       (click)="toggleModalSubCategory(sub.id)">
-                <iconify-icon [icon]="isSubSelected(sub.id) ? 'solar:check-circle-bold' : 'solar:add-circle-linear'" class="fs-13"></iconify-icon>
+                <iconify-icon [icon]="isSubSelected(sub.id) ? 'solar:check-circle-linear' : 'solar:add-circle-linear'" class="fs-13"></iconify-icon>
                 <span>{{ sub.name }}</span>
               </button>
             } @empty {
@@ -449,9 +446,9 @@
       Cancel
     </button>
     <button type="button" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3" 
-            style="background: #2e3192; border-color: #2e3192;"
+            style="background: #53174D; border-color: #53174D;"
             (click)="saveBrand(modal)">
-      <iconify-icon icon="solar:check-circle-bold" class="fs-15 align-middle me-1"></iconify-icon>
+      <i  class="portal-icon ti ti-circle-check fs-15 align-middle me-1" aria-hidden="true"></i>
       {{ isEditMode ? 'Update Brand' : 'Save Brand' }}
     </button>
   </div>

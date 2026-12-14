@@ -7,7 +7,7 @@ export const ORDER_ROUTES: Route[] = [
   {
     path: 'list',
     component: OrdersListComponent,
-    data: { title: 'Customer Orders' },
+    data: { title: 'Orders' },
   },
   {
     path: 'returns',
@@ -17,7 +17,7 @@ export const ORDER_ROUTES: Route[] = [
   {
     path: 'feedback',
     component: OrderFeedbackComponent,
-    data: { title: 'Customer Feedback & Reviews' },
+    data: { title: 'Order Feedback' },
   },
   {
     path: 'detail',

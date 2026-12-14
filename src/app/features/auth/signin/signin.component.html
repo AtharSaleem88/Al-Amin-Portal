@@ -9,13 +9,13 @@
   <div class="card rainbow-login-card border-0 position-relative z-2">
     <div class="card-body p-3 p-sm-5">
       
-      <!-- Rainbow Brand Logo (Top Center) -->
+      <!-- Al-Amin Brand Logo (Top Center) -->
       <div class="text-center mb-3">
-        <img src="assets/images/RainbowLogo.png" alt="Rainbow" class="rainbow-card-logo" />
+        <img src="assets/images/logo-sm.png" alt="" class="rainbow-card-logo" />
       </div>
 
       <!-- Heading -->
-      <h2 class="rainbow-auth-title text-center mb-3">Admin Portal</h2>
+      <h2 class="rainbow-auth-title text-center mb-3">Al-Amin Portal</h2>
 
       @if (sessionExpired) {
         <p role="status">Your session expired. Sign in again to continue.</p>
@@ -31,7 +31,7 @@
         <div class="form-group mb-3">
           <label class="rainbow-form-label" for="signin-email">Email address</label>
           <div class="rainbow-input-wrapper">
-            <iconify-icon icon="solar:letter-linear" class="input-leading-icon"></iconify-icon>
+            <i  class="portal-icon ti ti-mail input-leading-icon" aria-hidden="true"></i>
             <input type="email" 
                    id="signin-email" autocomplete="username" formControlName="email"
                    class="form-control rainbow-form-control" 
@@ -47,7 +47,7 @@
         <div class="form-group mb-3">
           <label class="rainbow-form-label" for="signin-password">Password</label>
           <div class="rainbow-input-wrapper">
-            <iconify-icon icon="solar:lock-password-linear" class="input-leading-icon"></iconify-icon>
+            <i  class="portal-icon ti ti-lock input-leading-icon" aria-hidden="true"></i>
             <input [type]="showPassword ? 'text' : 'password'" 
                    id="signin-password" autocomplete="current-password" formControlName="password"
                    class="form-control rainbow-form-control pe-5" 
@@ -72,21 +72,17 @@
           <span *ngIf="isAuthenticating" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
           <span *ngIf="!isAuthenticating" class="d-inline-flex align-items-center gap-2 btn-content-wrap">
             <span>Login</span>
-            <iconify-icon icon="solar:arrow-right-linear" class="fs-18 btn-arrow-icon"></iconify-icon>
+            <i  class="portal-icon ti ti-arrow-right fs-18 btn-arrow-icon" aria-hidden="true"></i>
           </span>
           <span *ngIf="isAuthenticating">Verifying Credentials...</span>
         </button>
 
       </form>
 
-      <!-- Admin Portal Security & Compliance Footer -->
+      <!-- Copyright -->
       <div class="text-center mt-4 pt-2 border-top border-light-subtle">
-        <div class="admin-security-pill d-inline-flex align-items-center justify-content-center gap-1.5 px-3 py-1.5 rounded-pill">
-          <iconify-icon icon="solar:shield-check-bold" class="text-success security-icon"></iconify-icon>
-          <span class="fw-semibold">Rainbow Enterprise Console</span>
-        </div>
         <div class="text-muted fs-11 mt-2 opacity-75">
-          © 2026 Rainbow Cash & Carry. All rights reserved.
+          © 2026 Al-Amin Portal. All rights reserved.
         </div>
       </div>
 

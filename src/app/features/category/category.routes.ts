@@ -20,7 +20,7 @@ export const CATEGORY_ROUTES: Route[] = [
   {
     path: 'brands',
     component: BrandsComponent,
-    data: { title: 'Supermarket Brands' },
+    data: { title: 'Brands' },
   },
   {
     path: 'landing-sections',

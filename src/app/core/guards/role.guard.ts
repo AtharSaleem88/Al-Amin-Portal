@@ -27,11 +27,5 @@ export const roleGuard: CanActivateFn = (route, state) => {
   }
 
   // Not authorized: redirect to role's primary landing view
-  if (userRole === 'Moderator') {
-    return router.createUrlTree(['/orders/list']);
-  } else if (userRole === 'Branch Manager') {
-    return router.createUrlTree(['/index']);
-  } else {
-    return router.createUrlTree(['/index']);
-  }
+  return router.createUrlTree([userRole === 'Staff' ? '/orders/list' : '/index']);
 };

@@ -35,7 +35,7 @@ export class ConversionsComponent {
           },
         },
         track: {
-          background: 'rgba(170,184,197, 0.2)',
+          background: 'rgba(192, 175, 212, 0.2)',
           margin: 0,
         },
       },
@@ -53,7 +53,7 @@ export class ConversionsComponent {
     stroke: {
       dashArray: 4,
     },
-    colors: ['#ff6c2f', '#22c55e'],
+    colors: ['#F89C24', '#9F85BD'],
     series: [65.2],
     labels: ['Returning Customer'],
     responsive: [

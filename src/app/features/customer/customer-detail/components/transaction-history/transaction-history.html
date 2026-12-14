@@ -24,7 +24,7 @@
                       (click)="toggleRowExpand(item.invoice)" 
                       [attr.aria-expanded]="isRowExpanded(item.invoice)"
                       [title]="isRowExpanded(item.invoice) ? 'Collapse details' : 'Expand details'">
-                <iconify-icon [icon]="isRowExpanded(item.invoice) ? 'solar:minus-circle-bold' : 'solar:add-circle-bold'" 
+                <iconify-icon [icon]="isRowExpanded(item.invoice) ? 'solar:minus-circle-linear' : 'solar:add-circle-linear'"
                               [class.text-danger]="isRowExpanded(item.invoice)" 
                               [class.text-primary]="!isRowExpanded(item.invoice)" 
                               class="fs-18"></iconify-icon>

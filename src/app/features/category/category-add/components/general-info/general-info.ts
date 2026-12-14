@@ -13,7 +13,7 @@ export class GeneralInfo {
   createdBy = 'Admin';
   creatorOptions: ThemedSelectOption[] = [
     { value: 'Admin', label: 'Admin' },
-    { value: 'Moderator', label: 'Moderator' },
+    { value: 'Staff', label: 'Staff' },
     { value: 'Super Admin', label: 'Super Admin' },
   ];
 }

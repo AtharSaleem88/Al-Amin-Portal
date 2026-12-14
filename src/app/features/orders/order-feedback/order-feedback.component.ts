@@ -1,7 +1,6 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { RAINBOW_FEEDBACK, RainbowOrderFeedback } from '../data';
 import { AuthenticationService } from '@core/auth/auth.service';
@@ -14,7 +13,6 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
   imports: [
     CommonModule,
     FormsModule,
-    RouterLink,
     NgbDropdownModule,
     NgbPaginationModule,
     NgbModalModule,
@@ -96,7 +94,7 @@ export class OrderFeedbackComponent implements OnInit {
   }
 
   get isBranchLocked(): boolean {
-    return this.currentUser?.role === 'Branch Manager';
+    return false;
   }
 
   get currentBranchDisplayName(): string {
@@ -258,12 +256,11 @@ export class OrderFeedbackComponent implements OnInit {
   }
 
   exportToCsv() {
-    const headers = ['Feedback ID', 'Order ID', 'Date', 'Branch', 'Customer', 'Phone', 'Rating', 'Topic', 'Product Mentioned', 'Comment', 'Status', 'Live on App'];
+    const headers = ['Feedback ID', 'Order ID', 'Date', 'Customer', 'Phone', 'Rating', 'Topic', 'Product Mentioned', 'Comment', 'Status', 'Live on App'];
     const rows = this.filteredFeedbacks.map(f => [
       f.id,
       f.orderId,
       f.date,
-      `"${f.branch}"`,
       `"${f.customer.name}"`,
       f.customer.phone,
       f.rating,
@@ -278,7 +275,7 @@ export class OrderFeedbackComponent implements OnInit {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `rainbow-feedback-${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `al-amin-portal-feedback-${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

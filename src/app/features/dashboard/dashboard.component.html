@@ -1,4 +1,4 @@
-<div class="container-fluid px-0">
+<div class="container-fluid px-0 dashboard-layout">
 
   <!-- ========================================================
        Top Operations Control Bar: Date Range Filter
@@ -8,7 +8,7 @@
       <button type="button" class="btn refresh-btn dashboard-refresh-top"
               (click)="refreshStats()" [class.refreshing]="isRefreshing"
               ngbTooltip="Reload real-time store metrics">
-        <iconify-icon icon="solar:restart-bold" class="fs-15" [class.spin-refresh]="isRefreshing"></iconify-icon>
+        <i  class="portal-icon ti ti-refresh fs-15" [class.spin-refresh]="isRefreshing" aria-hidden="true"></i>
         <span>Refresh data</span>
       </button>
     </div>
@@ -43,9 +43,9 @@
       <div class="date-range-capsule d-inline-flex align-items-center bg-white border rounded-2 shadow-none"
            style="height: 38px;">
         <!-- Calendar Lead Icon (properly padded, never touching border or text) -->
-        <iconify-icon icon="solar:calendar-date-bold" class="fs-17 text-primary flex-shrink-0 date-capsule-icon"
+        <i  class="portal-icon ti ti-calendar-event fs-17 text-primary flex-shrink-0 date-capsule-icon"
                       (click)="openStartDatePicker()"
-                      title="Select Start Date"></iconify-icon>
+                      title="Select Start Date" aria-hidden="true"></i>
 
         <!-- Start Date Native Picker -->
         <div class="date-field-wrap position-relative d-flex align-items-center" (click)="openStartDatePicker()">
@@ -58,7 +58,7 @@
 
         <!-- Arrow Divider with comfortable breathing room -->
         <div class="date-arrow-sep d-flex align-items-center justify-content-center text-muted flex-shrink-0">
-          <iconify-icon icon="solar:arrow-right-linear" class="fs-13 text-muted"></iconify-icon>
+          <i  class="portal-icon ti ti-arrow-right fs-13 text-muted" aria-hidden="true"></i>
         </div>
 
         <!-- End Date Native Picker -->
@@ -81,7 +81,7 @@
   <!-- Priority cards are hidden for now.
   <div class="dashboard-priority-grid mb-3">
     <div class="dashboard-priority-item">
-      <a routerLink="/orders/list" class="kpi-card text-decoration-none h-100 p-3" style="min-height: auto; border-left: 3px solid #dc3545 !important;">
+      <a routerLink="/orders/list" class="kpi-card text-decoration-none h-100 p-3" style="min-height: auto; border-left: 3px solid #906A8D !important;">
         <div class="d-flex justify-content-between align-items-center mb-1">
           <span class="fs-11 fw-bold text-danger text-uppercase">Urgent (ASAP)</span>
           <span class="badge bg-danger-subtle text-danger fs-10 fw-bold">10m SLA</span>
@@ -92,7 +92,7 @@
     </div>
 
     <div class="dashboard-priority-item">
-      <a routerLink="/orders/list" class="kpi-card text-decoration-none h-100 p-3" style="min-height: auto; border-left: 3px solid #2e3192 !important;">
+      <a routerLink="/orders/list" class="kpi-card text-decoration-none h-100 p-3" style="min-height: auto; border-left: 3px solid #53174D !important;">
         <div class="d-flex justify-content-between align-items-center mb-1">
           <span class="fs-11 fw-bold text-primary text-uppercase">Standard</span>
           <span class="badge bg-primary-subtle text-primary fs-10 fw-bold">20m SLA</span>
@@ -103,7 +103,7 @@
     </div>
 
     <div class="dashboard-priority-item">
-      <a routerLink="/orders/list" class="kpi-card text-decoration-none h-100 p-3" style="min-height: auto; border-left: 3px solid #64748b !important;">
+      <a routerLink="/orders/list" class="kpi-card text-decoration-none h-100 p-3" style="min-height: auto; border-left: 3px solid #836999 !important;">
         <div class="d-flex justify-content-between align-items-center mb-1">
           <span class="fs-11 fw-bold text-secondary text-uppercase">Scheduled</span>
           <span class="badge bg-secondary-subtle text-secondary fs-10 fw-bold">Slot Hold</span>
@@ -114,7 +114,7 @@
     </div>
 
     <div class="dashboard-priority-item">
-      <a routerLink="/orders/list" class="kpi-card text-decoration-none h-100 p-3" style="min-height: auto; border-left: 3px solid #ef4444 !important; background: #fffbfb;">
+      <a routerLink="/orders/list" class="kpi-card text-decoration-none h-100 p-3" style="min-height: auto; border-left: 3px solid #53174D !important; background: #FCFCFD;">
         <div class="d-flex justify-content-between align-items-center mb-1">
           <span class="fs-11 fw-bold text-danger text-uppercase">Needs Attention</span>
           <span class="badge bg-danger text-white fs-10 fw-bold">{{ priorityStats.flaggedExceptions }} Issues</span>
@@ -124,23 +124,6 @@
       </a>
     </div>
 
-    <div class="dashboard-priority-item">
-      <a routerLink="/role/branches" class="kpi-card text-decoration-none h-100 p-3" style="min-height: auto; border-left: 3px solid #10b981 !important;">
-        <div class="d-flex justify-content-between align-items-center mb-1">
-          <span class="fs-11 fw-bold text-dark text-uppercase">Store Capacity Load</span>
-          <span class="badge fs-10 fw-bold"
-                [ngClass]="(capacityInfo?.utilizationRate || 68) >= 80 ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success'">
-            {{ capacityInfo ? capacityInfo.status : 'Normal (Optimal)' }}
-          </span>
-        </div>
-        <div class="fs-22 fw-bold text-dark font-jost">
-          {{ capacityInfo ? capacityInfo.utilizationRate + '%' : '68%' }}
-        </div>
-        <small class="text-muted fs-11">
-          {{ capacityInfo ? (capacityInfo.activeOrders + '/' + capacityInfo.maxCapacityOrders + ' active orders') : 'Network capacity load across stores' }}
-        </small>
-      </a>
-    </div>
   </div>
   -->
 
@@ -148,7 +131,7 @@
        Row 1: Catalog Scale & Core Volume (4 KPI Cards)
        ======================================================== -->
   <div class="kpi-heading d-flex align-items-center justify-content-between px-1">
-    <span class="section-label">Catalog Overview & Volume Metrics</span>
+    <span class="section-label">Catalog</span>
   </div>
   <div class="row g-3 mb-3 dashboard-overview-grid">
     <!-- Card 1: Total Products (Required) -->
@@ -156,8 +139,8 @@
       <a routerLink="/product/list" class="kpi-card h-100">
         <div class="kpi-heading d-flex align-items-center justify-content-between">
           <span class="fs-12 fw-bold text-muted text-uppercase tracking-wider">Total Products</span>
-          <div class="stat-icon" style="background: rgba(46, 49, 146, 0.08); color: #2e3192;">
-            <iconify-icon icon="solar:box-minimalistic-bold-duotone" class="fs-22"></iconify-icon>
+          <div class="stat-icon">
+            <i  class="portal-icon ti ti-package fs-22" aria-hidden="true"></i>
           </div>
         </div>
         <div class="kpi-value d-flex align-items-center gap-2 flex-wrap">
@@ -171,8 +154,8 @@
       <a routerLink="/category/list" class="kpi-card h-100">
         <div class="kpi-heading d-flex align-items-center justify-content-between">
           <span class="fs-12 fw-bold text-muted text-uppercase tracking-wider">Total Categories</span>
-          <div class="stat-icon" style="background: rgba(37, 170, 225, 0.1); color: #25aae1;">
-            <iconify-icon icon="solar:widget-2-bold-duotone" class="fs-22"></iconify-icon>
+          <div class="stat-icon">
+            <i  class="portal-icon ti ti-category fs-22" aria-hidden="true"></i>
           </div>
         </div>
         <div class="kpi-value d-flex align-items-center gap-2 flex-wrap">
@@ -186,8 +169,8 @@
       <a routerLink="/category/sub-category" class="kpi-card h-100">
         <div class="kpi-heading d-flex align-items-center justify-content-between">
           <span class="fs-12 fw-bold text-muted text-uppercase tracking-wider">Total Sub Categories</span>
-          <div class="stat-icon" style="background: rgba(147, 51, 234, 0.08); color: #9333ea;">
-            <iconify-icon icon="solar:layers-minimalistic-bold-duotone" class="fs-22"></iconify-icon>
+          <div class="stat-icon">
+            <i  class="portal-icon ti ti-layers-subtract fs-22" aria-hidden="true"></i>
           </div>
         </div>
         <div class="kpi-value d-flex align-items-center gap-2 flex-wrap">
@@ -201,8 +184,8 @@
       <div class="kpi-card h-100">
         <div class="kpi-heading d-flex align-items-center justify-content-between">
           <span class="fs-12 fw-bold text-muted text-uppercase tracking-wider">Period Revenue</span>
-          <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
-            <iconify-icon icon="solar:dollar-minimalistic-bold-duotone" class="fs-22"></iconify-icon>
+          <div class="stat-icon">
+            <i  class="portal-icon ti ti-currency-dollar fs-22" aria-hidden="true"></i>
           </div>
         </div>
         <div class="kpi-value d-flex align-items-center gap-2 flex-wrap">
@@ -221,8 +204,8 @@
       <div class="kpi-card h-100">
         <div class="kpi-heading d-flex align-items-center justify-content-between">
           <span class="fs-12 fw-bold text-muted text-uppercase tracking-wider">New Customers</span>
-          <div class="stat-icon" style="background: rgba(37, 170, 225, 0.1); color: #25aae1;">
-            <iconify-icon icon="solar:user-plus-bold-duotone" class="fs-22"></iconify-icon>
+          <div class="stat-icon">
+            <i  class="portal-icon ti ti-user-plus fs-22" aria-hidden="true"></i>
           </div>
         </div>
         <div class="kpi-value d-flex align-items-center gap-2 flex-wrap">
@@ -236,8 +219,8 @@
       <div class="kpi-card h-100">
         <div class="kpi-heading d-flex align-items-center justify-content-between">
           <span class="fs-12 fw-bold text-muted text-uppercase tracking-wider">Rejected Orders</span>
-          <div class="stat-icon" style="background: rgba(239, 68, 68, 0.1); color: #ef4444;">
-            <iconify-icon icon="solar:close-circle-bold-duotone" class="fs-22"></iconify-icon>
+          <div class="stat-icon">
+            <i  class="portal-icon ti ti-circle-x fs-22" aria-hidden="true"></i>
           </div>
         </div>
         <div class="kpi-value d-flex align-items-center gap-2 flex-wrap">
@@ -251,8 +234,8 @@
       <div class="kpi-card h-100">
         <div class="kpi-heading d-flex align-items-center justify-content-between">
           <span class="fs-12 fw-bold text-muted text-uppercase tracking-wider">Cancelled Orders</span>
-          <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
-            <iconify-icon icon="solar:shield-warning-bold-duotone" class="fs-22"></iconify-icon>
+          <div class="stat-icon">
+            <i  class="portal-icon ti ti-shield-exclamation fs-22" aria-hidden="true"></i>
           </div>
         </div>
         <div class="kpi-value d-flex align-items-center gap-2 flex-wrap">
@@ -266,8 +249,8 @@
       <div class="kpi-card h-100">
         <div class="kpi-heading d-flex align-items-center justify-content-between">
           <span class="fs-12 fw-bold text-muted text-uppercase tracking-wider">Fulfillment Rate</span>
-          <div class="stat-icon" style="background: rgba(46, 49, 146, 0.08); color: #2e3192;">
-            <iconify-icon icon="solar:check-circle-bold-duotone" class="fs-22"></iconify-icon>
+          <div class="stat-icon">
+            <i  class="portal-icon ti ti-circle-check fs-22" aria-hidden="true"></i>
           </div>
         </div>
         <div class="kpi-value d-flex align-items-center gap-2 flex-wrap">
@@ -281,57 +264,38 @@
        Row 3: Abandoned Cart Metrics Console (Sleek Executive View)
        ======================================================== -->
   <div class="op-card p-3.5 p-md-4 mb-4">
-    <div class="d-flex flex-wrap align-items-center justify-content-between pb-3 mb-3 border-bottom gap-2">
-      <div class="d-flex align-items-center gap-2" style="gap: 10px;">
-        <div class="rounded-3 p-2 d-flex align-items-center justify-content-center" style="background: rgba(46, 49, 146, 0.08); color: #2e3192; width: 34px; height: 34px;">
-          <iconify-icon icon="solar:cart-cross-bold-duotone" class="fs-18"></iconify-icon>
-        </div>
-        <div>
-          <h5 class="fw-bold text-dark mb-0 fs-15 font-jost">Abandoned Cart & Checkout Conversion Console</h5>
-        </div>
-      </div>
-      <div class="d-flex align-items-center gap-2">
-        <span class="badge bg-light text-muted border fs-12 px-2.5 py-1.5">Conversion: <strong class="text-success">{{ abandonedStats.convertedRate }}%</strong></span>
-        <span class="badge bg-light text-muted border fs-12 px-2.5 py-1.5">Abandonment: <strong class="text-danger">{{ abandonedStats.abandonedRate }}%</strong></span>
-      </div>
-    </div>
-
-    <!-- 6 Executive Metrics in 1 Strip -->
-    <div class="row g-3 text-center text-md-start py-1 dashboard-abandoned-metrics">
-      <div class="col-xl-2 col-md-4 col-6 border-end-md px-3">
+    <h5 class="fw-bold text-dark mb-3 fs-15">Cart conversion</h5>
+    <div class="dashboard-abandoned-metrics">
+      <div class="dashboard-cart-metric">
         <span class="fs-11 text-muted fw-bold text-uppercase d-block mb-1">Total Carts</span>
         <h4 class="fs-20 fw-bold text-dark mb-0 font-jost">{{ abandonedStats.totalCarts | number }}</h4>
-        <small class="fs-11 text-muted">Initiated Baskets</small>
       </div>
 
-      <div class="col-xl-2 col-md-4 col-6 border-end-md px-3">
+      <div class="dashboard-cart-metric">
         <span class="fs-11 text-success fw-bold text-uppercase d-block mb-1">Converted Orders</span>
         <h4 class="fs-20 fw-bold text-success mb-0 font-jost">{{ abandonedStats.convertedCarts | number }}</h4>
-        <small class="fs-11 text-muted">{{ abandonedStats.convertedRate }}% Checkout Rate</small>
+        <small class="fs-11 text-muted">{{ abandonedStats.convertedRate }}% Conversion</small>
       </div>
 
-      <div class="col-xl-2 col-md-4 col-6 border-end-md px-3">
-        <span class="fs-11 text-danger fw-bold text-uppercase d-block mb-1">Abandoned Baskets</span>
+      <div class="dashboard-cart-metric">
+        <span class="fs-11 text-danger fw-bold text-uppercase d-block mb-1">Abandoned carts</span>
         <h4 class="fs-20 fw-bold text-danger mb-0 font-jost">{{ abandonedStats.abandonedCarts | number }}</h4>
-        <small class="fs-11 text-muted">{{ abandonedStats.abandonedRate }}% Drop Rate</small>
+        <small class="fs-11 text-muted">{{ abandonedStats.abandonedRate }}% Abandonment</small>
       </div>
 
-      <div class="col-xl-2 col-md-4 col-6 border-end-md px-3">
+      <div class="dashboard-cart-metric">
         <span class="fs-11 text-muted fw-bold text-uppercase d-block mb-1">Total Cart Value</span>
         <h4 class="fs-20 fw-bold text-dark mb-0 font-jost">PKR {{ abandonedStats.totalCartValue | number }}</h4>
-        <small class="fs-11 text-muted">Gross Potential</small>
       </div>
 
-      <div class="col-xl-2 col-md-4 col-6 border-end-md px-3">
-        <span class="fs-11 text-primary fw-bold text-uppercase d-block mb-1">Realized GMV</span>
+      <div class="dashboard-cart-metric">
+        <span class="fs-11 text-primary fw-bold text-uppercase d-block mb-1">Order value</span>
         <h4 class="fs-20 fw-bold text-primary mb-0 font-jost">PKR {{ abandonedStats.convertedValue | number }}</h4>
-        <small class="fs-11 text-muted">Captured in Orders</small>
       </div>
 
-      <div class="col-xl-2 col-md-4 col-6 px-3">
+      <div class="dashboard-cart-metric">
         <span class="fs-11 text-danger fw-bold text-uppercase d-block mb-1">Unrecovered Value</span>
         <h4 class="fs-20 fw-bold text-danger mb-0 font-jost">PKR {{ abandonedStats.abandonedValue | number }}</h4>
-        <small class="fs-11 text-muted">Lost in Basket</small>
       </div>
     </div>
   </div>
@@ -339,17 +303,13 @@
   <!-- ========================================================
        Row 4: Core Operations Analytics (Performance & Heat Map)
        ======================================================== -->
-  <div class="d-flex align-items-center justify-content-between mb-2.5 px-1 dashboard-section-heading">
-    <span class="section-label">Performance Analytics & Rush Heat Map</span>
-  </div>
-  <div class="row g-3.5 mb-4 dashboard-chart-row">
-    <!-- Left: Operations & Revenue Performance Chart (8 cols) -->
-    <div class="col-xl-8 col-lg-7 col-12">
+  <div class="mb-4 dashboard-chart-row">
+    <!-- Left: Revenue and orders Chart (8 cols) -->
+    <div class="dashboard-chart-card">
       <div class="op-card p-3.5 p-md-4 h-100 d-flex flex-column">
         <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2">
           <div>
-            <h5 class="fw-bold text-dark mb-0 fs-15 font-jost">Operations & Revenue Performance</h5>
-            <small class="text-muted fs-11 performance-chart-description">Consolidated revenue and order volumes across selected operational timeline</small>
+            <h5 class="fw-bold text-dark mb-0 fs-15 font-jost">Revenue and orders</h5>
           </div>
           <div class="d-flex align-items-center gap-1">
             <button type="button" class="period-pill" 
@@ -384,14 +344,12 @@
     </div>
 
     <!-- Right: Order Heat Map (Peak Rush Hours) (4 cols) -->
-    <div class="col-xl-4 col-lg-5 col-12">
+    <div class="dashboard-chart-card">
       <div class="op-card p-3.5 p-md-4 h-100 d-flex flex-column">
         <div class="d-flex align-items-center justify-content-between mb-2">
           <div>
-            <h5 class="fw-bold text-dark mb-0 fs-15 font-jost">Order Rush Heat Map</h5>
-            <small class="text-muted fs-11">Hourly dispatch intensity by weekday</small>
+            <h5 class="fw-bold text-dark mb-0 fs-15 font-jost">Peak order hours</h5>
           </div>
-          <span class="badge bg-primary-subtle text-primary fs-10 fw-bold">Live Traffic</span>
         </div>
 
         @if (heatMapChart) {
@@ -405,41 +363,37 @@
               [xaxis]="heatMapChart.xaxis!"
               [yaxis]="heatMapChart.yaxis!"
               [grid]="heatMapChart.grid!"
-              [tooltip]="heatMapChart.tooltip!">
+              [tooltip]="heatMapChart.tooltip!"
+              [legend]="heatMapChart.legend!">
             </apx-chart>
           </div>
         }
 
-        <div class="d-flex align-items-center justify-content-between pt-2 border-top border-light-subtle fs-10 text-muted heatmap-legend">
-          <span><span class="d-inline-block rounded-1 me-1" style="width: 10px; height: 10px; background: #e0f2fe;"></span>Low (0-20)</span>
-          <span><span class="d-inline-block rounded-1 me-1" style="width: 10px; height: 10px; background: #7dd3fc;"></span>Mod (21-50)</span>
-          <span><span class="d-inline-block rounded-1 me-1" style="width: 10px; height: 10px; background: #25aae1;"></span>Busy (51-75)</span>
-          <span><span class="d-inline-block rounded-1 me-1" style="width: 10px; height: 10px; background: #2e3192;"></span>Peak (76+)</span>
+        <div class="heatmap-legend pt-2 border-top border-light-subtle fs-10 text-muted">
+          <span><span class="d-inline-block rounded-1 me-1" style="width: 10px; height: 10px; background: #F1EEF6;"></span>Low (0-20)</span>
+          <span><span class="d-inline-block rounded-1 me-1" style="width: 10px; height: 10px; background: #D0C4DF;"></span>Mod (21-50)</span>
+          <span><span class="d-inline-block rounded-1 me-1" style="width: 10px; height: 10px; background: #F89C24;"></span>Busy (51-75)</span>
+          <span><span class="d-inline-block rounded-1 me-1" style="width: 10px; height: 10px; background: #53174D;"></span>Peak (76+)</span>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ========================================================
-       Row 5: Order Channels, Payments & Fulfillment Pipeline (3 Cols: 4-4-4)
+       Row 5: Order Channels, Payments & Fulfillment (3 Cols: 4-4-4)
        ======================================================== -->
-  <div class="d-flex align-items-center justify-content-between mb-2.5 px-1 dashboard-section-heading">
-    <span class="section-label">Order Channels, Settlement & Logistics Pipeline</span>
-  </div>
-  <div class="row g-3.5 mb-4 dashboard-operations-row">
-    <!-- Col 1: Order Device Type Info (Required) -->
-    <div class="col-xl-4 col-md-6 col-12">
+  <div class="mb-4 dashboard-operations-row">
+    <!-- Col 1: Orders by device Info (Required) -->
+    <div class="dashboard-chart-card">
       <div class="op-card p-3.5 p-md-4 h-100 d-flex flex-column">
         <div class="d-flex align-items-center justify-content-between mb-2">
           <div>
             <h5 class="fw-bold text-dark mb-0 fs-15 font-jost">Order Device Type</h5>
-            <small class="text-muted fs-11">Channel distribution by client platform</small>
           </div>
-          <span class="badge bg-light text-muted border fs-11">88.6% Mobile</span>
         </div>
 
         @if (deviceChart) {
-          <div class="my-auto py-2">
+          <div class="dashboard-donut py-2">
             <apx-chart
               [series]="deviceChart.series!"
               [chart]="deviceChart.chart!"
@@ -456,13 +410,12 @@
         <!-- Breakdown List -->
         <div class="d-flex flex-column gap-2 pt-2 border-top border-light-subtle">
           @for (d of deviceStats; track d.name) {
-            <div class="d-flex align-items-center justify-content-between fs-12">
-              <div class="d-flex align-items-center gap-2">
-                <span class="d-inline-block rounded-circle" [style.backgroundColor]="d.color" style="width: 8px; height: 8px;"></span>
-                <iconify-icon [icon]="d.icon" class="text-muted fs-14"></iconify-icon>
+            <div class="dashboard-breakdown-row fs-12">
+              <div class="dashboard-breakdown-label">
+                <span class="d-inline-block rounded-circle flex-shrink-0" [style.backgroundColor]="d.color" style="width: 8px; height: 8px;"></span>
                 <span class="fw-medium text-dark">{{ d.name }}</span>
               </div>
-              <div class="text-end">
+              <div class="dashboard-breakdown-value">
                 <span class="fw-bold text-dark">{{ d.percentage }}%</span>
                 <span class="text-muted fs-11 ms-1">({{ d.count }} orders)</span>
               </div>
@@ -472,19 +425,17 @@
       </div>
     </div>
 
-    <!-- Col 2: Order Payment Type (Required) -->
-    <div class="col-xl-4 col-md-6 col-12">
+    <!-- Col 2: Payments (Required) -->
+    <div class="dashboard-chart-card">
       <div class="op-card p-3.5 p-md-4 h-100 d-flex flex-column">
         <div class="d-flex align-items-center justify-content-between mb-2">
           <div>
             <h5 class="fw-bold text-dark mb-0 fs-15 font-jost">Order Payment Type</h5>
-            <small class="text-muted fs-11">Settlement method breakdown & volume</small>
           </div>
-          <span class="badge bg-light text-muted border fs-11">COD Dominant</span>
         </div>
 
         @if (paymentChart) {
-          <div class="my-auto py-2">
+          <div class="dashboard-donut py-2">
             <apx-chart
               [series]="paymentChart.series!"
               [chart]="paymentChart.chart!"
@@ -501,14 +452,14 @@
         <!-- Breakdown List -->
         <div class="d-flex flex-column gap-2 pt-2 border-top border-light-subtle">
           @for (p of paymentStats; track p.name) {
-            <div class="d-flex align-items-center justify-content-between fs-12">
-              <div class="d-flex align-items-center gap-2">
-                <span class="d-inline-block rounded-circle" [style.backgroundColor]="p.color" style="width: 8px; height: 8px;"></span>
-                <span class="fw-medium text-dark text-truncate" style="max-width: 170px;">{{ p.name }}</span>
+            <div class="dashboard-breakdown-row fs-12">
+              <div class="dashboard-breakdown-label">
+                <span class="d-inline-block rounded-circle flex-shrink-0" [style.backgroundColor]="p.color" style="width: 8px; height: 8px;"></span>
+                <span class="fw-medium text-dark">{{ p.name }}</span>
               </div>
-              <div class="text-end">
+              <div class="dashboard-breakdown-value">
                 <span class="fw-bold text-dark">PKR {{ (p.amount / 1000).toFixed(0) }}k</span>
-                <span class="badge bg-light text-muted border fs-10 ms-1">{{ p.percentage }}%</span>
+                <span class="text-muted fs-11">{{ p.percentage }}%</span>
               </div>
             </div>
           }
@@ -517,37 +468,31 @@
     </div>
 
     <!-- Col 3: Order Fulfillment Pipeline -->
-    <div class="col-xl-4 col-md-12 col-12">
+    <div class="dashboard-chart-card">
       <div class="op-card p-3.5 p-md-4 h-100 d-flex flex-column">
         <div class="d-flex align-items-center justify-content-between mb-3">
           <div>
             <h5 class="fw-bold text-dark mb-0 fs-15 font-jost">Fulfillment Pipeline</h5>
-            <small class="text-muted fs-11">Real-time status of orders in progress</small>
           </div>
-          <span class="badge bg-success-subtle text-success fs-11 fw-bold">{{ kpiStats.fulfillmentRate }} On-Time</span>
         </div>
 
-        <div class="d-flex flex-column gap-3 my-auto">
+        <div class="d-flex flex-column gap-3">
           @for (f of fulfillmentStats; track f.label) {
             <div>
-              <div class="d-flex justify-content-between align-items-center mb-1">
+              <div class="dashboard-breakdown-row mb-1">
                 <span class="fs-12 text-muted fw-medium">{{ f.label }}</span>
-                <span class="fs-12 fw-bold text-dark">{{ f.count }} <small class="text-muted fw-normal">({{ f.percentage }}%)</small></span>
+                <span class="fs-12 fw-bold text-dark dashboard-breakdown-value">{{ f.count }} <small class="text-muted fw-normal">({{ f.percentage }}%)</small></span>
               </div>
-              <div class="progress" style="height: 6px; background-color: #f1f5f9;">
+              <div class="progress" style="height: 6px; background-color: #F6F3F9;">
                 <div class="progress-bar rounded-pill" role="progressbar" [style.width.%]="f.percentage" [style.backgroundColor]="f.color"></div>
               </div>
             </div>
           }
         </div>
 
-        <div class="mt-3 pt-3 border-top border-light-subtle d-flex justify-content-between align-items-center">
-          <div class="d-flex align-items-center gap-2">
-            <span class="d-inline-block rounded-circle bg-success" style="width: 8px; height: 8px;"></span>
-            <span class="fs-12 text-muted">Active Logistics Fleet</span>
-          </div>
-          <span class="fs-12 fw-bold text-dark">{{ kpiStats.activeRiders }} Active Riders Online</span>
-        </div>
+        <p class="mt-3 mb-0 pt-3 border-top border-light-subtle fs-12">
+          <strong>{{ kpiStats.activeRiders }}</strong> riders online
+        </p>
       </div>
     </div>
   </div>
@@ -555,18 +500,14 @@
   <!-- ========================================================
        Row 6: Live Orders Operations Queue Table
        ======================================================== -->
-  <div class="d-flex align-items-center justify-content-between mb-2.5 px-1">
-    <span class="section-label">Live Dispatch & Order Stream</span>
-  </div>
   <div class="op-card p-0 overflow-hidden mb-4">
     <div class="p-3.5 px-md-4 py-md-3 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2 dashboard-table-heading">
       <div class="d-flex align-items-center gap-2">
         <h5 class="fw-bold text-dark mb-0 fs-15 font-jost">Live Store Orders Stream</h5>
-        <span class="badge bg-light text-muted border fs-11">Showing recent orders for {{ getSelectedBranchShortName() }}</span>
       </div>
       <a routerLink="/orders/list" class="btn btn-sm btn-outline-primary py-1 px-2.5 fs-12 fw-semibold d-inline-flex align-items-center gap-1">
         <span>View Complete Order Book</span>
-        <iconify-icon icon="solar:arrow-right-linear" class="fs-14"></iconify-icon>
+        <i  class="portal-icon ti ti-arrow-right fs-14" aria-hidden="true"></i>
       </a>
     </div>
 
@@ -578,7 +519,6 @@
             <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
             <th style="min-width: 105px;">Order Code</th>
             <th style="min-width: 160px;">Customer &amp; Items</th>
-            <th class="d-none d-lg-table-cell" style="min-width: 140px;">Superstore Branch</th>
             <th class="d-none d-lg-table-cell" style="min-width: 110px;">Payment Mode</th>
             <th class="d-none d-lg-table-cell text-center" style="width: 110px;">Status</th>
             <th class="d-none d-lg-table-cell text-end" style="width: 110px;">Amount</th>
@@ -596,9 +536,9 @@
                         [attr.aria-expanded]="isRowExpanded(order.id)"
                         [title]="isRowExpanded(order.id) ? 'Collapse details' : 'Expand details'">
                   @if (isRowExpanded(order.id)) {
-                    <iconify-icon icon="solar:minus-circle-bold" class="fs-18 text-danger align-middle"></iconify-icon>
+                    <i  class="portal-icon ti ti-circle-minus fs-18 text-danger align-middle" aria-hidden="true"></i>
                   } @else {
-                    <iconify-icon icon="solar:add-circle-bold" class="fs-18 text-primary align-middle"></iconify-icon>
+                    <i  class="portal-icon ti ti-circle-plus fs-18 text-primary align-middle" aria-hidden="true"></i>
                   }
                 </button>
               </td>
@@ -614,10 +554,6 @@
                 <small class="text-muted fs-11">{{ order.items.length }} Items &bull; {{ order.deliveryBy }} &bull; {{ order.deviceType }}</small>
               </td>
 
-              <!-- Superstore Branch (Desktop) -->
-              <td class="d-none d-lg-table-cell">
-                <span class="fs-12 text-muted">{{ order.branch.replace('Rainbow Cash & Carry - ', '').replace('Rainbow Superstore - ', '') }}</span>
-              </td>
 
               <!-- Payment Mode (Desktop) -->
               <td class="d-none d-lg-table-cell">
@@ -653,16 +589,10 @@
             <!-- Child Details Row (Mobile / Small Screens) -->
             @if (isRowExpanded(order.id)) {
               <tr class="dtr-child-row d-lg-none">
-                <td colspan="100%" class="p-0 border-0">
+                <td colspan="7" class="p-0 border-0">
                   <div class="dtr-child-box">
                     <table class="table dtr-child-table mb-0">
                       <tbody>
-                        <tr>
-                          <th class="dtr-child-title">Superstore Branch</th>
-                          <td class="dtr-child-data">
-                            <span class="fs-12 text-dark fw-medium">{{ order.branch.replace('Rainbow Cash & Carry - ', '').replace('Rainbow Superstore - ', '') }}</span>
-                          </td>
-                        </tr>
                         <tr>
                           <th class="dtr-child-title">Payment Mode</th>
                           <td class="dtr-child-data">
@@ -700,7 +630,7 @@
                           <td class="dtr-child-data">
                             <div class="d-flex align-items-center gap-1.5 flex-wrap">
                               <a routerLink="/orders/list" class="btn btn-sm btn-primary-subtle d-inline-flex align-items-center gap-1 py-1 px-2.5 fs-12 cursor-pointer">
-                                <iconify-icon icon="solar:eye-linear" class="fs-14"></iconify-icon>
+                                <i  class="portal-icon ti ti-eye fs-14" aria-hidden="true"></i>
                                 <span>View in Order Book</span>
                               </a>
                             </div>

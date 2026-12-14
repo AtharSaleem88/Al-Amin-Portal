@@ -58,13 +58,13 @@ export class Boxplot {
     plotOptions: {
       boxPlot: {
         colors: {
-          upper: '#1c84ee',
-          lower: '#22c55e',
+          upper: '#53174D',
+          lower: '#9F85BD',
         },
       },
     },
     stroke: {
-      colors: ['#a1a9b1'],
+      colors: ['#B49FCB'],
     },
   }
 
@@ -134,9 +134,9 @@ export class Boxplot {
         show: false,
       },
     },
-    colors: ['#1c84ee', '#22c55e'],
+    colors: ['#53174D', '#9F85BD'],
     stroke: {
-      colors: ['#a1a9b1'],
+      colors: ['#B49FCB'],
     },
     legend: {
       offsetY: 10,
@@ -156,8 +156,8 @@ export class Boxplot {
     plotOptions: {
       boxPlot: {
         colors: {
-          upper: '#1c84ee',
-          lower: '#22c55e',
+          upper: '#53174D',
+          lower: '#9F85BD',
         },
       },
     },

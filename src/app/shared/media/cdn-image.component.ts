@@ -4,10 +4,19 @@ import { APP_CONFIG } from '@core/config/runtime-config';
 @Component({
   selector: 'app-cdn-image',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [`
+    :host(.image-tile-content) img,
+    :host(.image-tile-content) span {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain;
+    }
+  `],
   template: `
     @if (source(); as url) {
       <img [src]="url" [attr.width]="width()" [attr.height]="height()" [alt]="alt()"
-        loading="lazy" decoding="async" [style.background-color]="placeholder()" (error)="failed.set(url)">
+        loading="lazy" decoding="async" [style.background-color]="placeholder()" (error)="hideFailed(url)">
     } @else {
       <span class="d-inline-block bg-secondary-subtle rounded"
         [style.width.px]="width()" [style.height.px]="height()"
@@ -16,20 +25,33 @@ import { APP_CONFIG } from '@core/config/runtime-config';
   `,
 })
 export class CdnImageComponent {
-  private readonly cdn = inject(APP_CONFIG).cdnBaseUrl?.replace(/\/+$/, '');
+  private readonly configuredCdn = inject(APP_CONFIG).cdnBaseUrl;
   readonly basePath = input.required<string | null>();
   readonly alt = input('');
   readonly width = input(150);
   readonly height = input(150);
-  readonly placeholder = input('#f3f4f6');
-  readonly failed = signal<string | null>(null);
+  readonly placeholder = input('#F5F3F8');
+  readonly cdnBaseUrl = input<string | null>(null);
+  readonly fallbackUrl = input<string | null>(null);
+  private readonly failed = signal<ReadonlySet<string>>(new Set());
+
   readonly source = computed(() => {
     const path = this.basePath();
-    if (!this.cdn || !path) return null;
-    const variant = [150, 300, 600, 1200].find(size => size >= this.width()) ?? 1200;
-    const segments = path.split('/').filter(Boolean);
-    if (segments.some(segment => segment === '..' || segment === '.')) return null;
-    const source = this.cdn + '/' + segments.map(encodeURIComponent).join('/') + '/' + variant + '.webp';
-    return this.failed() === source ? null : source;
+    const cdn = (this.configuredCdn || this.cdnBaseUrl())?.replace(/\/+$/, '');
+    const failed = this.failed();
+    if (cdn && path) {
+      const segments = path.split('/').filter(Boolean);
+      if (segments.length && !segments.some(segment => segment === '..' || segment === '.')) {
+        const variant = [150, 300, 600, 1200].find(size => size >= this.width()) ?? 1200;
+        const source = cdn + '/' + segments.map(encodeURIComponent).join('/') + '/' + variant + '.webp';
+        if (!failed.has(source)) return source;
+      }
+    }
+    const fallback = this.fallbackUrl();
+    return fallback && !failed.has(fallback) ? fallback : null;
   });
+
+  hideFailed(url: string): void {
+    this.failed.update(failed => new Set(failed).add(url));
+  }
 }

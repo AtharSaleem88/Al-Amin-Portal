@@ -16,8 +16,8 @@ export class CouponMetricsComponent {
     scheduled: number;
     expired: number;
     paused: number;
-    totalRedemptions: number;
-    totalSavings: number;
+    totalRedemptions: number | null;
+    totalSavings: number | null;
   } = {
     all: 0,
     active: 0,

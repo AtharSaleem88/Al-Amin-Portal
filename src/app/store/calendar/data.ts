@@ -22,7 +22,7 @@ const defaultEvents: EventInput[] = [
   },
   {
     id: '3',
-    title: 'Meeting with Mr. Larkon',
+    title: 'Planning meeting',
     start: new Date(Date.now() + 308000000),
     end: new Date(Date.now() + 338000000),
     className: 'bg-info',

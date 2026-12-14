@@ -1,18 +1,17 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subscription, finalize, switchMap, timer } from 'rxjs';
+import { CampaignAudience, CampaignTarget, NotificationCampaign, NotificationCampaignApi, NotificationRecipient, NotificationSummary } from '@data/notifications/notification-campaign.api';
 import { confirmAction } from '@shared/utils/confirmation';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, TemplateRef, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
 import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
-import { PushNotificationCampaign, MOCK_PUSH_NOTIFICATIONS } from '../data';
-import { RainbowCustomer, RAINBOW_CUSTOMERS_LIST } from '../../customer/customer-list/data';
-import { RAINBOW_BRANCH_OPTIONS, BranchOption } from '../../promotions/data';
 import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';
 
 @Component({
   selector: 'app-push-notifications',
   standalone: true,
-  imports: [CommonModule, FormsModule, DecimalPipe, RouterModule, NgbDropdownModule, NgbModalModule, NgbPaginationModule, NgbTooltipModule, ThemedNativeSelectDirective],
+  imports: [CommonModule, FormsModule, DecimalPipe, NgbDropdownModule, NgbModalModule, NgbPaginationModule, NgbTooltipModule, ThemedNativeSelectDirective],
   templateUrl: './push-notifications.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   styles: [`
@@ -22,18 +21,18 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
 
     /* Console Container Card */
     .cat-main-card {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 3px rgba(41, 14, 40, 0.04);
       background: #ffffff;
       overflow: hidden;
     }
 
     /* KPI Metrics Cards */
     .cat-metric-card {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 3px rgba(41, 14, 40, 0.04);
       background: #ffffff;
       padding: 16px 18px;
       height: 100%;
@@ -41,8 +40,8 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
 
       &:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-        border-color: #cbd5e1;
+        box-shadow: 0 6px 16px rgba(41, 14, 40, 0.08);
+        border-color: #DAD0E6;
       }
     }
     .cat-metric-icon {
@@ -61,10 +60,10 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      background: #f1f5f9;
+      background: #F6F3F9;
       padding: 4px;
       border-radius: 8px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
     }
     .segment-btn {
       padding: 5px 12px;
@@ -73,7 +72,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       border-radius: 6px;
       border: none;
       background: transparent;
-      color: #64748b;
+      color: #836999;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -81,27 +80,27 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       transition: all 0.15s ease;
 
       &:hover:not(.active) {
-        color: #0f172a;
+        color: #290E28;
         background: rgba(255, 255, 255, 0.6);
       }
 
       &.active {
         background: #ffffff;
-        color: #2e3192;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        color: #53174D;
+        box-shadow: 0 1px 3px rgba(41, 14, 40, 0.08);
       }
     }
     .count-pill {
       font-size: 11px;
       padding: 1px 7px;
       border-radius: 10px;
-      background: #e2e8f0;
-      color: #475569;
+      background: #EBE5F1;
+      color: #654A73;
       font-weight: 600;
 
       .active & {
-        background: #eef2ff;
-        color: #2e3192;
+        background: #F4F1F7;
+        color: #53174D;
       }
     }
 
@@ -116,7 +115,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         left: 11px;
         top: 50%;
         transform: translateY(-50%);
-        color: #94a3b8;
+        color: #AE98C8;
         font-size: 15px;
         pointer-events: none;
       }
@@ -126,15 +125,15 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         padding-right: 30px;
         height: 34px;
         border-radius: 7px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #DAD0E6;
         font-size: 12.5px;
-        color: #0f172a;
+        color: #290E28;
         background: #ffffff;
         transition: all 0.15s ease;
 
         &:focus {
-          border-color: #2e3192;
-          box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1);
+          border-color: #53174D;
+          box-shadow: 0 0 0 3px rgba(83, 23, 77, 0.1);
         }
       }
 
@@ -145,7 +144,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         transform: translateY(-50%);
         border: none;
         background: transparent;
-        color: #94a3b8;
+        color: #AE98C8;
         padding: 0;
         cursor: pointer;
         display: flex;
@@ -153,15 +152,15 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         font-size: 14px;
 
         &:hover {
-          color: #475569;
+          color: #654A73;
         }
       }
     }
 
     /* Secondary Filter Strip */
     .filter-bar-strip {
-      background: #fafbfc;
-      border-top: 1px solid #f1f5f9;
+      background: #FBFAFD;
+      border-top: 1px solid #F6F3F9;
       padding: 10px 16px;
     }
     .filter-control-wrap {
@@ -172,7 +171,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       .filter-title {
         font-size: 11.5px;
         font-weight: 600;
-        color: #64748b;
+        color: #836999;
         text-transform: uppercase;
         letter-spacing: 0.4px;
         white-space: nowrap;
@@ -181,17 +180,17 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       .filter-dropdown {
         height: 32px;
         border-radius: 6px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #DAD0E6;
         font-size: 12px;
         font-weight: 500;
-        color: #1e293b;
+        color: #391E3D;
         background-color: #ffffff;
         padding: 4px 10px;
         cursor: pointer;
 
         &:focus {
-          border-color: #2e3192;
-          box-shadow: 0 0 0 2px rgba(46, 49, 146, 0.1);
+          border-color: #53174D;
+          box-shadow: 0 0 0 2px rgba(83, 23, 77, 0.1);
         }
       }
     }
@@ -203,22 +202,22 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         font-weight: 600;
         letter-spacing: 0.5px;
         text-transform: uppercase;
-        color: #475569;
-        background: #f8fafc;
-        border-bottom: 1px solid #e2e8f0;
+        color: #654A73;
+        background: #FBFAFC;
+        border-bottom: 1px solid #EBE5F1;
         padding: 11px 16px;
         user-select: none;
       }
       td {
         padding: 12px 16px;
         font-size: 13px;
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid #F6F3F9;
         vertical-align: middle;
       }
       tbody tr:not(.dtr-child-row) {
         transition: background-color 0.15s ease;
         &:hover {
-          background-color: #f8fafc;
+          background-color: #FBFAFC;
         }
       }
     }
@@ -227,7 +226,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       transition: background-color 0.15s ease;
       cursor: default;
       &:hover {
-        background-color: #f8fafc;
+        background-color: #FBFAFC;
       }
     }
 
@@ -245,8 +244,8 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         line-height: 1.4;
       }
 
-      .text-dark { color: #334155 !important; }
-      .campaign-title { color: #0f172a !important; }
+      .text-dark { color: #51365B !important; }
+      .campaign-title { color: #290E28 !important; }
 
       .campaign-title,
       .campaign-message {
@@ -269,7 +268,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         line-height: 1.3;
         font-weight: 600;
 
-        iconify-icon { flex-shrink: 0; }
+        :is(iconify-icon, .portal-icon) { flex-shrink: 0; }
       }
 
       .cat-action-btn {
@@ -280,8 +279,8 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
     }
 
     :host-context(html[data-bs-theme="dark"]) .campaign-table {
-      .text-dark { color: #dde4f0 !important; }
-      .campaign-title { color: #f0f4ff !important; }
+      .text-dark { color: #E8E1EF !important; }
+      .campaign-title { color: #F5F3F8 !important; }
     }
 
     /* Action Buttons */
@@ -289,9 +288,9 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       width: 30px;
       height: 30px;
       border-radius: 6px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       background: #ffffff;
-      color: #64748b;
+      color: #836999;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -300,15 +299,15 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       text-decoration: none;
 
       &:hover {
-        background: #f1f5f9;
-        color: #2e3192;
-        border-color: #cbd5e1;
+        background: #F6F3F9;
+        color: #53174D;
+        border-color: #DAD0E6;
       }
 
       &.btn-delete:hover {
-        background: #fef2f2;
-        color: #ef4444;
-        border-color: #fca5a5;
+        background: #F6F3F9;
+        color: #53174D;
+        border-color: #C9B6C7;
       }
     }
 
@@ -318,17 +317,17 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       height: 34px;
       font-size: 12px;
       font-weight: 500;
-      color: #334155;
+      color: #51365B;
       background-color: #ffffff;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #DAD0E6;
       border-radius: 7px;
       padding-left: 8px;
       padding-right: 22px;
       cursor: pointer;
 
       &:focus {
-        border-color: #2e3192;
-        box-shadow: 0 0 0 2px rgba(46, 49, 146, 0.1);
+        border-color: #53174D;
+        box-shadow: 0 0 0 2px rgba(83, 23, 77, 0.1);
       }
     }
 
@@ -353,7 +352,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       border-radius: 50%;
       transition: transform 0.15s ease;
 
-      iconify-icon {
+      :is(iconify-icon, .portal-icon) {
         font-size: 19px;
         display: block;
       }
@@ -378,8 +377,8 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
 
     .dtr-child-box {
       background: #ffffff;
-      border-bottom: 2px solid #e2e8f0;
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.02);
+      border-bottom: 2px solid #EBE5F1;
+      box-shadow: inset 0 1px 3px rgba(41, 14, 40, 0.02);
     }
 
     .dtr-child-table {
@@ -387,7 +386,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       border-collapse: collapse;
 
       tr {
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid #F6F3F9;
         &:last-child {
           border-bottom: none;
         }
@@ -399,9 +398,9 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
         padding: 9px 12px !important;
         font-size: 11.5px !important;
         font-weight: 600;
-        color: #475569;
-        background: #f8fafc;
-        border-right: 1px solid #f1f5f9;
+        color: #654A73;
+        background: #FBFAFC;
+        border-right: 1px solid #F6F3F9;
         vertical-align: middle;
         white-space: normal !important;
         text-transform: none !important;
@@ -412,7 +411,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       .dtr-child-data {
         padding: 9px 12px !important;
         font-size: 12px !important;
-        color: #1e293b;
+        color: #391E3D;
         vertical-align: middle;
         background: #ffffff;
         word-break: break-word;
@@ -422,22 +421,22 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
 
     /* Form Controls & Inputs */
     .form-control-sleek {
-      border: 1px solid #cbd5e1;
+      border: 1px solid #DAD0E6;
       border-radius: 8px;
       font-size: 13px;
-      color: #0f172a;
+      color: #290E28;
       padding: 8px 12px;
       transition: all 0.15s ease;
 
       &:focus {
-        border-color: #2e3192;
-        box-shadow: 0 0 0 3px rgba(46, 49, 146, 0.1);
+        border-color: #53174D;
+        box-shadow: 0 0 0 3px rgba(83, 23, 77, 0.1);
       }
     }
 
     /* Audience & Timing Selectable Cards */
     .audience-option-card, .timing-option-card {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       border-radius: 10px;
       padding: 14px 16px;
       background: #ffffff;
@@ -446,13 +445,13 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       height: 100%;
 
       &:hover {
-        border-color: #cbd5e1;
-        background: #f8fafc;
+        border-color: #DAD0E6;
+        background: #FBFAFC;
       }
 
       &.selected {
-        border-color: #2e3192;
-        background: #f8faff;
+        border-color: #53174D;
+        background: #FBFAFC;
         border-width: 1.5px;
       }
     }
@@ -488,13 +487,13 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       font-size: 14px;
       line-height: 1;
       border-radius: 6px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #EBE5F1;
       background: #ffffff;
       cursor: pointer;
       transition: all 0.15s ease;
       &:hover {
-        background: #f1f5f9;
-        border-color: #cbd5e1;
+        background: #F6F3F9;
+        border-color: #DAD0E6;
         transform: translateY(-1px);
       }
     }
@@ -505,14 +504,14 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       font-size: 12.5px;
       font-weight: 600;
       border-radius: 7px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #DAD0E6;
       background: #ffffff;
-      color: #475569;
+      color: #654A73;
       cursor: pointer;
       transition: all 0.15s ease;
       &:hover {
-        background: #f8fafc;
-        color: #0f172a;
+        background: #FBFAFC;
+        color: #290E28;
       }
     }
 
@@ -521,18 +520,18 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       font-size: 12.5px;
       font-weight: 600;
       border-radius: 7px;
-      border: 1px solid #2e3192;
-      background: #2e3192;
+      border: 1px solid #53174D;
+      background: #53174D;
       color: #ffffff;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       transition: all 0.15s ease;
-      box-shadow: 0 1px 2px rgba(46, 49, 146, 0.2);
+      box-shadow: 0 1px 2px rgba(83, 23, 77, 0.2);
       &:hover {
-        background: #25287a;
-        border-color: #25287a;
+        background: #561A50;
+        border-color: #561A50;
       }
     }
 
@@ -602,7 +601,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       }
 
       tbody tr.cat-row:nth-of-type(odd) {
-        background-color: #fafbfc;
+        background-color: #FBFAFD;
       }
     }
 
@@ -642,240 +641,200 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
   `]
 })
 export class PushNotificationsComponent implements OnInit {
-  title = 'Push Notifications Hub';
-  notifications: PushNotificationCampaign[] = MOCK_PUSH_NOTIFICATIONS;
-  branches: BranchOption[] = RAINBOW_BRANCH_OPTIONS;
-  customers: RainbowCustomer[] = RAINBOW_CUSTOMERS_LIST;
+  private readonly api = inject(NotificationCampaignApi);
+  private readonly destroy = inject(DestroyRef);
+  private listRequest?: Subscription;
+  private recipientRequest?: Subscription;
+  private estimateRequest?: Subscription;
+  readonly expandedRowIds = new Set<string>();
 
-  // Responsive row expand state (mobile child rows)
-  expandedRowIds = new Set<string>();
-
-  toggleRowExpand(id: string): void {
-    if (this.expandedRowIds.has(id)) {
-      this.expandedRowIds.delete(id);
-    } else {
-      this.expandedRowIds.add(id);
-    }
-  }
-
-  isRowExpanded(id: string): boolean {
-    return this.expandedRowIds.has(id);
-  }
-
-  // Filter state
-  filterAudience: string = 'all';
-  filterBranch: string = 'all';
-  filterStatus: string = 'all';
-  searchTerm: string = '';
-
-  // Pagination
-  currentPage: number = 1;
-  pageSize: number = 6;
-
-  // Notification Composer Form State
-  formTitle: string = '⚡ Weekend Fresh Produce Bash: Flat 20% Off!';
-  formMessage: string = 'Farm-fresh fruits & organic vegetables restocked at Rainbow Valencia. Order now before stock runs out!';
-  formTargetType: 'all' | 'branch' | 'segment' | 'individual' = 'branch';
-  formTargetBranch: string = 'Rainbow Cash & Carry - Valencia, Lahore';
-  formTargetSegment: string = 'Repeat Buyers';
-  formTargetCustomerId: string = 'CUST-1001';
-  formCustomerSearch: string = '';
-  formTiming: 'immediate' | 'scheduled' = 'immediate';
-  formScheduleDate: string = '2026-10-16';
-  formScheduleTime: string = '10:00';
-
-  // Feedback Notification
+  counts: NotificationSummary = { all: 0, sent: 0, scheduled: 0, draft: 0, totalSentRecipients: null };
+  paginatedNotifications: NotificationCampaign[] = [];
+  total = 0;
+  filterAudience = 'all';
+  filterStatus = 'all';
+  searchTerm = '';
+  currentPage = 1;
+  pageSize = 6;
+  loading = false;
+  busy = false;
+  loadError = '';
+  actionError = '';
+  formError = '';
   actionFeedback: string | null = null;
-  selectedNotification: PushNotificationCampaign | null = null;
+  selectedNotification: NotificationCampaign | null = null;
+
+  formTitle = '';
+  formMessage = '';
+  formTargetType: CampaignAudience | '' = '';
+  formTargetSegment = '';
+  formTargetCustomerId = '';
+  formCustomerSearch = '';
+  formTiming: 'immediate' | 'scheduled' = 'immediate';
+  formScheduleDate = '';
+  formScheduleTime = '';
+  segments: string[] = [];
+  filteredCustomersList: NotificationRecipient[] = [];
+  estimatedRecipientsCount: number | null = null;
+  audienceError = '';
 
   constructor(private modalService: NgbModal) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void { this.loadPage(1); }
 
-  get counts() {
+  get selectedCustomerDetail(): NotificationRecipient | undefined {
+    return this.filteredCustomersList.find(recipient => recipient.id === this.formTargetCustomerId);
+  }
+
+  get currentStartIndex(): number { return this.total ? (this.currentPage - 1) * this.pageSize + 1 : 0; }
+  get currentEndIndex(): number { return Math.min(this.currentPage * this.pageSize, this.total); }
+
+  private get target(): CampaignTarget | null {
+    const type = this.formTargetType;
+    if (!type || (type === 'segment' && !this.formTargetSegment) ||
+        (type === 'individual' && !this.formTargetCustomerId)) return null;
     return {
-      all: this.notifications.length,
-      sent: this.notifications.filter(n => n.status === 'Sent').length,
-      scheduled: this.notifications.filter(n => n.status === 'Scheduled').length,
-      draft: this.notifications.filter(n => n.status === 'Draft').length,
-      totalSentRecipients: this.notifications.filter(n => n.status === 'Sent').reduce((acc, n) => acc + (n.recipientsCount || 0), 0),
+      targetType: type,
+      targetSegment: type === 'segment' ? this.formTargetSegment : null,
+      targetCustomerId: type === 'individual' ? this.formTargetCustomerId : null,
     };
   }
 
-  setStatusTab(status: string) {
-    this.filterStatus = status;
-    this.currentPage = 1;
+  toggleRowExpand(id: string): void {
+    if (this.expandedRowIds.has(id)) this.expandedRowIds.delete(id);
+    else this.expandedRowIds.add(id);
   }
 
-  resetFilters() {
-    this.filterAudience = 'all';
-    this.filterBranch = 'all';
-    this.filterStatus = 'all';
-    this.searchTerm = '';
-    this.currentPage = 1;
+  isRowExpanded(id: string): boolean { return this.expandedRowIds.has(id); }
+  setStatusTab(status: string): void { this.filterStatus = status; this.loadPage(1); }
+  onSearchChange(): void { this.loadPage(1, 300); }
+  clearSearch(): void { this.searchTerm = ''; this.loadPage(1); }
+
+  resetFilters(): void {
+    this.filterAudience = this.filterStatus = 'all';
+    this.clearSearch();
   }
 
-  onSearchChange() {
-    this.currentPage = 1;
-  }
-
-  clearSearch() {
-    this.searchTerm = '';
-    this.currentPage = 1;
-  }
-
-  get currentStartIndex(): number {
-    return this.filteredNotifications.length === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1;
-  }
-
-  get currentEndIndex(): number {
-    return Math.min(this.currentPage * this.pageSize, this.filteredNotifications.length);
-  }
-
-  // Computed recipients preview based on target type
-  get estimatedRecipientsCount(): number {
-    if (this.formTargetType === 'all') return 30278;
-    if (this.formTargetType === 'individual') return 1;
-    if (this.formTargetType === 'segment') {
-      if (this.formTargetSegment === 'Repeat Buyers') return 10804;
-      if (this.formTargetSegment === 'VIP Customers') return 18;
-      if (this.formTargetSegment === 'Cart Abandoners') return 349;
-      if (this.formTargetSegment === 'Dormant Customers') return 15160;
-      if (this.formTargetSegment === 'New Customers') return 1683;
-      return 5000;
-    }
-    if (this.formTargetType === 'branch') {
-      if (this.formTargetBranch.includes('Clifton')) return 8250;
-      if (this.formTargetBranch.includes('Valencia')) return 4850;
-      if (this.formTargetBranch.includes('Wapda Town')) return 6120;
-      if (this.formTargetBranch.includes('Gulshan')) return 5400;
-      if (this.formTargetBranch.includes('DHA')) return 3980;
-      if (this.formTargetBranch.includes('Canal')) return 3100;
-      return 4500;
-    }
-    return 30278;
-  }
-
-  get filteredCustomersList(): RainbowCustomer[] {
-    if (!this.formCustomerSearch.trim()) return this.customers;
-    const q = this.formCustomerSearch.toLowerCase();
-    return this.customers.filter(c =>
-      c.name.toLowerCase().includes(q) ||
-      c.phone.toLowerCase().includes(q) ||
-      (c.customerCode && c.customerCode.toLowerCase().includes(q)) ||
-      c.email.toLowerCase().includes(q)
-    );
-  }
-
-  get selectedCustomerDetail(): RainbowCustomer | undefined {
-    return this.customers.find(c => c.id === this.formTargetCustomerId);
-  }
-
-  get filteredNotifications(): PushNotificationCampaign[] {
-    return this.notifications.filter(n => {
-      // Audience filter
-      if (this.filterAudience !== 'all' && n.targetType !== this.filterAudience) {
-        return false;
-      }
-      // Branch filter
-      if (this.filterBranch !== 'all') {
-        if (n.targetType === 'branch' && !n.targetBranch?.includes(this.filterBranch)) {
-          return false;
+  loadPage(page: number, delay = 0): void {
+    this.listRequest?.unsubscribe();
+    this.currentPage = page;
+    this.loading = true;
+    this.loadError = '';
+    this.expandedRowIds.clear();
+    const query = { page, pageSize: this.pageSize, search: this.searchTerm.trim(), status: this.filterStatus, audience: this.filterAudience };
+    this.listRequest = timer(delay).pipe(
+      switchMap(() => this.api.list(query)),
+      takeUntilDestroyed(this.destroy),
+      finalize(() => { this.loading = false; }),
+    ).subscribe({
+      next: result => {
+        this.paginatedNotifications = result.data;
+        this.total = result.total;
+        this.counts = result.summary;
+        const lastPage = Math.max(1, Math.ceil(result.total / result.pageSize));
+        if (page > lastPage) {
+          queueMicrotask(() => { if (!this.destroy.destroyed && page === this.currentPage) this.loadPage(lastPage); });
         }
-        if (n.targetType !== 'branch' && n.targetType !== 'all') {
-          return false;
-        }
-      }
-      // Status filter
-      if (this.filterStatus !== 'all' && n.status !== this.filterStatus) {
-        return false;
-      }
-      // Search term
-      if (this.searchTerm.trim()) {
-        const q = this.searchTerm.toLowerCase();
-        const matchesTitle = n.title.toLowerCase().includes(q);
-        const matchesMsg = n.message.toLowerCase().includes(q);
-        const matchesTarget = n.targetBranch?.toLowerCase().includes(q) || n.targetCustomerName?.toLowerCase().includes(q);
-        if (!matchesTitle && !matchesMsg && !matchesTarget) {
-          return false;
-        }
-      }
-      return true;
+      },
+      error: () => {
+        this.paginatedNotifications = [];
+        this.total = 0;
+        this.loadError = 'Could not load campaigns. Reset filters to try again.';
+      },
     });
   }
 
-  get paginatedNotifications(): PushNotificationCampaign[] {
-    const start = (this.currentPage - 1) * this.pageSize;
-    return this.filteredNotifications.slice(start, start + this.pageSize);
+  setAudience(audience: CampaignAudience): void {
+    this.formTargetType = audience;
+    this.audienceError = '';
+    this.refreshEstimate();
+    if (audience === 'segment' && !this.segments.length) {
+      this.api.segments().pipe(takeUntilDestroyed(this.destroy)).subscribe({
+        next: segments => { this.segments = segments; },
+        error: () => { if (this.formTargetType === audience) this.audienceError = 'Could not load customer segments.'; },
+      });
+    }
+    if (audience === 'individual' && !this.filteredCustomersList.length) this.searchRecipients(this.formCustomerSearch);
   }
 
-  addEmoji(emoji: string) {
-    this.formTitle += (this.formTitle ? ' ' : '') + emoji;
+  searchRecipients(search: string): void {
+    this.formCustomerSearch = search;
+    this.formTargetCustomerId = '';
+    this.filteredCustomersList = [];
+    this.audienceError = '';
+    this.refreshEstimate();
+    this.recipientRequest?.unsubscribe();
+    this.recipientRequest = timer(250).pipe(
+      switchMap(() => this.api.recipients(search.trim())),
+      takeUntilDestroyed(this.destroy),
+    ).subscribe({
+      next: result => { this.filteredCustomersList = result.data; },
+      error: () => { if (this.formTargetType === 'individual') this.audienceError = 'Could not search customers.'; },
+    });
   }
 
-  sendPushNotification() {
-    if (!this.formTitle.trim()) {
-      alert('Please enter a notification title.');
+  refreshEstimate(): void {
+    this.estimateRequest?.unsubscribe();
+    this.estimatedRecipientsCount = null;
+    const target = this.target;
+    if (!target) return;
+    this.audienceError = '';
+    this.estimateRequest = this.api.estimate(target).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: result => { this.estimatedRecipientsCount = result.count; },
+      error: () => { this.audienceError = 'Could not estimate audience reach.'; },
+    });
+  }
+
+  addEmoji(emoji: string): void {
+    const next = this.formTitle + (this.formTitle ? ' ' : '') + emoji;
+    if (next.length <= 100) this.formTitle = next;
+  }
+
+  sendPushNotification(): void {
+    if (this.busy) return;
+    this.formError = '';
+    const title = this.formTitle.trim();
+    const message = this.formMessage.trim();
+    const target = this.target;
+    if (!title || title.length > 100 || !message || message.length > 250 || !target) {
+      this.formError = 'Enter a title and message, then choose an audience.';
       return;
     }
-    if (!this.formMessage.trim()) {
-      alert('Please enter a notification message.');
+    const scheduled = this.formTiming === 'scheduled';
+    const timestamp = scheduled ? Date.parse(this.formScheduleDate + 'T' + this.formScheduleTime + ':00+05:00') : null;
+    if (timestamp !== null && (!Number.isFinite(timestamp) || timestamp <= Date.now())) {
+      this.formError = 'Choose a future date and time in Pakistan time.';
       return;
     }
 
-    const selectedCust = this.selectedCustomerDetail;
-    const isScheduled = this.formTiming === 'scheduled';
-    const now = new Date();
-    const formattedDate = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-    const newNotification: PushNotificationCampaign = {
-      id: `NOTIF-${Date.now().toString().slice(-4)}`,
-      title: this.formTitle,
-      message: this.formMessage,
-      targetType: this.formTargetType,
-      targetBranch: this.formTargetType === 'branch' ? this.formTargetBranch : (this.formTargetType === 'all' ? 'All Branches' : undefined),
-      targetSegment: this.formTargetType === 'segment' ? this.formTargetSegment : undefined,
-      targetCustomerId: this.formTargetType === 'individual' ? this.formTargetCustomerId : undefined,
-      targetCustomerName: this.formTargetType === 'individual' ? (selectedCust?.name || 'Selected Customer') : undefined,
-      targetCustomerPhone: this.formTargetType === 'individual' ? (selectedCust?.phone || '') : undefined,
-      status: isScheduled ? 'Scheduled' : 'Sent',
-      scheduledAt: isScheduled ? `${this.formScheduleDate} ${this.formScheduleTime}` : undefined,
-      sentAt: !isScheduled ? formattedDate : undefined,
-      recipientsCount: this.estimatedRecipientsCount,
-      deliveredCount: !isScheduled ? Math.round(this.estimatedRecipientsCount * 0.985) : 0,
-      openRate: !isScheduled ? 19.5 : 0,
-      clickRate: !isScheduled ? 9.8 : 0,
-      createdAt: formattedDate,
-    };
-
-    this.notifications.unshift(newNotification);
-
-    if (isScheduled) {
-      this.showNotification(`Notification scheduled successfully for ${newNotification.scheduledAt} to ${newNotification.recipientsCount} recipient(s).`);
-    } else {
-      this.showNotification(`Notification broadcasted live to ${newNotification.recipientsCount} customer(s).`);
-    }
-
-    this.currentPage = 1;
+    this.busy = true;
+    this.api.create({ ...target, title, message, scheduledAt: timestamp === null ? null : new Date(timestamp).toISOString() })
+      .pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; })).subscribe({
+        next: campaign => {
+          this.actionFeedback = campaign.status === 'Sent' ? 'Campaign sent.' :
+            campaign.status === 'Scheduled' && campaign.scheduledAt ? 'Campaign scheduled.' : 'Campaign queued for dispatch.';
+          this.formTitle = this.formMessage = '';
+          this.resetFilters();
+        },
+        error: error => { this.formError = error.error?.title || error.error?.message || 'Could not submit the campaign.'; },
+      });
   }
 
-  async cancelScheduledNotification(notif: PushNotificationCampaign): Promise<void> {
-    if (await confirmAction(`Cancel scheduled notification "${notif.title}"?`, 'Cancel scheduled notification?', 'Yes, cancel dispatch')) {
-      notif.status = 'Draft';
-      this.showNotification(`Notification #${notif.id} moved to Drafts.`);
-    }
+  async cancelScheduledNotification(campaign: NotificationCampaign): Promise<void> {
+    if (this.busy || campaign.status !== 'Scheduled' || !campaign.scheduledAt ||
+        !await confirmAction('Cancel scheduled notification "' + campaign.title + '"?', 'Cancel scheduled notification?', 'Cancel dispatch') ||
+        this.destroy.destroyed || this.busy) return;
+    this.busy = true;
+    this.actionError = '';
+    this.api.cancel(campaign.id).pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; })).subscribe({
+      next: () => { this.actionFeedback = 'Scheduled dispatch cancelled.'; this.loadPage(this.currentPage); },
+      error: error => { this.actionError = error.error?.title || 'Could not cancel the scheduled dispatch.'; },
+    });
   }
 
-  openDetailsModal(notif: PushNotificationCampaign, modalContent: any) {
-    this.selectedNotification = notif;
-    this.modalService.open(modalContent, { size: 'lg', centered: true });
-  }
-
-  showNotification(msg: string) {
-    this.actionFeedback = msg;
-    setTimeout(() => {
-      this.actionFeedback = null;
-    }, 4500);
+  openDetailsModal(campaign: NotificationCampaign, content: TemplateRef<unknown>): void {
+    this.selectedNotification = campaign;
+    this.modalService.open(content, { size: 'lg', centered: true });
   }
 }
 
