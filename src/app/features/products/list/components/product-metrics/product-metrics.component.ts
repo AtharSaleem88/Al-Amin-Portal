@@ -13,5 +13,4 @@ export class ProductMetricsComponent {
   @Input() totalProductsCount: number = 0;
   @Input() totalStockUnits: number = 0;
   @Input() inStockCount: number = 0;
-  @Input() branchCount: number = 0;
 }

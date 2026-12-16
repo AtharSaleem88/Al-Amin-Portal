@@ -541,7 +541,7 @@ export class PromotionsListComponent implements OnInit {
       this.productSearchError = '';
       const search = value.trim();
       return timer(delay).pipe(
-        switchMap(() => this.api.targets({ search, page: 1, pageSize: 8 })),
+        switchMap(() => this.api.targets({ search, page: 1, pageSize: 8, includeCatalog: 'false' })),
         map(result => result.products.data),
         catchError(() => {
           this.productSearchError = 'Could not search products. Try again.';
@@ -574,15 +574,16 @@ export class PromotionsListComponent implements OnInit {
     this.calculatePromoPrice();
   }
 
-  loadTargets(): void {
+  loadTargets(force = false): void {
+    if (!force && this.masterCategories.length && this.allSubCategories.length && this.brands.length) {
+      this.targetsLoading = false;
+      this.targetsError = '';
+      return;
+    }
     this.targetsRequest?.unsubscribe();
     this.targetsLoading = true;
     this.targetsError = '';
-    this.targetsRequest = this.api.targets({
-      page: 1, pageSize: 1,
-      ...(this.bulkCategory ? { categoryId: this.bulkCategory } : {}),
-      ...(this.bulkSubCategory ? { subcategoryId: this.bulkSubCategory } : {}),
-    }).pipe(
+    this.targetsRequest = this.api.targets({ page: 1, pageSize: 1, includeProducts: 'false' }).pipe(
       takeUntilDestroyed(this.destroy),
       finalize(() => { this.targetsLoading = false; }),
     ).subscribe({
@@ -603,7 +604,6 @@ export class PromotionsListComponent implements OnInit {
   onBulkCategoryChange(): void { this.bulkSubCategory = ''; this.onBulkSubCategoryChange(); }
   onBulkSubCategoryChange(): void {
     this.bulkBrand = '';
-    this.loadTargets();
     this.updateEstimatedSkus();
   }
   onBulkBrandChange(): void { this.updateEstimatedSkus(); }

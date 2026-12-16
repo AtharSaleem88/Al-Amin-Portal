@@ -1,10 +1,14 @@
 import { showSaveSuccess, showSaveValidation } from '@shared/utils/save-alert';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { MASTER_CATEGORIES, MasterCategory } from '../data';
+import { finalize, of, switchMap } from 'rxjs';
+import { CategoryApi } from '@data/categories/category.api';
+import { MasterCategory } from '../data';
+import { CATEGORY_PRIORITY_OPTIONS, extractCategoryApiError, toMasterCategory } from '../category-admin.mapper';
 import { ThemedSelectComponent, ThemedSelectOption } from '../../products/themed-select/themed-select.component';
 
 @Component({
@@ -42,9 +46,12 @@ export class CategoryEditComponent implements OnInit {
   statusOptions: ThemedSelectOption[] = [
     { value: 'Active', label: 'Active' }, { value: 'Inactive', label: 'Inactive' },
   ];
+  priorityOptions: ThemedSelectOption[] = CATEGORY_PRIORITY_OPTIONS;
   title = 'Edit Master Category';
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly categoryApi = inject(CategoryApi);
+  private readonly destroyRef = inject(DestroyRef);
   activeModal = inject(NgbActiveModal, { optional: true });
   saving = false;
 
@@ -57,56 +64,90 @@ export class CategoryEditComponent implements OnInit {
   }
 
   category: MasterCategory = {
-    id: 'CAT-02',
-    name: 'Dairy, Bread & Eggs',
-    slug: 'dairy-bread-eggs',
-    skuPrefix: 'DBE',
-    description: 'Fresh milk, farm fresh eggs, artisan bread, butter, cheese and dairy essentials.',
+    id: '',
+    name: '',
+    slug: '',
+    skuPrefix: '',
+    description: '',
     status: 'Active',
-    image: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=160&auto=format&fit=crop&q=80',
-    icon: 'solar:cup-linear',
-    subCategoryCount: 5,
-    totalProducts: 342,
+    priority: 1,
+    image: '',
+    icon: 'solar:box-minimalistic-linear',
+    subCategoryCount: 0,
+    totalProducts: 0,
     createdBy: 'Admin'
   };
 
   ngOnInit(): void {
     if (this.activeModal) return;
-    this.route.queryParams.subscribe(params => {
-      const catId = params['id'];
-      if (catId) {
-        const found = MASTER_CATEGORIES.find(c => c.id === catId);
+    this.route.queryParams.pipe(
+      switchMap(params => {
+        const catId = params['id'];
+        return catId ? this.categoryApi.getAdmin(catId) : of(null);
+      }),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: found => {
         if (found) {
-          this.category = { ...found };
+          this.category = toMasterCategory(found);
         }
-      }
+      },
+      error: err => {
+        void showSaveValidation(extractCategoryApiError(err, 'This category could not be found. Please reopen it from the category list.'));
+      },
     });
   }
 
-  async saveCategory(): Promise<void> {
+  saveCategory(): void {
     if (this.saving) return;
-    if (!this.category.name?.trim()) {
+    const name = this.category.name?.trim() ?? '';
+    if (!name) {
       void showSaveValidation('Please fill in Category Title.');
       return;
     }
-
-    const index = MASTER_CATEGORIES.findIndex(c => c.id === this.category.id);
-    if (index === -1) {
+    if (name.length > 250) {
+      void showSaveValidation('Category Title must be 250 characters or fewer.');
+      return;
+    }
+    const image = this.category.image?.trim() || null;
+    if (image && image.length > 500) {
+      void showSaveValidation('Category Thumbnail Image URL must be 500 characters or fewer.');
+      return;
+    }
+    if (!this.category.id) {
       void showSaveValidation('This category could not be found. Please reopen it from the category list.');
       return;
     }
-    this.saving = true;
-    const updatedCategory = { ...this.category, name: this.category.name.trim() };
-    MASTER_CATEGORIES[index] = updatedCategory;
-
-    if (this.activeModal) {
-      this.activeModal.close(updatedCategory);
-      await showSaveSuccess('Master category saved successfully.');
+    const priority = Number(this.category.priority ?? 1);
+    if (!Number.isInteger(priority) || priority < 1 || priority > 10) {
+      void showSaveValidation('Priority must be between 1 and 10.');
       return;
     }
 
-    await showSaveSuccess('Master category saved successfully.');
-    this.router.navigate(['/category/list']);
+    this.saving = true;
+    this.categoryApi.updateAdmin(this.category.id, {
+      name,
+      isActive: this.category.status !== 'Inactive',
+      image,
+      priority,
+    }).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { this.saving = false; }),
+    ).subscribe({
+      next: async updated => {
+        const mapped = toMasterCategory(updated);
+        if (this.activeModal) {
+          this.activeModal.close(mapped);
+          await showSaveSuccess('Master category saved successfully.');
+          return;
+        }
+        await showSaveSuccess('Master category saved successfully.');
+        void this.router.navigate(['/category/list']);
+      },
+      error: err => {
+        void showSaveValidation(extractCategoryApiError(err, 'Could not update master category.'));
+      },
+    });
   }
 }
 

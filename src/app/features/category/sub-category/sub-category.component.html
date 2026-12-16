@@ -17,10 +17,10 @@
      Executive Metrics Cards
      ======================================================== -->
 <app-sub-category-metrics
-  [totalSubCategories]="allSubCategories.length"
+  [totalSubCategories]="summary.all"
   [activeSubCount]="activeSubCount"
   [totalProducts]="totalProducts"
-  [masterDepartmentsCount]="masterCategories.length" />
+  [masterDepartmentsCount]="summary.masterCategoriesCount" />
 
 <!-- ========================================================
      Toast / Feedback Notification
@@ -38,10 +38,9 @@
      ======================================================== -->
 <div class="cat-main-card overflow-hidden mb-4">
   
-  <!-- Header Toolbar: 2-Row Unified Layout -->
+  <!-- Header Toolbar: Single-Row Unified Layout -->
   <div class="p-2 p-sm-3 border-bottom bg-white">
-    <!-- Top Row: Status Tabs + Search Box & Page Size + View Toggle -->
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 gap-sm-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
       
       <!-- Left: Status Filter Segmented Control -->
       <div class="filter-segmented-control">
@@ -59,49 +58,68 @@
         </button>
       </div>
 
-      <!-- Right: Search Box & Page Size -->
-      <div class="d-flex align-items-center gap-2 toolbar-search-group">
-        <div class="search-box-wrapper flex-grow-1">
-          <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
-          <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
-                 class="form-control search-input shadow-none"
-                 placeholder="Search subcategories" aria-label="Search subcategories">
-          @if (searchTerm) {
-            <button class="clear-search-btn" type="button" (click)="clearSearch()" title="Clear search">
-              <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
-            </button>
-          }
+      <!-- Right: Category, Sort, Search, Page Size & Reset -->
+      <div class="d-flex flex-wrap align-items-center gap-2 toolbar-controls-group">
+        <!-- Master Category Filter -->
+        <div class="filter-control-wrap flex-grow-1 flex-sm-grow-0">
+          <span class="filter-title">Category:</span>
+          <app-themed-select class="themed-filter" ariaLabel="Master category filter" [options]="categoryFilterOptions" [(ngModel)]="selectedCategoryId" (ngModelChange)="onCategoryFilterChange()" />
         </div>
 
-        <app-themed-select class="themed-page-size" ariaLabel="Subcategories per page" [options]="pageSizeOptions" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)" />
+        <!-- Sort By -->
+        <div class="filter-control-wrap flex-grow-1 flex-sm-grow-0">
+          <span class="filter-title">Sort:</span>
+          <app-themed-select class="themed-filter" ariaLabel="Sort subcategories" [options]="sortOptions" [(ngModel)]="sortBy" (ngModelChange)="onSortChange()" />
+        </div>
+
+        <!-- Search Box & Page Size -->
+        <div class="d-flex align-items-center gap-2 toolbar-search-group">
+          <div class="search-box-wrapper flex-grow-1">
+            <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
+            <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
+                   class="form-control search-input shadow-none"
+                   placeholder="Search subcategories" aria-label="Search subcategories">
+            @if (searchTerm) {
+              <button class="clear-search-btn" type="button" (click)="clearSearch()" title="Clear search">
+                <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
+              </button>
+            }
+          </div>
+
+          <app-themed-select class="themed-page-size" ariaLabel="Subcategories per page" [options]="pageSizeOptions" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)" />
+        </div>
+
+        <!-- Reset Action Button -->
+        <button type="button" class="btn btn-sm btn-light border text-muted fs-12 d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer toolbar-reset-btn"
+                (click)="resetFilters()">
+          <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
+          <span>Reset Filters</span>
+        </button>
       </div>
-
-    </div>
-
-    <!-- Secondary Filter Strip: Master Category, Sort & Reset -->
-    <div class="filter-bar-strip d-flex flex-wrap align-items-center gap-2 gap-sm-3 mt-2 mt-sm-3 rounded-2">
-      
-      <!-- Master Category Filter -->
-      <div class="filter-control-wrap flex-grow-1 flex-sm-grow-0">
-        <span class="filter-title">Category:</span>
-        <app-themed-select class="themed-filter" ariaLabel="Master category filter" [options]="categoryFilterOptions" [(ngModel)]="selectedCategoryId" (ngModelChange)="onCategoryFilterChange()" />
-      </div>
-
-      <!-- Sort By -->
-      <div class="filter-control-wrap flex-grow-1 flex-sm-grow-0">
-        <span class="filter-title">Sort:</span>
-        <app-themed-select class="themed-filter" ariaLabel="Sort subcategories" [options]="sortOptions" [(ngModel)]="sortBy" (ngModelChange)="onSortChange()" />
-      </div>
-
-      <!-- Reset Action Button -->
-      <button type="button" class="btn btn-sm btn-light border text-muted fs-12 ms-auto d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer"
-              (click)="resetFilters()">
-        <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
-        <span>Reset Filters</span>
-      </button>
 
     </div>
   </div>
+
+  <!-- Bulk Action Bar (Appears when 1 or more rows selected) -->
+  @if (selectedCount > 0) {
+    <div class="bulk-action-bar d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <i class="portal-icon ti ti-square-check text-primary fs-18" aria-hidden="true"></i>
+        <span class="fs-12 fw-semibold text-dark">{{ selectedCount }} selected</span>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="bulk-btn bulk-btn-activate cursor-pointer" (click)="bulkActivate()">
+          Activate
+        </button>
+        <button type="button" class="bulk-btn bulk-btn-deactivate cursor-pointer" (click)="bulkDeactivate()">
+          Deactivate
+        </button>
+        <button type="button" class="bulk-btn bulk-btn-clear cursor-pointer" (click)="clearSelection()">
+          Clear
+        </button>
+      </div>
+    </div>
+  }
 
   <!-- Sub Categories Table (Responsive Child-Row Expand on Small Screens) -->
   <div class="table-responsive">
@@ -125,7 +143,7 @@
 
           <!-- Desktop Columns (Hidden on < 992px, shown in child row) -->
           <th class="d-none d-lg-table-cell" style="min-width: 170px;">Parent Master Category</th>
-          <th class="d-none d-lg-table-cell" style="min-width: 110px;">Active SKUs</th>
+          <th class="d-none d-lg-table-cell" style="min-width: 110px;">Active Items</th>
           <th class="d-none d-lg-table-cell text-center" style="width: 90px;">Status</th>
           <th class="d-none d-lg-table-cell text-end" style="width: 100px;">Actions</th>
         </tr>
@@ -159,13 +177,12 @@
               </div>
             </td>
 
-            <!-- Sub Category (Name + Slug) -->
+            <!-- Sub Category -->
             <td>
               <div class="overflow-hidden">
                 <span class="fw-bold text-dark fs-13 d-block text-truncate">
                   {{ sub.name }}
                 </span>
-                <small class="text-muted font-monospace fs-11">/{{ sub.slug }}</small>
               </div>
             </td>
 
@@ -188,7 +205,7 @@
               <div class="form-check form-switch d-inline-block m-0 cursor-pointer">
                 <input class="form-check-input cursor-pointer" type="checkbox" role="switch" 
                        [checked]="sub.status === 'Active'" 
-                       (change)="toggleStatus(sub)">
+                       (change)="toggleStatus(sub, $event)">
               </div>
             </td>
 
@@ -223,7 +240,7 @@
                         </td>
                       </tr>
                       <tr>
-                        <th class="dtr-child-title">Active SKUs</th>
+                        <th class="dtr-child-title">Active Items</th>
                         <td class="dtr-child-data">
                           <span class="fw-bold text-dark fs-13 font-jost">{{ sub.totalProducts | number }}</span>
                           <span class="text-muted fs-11 ms-1">Items</span>
@@ -236,7 +253,7 @@
                             <div class="form-check form-switch m-0 d-inline-block cursor-pointer">
                               <input class="form-check-input cursor-pointer" type="checkbox" role="switch"
                                      [checked]="sub.status === 'Active'"
-                                     (change)="toggleStatus(sub)">
+                                     (change)="toggleStatus(sub, $event)">
                             </div>
                             <span class="badge" [class.bg-success-subtle]="sub.status === 'Active'" [class.text-success]="sub.status === 'Active'" [class.bg-danger-subtle]="sub.status !== 'Active'" [class.text-danger]="sub.status !== 'Active'">
                               {{ sub.status }}
@@ -290,16 +307,16 @@
   <!-- Footer Pagination & Count Info -->
   <div class="p-2.5 p-sm-3 bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
     <div class="fs-11 fs-sm-12 text-muted">
-      Showing <span class="fw-semibold text-dark">{{ filteredSubCategories.length ? ((currentPage - 1) * pageSize) + 1 : 0 }}</span> to
+      Showing <span class="fw-semibold text-dark">{{ total ? ((currentPage - 1) * pageSize) + 1 : 0 }}</span> to
       <span class="fw-semibold text-dark">{{ currentEndIndex }}</span> of
-      <span class="fw-semibold text-dark">{{ filteredSubCategories.length }}</span>
+      <span class="fw-semibold text-dark">{{ total }}</span>
     </div>
 
-    @if (filteredSubCategories.length > pageSize) {
+    @if (total > pageSize) {
       <ngb-pagination
         [(page)]="currentPage"
         [pageSize]="pageSize"
-        [collectionSize]="filteredSubCategories.length"
+        [collectionSize]="total"
         [maxSize]="3"
         [rotate]="true"
         [boundaryLinks]="false"
@@ -361,7 +378,7 @@
     <button type="button" class="btn btn-sm btn-outline-secondary fs-12 cursor-pointer px-3" (click)="modal.dismiss()">
       Cancel
     </button>
-    <button type="button" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3" 
+    <button type="button" [disabled]="saving" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3" 
             style="background: #53174D; border-color: #53174D;"
             (click)="saveSubCategory(modal)">
       <i  class="portal-icon ti ti-circle-check fs-15 align-middle me-1" aria-hidden="true"></i>

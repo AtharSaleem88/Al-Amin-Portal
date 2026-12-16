@@ -25,8 +25,7 @@
 <app-product-metrics
   [totalProductsCount]="totalProductsCount"
   [totalStockUnits]="totalStockUnits"
-  [inStockCount]="inStockCount"
-  [branchCount]="branches.length" />
+  [inStockCount]="inStockCount" />
 
 <!-- ========================================================
      Toast / Operational Feedback Alert
@@ -45,20 +44,69 @@
 }
 
 <!-- ========================================================
+     Update Inventory from Excel Card
+     ======================================================== -->
+<div class="cat-main-card excel-inventory-card mb-3">
+  <div class="excel-card-header">
+    <i class="portal-icon ti ti-cloud-upload fs-18 excel-card-icon" aria-hidden="true"></i>
+    <h6 class="mb-0 fw-bold text-dark fs-14">Update Inventory from Excel</h6>
+  </div>
+
+  <div class="excel-card-body">
+    <label for="inventory-excel-input" class="form-label fs-12 fw-semibold text-muted d-inline-flex align-items-center gap-1.5 mb-2">
+      <i class="portal-icon ti ti-table fs-14 text-primary" aria-hidden="true"></i>
+      <span>Select File</span>
+    </label>
+
+    <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2 gap-sm-3">
+      <input id="inventory-excel-input" #inventoryFileInput type="file" accept=".xls,.xlsx"
+             (change)="onInventoryFileSelected($event)"
+             class="form-control excel-file-input shadow-none flex-grow-1">
+
+      <button type="button" class="btn excel-upload-btn cursor-pointer"
+              [disabled]="!selectedInventoryFile || uploadingInventory"
+              (click)="uploadInventoryExcel(inventoryFileInput)">
+        <i class="portal-icon ti ti-upload fs-16" aria-hidden="true"></i>
+        <span>{{ uploadingInventory ? 'Updating...' : 'Upload & Update' }}</span>
+      </button>
+    </div>
+
+    @if (inventoryUploadResult; as result) {
+      <div class="alert alert-light border mt-3 mb-0 py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2 fs-12">
+        <div class="d-flex align-items-center gap-2">
+          <i class="portal-icon ti ti-circle-check text-success fs-16" aria-hidden="true"></i>
+          <span class="fw-medium text-dark">{{ result.message }}</span>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          @if (result.file) {
+            <button type="button" class="btn btn-xs btn-outline-primary fs-11 py-1 px-2 cursor-pointer"
+                    (click)="downloadNotFoundExcel(result)">
+              <i class="portal-icon ti ti-download fs-13 me-1" aria-hidden="true"></i>
+              <span>Download {{ result.fileName || 'NotFoundProducts.xlsx' }}</span>
+            </button>
+          }
+          <button type="button" class="btn-close fs-10" aria-label="Dismiss result" (click)="inventoryUploadResult = null"></button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- ========================================================
      Main Products Console Card
      ======================================================== -->
 <div class="cat-main-card overflow-hidden mb-4">
   
-  <!-- Header Toolbar: Clean 2-Row Layout -->
-  <div class="p-3 border-bottom bg-white">
-    <!-- Top Row: Status Tabs + Search & Page Size -->
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+  <!-- Header Toolbar: Single-Row Unified Layout -->
+  <div class="p-2 p-sm-3 border-bottom bg-white">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
       
       <!-- Left: Stock Status Filter Tabs -->
       <div class="filter-segmented-control">
         <button type="button" class="segment-btn" [class.active]="stockFilter === 'all'" (click)="setStockFilter('all')">
           <span>All SKUs</span>
-          <span class="count-pill">{{ products.length }}</span>
+          <span class="count-pill">{{ summary.all }}</span>
         </button>
         <button type="button" class="segment-btn" [class.active]="stockFilter === 'in_stock'" (click)="setStockFilter('in_stock')">
           <span>In Stock</span>
@@ -70,69 +118,67 @@
         </button>
       </div>
 
-      <!-- Right: Search Bar & Page Size -->
-      <div class="d-flex align-items-center gap-2 ms-auto" style="gap: 12px;">
-        <!-- Search Input with Clear Action -->
-        <div class="search-box-wrapper">
-          <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
-          <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
-                 class="form-control search-input shadow-none"
-                 placeholder="Search products" aria-label="Search products">
-          @if (searchTerm) {
-            <button class="clear-search-btn" type="button" (click)="clearSearch()" title="Clear search">
-              <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
-            </button>
-          }
+      <!-- Right: Category, Sub Category, Brand, Sort, Search, Page Size & Reset -->
+      <div class="d-flex flex-wrap align-items-center gap-1.5 gap-xxl-2 toolbar-controls-group">
+        <!-- Category Selector -->
+        <div class="filter-control-wrap">
+          <app-themed-select ariaLabel="Category" [options]="categoryOptions" [(ngModel)]="selectedCategory" (ngModelChange)="onCategoryChange()" />
         </div>
 
-        <!-- Page Size Selector -->
-        <div class="page-size-dropdown" ngbDropdown>
-          <button type="button" class="page-size-trigger" ngbDropdownToggle aria-label="Products per page">
-            <span>{{ pageSize }} / page</span>
-            <i class="portal-icon ti ti-chevron-down"  aria-hidden="true"></i>
-          </button>
-          <div class="page-size-menu" ngbDropdownMenu aria-label="Products per page">
-            @for (size of [10, 20, 50]; track size) {
-              <button type="button" ngbDropdownItem class="page-size-option" [class.selected]="pageSize === size" (click)="onPageSizeChange(size)">
-                <span>{{ size }} / page</span>
-                @if (pageSize === size) { <i class="portal-icon ti ti-circle-check"  aria-hidden="true"></i> }
+        <!-- Sub Category Selector -->
+        <div class="filter-control-wrap">
+          <app-themed-select ariaLabel="Sub category" [options]="subCategoryOptions" [(ngModel)]="selectedSubCategory" (ngModelChange)="onFilterChange()" />
+        </div>
+
+        <!-- Brand Selector -->
+        <div class="filter-control-wrap">
+          <app-themed-select ariaLabel="Brand" [options]="brandOptions" [(ngModel)]="selectedBrand" (ngModelChange)="onFilterChange()" />
+        </div>
+
+        <!-- Sort By Dropdown -->
+        <div class="filter-control-wrap">
+          <app-themed-select ariaLabel="Sort products" [options]="sortOptions" [(ngModel)]="sortBy" (ngModelChange)="onSortChange()" />
+        </div>
+
+        <!-- Search Bar & Page Size -->
+        <div class="d-flex align-items-center gap-2 toolbar-search-group">
+          <!-- Search Input with Clear Action -->
+          <div class="search-box-wrapper flex-grow-1">
+            <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
+            <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
+                   class="form-control search-input shadow-none"
+                   placeholder="Search products" aria-label="Search products">
+            @if (searchTerm) {
+              <button class="clear-search-btn" type="button" (click)="clearSearch()" title="Clear search">
+                <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
               </button>
             }
           </div>
+
+          <!-- Page Size Selector -->
+          <div class="page-size-dropdown" ngbDropdown>
+            <button type="button" class="page-size-trigger" ngbDropdownToggle aria-label="Products per page">
+              <span>{{ pageSize }} / page</span>
+              <i class="portal-icon ti ti-chevron-down"  aria-hidden="true"></i>
+            </button>
+            <div class="page-size-menu" ngbDropdownMenu aria-label="Products per page">
+              @for (size of [10, 20, 50]; track size) {
+                <button type="button" ngbDropdownItem class="page-size-option" [class.selected]="pageSize === size" (click)="onPageSizeChange(size)">
+                  <span>{{ size }} / page</span>
+                  @if (pageSize === size) { <i class="portal-icon ti ti-circle-check"  aria-hidden="true"></i> }
+                </button>
+              }
+            </div>
+          </div>
         </div>
+
+        <!-- Reset Filters Button -->
+        <button type="button" class="btn btn-sm btn-light border text-muted fs-12 d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer toolbar-reset-btn"
+                (click)="resetAllFilters()">
+          <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
+          <span>Reset Filters</span>
+        </button>
       </div>
-
-    </div>
-
-    <!-- Secondary Filter Bar: Category, Sub Category, Brand, Sort & Reset -->
-    <div class="filter-bar-strip product-filter-bar mt-3 rounded-2">
-      
-      <!-- Category Selector -->
-      <div class="filter-control-wrap">
-        <app-themed-select ariaLabel="Category" [options]="categoryOptions" [(ngModel)]="selectedCategory" (ngModelChange)="onCategoryChange()" />
-      </div>
-
-      <!-- Sub Category Selector -->
-      <div class="filter-control-wrap">
-        <app-themed-select ariaLabel="Sub category" [options]="subCategoryOptions" [(ngModel)]="selectedSubCategory" (ngModelChange)="onFilterChange()" />
-      </div>
-
-      <!-- Brand Selector -->
-      <div class="filter-control-wrap">
-        <app-themed-select ariaLabel="Brand" [options]="brandOptions" [(ngModel)]="selectedBrand" (ngModelChange)="onFilterChange()" />
-      </div>
-
-      <!-- Sort By Dropdown -->
-      <div class="filter-control-wrap">
-        <app-themed-select ariaLabel="Sort products" [options]="sortOptions" [(ngModel)]="sortBy" (ngModelChange)="onSortChange()" />
-      </div>
-
-      <!-- Reset Filters Button -->
-      <button type="button" class="btn btn-sm btn-light border text-muted fs-12 d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer btn-reset-filters"
-              (click)="resetAllFilters()">
-        <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
-        <span>Reset Filters</span>
-      </button>
 
     </div>
   </div>
@@ -262,11 +308,6 @@
                   <i  class="portal-icon ti ti-pencil fs-16" aria-hidden="true"></i>
                 </a>
 
-                <button type="button" class="cat-action-btn btn-geo cursor-pointer" 
-                        (click)="openBranchStockModal(branchModal, item)" aria-label="Stock details" ngbTooltip="Stock Details">
-                  <i  class="portal-icon ti ti-map-pin fs-16" aria-hidden="true"></i>
-                </button>
-
                 <button type="button" class="cat-action-btn btn-delete cursor-pointer" 
                         (click)="deleteProduct(item)" aria-label="Delete product" ngbTooltip="Delete SKU">
                   <i  class="portal-icon ti ti-trash fs-16" aria-hidden="true"></i>
@@ -318,11 +359,6 @@
                               <i  class="portal-icon ti ti-pencil fs-13" aria-hidden="true"></i>
                               <span>Edit</span>
                             </a>
-                            <button type="button" (click)="openBranchStockModal(branchModal, item)"
-                                    class="btn btn-xs btn-light border d-inline-flex align-items-center gap-1 py-1 px-2 fs-11 cursor-pointer">
-                              <i  class="portal-icon ti ti-map-pin fs-13 text-primary" aria-hidden="true"></i>
-                              <span>Stock</span>
-                            </button>
                             <button type="button" (click)="deleteProduct(item)"
                                     class="btn btn-xs btn-danger-subtle d-inline-flex align-items-center gap-1 py-1 px-2 fs-11 cursor-pointer">
                               <i  class="portal-icon ti ti-trash fs-13" aria-hidden="true"></i>
@@ -360,16 +396,16 @@
   <!-- Footer Pagination & Count Info -->
   <div class="p-2.5 p-sm-3 bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
     <div class="fs-11 fs-sm-12 text-muted">
-      Showing <span class="fw-semibold text-dark">{{ filteredProducts.length ? ((currentPage - 1) * pageSize) + 1 : 0 }}</span> to
+      Showing <span class="fw-semibold text-dark">{{ total ? ((currentPage - 1) * pageSize) + 1 : 0 }}</span> to
       <span class="fw-semibold text-dark">{{ currentEndIndex }}</span> of
-      <span class="fw-semibold text-dark">{{ filteredProducts.length }}</span>
+      <span class="fw-semibold text-dark">{{ total }}</span>
     </div>
 
-    @if (filteredProducts.length > pageSize) {
+    @if (total > pageSize) {
       <ngb-pagination
         [(page)]="currentPage"
         [pageSize]="pageSize"
-        [collectionSize]="filteredProducts.length"
+        [collectionSize]="total"
         [maxSize]="3"
         [rotate]="true"
         [boundaryLinks]="false"
@@ -380,91 +416,3 @@
   </div>
 
 </div>
-
-<!-- ========================================================
-     Modal: Branch Geolocation & Stock Matrix across 10 Superstores
-     ======================================================== -->
-<ng-template #branchModal let-modal>
-  <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-    <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
-      Branch Geolocation & Stock Matrix
-    </h5>
-    <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.dismiss()"></button>
-  </div>
-
-  <div class="modal-body p-4">
-    <!-- Customer GPS simulator banner -->
-    <div class="p-2.5 px-3 bg-light rounded-3 border d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-      <div class="d-flex align-items-center gap-2">
-        <i  class="portal-icon ti ti-compass text-primary fs-22" aria-hidden="true"></i>
-        <div>
-          <span class="fw-semibold text-dark fs-12">Customer GPS Geolocation Engine:</span>
-          <p class="text-muted fs-11 mb-0">Servicing Hub: <span class="text-primary fw-bold">{{ nearestDetectedBranch }}</span></p>
-        </div>
-      </div>
-      <div class="d-flex align-items-center gap-1.5">
-        <input type="number" step="0.001" [(ngModel)]="customerLat" class="form-control form-control-sm fs-11" style="width: 80px;" placeholder="Lat" (change)="testCustomerGeolocation()">
-        <input type="number" step="0.001" [(ngModel)]="customerLng" class="form-control form-control-sm fs-11" style="width: 80px;" placeholder="Lng" (change)="testCustomerGeolocation()">
-        <button class="btn btn-sm btn-outline-primary fs-11 py-1 px-2.5 cursor-pointer" (click)="testCustomerGeolocation()">
-          Test GPS
-        </button>
-      </div>
-    </div>
-
-    <!-- Stock Details -->
-    <div class="table-responsive border rounded-3 overflow-hidden">
-      <table class="table table-sm align-middle table-hover mb-0">
-        <thead class="bg-light">
-        </thead>
-        <tbody>
-          @for(stock of activeModalProduct?.branchStock; track stock.branchId){
-            <tr [ngClass]="{ 'bg-light-subtle opacity-75': !stock.inStock }">
-              <td>
-                <span class="badge bg-light text-dark border fs-11">{{ stock.city }}</span>
-              </td>
-              <td>
-                <small class="text-muted font-monospace fs-11">{{ stock.latitude }}, {{ stock.longitude }}</small>
-                <span class="badge bg-info-subtle text-info border border-info-subtle d-block mt-0.5" style="width: fit-content; font-size: 10px;">
-                  Radius: {{ stock.deliveryRadiusKm }} km
-                </span>
-              </td>
-              <td class="text-center">
-                <input type="number" [(ngModel)]="stock.stockQty" (change)="recalculateTotalStock()" 
-                       [disabled]="!stock.inStock" class="form-control form-control-sm fw-bold text-center mx-auto fs-12" 
-                       style="width: 75px;" min="0">
-              </td>
-              <td class="text-center">
-                <div class="form-check form-switch d-inline-block m-0 cursor-pointer">
-                  <input class="form-check-input cursor-pointer" type="checkbox" role="switch" 
-                         [checked]="stock.inStock" (change)="toggleBranchAvailability(stock)">
-                </div>
-              </td>
-              <td class="pe-3 text-end">
-                <span class="badge" [ngClass]="stock.inStock && stock.stockQty > 0 ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle'">
-                  {{ stock.inStock && stock.stockQty > 0 ? 'Available' : 'Out of Stock' }}
-                </span>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="modal-footer border-top py-2.5 px-4 bg-light d-flex justify-content-between align-items-center">
-    <div class="fs-12 text-muted">
-      Total Network Stock: <span class="fw-bold text-dark font-jost">{{ activeModalProduct?.items_left | number }} units</span>
-    </div>
-    <div class="d-flex align-items-center gap-2">
-      <button type="button" class="btn btn-sm btn-outline-secondary fs-12 cursor-pointer px-3" (click)="modal.dismiss()">
-        Cancel
-      </button>
-      <button type="button" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3" 
-              style="background: #53174D; border-color: #53174D;"
-              (click)="saveBranchStock(modal)">
-        <i  class="portal-icon ti ti-circle-check fs-15 align-middle me-1" aria-hidden="true"></i>
-        Save & Apply Changes
-      </button>
-    </div>
-  </div>
-</ng-template>

@@ -29,7 +29,7 @@
 <!-- ========================================================
      Executive Metrics Cards (3 Clean Cards)
      ======================================================== -->
-<categories />
+<categories [summary]="summary" />
 
 <!-- ========================================================
      Toast / Operational Feedback Alert
@@ -52,10 +52,9 @@
      ======================================================== -->
 <div class="cat-main-card overflow-hidden mb-4">
   
-  <!-- Header Toolbar: 2-Row Unified Layout -->
+  <!-- Header Toolbar: Single-Row Unified Layout -->
   <div class="p-2 p-sm-3 border-bottom bg-white">
-    <!-- Top Row: Status Tabs + Search Box & Page Size + View Toggle -->
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 gap-sm-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
       
       <!-- Left: Status Filter Segmented Control -->
       <div class="filter-segmented-control">
@@ -73,59 +72,56 @@
         </button>
       </div>
 
-      <!-- Right: Search Box & Page Size -->
-      <div class="d-flex align-items-center gap-2 toolbar-search-group">
-        <div class="search-box-wrapper flex-grow-1">
-          <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
-          <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
-                 class="form-control search-input shadow-none"
-                 placeholder="Search categories" aria-label="Search categories">
-          @if (searchTerm) {
-            <button class="clear-search-btn" type="button" (click)="clearSearch()" title="Clear search">
-              <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
-            </button>
-          }
+      <!-- Right: Sort, Search, Page Size & Reset -->
+      <div class="d-flex flex-wrap align-items-center gap-2 toolbar-controls-group">
+        <!-- Sort By -->
+        <div class="filter-control-wrap flex-grow-1 flex-sm-grow-0">
+          <span class="filter-title">Sort:</span>
+          <app-themed-select class="themed-filter" ariaLabel="Sort categories" [options]="sortOptions" [(ngModel)]="sortBy" (ngModelChange)="onSortChange()" />
         </div>
 
-        <app-themed-select class="themed-page-size" ariaLabel="Categories per page" [options]="pageSizeOptions" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)" />
+        <div class="d-flex align-items-center gap-2 toolbar-search-group">
+          <div class="search-box-wrapper flex-grow-1">
+            <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
+            <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
+                   class="form-control search-input shadow-none"
+                   placeholder="Search categories" aria-label="Search categories">
+            @if (searchTerm) {
+              <button class="clear-search-btn" type="button" (click)="clearSearch()" title="Clear search">
+                <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
+              </button>
+            }
+          </div>
+
+          <app-themed-select class="themed-page-size" ariaLabel="Categories per page" [options]="pageSizeOptions" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)" />
+        </div>
+
+        <!-- Reset Action Button -->
+        <button type="button" class="btn btn-sm btn-light border text-muted fs-12 d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer toolbar-reset-btn"
+                (click)="resetFilters()">
+          <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
+          <span>Reset Filters</span>
+        </button>
       </div>
-
-    </div>
-
-    <!-- Secondary Filter Strip: Sort & Reset -->
-    <div class="filter-bar-strip d-flex flex-wrap align-items-center gap-2 gap-sm-3 mt-2 mt-sm-3 rounded-2">
-      
-      <!-- Sort By -->
-      <div class="filter-control-wrap flex-grow-1 flex-sm-grow-0">
-        <span class="filter-title">Sort:</span>
-        <app-themed-select class="themed-filter" ariaLabel="Sort categories" [options]="sortOptions" [(ngModel)]="sortBy" (ngModelChange)="onSortChange()" />
-      </div>
-
-      <!-- Reset Action Button -->
-      <button type="button" class="btn btn-sm btn-light border text-muted fs-12 ms-auto d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer"
-              (click)="resetFilters()">
-        <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
-        <span>Reset Filters</span>
-      </button>
 
     </div>
   </div>
 
   <!-- Bulk Action Bar (Appears when 1 or more rows selected) -->
   @if (selectedCount > 0) {
-    <div class="p-2.5 px-3 bg-primary-subtle border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="bulk-action-bar d-flex flex-wrap align-items-center justify-content-between gap-2">
       <div class="d-flex align-items-center gap-2">
-        <i  class="portal-icon ti ti-square-check text-primary fs-18" aria-hidden="true"></i>
-        <span class="fs-12 fw-semibold text-primary">{{ selectedCount }} selected</span>
+        <i class="portal-icon ti ti-square-check text-primary fs-18" aria-hidden="true"></i>
+        <span class="fs-12 fw-semibold text-dark">{{ selectedCount }} selected</span>
       </div>
-      <div class="d-flex align-items-center gap-1.5">
-        <button type="button" class="btn btn-xs btn-outline-primary fs-11 py-1 px-2.5 cursor-pointer bg-white" (click)="bulkActivate()">
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="bulk-btn bulk-btn-activate cursor-pointer" (click)="bulkActivate()">
           Activate
         </button>
-        <button type="button" class="btn btn-xs btn-outline-warning fs-11 py-1 px-2.5 cursor-pointer bg-white" (click)="bulkDeactivate()">
+        <button type="button" class="bulk-btn bulk-btn-deactivate cursor-pointer" (click)="bulkDeactivate()">
           Deactivate
         </button>
-        <button type="button" class="btn btn-xs btn-link text-muted fs-11 text-decoration-none cursor-pointer" (click)="clearSelection()">
+        <button type="button" class="bulk-btn bulk-btn-clear cursor-pointer" (click)="clearSelection()">
           Clear
         </button>
       </div>
@@ -153,8 +149,8 @@
           <th style="min-width: 180px;">Master Category</th>
 
           <!-- Desktop Columns (Hidden on < 992px, shown in child row) -->
-          <th class="d-none d-lg-table-cell" style="min-width: 140px;">Sub Categories</th>
           <th class="d-none d-lg-table-cell" style="min-width: 110px;">Total Products</th>
+          <th class="d-none d-lg-table-cell text-center" style="width: 90px;">Priority</th>
           <th class="d-none d-lg-table-cell text-center" style="width: 90px;">Status</th>
           <th class="d-none d-lg-table-cell text-end" style="width: 100px;">Actions</th>
         </tr>
@@ -200,19 +196,17 @@
               </div>
             </td>
 
-            <!-- Sub Categories (Desktop only) -->
-            <td class="d-none d-lg-table-cell">
-              <a [routerLink]="['/category/sub-category']" [queryParams]="{ category: cat.id }"
-                 class="cat-sub-link cursor-pointer" ngbTooltip="View subcategories">
-                <i  class="portal-icon ti ti-layers-subtract fs-13" aria-hidden="true"></i>
-                <span>{{ cat.subCategoryCount }} Subcategories &rarr;</span>
-              </a>
-            </td>
-
             <!-- Total Products (Desktop only) -->
             <td class="d-none d-lg-table-cell">
               <span class="fw-bold text-dark fs-13 font-jost">{{ cat.totalProducts | number }}</span>
-              <span class="text-muted fs-11 ms-1">SKUs</span>
+              <span class="text-muted fs-11 ms-1">Items</span>
+            </td>
+
+            <!-- Priority (Desktop only) -->
+            <td class="text-center d-none d-lg-table-cell">
+              <span class="badge bg-light text-dark border font-jost fs-12 px-2.5 py-1">
+                {{ cat.priority ?? 1 }}
+              </span>
             </td>
 
             <!-- Status Switch (Desktop only) -->
@@ -249,20 +243,18 @@
                   <table class="table dtr-child-table mb-0">
                     <tbody>
                       <tr>
-                        <th class="dtr-child-title">Sub Categories</th>
-                        <td class="dtr-child-data">
-                          <a [routerLink]="['/category/sub-category']" [queryParams]="{ category: cat.id }"
-                             class="cat-sub-link cursor-pointer">
-                            <i  class="portal-icon ti ti-layers-subtract fs-13 me-1" aria-hidden="true"></i>
-                            <span>{{ cat.subCategoryCount }} Subcategories &rarr;</span>
-                          </a>
-                        </td>
-                      </tr>
-                      <tr>
                         <th class="dtr-child-title">Total Products</th>
                         <td class="dtr-child-data">
                           <span class="fw-bold text-dark fs-13 font-jost">{{ cat.totalProducts | number }}</span>
-                          <span class="text-muted fs-11 ms-1">SKUs</span>
+                          <span class="text-muted fs-11 ms-1">Items</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <th class="dtr-child-title">Priority</th>
+                        <td class="dtr-child-data">
+                          <span class="badge bg-light text-dark border font-jost fs-12 px-2.5 py-1">
+                            {{ cat.priority ?? 1 }}
+                          </span>
                         </td>
                       </tr>
                       <tr>
@@ -332,16 +324,16 @@
   <!-- Footer Pagination & Count Info -->
   <div class="p-2.5 p-sm-3 bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
     <div class="fs-11 fs-sm-12 text-muted">
-      Showing <span class="fw-semibold text-dark">{{ filteredCategories.length ? ((currentPage - 1) * pageSize) + 1 : 0 }}</span> to
+      Showing <span class="fw-semibold text-dark">{{ total ? ((currentPage - 1) * pageSize) + 1 : 0 }}</span> to
       <span class="fw-semibold text-dark">{{ currentEndIndex }}</span> of
-      <span class="fw-semibold text-dark">{{ filteredCategories.length }}</span>
+      <span class="fw-semibold text-dark">{{ total }}</span>
     </div>
 
-    @if (filteredCategories.length > pageSize) {
+    @if (total > pageSize) {
       <ngb-pagination
         [(page)]="currentPage"
         [pageSize]="pageSize"
-        [collectionSize]="filteredCategories.length"
+        [collectionSize]="total"
         [maxSize]="3"
         [rotate]="true"
         [boundaryLinks]="false"

@@ -1,10 +1,20 @@
 import { showSaveSuccess, showSaveValidation } from '@shared/utils/save-alert';
-import { Component, OnInit, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ProductList, ProductType, RAINBOW_SUPERSTORE_BRANCHES, BranchStock, SUPERSTORE_COMPETITORS } from '../data';
-import { MASTER_CATEGORIES, SUB_CATEGORIES, BRANDS, MasterCategory, SubCategory, Brand, getBrandsForCategoryAndSubCategory } from '../../category/data';
+import { finalize, forkJoin, of } from 'rxjs';
+import {
+  AdminProductBrandOption,
+  AdminProductCategoryOption,
+  AdminProductDepartmentOption,
+  AdminProductRow,
+  ProductApi,
+  SaveAdminProduct,
+  extractProductApiError,
+} from '@data/products/product.api';
+import { ProductType, SUPERSTORE_COMPETITORS } from '../data';
 import { ThemedSelectComponent, ThemedSelectOption } from '../themed-select/themed-select.component';
 
 @Component({
@@ -16,158 +26,236 @@ import { ThemedSelectComponent, ThemedSelectOption } from '../themed-select/them
   styleUrl: './manage-product.component.scss',
 })
 export class ManageProductComponent implements OnInit {
-  isEditMode: boolean = false;
-  productId: string | null = null;
-  pageTitle: string = 'Add New Product';
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly productApi = inject(ProductApi);
+  private readonly destroyRef = inject(DestroyRef);
 
-  masterCategories: MasterCategory[] = MASTER_CATEGORIES;
-  allSubCategories: SubCategory[] = SUB_CATEGORIES;
-  branches = RAINBOW_SUPERSTORE_BRANCHES;
+  isEditMode = false;
+  productId: string | null = null;
+  pageTitle = 'Add New Product';
+  loading = false;
+  saving = false;
+
+  masterCategories: AdminProductCategoryOption[] = [];
+  allSubCategories: AdminProductDepartmentOption[] = [];
+  allBrands: AdminProductBrandOption[] = [];
   competitors: string[] = SUPERSTORE_COMPETITORS;
 
-  newLabelInput: string = '';
+  selectedCategoryId = '';
+  selectedDepartmentId = '';
+  selectedBrandId = '';
+  isActive = true;
+  isTopSelling = false;
+  isLandingPage = false;
+  alternativeBarcodes: string[] = [];
 
-  // Responsive row expand state (mobile child rows)
-  expandedBranchIds = new Set<string>();
+  newLabelInput = '';
 
-  toggleBranchExpand(id: string): void {
-    if (this.expandedBranchIds.has(id)) {
-      this.expandedBranchIds.delete(id);
-    } else {
-      this.expandedBranchIds.add(id);
-    }
-  }
-
-  isBranchExpanded(id: string): boolean {
-    return this.expandedBranchIds.has(id);
-  }
-
-  // Product Model (Only Name, Barcode, Description, Image, Category/Brand, Sell/Discount Price, Labels, Competitors, Branches)
+  // Product Model
   product: ProductType = {
     id: '',
     sku: '',
     barcode: '',
     name: '',
-    image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=500&auto=format&fit=crop&q=80',
-    category: 'Frozen Food',
-    subCategory: 'Frozen Chicken',
-    brand: 'Rainbow Frozen',
-    sellingPrice: 850,
+    image: '',
+    category: '',
+    subCategory: '',
+    brand: '',
+    sellingPrice: 0,
     discountPrice: undefined,
-    price: 850,
-    items_left: 250,
-    description: 'Fresh quality supermarket item sourced carefully for Rainbow Superstore customers.',
+    price: 0,
+    items_left: 25,
+    description: '',
     priceMatch: true,
     priceMatchCompetitors: ['Imtiaz Super Market', 'Chase Up'],
     labels: ['100% Halal', 'Pre-Cut & Cleaned', 'Fresh Arrival'],
-    branchStock: RAINBOW_SUPERSTORE_BRANCHES.map(b => ({
-      branchId: b.id,
-      branchName: b.name,
-      city: b.city,
-      latitude: b.latitude,
-      longitude: b.longitude,
-      deliveryRadiusKm: b.deliveryRadiusKm,
-      inStock: true,
-      stockQty: 25
-    }))
+    branchStock: [],
   };
 
-  constructor(private route: ActivatedRoute, private router: Router) {}
-
   ngOnInit(): void {
-    this.route.queryParams.subscribe(params => {
-      if (params['id']) {
-        this.loadProductForEdit(params['id']);
-      } else {
-        this.isEditMode = false;
-        this.pageTitle = 'Add New Product';
-        this.generateNewBarcode();
-      }
+    this.route.queryParams
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(params => {
+        const id = typeof params['id'] === 'string' && params['id'].trim() ? params['id'].trim() : null;
+        this.loadForm(id);
+      });
+  }
+
+  private loadForm(id: string | null): void {
+    this.loading = true;
+    this.isEditMode = !!id;
+    this.productId = id;
+    this.pageTitle = id ? 'Edit Product' : 'Add New Product';
+
+    forkJoin({
+      lookups: this.productApi.getAdminLookups(),
+      product: id ? this.productApi.getAdmin(id) : of(null as AdminProductRow | null),
+    }).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { this.loading = false; }),
+    ).subscribe({
+      next: ({ lookups, product }) => {
+        this.masterCategories = lookups.categories;
+        this.allSubCategories = lookups.departments;
+        this.allBrands = lookups.brands;
+
+        if (id && !product) {
+          void showSaveValidation('Product could not be found.');
+          void this.router.navigate(['/product/list']);
+          return;
+        }
+
+        if (product) {
+          this.applyExistingProduct(product);
+        } else {
+          this.initializeNewProduct();
+        }
+      },
+      error: err => {
+        void showSaveValidation(extractProductApiError(err, 'Could not load product details.'));
+      },
     });
   }
 
-  loadProductForEdit(id: string) {
-    const existing = ProductList.find(p => p.id === id);
-    if (existing) {
-      this.isEditMode = true;
-      this.productId = id;
-      this.pageTitle = `Edit Product: ${existing.name}`;
-      this.product = JSON.parse(JSON.stringify(existing));
-      if (!this.product.sellingPrice) {
-        this.product.sellingPrice = this.product.mrp || this.product.price;
-      }
-      if (!this.product.barcode) {
-        this.product.barcode = this.product.sku;
-      }
-      if (!this.product.labels) {
-        this.product.labels = this.product.tags && this.product.tags.length > 0 ? [...this.product.tags] : ['100% Halal'];
-      }
-      if (!this.product.priceMatchCompetitors) {
-        this.product.priceMatchCompetitors = ['Imtiaz Super Market', 'Chase Up'];
-      }
-    }
-  }
+  private initializeNewProduct(): void {
+    this.isEditMode = false;
+    this.productId = null;
+    this.pageTitle = 'Add New Product';
+    this.isActive = true;
+    this.isTopSelling = false;
+    this.isLandingPage = false;
+    this.alternativeBarcodes = [];
 
-  // Cascading Category -> Sub Category
-  get filteredSubCategories(): SubCategory[] {
-    const selectedCat = this.masterCategories.find(c => c.name === this.product.category);
-    if (!selectedCat) return [];
-    return this.allSubCategories.filter(s => s.parentCategoryId === selectedCat.id);
-  }
+    this.selectedCategoryId = this.masterCategories[0]?.id ?? '';
+    const defaultSubs = this.filteredSubCategories;
+    this.selectedDepartmentId = defaultSubs[0]?.id ?? '';
+    const defaultBrands = this.availableBrands;
+    this.selectedBrandId = defaultBrands[0]?.id ?? '';
+    this.syncSelectedLabels();
 
-  get categoryOptions(): ThemedSelectOption[] {
-    return this.masterCategories.map(category => ({ value: category.name, label: category.name }));
-  }
-  get subCategoryOptions(): ThemedSelectOption[] {
-    return this.filteredSubCategories.map(category => ({ value: category.name, label: category.name }));
-  }
-  get brandOptions(): ThemedSelectOption[] {
-    return this.availableBrands.map(brand => ({ value: brand.name, label: `${brand.name}${brand.isInHouse ? ' (In-House)' : ''}` }));
-  }
-
-  // Cascading Category + Sub Category -> Associated Brands
-  get availableBrands(): Brand[] {
-    const selectedCat = this.masterCategories.find(c => c.name === this.product.category);
-    const catId = selectedCat ? selectedCat.id : undefined;
-    const selectedSub = this.allSubCategories.find(s => s.name === this.product.subCategory && s.parentCategoryId === catId);
-    const subId = selectedSub ? selectedSub.id : undefined;
-    
-    const matched = getBrandsForCategoryAndSubCategory(catId, subId);
-    if (matched.length === 0) {
-      return getBrandsForCategoryAndSubCategory(catId);
-    }
-    return matched;
-  }
-
-  onCategoryChange() {
-    const subs = this.filteredSubCategories;
-    if (subs.length > 0) {
-      this.product.subCategory = subs[0].name;
-    } else {
-      this.product.subCategory = '';
-    }
-    this.onSubCategoryChange();
-  }
-
-  onSubCategoryChange() {
-    const brands = this.availableBrands;
-    if (brands.length > 0) {
-      this.product.brand = brands[0].name;
-    }
+    this.product = {
+      ...this.product,
+      id: '',
+      name: '',
+      description: '',
+      image: '',
+      sellingPrice: 0,
+      discountPrice: undefined,
+      price: 0,
+      items_left: 25,
+      branchStock: [],
+    };
     this.generateNewBarcode();
   }
 
-  generateNewBarcode() {
+  private applyExistingProduct(row: AdminProductRow): void {
+    this.isEditMode = true;
+    this.productId = row.id;
+    this.pageTitle = `Edit Product: ${row.name}`;
+    this.selectedCategoryId = row.categoryId ?? '';
+    this.selectedDepartmentId = row.departmentId ?? '';
+    this.selectedBrandId = row.brandId ?? '';
+    this.isActive = row.isActive;
+    this.isTopSelling = row.isTopSelling;
+    this.isLandingPage = row.isLandingPage;
+    this.alternativeBarcodes = [...row.alternativeBarcodes];
+
+    this.product = {
+      ...this.product,
+      id: row.id,
+      sku: row.productCode,
+      barcode: row.productCode,
+      name: row.name,
+      image: row.image ?? '',
+      category: row.categoryName ?? '',
+      subCategory: row.departmentName ?? '',
+      brand: row.brandName ?? '',
+      sellingPrice: row.price ?? 0,
+      discountPrice: undefined,
+      price: row.price ?? 0,
+      items_left: row.quantity,
+      description: row.description,
+      branchStock: [],
+    };
+    this.syncSelectedLabels();
+  }
+
+  // Cascading Category -> Sub Category
+  get filteredSubCategories(): AdminProductDepartmentOption[] {
+    if (!this.selectedCategoryId) return this.allSubCategories;
+    return this.allSubCategories.filter(s => s.categoryId === this.selectedCategoryId);
+  }
+
+  get categoryOptions(): ThemedSelectOption[] {
+    const options = this.masterCategories.map(category => ({ value: category.id, label: category.name }));
+    return this.selectedCategoryId ? options : [{ value: '', label: 'Unassigned' }, ...options];
+  }
+
+  get subCategoryOptions(): ThemedSelectOption[] {
+    const options = this.filteredSubCategories.map(category => ({ value: category.id, label: category.name }));
+    return [{ value: '', label: 'Unassigned' }, ...options];
+  }
+
+  get brandOptions(): ThemedSelectOption[] {
+    const available = [...this.availableBrands];
+    if (this.selectedBrandId && !available.some(b => b.id === this.selectedBrandId)) {
+      const current = this.allBrands.find(b => b.id === this.selectedBrandId);
+      if (current) {
+        available.unshift(current);
+      }
+    }
+    const options = available.map(brand => ({ value: brand.id, label: brand.name }));
+    return [{ value: '', label: 'Unassigned' }, ...options];
+  }
+
+  // Cascading Category + Sub Category -> Associated Brands
+  get availableBrands(): AdminProductBrandOption[] {
+    if (this.selectedDepartmentId) {
+      const byDept = this.allBrands.filter(b => b.departmentId === this.selectedDepartmentId);
+      if (byDept.length > 0) return byDept;
+    }
+    if (this.selectedCategoryId) {
+      const byCat = this.allBrands.filter(b => b.categoryId === this.selectedCategoryId);
+      if (byCat.length > 0) return byCat;
+    }
+    return this.allBrands;
+  }
+
+  onCategoryChange(): void {
+    const subs = this.filteredSubCategories;
+    this.selectedDepartmentId = subs.length > 0 ? subs[0].id : '';
+    this.onSubCategoryChange();
+  }
+
+  onSubCategoryChange(): void {
+    const brands = this.availableBrands;
+    if (brands.length > 0 && !brands.some(b => b.id === this.selectedBrandId)) {
+      this.selectedBrandId = brands[0].id;
+    }
+    this.syncSelectedLabels();
+    this.generateNewBarcode();
+  }
+
+  private syncSelectedLabels(): void {
+    this.product.category = this.masterCategories.find(c => c.id === this.selectedCategoryId)?.name ?? '';
+    this.product.subCategory = this.allSubCategories.find(d => d.id === this.selectedDepartmentId)?.name ?? '';
+    this.product.brand = this.allBrands.find(b => b.id === this.selectedBrandId)?.name ?? '';
+  }
+
+  generateNewBarcode(): void {
     if (!this.isEditMode) {
-      const prefix = this.product.category.substring(0, 3).toUpperCase();
-      const subPrefix = this.product.subCategory ? this.product.subCategory.substring(0, 2).toUpperCase() : 'GN';
+      const catLabel = this.masterCategories.find(c => c.id === this.selectedCategoryId)?.name || 'GEN';
+      const subLabel = this.allSubCategories.find(d => d.id === this.selectedDepartmentId)?.name || 'GN';
+      const prefix = catLabel.substring(0, 3).toUpperCase();
+      const subPrefix = subLabel.substring(0, 2).toUpperCase();
       this.product.sku = `RW-${prefix}-${subPrefix}${Math.floor(10 + Math.random() * 90)}`;
       this.product.barcode = `8964000${Math.floor(1000 + Math.random() * 9000)}`;
     }
   }
 
   // Custom Labels (for displaying in product card/cart)
-  addLabel(event?: any) {
+  addLabel(event?: Event): void {
     if (event) {
       event.preventDefault();
     }
@@ -182,7 +270,7 @@ export class ManageProductComponent implements OnInit {
     this.newLabelInput = '';
   }
 
-  removeLabel(label: string) {
+  removeLabel(label: string): void {
     if (this.product.labels) {
       this.product.labels = this.product.labels.filter(l => l !== label);
     }
@@ -193,7 +281,7 @@ export class ManageProductComponent implements OnInit {
     return !!this.product.priceMatchCompetitors?.includes(comp);
   }
 
-  toggleCompetitor(comp: string) {
+  toggleCompetitor(comp: string): void {
     if (!this.product.priceMatchCompetitors) {
       this.product.priceMatchCompetitors = [];
     }
@@ -205,24 +293,10 @@ export class ManageProductComponent implements OnInit {
     }
   }
 
-  toggleBranchAvailability(stock: BranchStock) {
-    stock.inStock = !stock.inStock;
-    if (!stock.inStock) {
-      stock.stockQty = 0;
-    } else if (stock.stockQty === 0) {
-      stock.stockQty = 25;
-    }
-    this.recalculateTotalStock();
-  }
-
-  recalculateTotalStock() {
-    this.product.items_left = this.product.branchStock.reduce((acc, curr) => acc + (curr.inStock ? curr.stockQty : 0), 0);
-  }
-
   // Image Upload & File Handling
-  isDraggingOver: boolean = false;
+  isDraggingOver = false;
 
-  onFileSelected(event: Event) {
+  onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files[0]) {
       this.readFile(input.files[0]);
@@ -230,19 +304,19 @@ export class ManageProductComponent implements OnInit {
     }
   }
 
-  onDragOver(event: DragEvent) {
+  onDragOver(event: DragEvent): void {
     event.preventDefault();
     event.stopPropagation();
     this.isDraggingOver = true;
   }
 
-  onDragLeave(event: DragEvent) {
+  onDragLeave(event: DragEvent): void {
     event.preventDefault();
     event.stopPropagation();
     this.isDraggingOver = false;
   }
 
-  onDropFile(event: DragEvent) {
+  onDropFile(event: DragEvent): void {
     event.preventDefault();
     event.stopPropagation();
     this.isDraggingOver = false;
@@ -251,9 +325,9 @@ export class ManageProductComponent implements OnInit {
     }
   }
 
-  readFile(file: File) {
+  readFile(file: File): void {
     if (!file.type.startsWith('image/')) {
-      alert('Please upload a valid image file (PNG, JPG, JPEG, WEBP).');
+      void showSaveValidation('Please upload a valid image file (PNG, JPG, JPEG, WEBP).');
       return;
     }
     const reader = new FileReader();
@@ -265,18 +339,25 @@ export class ManageProductComponent implements OnInit {
     reader.readAsDataURL(file);
   }
 
-  removeImage() {
+  removeImage(): void {
     this.product.image = '';
   }
 
-  onImageError(event: Event) {
+  onImageError(event: Event): void {
     const img = event.target as HTMLImageElement;
     img.src = 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=500&auto=format&fit=crop&q=80';
   }
 
-  async saveProduct(): Promise<void> {
-    if (!this.product.name.trim()) {
+  saveProduct(): void {
+    if (this.saving || this.loading) return;
+
+    const name = this.product.name.trim();
+    if (!name) {
       void showSaveValidation('Please enter a Product Name.');
+      return;
+    }
+    if (name.length > 250) {
+      void showSaveValidation('Product Name must be 250 characters or fewer.');
       return;
     }
     if (!this.product.sellingPrice || this.product.sellingPrice <= 0) {
@@ -284,28 +365,69 @@ export class ManageProductComponent implements OnInit {
       return;
     }
 
-    this.recalculateTotalStock();
+    const quantity = Number(this.product.items_left ?? 0);
+    if (!Number.isInteger(quantity) || quantity < 0) {
+      void showSaveValidation('Please enter a valid non-negative whole number for Stock Quantity.');
+      return;
+    }
 
-    // Active price is discountPrice if defined, otherwise regular sellingPrice
-    this.product.price = (this.product.discountPrice && this.product.discountPrice > 0)
+    const barcode = (this.product.barcode || this.product.sku || '').trim() ||
+      `8964000${Math.floor(1000 + Math.random() * 9000)}`;
+    if (barcode.length > 100) {
+      void showSaveValidation('Product Barcode / SKU must be 100 characters or fewer.');
+      return;
+    }
+
+    const description = this.product.description.trim();
+    if (description.length > 250) {
+      void showSaveValidation('Description must be 250 characters or fewer.');
+      return;
+    }
+
+    const image = this.product.image.trim() || null;
+    if (image && image.length > 500) {
+      void showSaveValidation('Image URL must be 500 characters or fewer. Please specify a direct image URL.');
+      return;
+    }
+
+    const activePrice = (this.product.discountPrice && this.product.discountPrice > 0)
       ? this.product.discountPrice
       : this.product.sellingPrice;
 
-    if (!this.product.barcode) {
-      this.product.barcode = this.product.sku || `8964000${Math.floor(1000 + Math.random() * 9000)}`;
-    }
+    const payload: SaveAdminProduct = {
+      name,
+      productCode: barcode,
+      description: description || name,
+      image,
+      price: activePrice,
+      quantity,
+      categoryId: this.selectedCategoryId || null,
+      departmentId: this.selectedDepartmentId || null,
+      brandId: this.selectedBrandId || null,
+      isActive: this.isActive,
+      isTopSelling: this.isTopSelling,
+      isLandingPage: this.isLandingPage,
+      alternativeBarcodes: this.alternativeBarcodes,
+    };
 
-    if (this.isEditMode) {
-      const idx = ProductList.findIndex(p => p.id === this.productId);
-      if (idx > -1) {
-        ProductList[idx] = JSON.parse(JSON.stringify(this.product));
-      }
-    } else {
-      this.product.id = `PRD-RW-${Date.now().toString().slice(-4)}`;
-      ProductList.unshift(JSON.parse(JSON.stringify(this.product)));
-    }
-    await showSaveSuccess('Product saved successfully.');
-    this.router.navigate(['/product/list']);
+    this.saving = true;
+    const request$ = this.isEditMode && this.productId
+      ? this.productApi.updateAdmin(this.productId, payload)
+      : this.productApi.createAdmin(payload);
+
+    request$.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { this.saving = false; }),
+    ).subscribe({
+      next: () => {
+        void showSaveSuccess('Product saved successfully.').then(() => {
+          void this.router.navigate(['/product/list']);
+        });
+      },
+      error: err => {
+        void showSaveValidation(extractProductApiError(err, 'Could not save product.'));
+      },
+    });
   }
 }
 

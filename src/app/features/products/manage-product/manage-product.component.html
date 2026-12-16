@@ -6,7 +6,7 @@
     <a routerLink="/product/list" class="btn btn-sm btn-outline-secondary fs-12 px-3 cursor-pointer">
       Cancel
     </a>
-    <button type="button" (click)="saveProduct()" class="btn btn-sm btn-primary fs-12 px-3 cursor-pointer shadow-sm d-flex align-items-center gap-1.5"
+    <button type="button" [disabled]="saving || loading" (click)="saveProduct()" class="btn btn-sm btn-primary fs-12 px-3 cursor-pointer shadow-sm d-flex align-items-center gap-1.5"
             style="background: #53174D; border-color: #53174D;">
       <i  class="portal-icon ti ti-circle-check fs-16" aria-hidden="true"></i>
       <span>{{ isEditMode ? 'Update Product' : 'Save & Publish Product' }}</span>
@@ -32,19 +32,19 @@
           <!-- Master Category -->
           <div class="col-md-4">
             <label class="form-label fs-12 fw-semibold text-dark mb-1">Master Category <span class="text-danger">*</span></label>
-            <app-themed-select ariaLabel="Master category" [options]="categoryOptions" [(ngModel)]="product.category" (ngModelChange)="onCategoryChange()" />
+            <app-themed-select ariaLabel="Master category" [options]="categoryOptions" [(ngModel)]="selectedCategoryId" (ngModelChange)="onCategoryChange()" />
           </div>
 
           <!-- Sub Category -->
           <div class="col-md-4">
             <label class="form-label fs-12 fw-semibold text-dark mb-1">Sub Category <span class="text-danger">*</span></label>
-            <app-themed-select ariaLabel="Sub category" [options]="subCategoryOptions" [(ngModel)]="product.subCategory" (ngModelChange)="onSubCategoryChange()" />
+            <app-themed-select ariaLabel="Sub category" [options]="subCategoryOptions" [(ngModel)]="selectedDepartmentId" (ngModelChange)="onSubCategoryChange()" />
           </div>
 
           <!-- Associated Brand -->
           <div class="col-md-4">
             <label class="form-label fs-12 fw-semibold text-dark mb-1">Associated Brand <span class="text-danger">*</span></label>
-            <app-themed-select ariaLabel="Associated brand" [options]="brandOptions" [(ngModel)]="product.brand" />
+            <app-themed-select ariaLabel="Associated brand" [options]="brandOptions" [(ngModel)]="selectedBrandId" />
           </div>
         </div>
       </div>
@@ -193,20 +193,20 @@
       </div>
     </div>
 
-    <!-- Card 3: Pricing (Sell Price & Discount Price ONLY, NO MRP!) -->
+    <!-- Card 3: Pricing & Stock -->
     <div class="manage-card">
       <div class="card-header-sleek">
         <div class="header-title-wrap">
           <div class="header-icon">
             <i class="portal-icon ti ti-tag" aria-hidden="true"></i>
           </div>
-          <h5>Pricing</h5>
+          <h5>Pricing &amp; Inventory</h5>
         </div>
       </div>
       <div class="card-body-sleek">
         <div class="row g-3">
           <!-- Selling Price -->
-          <div class="col-md-6">
+          <div class="col-md-4">
             <label class="form-label fs-12 fw-semibold text-dark mb-1">Selling Price (Rs.) <span class="text-danger">*</span></label>
             <div class="input-group input-group-sm">
               <span class="input-group-text bg-light text-muted fw-semibold">PKR</span>
@@ -216,13 +216,23 @@
           </div>
 
           <!-- Discount Price (if any) -->
-          <div class="col-md-6">
+          <div class="col-md-4">
             <label class="form-label fs-12 fw-semibold text-dark mb-1">Discount Price (Rs.) <span class="text-muted fw-normal fs-11">(Optional)</span></label>
             <div class="input-group input-group-sm">
               <span class="input-group-text bg-light text-muted fw-semibold">PKR</span>
               <input type="number" [(ngModel)]="product.discountPrice" class="form-control form-control-sleek fs-13 fw-bold text-danger font-jost" placeholder="e.g. 780 (leave blank if none)">
             </div>
             <small class="text-muted fs-11 mt-1 d-block">Promotional discounted price if active on sale.</small>
+          </div>
+
+          <!-- Stock Quantity -->
+          <div class="col-md-4">
+            <label class="form-label fs-12 fw-semibold text-dark mb-1">Stock Quantity <span class="text-danger">*</span></label>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-light text-muted fw-semibold">QTY</span>
+              <input type="number" min="0" step="1" [(ngModel)]="product.items_left" class="form-control form-control-sleek fs-13 fw-bold text-dark font-jost" placeholder="e.g. 25">
+            </div>
+            <small class="text-muted fs-11 mt-1 d-block">Available stock units in catalog.</small>
           </div>
         </div>
       </div>
@@ -270,111 +280,10 @@
       </div>
     </div>
 
-    <!-- Card 6: 10 Superstores Geolocation Stock Distribution -->
-    <div class="manage-card">
-      <div class="card-header-sleek">
-        <div class="header-title-wrap">
-          <div class="header-icon">
-            <i class="portal-icon ti ti-map-pin" aria-hidden="true"></i>
-          </div>
-          <div>
-            <h5>Multi-Branch Geolocation Inventory</h5>
-          </div>
-        </div>
-        <span class="badge bg-primary text-white fs-11">Total: {{ product.items_left }} Units</span>
-      </div>
-      <div class="p-0">
-        <div class="table-responsive">
-          <table class="table table-clean table-inventory align-middle mb-0">
-            <thead>
-              <tr>
-                <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
-                <th class="d-none d-lg-table-cell">City / Zone</th>
-                <th class="d-none d-lg-table-cell">Coordinates & Radius</th>
-                <th class="text-center" style="width: 110px;">Stock (Units)</th>
-                <th class="pe-3 text-end">Store Visibility</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for(stock of product.branchStock; track stock.branchId){
-                <tr [ngClass]="{ 'bg-light-subtle opacity-75': !stock.inStock }">
-                  <!-- 0. Mobile expand/collapse control -->
-                  <td class="dtr-control-col d-lg-none text-center">
-                    <button type="button" 
-                            class="dtr-control-btn border-0 bg-transparent p-0" 
-                            (click)="toggleBranchExpand(stock.branchId)" 
-                            [attr.aria-expanded]="isBranchExpanded(stock.branchId)"
-                            [title]="isBranchExpanded(stock.branchId) ? 'Collapse details' : 'Expand details'">
-                      <iconify-icon [icon]="isBranchExpanded(stock.branchId) ? 'solar:minus-circle-linear' : 'solar:add-circle-linear'"
-                                    [class.text-danger]="isBranchExpanded(stock.branchId)" 
-                                    [class.text-primary]="!isBranchExpanded(stock.branchId)" 
-                                    class="fs-18"></iconify-icon>
-                    </button>
-                  </td>
-                  <td class="d-none d-lg-table-cell">
-                    <span class="badge bg-light text-dark border fs-11">{{ stock.city }}</span>
-                  </td>
-                  <td class="d-none d-lg-table-cell">
-                    <small class="text-muted font-monospace fs-11">{{ stock.latitude }}, {{ stock.longitude }}</small>
-                    <span class="badge bg-info-subtle text-info border border-info-subtle d-block mt-0.5" style="width: fit-content; font-size: 10px;">
-                      Radius: {{ stock.deliveryRadiusKm }} km
-                    </span>
-                  </td>
-                  <td class="text-center">
-                    <input type="number" 
-                           [(ngModel)]="stock.stockQty" 
-                           (input)="recalculateTotalStock()" 
-                           [disabled]="!stock.inStock" 
-                           class="form-control form-control-sm form-control-sleek text-center fw-bold mx-auto fs-12 font-jost" 
-                           style="width: 72px; height: 32px;" min="0">
-                  </td>
-                  <td class="text-end pe-3">
-                    <div class="form-check form-switch cursor-pointer d-inline-block m-0">
-                      <input class="form-check-input cursor-pointer" type="checkbox" role="switch" [checked]="stock.inStock" (change)="toggleBranchAvailability(stock)">
-                      <span class="badge ms-1 fs-10" [ngClass]="stock.inStock ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle'">
-                        {{ stock.inStock ? 'Active' : 'Off' }}
-                      </span>
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- Mobile Child Row -->
-                @if (isBranchExpanded(stock.branchId)) {
-                  <tr class="dtr-child-row d-lg-none">
-                    <td colspan="5" class="p-0 border-0">
-                      <div class="dtr-child-box">
-                        <table class="table dtr-child-table mb-0">
-                          <tbody>
-                            <tr>
-                              <th class="dtr-child-title">City / Zone</th>
-                              <td class="dtr-child-data"><span class="badge bg-light text-dark border fs-11">{{ stock.city }}</span></td>
-                            </tr>
-                            <tr>
-                              <th class="dtr-child-title">Coordinates & Radius</th>
-                              <td class="dtr-child-data">
-                                <small class="text-muted font-monospace fs-11">{{ stock.latitude }}, {{ stock.longitude }}</small>
-                                <span class="badge bg-info-subtle text-info border border-info-subtle d-block mt-0.5" style="width: fit-content; font-size: 10px;">
-                                  Radius: {{ stock.deliveryRadiusKm }} km
-                                </span>
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </td>
-                  </tr>
-                }
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
     <!-- Action Buttons Bar -->
     <div class="p-3 bg-white border rounded-3 shadow-sm mb-4 d-flex justify-content-end gap-2">
       <a routerLink="/product/list" class="btn btn-sm btn-outline-secondary px-3 cursor-pointer">Cancel</a>
-      <button type="button" (click)="saveProduct()" class="btn btn-sm btn-primary px-4 cursor-pointer shadow-sm d-flex align-items-center gap-1.5"
+      <button type="button" [disabled]="saving || loading" (click)="saveProduct()" class="btn btn-sm btn-primary px-4 cursor-pointer shadow-sm d-flex align-items-center gap-1.5"
               style="background: #53174D; border-color: #53174D;">
         <i  class="portal-icon ti ti-circle-check fs-16" aria-hidden="true"></i>
         <span>{{ isEditMode ? 'Update Product' : 'Save & Publish Product' }}</span>

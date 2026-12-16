@@ -1,10 +1,14 @@
 import { showSaveSuccess, showSaveValidation } from '@shared/utils/save-alert';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { MASTER_CATEGORIES, MasterCategory } from '../data';
+import { finalize } from 'rxjs';
+import { CategoryApi } from '@data/categories/category.api';
+import { MasterCategory } from '../data';
+import { CATEGORY_PRIORITY_OPTIONS, extractCategoryApiError, toMasterCategory } from '../category-admin.mapper';
 import { ThemedSelectComponent, ThemedSelectOption } from '../../products/themed-select/themed-select.component';
 
 @Component({
@@ -42,8 +46,11 @@ export class CategoryAddComponent {
   statusOptions: ThemedSelectOption[] = [
     { value: 'Active', label: 'Active' }, { value: 'Inactive', label: 'Inactive' },
   ];
+  priorityOptions: ThemedSelectOption[] = CATEGORY_PRIORITY_OPTIONS;
   title = 'Create Master Category';
-  private router = inject(Router);
+  private readonly router = inject(Router);
+  private readonly categoryApi = inject(CategoryApi);
+  private readonly destroyRef = inject(DestroyRef);
   activeModal = inject(NgbActiveModal, { optional: true });
   saving = false;
 
@@ -56,13 +63,14 @@ export class CategoryAddComponent {
   }
 
   category: Partial<MasterCategory> = {
-    id: `CAT-${(MASTER_CATEGORIES.length + 1).toString().padStart(2, '0')}`,
+    id: '',
     name: '',
     slug: '',
     skuPrefix: '',
     description: '',
     status: 'Active',
-    image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&auto=format&fit=crop&q=80',
+    priority: 1,
+    image: '',
     icon: 'solar:box-minimalistic-linear',
     subCategoryCount: 0,
     totalProducts: 0,
@@ -89,41 +97,52 @@ export class CategoryAddComponent {
     }
   }
 
-  async saveCategory(): Promise<void> {
+  saveCategory(): void {
     if (this.saving) return;
-    if (!this.category.name?.trim()) {
+    const name = this.category.name?.trim() ?? '';
+    if (!name) {
       void showSaveValidation('Please fill in Category Title.');
       return;
     }
-
-    const words = this.category.name.trim().split(/\s+/);
-    const generatedPrefix = words.length >= 2 
-      ? words.map(w => w[0]).join('').toUpperCase().slice(0, 4) 
-      : this.category.name.slice(0, 3).toUpperCase();
-
-    const newCat: MasterCategory = {
-      id: this.category.id || `CAT-${(MASTER_CATEGORIES.length + 1).toString().padStart(2, '0')}`,
-      name: this.category.name,
-      slug: this.category.slug || this.category.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-      skuPrefix: (this.category.skuPrefix || generatedPrefix).toUpperCase(),
-      description: this.category.description || 'Master supermarket department.',
-      status: this.category.status as 'Active' | 'Inactive',
-      image: this.category.image || 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&auto=format&fit=crop&q=80',
-      icon: 'solar:box-minimalistic-linear',
-      subCategoryCount: 0,
-      totalProducts: 0,
-      createdBy: 'Admin'
-    };
-
-    this.saving = true;
-    MASTER_CATEGORIES.unshift(newCat);
-    if (this.activeModal) {
-      this.activeModal.close(newCat);
-      await showSaveSuccess('Master category saved successfully.');
+    if (name.length > 250) {
+      void showSaveValidation('Category Title must be 250 characters or fewer.');
       return;
     }
-    await showSaveSuccess('Master category saved successfully.');
-    this.router.navigate(['/category/list']);
+    const image = this.category.image?.trim() || null;
+    if (image && image.length > 500) {
+      void showSaveValidation('Category Thumbnail Image URL must be 500 characters or fewer.');
+      return;
+    }
+    const priority = Number(this.category.priority ?? 1);
+    if (!Number.isInteger(priority) || priority < 1 || priority > 10) {
+      void showSaveValidation('Priority must be between 1 and 10.');
+      return;
+    }
+
+    this.saving = true;
+    this.categoryApi.createAdmin({
+      name,
+      isActive: this.category.status !== 'Inactive',
+      image,
+      priority,
+    }).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { this.saving = false; }),
+    ).subscribe({
+      next: async created => {
+        const mapped = toMasterCategory(created);
+        if (this.activeModal) {
+          this.activeModal.close(mapped);
+          await showSaveSuccess('Master category saved successfully.');
+          return;
+        }
+        await showSaveSuccess('Master category saved successfully.');
+        void this.router.navigate(['/category/list']);
+      },
+      error: err => {
+        void showSaveValidation(extractCategoryApiError(err, 'Could not save master category.'));
+      },
+    });
   }
 }
 

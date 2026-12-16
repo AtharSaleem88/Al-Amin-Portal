@@ -1,7 +1,7 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Input } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { MASTER_CATEGORIES, MasterCategory } from '../../../data';
+import { AdminCategorySummary } from '@data/categories/category.api';
 
 @Component({
   selector: 'categories',
@@ -75,10 +75,16 @@ import { MASTER_CATEGORIES, MasterCategory } from '../../../data';
   `]
 })
 export class Categories {
-  totalDepartments: number = MASTER_CATEGORIES.length;
-  activeDepartments: number = MASTER_CATEGORIES.filter((c: MasterCategory) => c.status === 'Active').length;
-  totalSubCategories: number = MASTER_CATEGORIES.reduce((acc: number, cat: MasterCategory) => acc + (cat.subCategoryCount || 0), 0);
-  totalProducts: number = MASTER_CATEGORIES.reduce((acc: number, cat: MasterCategory) => acc + (cat.totalProducts || 0), 0);
-  inStockSKUs: number = 3280;
-  lowStockSKUs: number = 165;
+  @Input() set summary(value: AdminCategorySummary | null | undefined) {
+    if (!value) return;
+    this.totalDepartments = value.all;
+    this.activeDepartments = value.active;
+    this.totalSubCategories = value.totalSubCategories;
+    this.totalProducts = value.totalProducts;
+  }
+
+  totalDepartments: number = 0;
+  activeDepartments: number = 0;
+  totalSubCategories: number = 0;
+  totalProducts: number = 0;
 }

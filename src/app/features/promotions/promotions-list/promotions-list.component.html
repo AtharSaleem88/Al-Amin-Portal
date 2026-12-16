@@ -406,7 +406,7 @@
     @if (targetsLoading) { <p class="text-muted" role="status">Loading catalog…</p> }
     @if (targetsError) {
       <p class="text-danger" role="alert">{{ targetsError }}
-        <button type="button" class="btn btn-sm btn-link" (click)="loadTargets()">Retry</button>
+        <button type="button" class="btn btn-sm btn-link" (click)="loadTargets(true)">Retry</button>
       </p>
     }
     

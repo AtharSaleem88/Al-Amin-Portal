@@ -1,4 +1,5 @@
 import { HttpTestingController } from '@angular/common/http/testing';
+import { of } from 'rxjs';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { portalSmokeProviders } from '../../../../testing/portal-smoke-providers';
 import { PromotionsListComponent } from './promotions-list.component';
@@ -68,4 +69,29 @@ describe('PromotionsListComponent API integration', () => {
     expect(create.request.body.productId).toBe('product-id');
     create.flush({ title: 'Fixture conflict' }, { status: 409, statusText: 'Conflict' });
   });
+
+  it('loads bulk catalog without scanning products and skips catalog during product search', fakeAsync(() => {
+    const component = TestBed.createComponent(PromotionsListComponent).componentInstance;
+    component.loadTargets();
+    const targetsReq = http.expectOne(r => r.url === url + '/Targets' && r.params.get('includeProducts') === 'false');
+    targetsReq.flush({
+      categories: [{ id: 'cat-1', name: 'Dairy' }],
+      subcategories: [{ id: 'sub-1', name: 'Milk', categoryId: 'cat-1' }],
+      brands: [{ id: 'brand-1', name: 'Olpers' }],
+      products: { data: [], total: 0, page: 1, pageSize: 1 },
+    });
+    expect(component.masterCategories.length).toBe(1);
+    expect(component.allSubCategories.length).toBe(1);
+    expect(component.brands.length).toBe(1);
+
+    let results: unknown[] = [];
+    component.searchProducts(of('milk')).subscribe(items => { results = items; });
+    tick(250);
+    const searchReq = http.expectOne(r => r.url === url + '/Targets' && r.params.get('includeCatalog') === 'false' && r.params.get('search') === 'milk');
+    searchReq.flush({
+      categories: [], subcategories: [], brands: [],
+      products: { data: [{ id: 'p-1', name: 'Olpers Milk', price: 300 }], total: 1, page: 1, pageSize: 8 },
+    });
+    expect(results.length).toBe(1);
+  }));
 });

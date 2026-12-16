@@ -1,13 +1,45 @@
 import { showSaveSuccess, showSaveValidation } from '@shared/utils/save-alert';
 import { confirmAction } from '@shared/utils/confirmation';
-import { Component, OnInit, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import { Component, OnInit, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
-import { MASTER_CATEGORIES, SUB_CATEGORIES, SubCategory, MasterCategory } from '../data';
+import { NgbModal, NgbModalRef, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { Subscription, finalize, of, switchMap, timer } from 'rxjs';
+import {
+  AdminDepartmentCategoryOption,
+  AdminDepartmentPage,
+  AdminDepartmentRow,
+  AdminDepartmentSort,
+  AdminDepartmentStatusFilter,
+  AdminDepartmentSummary,
+  DepartmentApi,
+} from '@data/categories/department.api';
+import { SubCategory } from '../data';
+import { extractCategoryApiError } from '../category-admin.mapper';
 import { SubCategoryMetricsComponent } from './components/sub-category-metrics/sub-category-metrics.component';
 import { ThemedSelectComponent, ThemedSelectOption } from '../../products/themed-select/themed-select.component';
+
+function toSubCategory(row: AdminDepartmentRow): SubCategory {
+  const slug = row.name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+
+  return {
+    id: row.id,
+    name: row.name,
+    slug,
+    parentCategoryId: row.categoryId ?? '',
+    parentCategoryName: row.parentCategoryName,
+    image: row.image ?? '',
+    icon: 'solar:box-linear',
+    subSubCategoryCount: 0,
+    totalProducts: row.totalProducts,
+    status: row.status,
+  };
+}
 
 @Component({
   selector: 'app-sub-category',
@@ -29,8 +61,6 @@ import { ThemedSelectComponent, ThemedSelectOption } from '../../products/themed
 export class SubCategoryComponent implements OnInit {
   pageSizeOptions: ThemedSelectOption[] = [10, 20, 50].map(size => ({ value: size, label: `${size} / pg` }));
   sortOptions: ThemedSelectOption[] = [
-    { value: 'skus_desc', label: 'Products: High to Low' },
-    { value: 'skus_asc', label: 'Products: Low to High' },
     { value: 'name_asc', label: 'Name: A to Z' },
   ];
   statusOptions: ThemedSelectOption[] = [
@@ -40,14 +70,34 @@ export class SubCategoryComponent implements OnInit {
     return this.masterCategories.map(category => ({ value: category.id, label: category.name }));
   }
   get categoryFilterOptions(): ThemedSelectOption[] {
-    return [{ value: 'all', label: 'All Master Categories (20)' }, ...this.masterCategories.map(category => ({ value: category.id, label: `${category.name} (${category.subCategoryCount})` }))];
+    return [
+      { value: 'all', label: `All Master Categories (${this.masterCategories.length})` },
+      ...this.masterCategories.map(category => ({
+        value: category.id,
+        label: `${category.name} (${category.subCategoryCount})`
+      }))
+    ];
   }
   title = 'Sub Categories';
-  private route = inject(ActivatedRoute);
-  private modalService = inject(NgbModal);
+  private readonly route = inject(ActivatedRoute);
+  private readonly modalService = inject(NgbModal);
+  private readonly departmentApi = inject(DepartmentApi);
+  private readonly destroyRef = inject(DestroyRef);
+  private listRequest?: Subscription;
 
-  masterCategories: MasterCategory[] = MASTER_CATEGORIES;
-  allSubCategories: SubCategory[] = SUB_CATEGORIES;
+  masterCategories: AdminDepartmentCategoryOption[] = [];
+  paginatedSubCategories: SubCategory[] = [];
+  total = 0;
+  summary: AdminDepartmentSummary = {
+    all: 0,
+    active: 0,
+    inactive: 0,
+    totalProducts: 0,
+    masterCategoriesCount: 0,
+  };
+  loading = false;
+  busy = false;
+  saving = false;
   
   // Responsive row expand state (mobile child rows)
   expandedRowIds = new Set<string>();
@@ -66,8 +116,8 @@ export class SubCategoryComponent implements OnInit {
 
   selectedCategoryId: string = 'all';
   searchTerm: string = '';
-  statusFilter: 'all' | 'active' | 'inactive' = 'all';
-  sortBy: 'skus_desc' | 'skus_asc' | 'name_asc' = 'skus_desc';
+  statusFilter: AdminDepartmentStatusFilter = 'all';
+  sortBy: AdminDepartmentSort = 'name_asc';
 
   // Pagination
   currentPage: number = 1;
@@ -83,73 +133,47 @@ export class SubCategoryComponent implements OnInit {
   modalMode: 'add' | 'edit' = 'add';
   subCategoryForm: Partial<SubCategory> = {
     name: '',
-    parentCategoryId: 'CAT-02',
+    parentCategoryId: '',
     status: 'Active',
-    image: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=160&auto=format&fit=crop&q=80'
+    image: ''
   };
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe(params => {
-      if (params['category']) {
-        this.selectedCategoryId = params['category'];
-      }
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      const categoryParam = typeof params['category'] === 'string' ? params['category'].trim() : '';
+      this.selectedCategoryId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(categoryParam)
+        ? categoryParam
+        : 'all';
+      this.loadSubCategories(1);
     });
   }
 
   get totalProducts(): number {
-    return this.allSubCategories.reduce((acc, sub) => acc + (sub.totalProducts || 0), 0);
+    return this.summary.totalProducts;
   }
 
   get subCategoryCounts() {
     return {
-      all: this.allSubCategories.length,
-      active: this.allSubCategories.filter(s => s.status === 'Active').length,
-      inactive: this.allSubCategories.filter(s => s.status === 'Inactive').length
+      all: this.summary.all,
+      active: this.summary.active,
+      inactive: this.summary.inactive
     };
   }
 
   get activeSubCount(): number {
-    return this.allSubCategories.filter(s => s.status === 'Active').length;
+    return this.summary.active;
   }
 
   get filteredSubCategories(): SubCategory[] {
-    const term = this.searchTerm.trim().toLowerCase();
-    let result = this.allSubCategories.filter(sub => {
-      const matchesCategory = this.selectedCategoryId === 'all' || sub.parentCategoryId === this.selectedCategoryId;
-      const matchesSearch = !term ||
-        sub.name.toLowerCase().includes(term) ||
-        sub.parentCategoryName.toLowerCase().includes(term) ||
-        sub.slug.toLowerCase().includes(term);
-
-      const matchesStatus =
-        this.statusFilter === 'all' ||
-        sub.status.toLowerCase() === this.statusFilter;
-
-      return matchesCategory && matchesSearch && matchesStatus;
-    });
-
-    result = [...result].sort((a, b) => {
-      if (this.sortBy === 'skus_desc') return (b.totalProducts || 0) - (a.totalProducts || 0);
-      if (this.sortBy === 'skus_asc') return (a.totalProducts || 0) - (b.totalProducts || 0);
-      if (this.sortBy === 'name_asc') return a.name.localeCompare(b.name);
-      return 0;
-    });
-
-    return result;
-  }
-
-  get paginatedSubCategories(): SubCategory[] {
-    const list = this.filteredSubCategories;
-    const startIndex = (this.currentPage - 1) * this.pageSize;
-    return list.slice(startIndex, startIndex + this.pageSize);
+    return this.paginatedSubCategories;
   }
 
   get currentEndIndex(): number {
-    return Math.min(this.currentPage * this.pageSize, this.filteredSubCategories.length);
+    return Math.min(this.currentPage * this.pageSize, this.total);
   }
 
   get totalPages(): number {
-    return Math.ceil(this.filteredSubCategories.length / this.pageSize) || 1;
+    return Math.ceil(this.total / this.pageSize) || 1;
   }
 
   get isAllSelected(): boolean {
@@ -162,49 +186,92 @@ export class SubCategoryComponent implements OnInit {
     return this.selectedIds.size;
   }
 
+  loadSubCategories(page: number, delay = 0): void {
+    this.listRequest?.unsubscribe();
+    this.currentPage = page;
+    this.loading = true;
+    this.expandedRowIds.clear();
+
+    const query = {
+      categoryId: this.selectedCategoryId !== 'all' ? this.selectedCategoryId : null,
+      search: this.searchTerm.trim(),
+      status: this.statusFilter,
+      sort: this.sortBy,
+      page,
+      pageSize: this.pageSize,
+    };
+
+    this.listRequest = (delay > 0 ? timer(delay) : of(0)).pipe(
+      switchMap(() => this.departmentApi.listAdmin(query)),
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { this.loading = false; }),
+    ).subscribe({
+      next: (result: AdminDepartmentPage) => {
+        this.paginatedSubCategories = result.data.map(toSubCategory);
+        this.total = result.total;
+        this.summary = result.summary;
+        this.masterCategories = result.categories;
+
+        const lastPage = Math.max(1, Math.ceil(result.total / result.pageSize));
+        if (page > lastPage) {
+          queueMicrotask(() => {
+            if (!this.destroyRef.destroyed && this.currentPage === page) {
+              this.loadSubCategories(lastPage);
+            }
+          });
+        }
+      },
+      error: err => {
+        this.paginatedSubCategories = [];
+        this.total = 0;
+        this.triggerToast(extractCategoryApiError(err, 'Could not load subcategories.'));
+      },
+    });
+  }
+
   // Filter & Search Controls
-  setStatusFilter(status: 'all' | 'active' | 'inactive') {
+  setStatusFilter(status: AdminDepartmentStatusFilter) {
     this.statusFilter = status;
-    this.currentPage = 1;
+    this.loadSubCategories(1);
   }
 
   onCategoryFilterChange() {
-    this.currentPage = 1;
+    this.loadSubCategories(1);
   }
 
   onSearchChange() {
-    this.currentPage = 1;
+    this.loadSubCategories(1, 300);
   }
 
   clearSearch() {
     this.searchTerm = '';
-    this.currentPage = 1;
+    this.loadSubCategories(1);
   }
 
   resetFilters() {
     this.searchTerm = '';
     this.statusFilter = 'all';
     this.selectedCategoryId = 'all';
-    this.sortBy = 'skus_desc';
-    this.currentPage = 1;
+    this.sortBy = 'name_asc';
+    this.loadSubCategories(1);
   }
 
   onSortChange() {
-    this.currentPage = 1;
+    this.loadSubCategories(1);
   }
 
   onPageChange(page: number) {
-    this.currentPage = page;
+    this.loadSubCategories(page);
   }
 
   onPageSizeChange(size: number) {
-    this.pageSize = size;
-    this.currentPage = 1;
+    this.pageSize = Number(size);
+    this.loadSubCategories(1);
   }
 
   // Selection Handlers
-  toggleSelectAll(event: any) {
-    const checked = event.target.checked;
+  toggleSelectAll(event: Event) {
+    const checked = (event.target as HTMLInputElement).checked;
     const visible = this.paginatedSubCategories;
     if (checked) {
       visible.forEach(s => this.selectedIds.add(s.id));
@@ -229,31 +296,99 @@ export class SubCategoryComponent implements OnInit {
     this.selectedIds.clear();
   }
 
-  toggleStatus(sub: SubCategory) {
-    sub.status = sub.status === 'Active' ? 'Inactive' : 'Active';
-    this.triggerToast(`"${sub.name}" status updated to ${sub.status}`);
+  bulkActivate() {
+    this.applyBulkStatus(true);
+  }
+
+  bulkDeactivate() {
+    this.applyBulkStatus(false);
+  }
+
+  private applyBulkStatus(isActive: boolean) {
+    const ids = Array.from(this.selectedIds);
+    if (this.busy || ids.length === 0) return;
+
+    this.busy = true;
+    this.departmentApi.bulkUpdateStatusAdmin(ids, isActive).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { this.busy = false; }),
+    ).subscribe({
+      next: ({ updatedCount }) => {
+        this.triggerToast(
+          isActive ? `${updatedCount} subcategories activated` : `${updatedCount} subcategories set to Inactive`
+        );
+        this.clearSelection();
+        this.loadSubCategories(this.currentPage);
+      },
+      error: err => {
+        void showSaveValidation(extractCategoryApiError(err, 'Could not update selected subcategories.'));
+      },
+    });
+  }
+
+  toggleStatus(sub: SubCategory, event?: Event) {
+    const input = event?.target as HTMLInputElement | undefined;
+    if (this.busy) {
+      if (input) input.checked = sub.status === 'Active';
+      return;
+    }
+
+    const nextIsActive = sub.status !== 'Active';
+    this.busy = true;
+    this.departmentApi.updateStatusAdmin(sub.id, nextIsActive).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { this.busy = false; }),
+    ).subscribe({
+      next: updated => {
+        const mapped = toSubCategory(updated);
+        this.triggerToast(`"${mapped.name}" status updated to ${mapped.status}`);
+        this.loadSubCategories(this.currentPage);
+      },
+      error: err => {
+        if (input) input.checked = sub.status === 'Active';
+        void showSaveValidation(extractCategoryApiError(err, 'Could not update subcategory status.'));
+      },
+    });
   }
 
   async deleteSubCategory(sub: SubCategory): Promise<void> {
-    if (await confirmAction(`Are you sure you want to delete subcategory "${sub.name}"?`)) {
-      this.allSubCategories = this.allSubCategories.filter(s => s.id !== sub.id);
-      this.triggerToast(`"${sub.name}" deleted successfully`);
+    if (this.busy) return;
+    if (!await confirmAction(`Are you sure you want to delete subcategory "${sub.name}"?`) ||
+        this.destroyRef.destroyed || this.busy) {
+      return;
     }
+
+    this.busy = true;
+    this.departmentApi.deleteAdmin(sub.id).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { this.busy = false; }),
+    ).subscribe({
+      next: () => {
+        this.selectedIds.delete(sub.id);
+        this.triggerToast(`"${sub.name}" deleted successfully`);
+        this.loadSubCategories(this.currentPage);
+      },
+      error: err => {
+        void showSaveValidation(extractCategoryApiError(err, 'Could not delete subcategory.'));
+      },
+    });
   }
 
   // Modal Handlers
-  openAddModal(content: any) {
+  openAddModal(content: unknown) {
     this.modalMode = 'add';
     this.subCategoryForm = {
       name: '',
-      parentCategoryId: this.selectedCategoryId !== 'all' ? this.selectedCategoryId : 'CAT-02',
+      parentCategoryId: this.selectedCategoryId !== 'all'
+        ? this.selectedCategoryId
+        : (this.masterCategories[0]?.id ?? ''),
       status: 'Active',
-      image: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=160&auto=format&fit=crop&q=80'
+      image: ''
     };
-    this.modalService.open(content, { centered: true });
+    this.modalService.open(content, { centered: true, beforeDismiss: () => !this.saving });
   }
 
-  openEditModal(sub: SubCategory, content: any) {
+  openEditModal(sub: SubCategory, content: unknown) {
     this.modalMode = 'edit';
     this.subCategoryForm = {
       id: sub.id,
@@ -262,49 +397,58 @@ export class SubCategoryComponent implements OnInit {
       status: sub.status,
       image: sub.image
     };
-    this.modalService.open(content, { centered: true });
+    this.modalService.open(content, { centered: true, beforeDismiss: () => !this.saving });
   }
 
-  saveSubCategory(modal: any) {
-    if (!this.subCategoryForm.name) {
+  saveSubCategory(modal: NgbModalRef) {
+    if (this.saving) return;
+    const name = this.subCategoryForm.name?.trim() ?? '';
+    const parentCategoryId = this.subCategoryForm.parentCategoryId?.trim() ?? '';
+    const image = this.subCategoryForm.image?.trim() || null;
+
+    if (!parentCategoryId) {
+      void showSaveValidation('Please select a parent master category.');
+      return;
+    }
+    if (!name) {
       void showSaveValidation('Please enter a subcategory name.');
       return;
     }
-    const parentCat = this.masterCategories.find(c => c.id === this.subCategoryForm.parentCategoryId);
-    const parentName = parentCat ? parentCat.name : 'Master Department';
-
-    if (this.modalMode === 'add') {
-      const newEntry: SubCategory = {
-        id: `SUB-${Date.now().toString().slice(-4)}`,
-        name: this.subCategoryForm.name,
-        slug: this.subCategoryForm.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
-        parentCategoryId: this.subCategoryForm.parentCategoryId || 'CAT-02',
-        parentCategoryName: parentName,
-        image: this.subCategoryForm.image || 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=160&auto=format&fit=crop&q=80',
-        icon: 'solar:box-linear',
-        subSubCategoryCount: 0,
-        totalProducts: 0,
-        status: (this.subCategoryForm.status as 'Active' | 'Inactive') || 'Active'
-      };
-      this.allSubCategories.unshift(newEntry);
-      void showSaveSuccess(`Subcategory "${newEntry.name}" created successfully`);
-    } else {
-      const index = this.allSubCategories.findIndex(s => s.id === this.subCategoryForm.id);
-      if (index !== -1) {
-        this.allSubCategories[index] = {
-          ...this.allSubCategories[index],
-          name: this.subCategoryForm.name,
-          slug: this.subCategoryForm.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
-          parentCategoryId: this.subCategoryForm.parentCategoryId || this.allSubCategories[index].parentCategoryId,
-          parentCategoryName: parentName,
-          image: this.subCategoryForm.image || this.allSubCategories[index].image,
-          status: (this.subCategoryForm.status as 'Active' | 'Inactive') || 'Active'
-        };
-        void showSaveSuccess(`Subcategory "${this.subCategoryForm.name}" updated successfully`);
-      }
+    if (name.length > 250) {
+      void showSaveValidation('Subcategory name must be 250 characters or fewer.');
+      return;
+    }
+    if (image && image.length > 500) {
+      void showSaveValidation('Thumbnail Image URL must be 500 characters or fewer.');
+      return;
     }
 
-    modal.close();
+    const payload = {
+      name,
+      categoryId: parentCategoryId,
+      isActive: this.subCategoryForm.status !== 'Inactive',
+      image,
+    };
+
+    const request$ = this.modalMode === 'add'
+      ? this.departmentApi.createAdmin(payload)
+      : this.departmentApi.updateAdmin(this.subCategoryForm.id ?? '', payload);
+
+    this.saving = true;
+    request$.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { this.saving = false; }),
+    ).subscribe({
+      next: saved => {
+        modal.close();
+        this.loadSubCategories(this.modalMode === 'add' ? 1 : this.currentPage);
+        const verb = this.modalMode === 'add' ? 'created' : 'updated';
+        void showSaveSuccess(`Subcategory "${saved.name}" ${verb} successfully`);
+      },
+      error: err => {
+        void showSaveValidation(extractCategoryApiError(err, 'Could not save subcategory.'));
+      },
+    });
   }
 
   triggerToast(msg: string): void {
@@ -314,8 +458,8 @@ export class SubCategoryComponent implements OnInit {
     }, 3000);
   }
 
-  onImageError(event: any): void {
-    event.target.style.display = 'none';
+  onImageError(event: Event): void {
+    (event.target as HTMLElement).style.display = 'none';
   }
 }
 

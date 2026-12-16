@@ -19,7 +19,19 @@ describe('Categories', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('should create and reflect summary metrics', () => {
     expect(component).toBeTruthy();
+    component.summary = {
+      all: 12,
+      active: 9,
+      inactive: 3,
+      totalSubCategories: 28,
+      totalProducts: 450,
+    };
+    fixture.detectChanges();
+    expect(component.totalDepartments).toBe(12);
+    expect(component.activeDepartments).toBe(9);
+    expect(component.totalSubCategories).toBe(28);
+    expect(component.totalProducts).toBe(450);
   });
 });

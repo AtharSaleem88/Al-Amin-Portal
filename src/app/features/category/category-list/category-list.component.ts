@@ -1,10 +1,20 @@
 import { confirmAction } from '@shared/utils/confirmation';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterModule } from '@angular/router';
 import { NgbDropdownModule, NgbModal, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
-import { MASTER_CATEGORIES, SUB_CATEGORIES, MasterCategory, SubCategory } from '../data';
+import { EMPTY, Observable, Subscription, expand, finalize, map, of, reduce, switchMap, timer } from 'rxjs';
+import {
+  AdminCategoryPage,
+  AdminCategorySort,
+  AdminCategoryStatusFilter,
+  AdminCategorySummary,
+  CategoryApi,
+} from '@data/categories/category.api';
+import { MasterCategory } from '../data';
+import { extractCategoryApiError, toMasterCategory } from '../category-admin.mapper';
 import { Categories } from './components/categories/categories';
 import { CategoryAddComponent } from '../category-add/category-add.component';
 import { CategoryEditComponent } from '../category-edit/category-edit.component';
@@ -32,13 +42,16 @@ import { ThemedSelectComponent, ThemedSelectOption } from '../../products/themed
 export class CategoryListComponent implements OnInit {
   pageSizeOptions: ThemedSelectOption[] = [10, 20, 50].map(size => ({ value: size, label: `${size} / pg` }));
   sortOptions: ThemedSelectOption[] = [
-    { value: 'skus_desc', label: 'Products: High to Low' },
-    { value: 'skus_asc', label: 'Products: Low to High' },
-    { value: 'subcats_desc', label: 'Subcategories Count' },
+    { value: 'priority_asc', label: 'Priority: 1 to 10' },
+    { value: 'priority_desc', label: 'Priority: 10 to 1' },
     { value: 'name_asc', label: 'Name: A to Z' },
+    { value: 'subcats_desc', label: 'Subcategories Count' },
   ];
   title = 'MASTER CATEGORIES';
-  private modalService = inject(NgbModal);
+  private readonly modalService = inject(NgbModal);
+  private readonly categoryApi = inject(CategoryApi);
+  private readonly destroyRef = inject(DestroyRef);
+  private listRequest?: Subscription;
 
   openEditCategory(category: MasterCategory): void {
     const modal = this.modalService.open(CategoryEditComponent, {
@@ -49,8 +62,8 @@ export class CategoryListComponent implements OnInit {
       ariaLabelledBy: 'edit-master-category-title',
     });
     modal.componentInstance.category = { ...category };
-    modal.result.then((updated: MasterCategory) => {
-      this.allCategories = this.allCategories.map(item => item.id === updated.id ? updated : item);
+    modal.result.then(() => {
+      this.loadCategories(this.currentPage);
     }, () => {});
   }
 
@@ -62,15 +75,22 @@ export class CategoryListComponent implements OnInit {
       backdrop: 'static',
       ariaLabelledBy: 'add-master-category-title',
     });
-    modal.result.then((category: MasterCategory) => {
-      if (!this.allCategories.includes(category)) {
-        this.allCategories = [category, ...this.allCategories];
-      }
+    modal.result.then(() => {
+      this.loadCategories(1);
     }, () => {});
   }
 
-  allCategories: MasterCategory[] = MASTER_CATEGORIES;
-  allSubCategories: SubCategory[] = SUB_CATEGORIES;
+  paginatedCategories: MasterCategory[] = [];
+  total = 0;
+  summary: AdminCategorySummary = {
+    all: 0,
+    active: 0,
+    inactive: 0,
+    totalSubCategories: 0,
+    totalProducts: 0,
+  };
+  loading = false;
+  busy = false;
 
   // Responsive row expand state (mobile child rows)
   expandedRowIds = new Set<string>();
@@ -89,8 +109,8 @@ export class CategoryListComponent implements OnInit {
 
   // Filter & Search
   searchTerm: string = '';
-  statusFilter: 'all' | 'active' | 'inactive' = 'all';
-  sortBy: 'skus_desc' | 'skus_asc' | 'subcats_desc' | 'name_asc' = 'skus_desc';
+  statusFilter: AdminCategoryStatusFilter = 'all';
+  sortBy: AdminCategorySort = 'priority_asc';
 
   // Pagination
   currentPage: number = 1;
@@ -104,55 +124,27 @@ export class CategoryListComponent implements OnInit {
   toastType: 'success' | 'info' | 'warning' = 'success';
 
   ngOnInit(): void {
-    // Initial setup
+    this.loadCategories(1);
   }
 
   get categoryCounts() {
     return {
-      all: this.allCategories.length,
-      active: this.allCategories.filter(c => c.status === 'Active').length,
-      inactive: this.allCategories.filter(c => c.status === 'Inactive').length
+      all: this.summary.all,
+      active: this.summary.active,
+      inactive: this.summary.inactive
     };
   }
 
   get filteredCategories(): MasterCategory[] {
-    const term = this.searchTerm.trim().toLowerCase();
-    let result = this.allCategories.filter(cat => {
-      const matchesSearch = !term ||
-        cat.name.toLowerCase().includes(term) ||
-        cat.description.toLowerCase().includes(term);
-
-      const matchesStatus =
-        this.statusFilter === 'all' ||
-        cat.status.toLowerCase() === this.statusFilter;
-
-      return matchesSearch && matchesStatus;
-    });
-
-    // Sorting
-    result = [...result].sort((a, b) => {
-      if (this.sortBy === 'skus_desc') return (b.totalProducts || 0) - (a.totalProducts || 0);
-      if (this.sortBy === 'skus_asc') return (a.totalProducts || 0) - (b.totalProducts || 0);
-      if (this.sortBy === 'subcats_desc') return (b.subCategoryCount || 0) - (a.subCategoryCount || 0);
-      if (this.sortBy === 'name_asc') return a.name.localeCompare(b.name);
-      return 0;
-    });
-
-    return result;
-  }
-
-  get paginatedCategories(): MasterCategory[] {
-    const list = this.filteredCategories;
-    const startIndex = (this.currentPage - 1) * this.pageSize;
-    return list.slice(startIndex, startIndex + this.pageSize);
+    return this.paginatedCategories;
   }
 
   get currentEndIndex(): number {
-    return Math.min(this.currentPage * this.pageSize, this.filteredCategories.length);
+    return Math.min(this.currentPage * this.pageSize, this.total);
   }
 
   get totalPages(): number {
-    return Math.ceil(this.filteredCategories.length / this.pageSize) || 1;
+    return Math.ceil(this.total / this.pageSize) || 1;
   }
 
   get isAllSelected(): boolean {
@@ -165,44 +157,85 @@ export class CategoryListComponent implements OnInit {
     return this.selectedIds.size;
   }
 
+  loadCategories(page: number, delay = 0): void {
+    this.listRequest?.unsubscribe();
+    this.currentPage = page;
+    this.loading = true;
+    this.expandedRowIds.clear();
+
+    const query = {
+      search: this.searchTerm.trim(),
+      status: this.statusFilter,
+      sort: this.sortBy,
+      page,
+      pageSize: this.pageSize,
+    };
+
+    this.listRequest = (delay > 0 ? timer(delay) : of(0)).pipe(
+      switchMap(() => this.categoryApi.listAdmin(query)),
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { this.loading = false; }),
+    ).subscribe({
+      next: (result: AdminCategoryPage) => {
+        this.paginatedCategories = result.data.map(toMasterCategory);
+        this.total = result.total;
+        this.summary = result.summary;
+
+        const lastPage = Math.max(1, Math.ceil(result.total / result.pageSize));
+        if (page > lastPage) {
+          queueMicrotask(() => {
+            if (!this.destroyRef.destroyed && this.currentPage === page) {
+              this.loadCategories(lastPage);
+            }
+          });
+        }
+      },
+      error: err => {
+        this.paginatedCategories = [];
+        this.total = 0;
+        this.triggerToast(extractCategoryApiError(err, 'Could not load master categories.'), 'warning');
+      },
+    });
+  }
+
   // Filter & Search Controls
-  setStatusFilter(status: 'all' | 'active' | 'inactive'): void {
+  setStatusFilter(status: AdminCategoryStatusFilter): void {
     this.statusFilter = status;
-    this.currentPage = 1;
+    this.loadCategories(1);
   }
 
   onSearchChange(): void {
-    this.currentPage = 1;
+    this.loadCategories(1, 300);
   }
 
   clearSearch(): void {
     this.searchTerm = '';
-    this.currentPage = 1;
+    this.loadCategories(1);
   }
 
   resetFilters(): void {
     this.searchTerm = '';
     this.statusFilter = 'all';
-    this.sortBy = 'skus_desc';
-    this.currentPage = 1;
+    this.sortBy = 'priority_asc';
+    this.loadCategories(1);
   }
 
   onSortChange(): void {
-    this.currentPage = 1;
+    this.loadCategories(1);
   }
 
   onPageChange(page: number): void {
-    this.currentPage = page;
+    this.loadCategories(page);
   }
 
   onPageSizeChange(size: number): void {
-    this.pageSize = size;
-    this.currentPage = 1;
+    this.pageSize = Number(size);
+    this.loadCategories(1);
   }
 
   // Selection Handlers
-  toggleSelectAll(event: any): void {
-    const checked = event.target.checked;
+  toggleSelectAll(event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
     const visible = this.paginatedCategories;
     if (checked) {
       visible.forEach(c => this.selectedIds.add(c.id));
@@ -228,52 +261,120 @@ export class CategoryListComponent implements OnInit {
   }
 
   bulkActivate(): void {
-    this.allCategories.forEach(c => {
-      if (this.selectedIds.has(c.id)) c.status = 'Active';
-    });
-    this.triggerToast(`${this.selectedIds.size} departments activated`, 'success');
-    this.clearSelection();
+    this.applyBulkStatus(true);
   }
 
   bulkDeactivate(): void {
-    this.allCategories.forEach(c => {
-      if (this.selectedIds.has(c.id)) c.status = 'Inactive';
+    this.applyBulkStatus(false);
+  }
+
+  private applyBulkStatus(isActive: boolean): void {
+    const ids = Array.from(this.selectedIds);
+    if (this.busy || ids.length === 0) return;
+
+    this.busy = true;
+    this.categoryApi.bulkUpdateStatusAdmin(ids, isActive).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { this.busy = false; }),
+    ).subscribe({
+      next: ({ updatedCount }) => {
+        this.triggerToast(
+          isActive ? `${updatedCount} departments activated` : `${updatedCount} departments set to Inactive`,
+          isActive ? 'success' : 'warning'
+        );
+        this.clearSelection();
+        this.loadCategories(this.currentPage);
+      },
+      error: err => {
+        this.triggerToast(extractCategoryApiError(err, 'Could not update selected departments.'), 'warning');
+      },
     });
-    this.triggerToast(`${this.selectedIds.size} departments set to Inactive`, 'warning');
-    this.clearSelection();
   }
 
   // Status Toggle
   toggleStatus(cat: MasterCategory, event: Event): void {
     event.stopPropagation();
-    cat.status = cat.status === 'Active' ? 'Inactive' : 'Active';
-    this.triggerToast(`"${cat.name}" status updated to ${cat.status}`, 'info');
+    const input = event.target as HTMLInputElement;
+    if (this.busy) {
+      input.checked = cat.status === 'Active';
+      return;
+    }
+
+    const nextIsActive = cat.status !== 'Active';
+    this.busy = true;
+    this.categoryApi.updateStatusAdmin(cat.id, nextIsActive).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { this.busy = false; }),
+    ).subscribe({
+      next: updated => {
+        const mapped = toMasterCategory(updated);
+        this.triggerToast(`"${mapped.name}" status updated to ${mapped.status}`, 'info');
+        this.loadCategories(this.currentPage);
+      },
+      error: err => {
+        input.checked = cat.status === 'Active';
+        this.triggerToast(extractCategoryApiError(err, 'Could not update category status.'), 'warning');
+      },
+    });
   }
 
   // Export CSV
   exportCSV(): void {
-    const headers = ['Department ID', 'Name', 'Subcategories', 'Total SKUs', 'Created By', 'Status'];
-    const rows = this.filteredCategories.map(c => [
-      c.id,
-      `"${c.name}"`,
-      c.subCategoryCount,
-      c.totalProducts,
-      c.createdBy,
-      c.status
-    ]);
+    if (this.busy) return;
+    this.busy = true;
 
-    const csvContent = 'data:text/csv;charset=utf-8,' +
-      [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    this.fetchAllFilteredForExport().pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { this.busy = false; }),
+    ).subscribe({
+      next: rows => {
+        const headers = ['Department ID', 'Name', 'Priority', 'Subcategories', 'Total Items', 'Created By', 'Status'];
+        const csvRows = rows.map(c => [
+          c.id,
+          `"${c.name.replace(/"/g, '""')}"`,
+          c.priority ?? 1,
+          c.subCategoryCount,
+          c.totalProducts,
+          c.createdBy,
+          c.status
+        ]);
 
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `al-amin-portal-Master_Categories_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+        const csvContent = 'data:text/csv;charset=utf-8,' +
+          [headers.join(','), ...csvRows.map(e => e.join(','))].join('\n');
 
-    this.triggerToast('Master categories exported to CSV successfully', 'success');
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement('a');
+        link.setAttribute('href', encodedUri);
+        link.setAttribute('download', `al-amin-portal-Master_Categories_${new Date().toISOString().split('T')[0]}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        this.triggerToast('Master categories exported to CSV successfully', 'success');
+      },
+      error: err => {
+        this.triggerToast(extractCategoryApiError(err, 'Could not export master categories.'), 'warning');
+      },
+    });
+  }
+
+  private fetchAllFilteredForExport(): Observable<MasterCategory[]> {
+    const fetchPage = (page: number) => this.categoryApi.listAdmin({
+      search: this.searchTerm.trim(),
+      status: this.statusFilter,
+      sort: this.sortBy,
+      page,
+      pageSize: 100,
+    });
+
+    return fetchPage(1).pipe(
+      expand(res => {
+        const loaded = res.page * res.pageSize;
+        return loaded < res.total ? fetchPage(res.page + 1) : EMPTY;
+      }),
+      map(res => res.data.map(toMasterCategory)),
+      reduce((acc, items) => acc.concat(items), [] as MasterCategory[]),
+    );
   }
 
   // Toast Trigger
@@ -291,15 +392,31 @@ export class CategoryListComponent implements OnInit {
   }
 
   // Fallback for image load failure
-  onImageError(event: any): void {
-    event.target.style.display = 'none';
+  onImageError(event: Event): void {
+    (event.target as HTMLElement).style.display = 'none';
   }
 
   async deleteCategory(cat: MasterCategory): Promise<void> {
-    if (await confirmAction(`Are you sure you want to delete master category "${cat.name}"?`)) {
-      this.allCategories = this.allCategories.filter(c => c.id !== cat.id);
-      this.triggerToast(`"${cat.name}" removed from master categories`, 'warning');
+    if (this.busy) return;
+    if (!await confirmAction(`Are you sure you want to delete master category "${cat.name}"?`) ||
+        this.destroyRef.destroyed || this.busy) {
+      return;
     }
+
+    this.busy = true;
+    this.categoryApi.deleteAdmin(cat.id).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { this.busy = false; }),
+    ).subscribe({
+      next: () => {
+        this.selectedIds.delete(cat.id);
+        this.triggerToast(`"${cat.name}" removed from master categories`, 'warning');
+        this.loadCategories(this.currentPage);
+      },
+      error: err => {
+        this.triggerToast(extractCategoryApiError(err, 'Could not delete master category.'), 'warning');
+      },
+    });
   }
 }
 

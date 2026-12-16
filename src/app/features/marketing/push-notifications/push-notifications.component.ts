@@ -2,7 +2,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription, finalize, switchMap, timer } from 'rxjs';
 import { CampaignAudience, CampaignTarget, NotificationCampaign, NotificationCampaignApi, NotificationRecipient, NotificationSummary } from '@data/notifications/notification-campaign.api';
 import { confirmAction } from '@shared/utils/confirmation';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, TemplateRef, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, ElementRef, HostListener, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
@@ -26,6 +26,14 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       box-shadow: 0 1px 3px rgba(41, 14, 40, 0.04);
       background: #ffffff;
       overflow: hidden;
+    }
+
+    .composer-card {
+      overflow: visible;
+    }
+
+    .composer-card-header {
+      border-radius: 12px 12px 0 0;
     }
 
     /* KPI Metrics Cards */
@@ -434,6 +442,34 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       }
     }
 
+    /* Searchable Customer Dropdown Combobox */
+    .customer-combobox { position: relative; }
+    .customer-combobox-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #AE98C8; font-size: 15px; pointer-events: none; }
+    .customer-combobox-input { padding-left: 34px; padding-right: 58px; }
+    .customer-combobox-actions { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: inline-flex; gap: 2px; }
+    .customer-combobox-btn {
+      border: none; background: transparent; color: #836999; width: 24px; height: 24px; border-radius: 6px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      &:hover { background: #F6F3F9; color: #53174D; }
+      .ti-chevron-down { transition: transform 0.15s ease; &.is-open { transform: rotate(180deg); } }
+    }
+    .customer-combobox-menu {
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 1050; background: #fff;
+      border: 1px solid #EBE5F1; border-radius: 10px; box-shadow: 0 12px 28px rgba(41, 14, 40, 0.12);
+      max-height: 240px; overflow-y: auto; padding: 4px;
+    }
+    .customer-combobox-option {
+      width: 100%; border: none; background: transparent; border-radius: 7px; padding: 8px 10px; text-align: left;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;
+      &:hover { background: #F8F5FB; }
+      &.is-selected { background: #F4EEF8; color: #53174D; }
+    }
+    .customer-option-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-width: 0; }
+    .customer-option-name { font-size: 13px; font-weight: 600; color: #290E28; }
+    .customer-option-meta { font-size: 12px; color: #836999; }
+    .customer-option-check { color: #53174D; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+    .customer-combobox-empty { padding: 10px 12px; font-size: 12.5px; color: #836999; text-align: center; }
+
     /* Audience & Timing Selectable Cards */
     .audience-option-card, .timing-option-card {
       border: 1px solid #EBE5F1;
@@ -675,14 +711,28 @@ export class PushNotificationsComponent implements OnInit {
   formScheduleTime = '';
   segments: string[] = [];
   filteredCustomersList: NotificationRecipient[] = [];
+  selectedCustomer: NotificationRecipient | null = null;
+  customerDropdownOpen = false;
+  customersLoading = false;
   estimatedRecipientsCount: number | null = null;
   audienceError = '';
+  @ViewChild('customerCombobox') customerComboboxRef?: ElementRef<HTMLElement>;
 
   constructor(private modalService: NgbModal) {}
 
   ngOnInit(): void { this.loadPage(1); }
 
+  @HostListener('document:pointerdown', ['$event'])
+  onDocumentPointerDown(event: Event): void {
+    if (this.customerDropdownOpen && !this.customerComboboxRef?.nativeElement.contains(event.target as Node)) {
+      this.customerDropdownOpen = false;
+    }
+  }
+
   get selectedCustomerDetail(): NotificationRecipient | undefined {
+    if (this.selectedCustomer && this.selectedCustomer.id === this.formTargetCustomerId) {
+      return this.selectedCustomer;
+    }
     return this.filteredCustomersList.find(recipient => recipient.id === this.formTargetCustomerId);
   }
 
@@ -747,6 +797,7 @@ export class PushNotificationsComponent implements OnInit {
   setAudience(audience: CampaignAudience): void {
     this.formTargetType = audience;
     this.audienceError = '';
+    this.customerDropdownOpen = false;
     this.refreshEstimate();
     if (audience === 'segment' && !this.segments.length) {
       this.api.segments().pipe(takeUntilDestroyed(this.destroy)).subscribe({
@@ -754,19 +805,64 @@ export class PushNotificationsComponent implements OnInit {
         error: () => { if (this.formTargetType === audience) this.audienceError = 'Could not load customer segments.'; },
       });
     }
-    if (audience === 'individual' && !this.filteredCustomersList.length) this.searchRecipients(this.formCustomerSearch);
+    if (audience === 'individual' && !this.filteredCustomersList.length) {
+      this.fetchRecipients(this.formTargetCustomerId ? '' : this.formCustomerSearch, 0);
+    }
+  }
+
+  openCustomerDropdown(): void {
+    this.customerDropdownOpen = true;
+    if (!this.filteredCustomersList.length && !this.customersLoading) {
+      this.fetchRecipients(this.formTargetCustomerId ? '' : this.formCustomerSearch, 0);
+    }
+  }
+
+  toggleCustomerDropdown(event: Event): void {
+    event.stopPropagation();
+    if (this.customerDropdownOpen) {
+      this.customerDropdownOpen = false;
+      return;
+    }
+    this.openCustomerDropdown();
+  }
+
+  selectCustomer(customer: NotificationRecipient): void {
+    this.selectedCustomer = customer;
+    this.formTargetCustomerId = customer.id;
+    this.formCustomerSearch = customer.phone ? `${customer.name} · ${customer.phone}` : customer.name;
+    this.customerDropdownOpen = false;
+    this.audienceError = '';
+    this.refreshEstimate();
+  }
+
+  clearCustomerSelection(event: Event): void {
+    event.stopPropagation();
+    this.selectedCustomer = null;
+    this.formTargetCustomerId = '';
+    this.formCustomerSearch = '';
+    this.customerDropdownOpen = true;
+    this.refreshEstimate();
+    this.fetchRecipients('', 0);
   }
 
   searchRecipients(search: string): void {
     this.formCustomerSearch = search;
+    this.selectedCustomer = null;
     this.formTargetCustomerId = '';
     this.filteredCustomersList = [];
     this.audienceError = '';
+    this.customerDropdownOpen = true;
     this.refreshEstimate();
+    this.fetchRecipients(search, 250);
+  }
+
+  private fetchRecipients(search: string, delay: number): void {
     this.recipientRequest?.unsubscribe();
-    this.recipientRequest = timer(250).pipe(
+    this.customersLoading = true;
+    this.recipientRequest = timer(delay).pipe(
       switchMap(() => this.api.recipients(search.trim())),
       takeUntilDestroyed(this.destroy),
+      finalize(() => { this.customersLoading = false; }),
     ).subscribe({
       next: result => { this.filteredCustomersList = result.data; },
       error: () => { if (this.formTargetType === 'individual') this.audienceError = 'Could not search customers.'; },
@@ -811,6 +907,13 @@ export class PushNotificationsComponent implements OnInit {
     this.api.create({ ...target, title, message, scheduledAt: timestamp === null ? null : new Date(timestamp).toISOString() })
       .pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; })).subscribe({
         next: campaign => {
+          if (campaign.status === 'Failed') {
+            this.formError = campaign.recipientsCount === 0
+              ? 'No active customer app devices were found for this audience.'
+              : 'Notification dispatch failed. Check Firebase credentials or device tokens.';
+            this.loadPage(1);
+            return;
+          }
           this.actionFeedback = campaign.status === 'Sent' ? 'Campaign sent.' :
             campaign.status === 'Scheduled' && campaign.scheduledAt ? 'Campaign scheduled.' : 'Campaign queued for dispatch.';
           this.formTitle = this.formMessage = '';

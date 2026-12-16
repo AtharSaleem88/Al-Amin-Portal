@@ -12,6 +12,7 @@ export interface MasterCategory {
   createdBy: string;
   skuPrefix: string;
   description: string;
+  priority?: number;
 }
 
 export interface SubCategory {
