@@ -31,14 +31,8 @@
                    placeholder="e.g. Dairy, Bread & Eggs" required>
           </div>
 
-          <!-- Priority -->
-          <div class="col-md-3 col-6">
-            <label class="form-label fs-12 fw-semibold text-dark mb-1">Priority (1-10)</label>
-            <app-themed-select ariaLabel="Priority" [options]="priorityOptions" [(ngModel)]="category.priority" name="priority" />
-          </div>
-
           <!-- Status -->
-          <div class="col-md-3 col-6">
+          <div class="col-md-6 col-12">
             <label class="form-label fs-12 fw-semibold text-dark mb-1">Status</label>
             <app-themed-select ariaLabel="Status" [options]="statusOptions" [(ngModel)]="category.status" name="status" />
           </div>

@@ -1,11 +1,5 @@
 import { AdminCategoryRow } from '@data/categories/category.api';
-import { ThemedSelectOption } from '../products/themed-select/themed-select.component';
 import { MasterCategory } from './data';
-
-export const CATEGORY_PRIORITY_OPTIONS: ThemedSelectOption[] = Array.from({ length: 10 }, (_, index) => {
-  const priority = index + 1;
-  return { value: priority, label: `Priority ${priority}` };
-});
 
 /** Maps a backend AdminCategoryRow to the MasterCategory view model used by the list and modal forms. */
 export function toMasterCategory(row: AdminCategoryRow): MasterCategory {

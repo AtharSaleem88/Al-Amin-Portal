@@ -33,7 +33,6 @@ describe('CategoryAdd', () => {
     spyOn(activeModal, 'close');
     component.category.name = 'Snacks & Beverages';
     component.category.status = 'Active';
-    component.category.priority = 3;
     component.category.image = 'https://example.com/snacks.png';
 
     component.saveCategory();
@@ -44,7 +43,6 @@ describe('CategoryAdd', () => {
       name: 'Snacks & Beverages',
       isActive: true,
       image: 'https://example.com/snacks.png',
-      priority: 3,
     });
 
     req.flush({
@@ -56,7 +54,6 @@ describe('CategoryAdd', () => {
       imageBasePath: null,
       subCategoryCount: 0,
       totalProducts: 0,
-      priority: 3,
     });
 
     expect(activeModal.close).toHaveBeenCalled();

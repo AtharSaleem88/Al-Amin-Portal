@@ -42,8 +42,6 @@ import { ThemedSelectComponent, ThemedSelectOption } from '../../products/themed
 export class CategoryListComponent implements OnInit {
   pageSizeOptions: ThemedSelectOption[] = [10, 20, 50].map(size => ({ value: size, label: `${size} / pg` }));
   sortOptions: ThemedSelectOption[] = [
-    { value: 'priority_asc', label: 'Priority: 1 to 10' },
-    { value: 'priority_desc', label: 'Priority: 10 to 1' },
     { value: 'name_asc', label: 'Name: A to Z' },
     { value: 'subcats_desc', label: 'Subcategories Count' },
   ];
@@ -110,7 +108,7 @@ export class CategoryListComponent implements OnInit {
   // Filter & Search
   searchTerm: string = '';
   statusFilter: AdminCategoryStatusFilter = 'all';
-  sortBy: AdminCategorySort = 'priority_asc';
+  sortBy: AdminCategorySort = 'name_asc';
 
   // Pagination
   currentPage: number = 1;
@@ -216,7 +214,7 @@ export class CategoryListComponent implements OnInit {
   resetFilters(): void {
     this.searchTerm = '';
     this.statusFilter = 'all';
-    this.sortBy = 'priority_asc';
+    this.sortBy = 'name_asc';
     this.loadCategories(1);
   }
 
@@ -328,11 +326,10 @@ export class CategoryListComponent implements OnInit {
       finalize(() => { this.busy = false; }),
     ).subscribe({
       next: rows => {
-        const headers = ['Department ID', 'Name', 'Priority', 'Subcategories', 'Total Items', 'Created By', 'Status'];
+        const headers = ['Department ID', 'Name', 'Subcategories', 'Total Items', 'Created By', 'Status'];
         const csvRows = rows.map(c => [
           c.id,
           `"${c.name.replace(/"/g, '""')}"`,
-          c.priority ?? 1,
           c.subCategoryCount,
           c.totalProducts,
           c.createdBy,

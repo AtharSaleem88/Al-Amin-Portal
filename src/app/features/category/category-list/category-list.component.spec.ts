@@ -29,7 +29,7 @@ describe('CategoryList', () => {
   it('should load master categories from the backend API', () => {
     const req = httpMock.expectOne(r => r.url === '/api/Category/Admin' && r.method === 'GET');
     expect(req.request.params.get('status')).toBe('all');
-    expect(req.request.params.get('sort')).toBe('priority_asc');
+    expect(req.request.params.get('sort')).toBe('name_asc');
     expect(req.request.params.get('page')).toBe('1');
     expect(req.request.params.get('pageSize')).toBe('10');
 

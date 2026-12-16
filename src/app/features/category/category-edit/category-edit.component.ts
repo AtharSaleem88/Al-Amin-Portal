@@ -8,7 +8,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { finalize, of, switchMap } from 'rxjs';
 import { CategoryApi } from '@data/categories/category.api';
 import { MasterCategory } from '../data';
-import { CATEGORY_PRIORITY_OPTIONS, extractCategoryApiError, toMasterCategory } from '../category-admin.mapper';
+import { extractCategoryApiError, toMasterCategory } from '../category-admin.mapper';
 import { ThemedSelectComponent, ThemedSelectOption } from '../../products/themed-select/themed-select.component';
 
 @Component({
@@ -46,7 +46,6 @@ export class CategoryEditComponent implements OnInit {
   statusOptions: ThemedSelectOption[] = [
     { value: 'Active', label: 'Active' }, { value: 'Inactive', label: 'Inactive' },
   ];
-  priorityOptions: ThemedSelectOption[] = CATEGORY_PRIORITY_OPTIONS;
   title = 'Edit Master Category';
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -70,7 +69,6 @@ export class CategoryEditComponent implements OnInit {
     skuPrefix: '',
     description: '',
     status: 'Active',
-    priority: 1,
     image: '',
     icon: 'solar:box-minimalistic-linear',
     subCategoryCount: 0,
@@ -118,18 +116,13 @@ export class CategoryEditComponent implements OnInit {
       void showSaveValidation('This category could not be found. Please reopen it from the category list.');
       return;
     }
-    const priority = Number(this.category.priority ?? 1);
-    if (!Number.isInteger(priority) || priority < 1 || priority > 10) {
-      void showSaveValidation('Priority must be between 1 and 10.');
-      return;
-    }
-
     this.saving = true;
     this.categoryApi.updateAdmin(this.category.id, {
       name,
       isActive: this.category.status !== 'Inactive',
       image,
-      priority,
+      // The API defaults omitted priorities to 1, so carry forward the stored value.
+      priority: this.category.priority,
     }).pipe(
       takeUntilDestroyed(this.destroyRef),
       finalize(() => { this.saving = false; }),

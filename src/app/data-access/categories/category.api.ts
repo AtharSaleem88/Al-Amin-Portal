@@ -18,7 +18,7 @@ export interface Department extends Category {
 }
 
 export type AdminCategoryStatusFilter = 'all' | 'active' | 'inactive';
-export type AdminCategorySort = 'priority_asc' | 'priority_desc' | 'skus_desc' | 'skus_asc' | 'subcats_desc' | 'name_asc';
+export type AdminCategorySort = 'skus_desc' | 'skus_asc' | 'subcats_desc' | 'name_asc';
 
 export interface AdminCategoryRow {
   id: string;
@@ -29,7 +29,7 @@ export interface AdminCategoryRow {
   imageBasePath: string | null;
   subCategoryCount: number;
   totalProducts: number;
-  priority: number;
+  priority?: number;
 }
 
 export interface AdminCategorySummary {
@@ -52,7 +52,7 @@ export interface SaveAdminCategory {
   name: string;
   isActive: boolean;
   image: string | null;
-  priority: number;
+  priority?: number;
 }
 
 @Injectable({ providedIn: 'root' })

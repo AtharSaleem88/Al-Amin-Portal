@@ -8,7 +8,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { finalize } from 'rxjs';
 import { CategoryApi } from '@data/categories/category.api';
 import { MasterCategory } from '../data';
-import { CATEGORY_PRIORITY_OPTIONS, extractCategoryApiError, toMasterCategory } from '../category-admin.mapper';
+import { extractCategoryApiError, toMasterCategory } from '../category-admin.mapper';
 import { ThemedSelectComponent, ThemedSelectOption } from '../../products/themed-select/themed-select.component';
 
 @Component({
@@ -46,7 +46,6 @@ export class CategoryAddComponent {
   statusOptions: ThemedSelectOption[] = [
     { value: 'Active', label: 'Active' }, { value: 'Inactive', label: 'Inactive' },
   ];
-  priorityOptions: ThemedSelectOption[] = CATEGORY_PRIORITY_OPTIONS;
   title = 'Create Master Category';
   private readonly router = inject(Router);
   private readonly categoryApi = inject(CategoryApi);
@@ -69,7 +68,6 @@ export class CategoryAddComponent {
     skuPrefix: '',
     description: '',
     status: 'Active',
-    priority: 1,
     image: '',
     icon: 'solar:box-minimalistic-linear',
     subCategoryCount: 0,
@@ -113,18 +111,11 @@ export class CategoryAddComponent {
       void showSaveValidation('Category Thumbnail Image URL must be 500 characters or fewer.');
       return;
     }
-    const priority = Number(this.category.priority ?? 1);
-    if (!Number.isInteger(priority) || priority < 1 || priority > 10) {
-      void showSaveValidation('Priority must be between 1 and 10.');
-      return;
-    }
-
     this.saving = true;
     this.categoryApi.createAdmin({
       name,
       isActive: this.category.status !== 'Inactive',
       image,
-      priority,
     }).pipe(
       takeUntilDestroyed(this.destroyRef),
       finalize(() => { this.saving = false; }),

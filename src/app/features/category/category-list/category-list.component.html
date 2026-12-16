@@ -150,7 +150,6 @@
 
           <!-- Desktop Columns (Hidden on < 992px, shown in child row) -->
           <th class="d-none d-lg-table-cell" style="min-width: 110px;">Total Products</th>
-          <th class="d-none d-lg-table-cell text-center" style="width: 90px;">Priority</th>
           <th class="d-none d-lg-table-cell text-center" style="width: 90px;">Status</th>
           <th class="d-none d-lg-table-cell text-end" style="width: 100px;">Actions</th>
         </tr>
@@ -202,13 +201,6 @@
               <span class="text-muted fs-11 ms-1">Items</span>
             </td>
 
-            <!-- Priority (Desktop only) -->
-            <td class="text-center d-none d-lg-table-cell">
-              <span class="badge bg-light text-dark border font-jost fs-12 px-2.5 py-1">
-                {{ cat.priority ?? 1 }}
-              </span>
-            </td>
-
             <!-- Status Switch (Desktop only) -->
             <td class="text-center d-none d-lg-table-cell">
               <div class="form-check form-switch d-inline-block m-0 cursor-pointer">
@@ -238,7 +230,7 @@
           <!-- Child Details Row (Mobile / Small Screens: Rendered when expanded) -->
           @if (isRowExpanded(cat.id)) {
             <tr class="dtr-child-row d-lg-none">
-              <td colspan="100%" class="p-0 border-0">
+              <td colspan="6" class="p-0 border-0">
                 <div class="dtr-child-box">
                   <table class="table dtr-child-table mb-0">
                     <tbody>
@@ -247,14 +239,6 @@
                         <td class="dtr-child-data">
                           <span class="fw-bold text-dark fs-13 font-jost">{{ cat.totalProducts | number }}</span>
                           <span class="text-muted fs-11 ms-1">Items</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <th class="dtr-child-title">Priority</th>
-                        <td class="dtr-child-data">
-                          <span class="badge bg-light text-dark border font-jost fs-12 px-2.5 py-1">
-                            {{ cat.priority ?? 1 }}
-                          </span>
                         </td>
                       </tr>
                       <tr>
@@ -304,7 +288,7 @@
           }
         } @empty {
           <tr>
-            <td colspan="7" class="text-center py-5">
+            <td colspan="6" class="text-center py-5">
               <div class="d-flex flex-column align-items-center justify-content-center">
                 <div class="rounded-circle p-3 bg-light text-muted mb-2">
                   <i  class="portal-icon ti ti-package fs-32" aria-hidden="true"></i>
