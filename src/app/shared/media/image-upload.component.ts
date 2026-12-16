@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject, exhaustMap, filter, finalize, switchMap, take, takeUntil, timeout, timer } from 'rxjs';
 import { MediaApi, MediaOwnerType, MediaUploadStatus } from '@data/media/media.api';
 import { CategoryApi } from '@data/categories/category.api';
+import { ImageGalleryApi } from '@data/media/image-gallery.api';
 
 @Component({
   selector: 'app-image-upload',
@@ -12,13 +13,13 @@ import { CategoryApi } from '@data/categories/category.api';
       <input #picker class="form-control" type="file" accept="image/jpeg,image/png,image/webp"
         [disabled]="busy()" (change)="select($event)">
     </label>
-    <label [class.d-block]="!isCategory()" [hidden]="isCategory()"><input type="checkbox" #primary [disabled]="busy()"> Make primary</label>
+    <label [class.d-block]="!isCategory() && !barcode()" [hidden]="isCategory() || !!barcode()"><input type="checkbox" #primary [disabled]="busy()"> Make primary</label>
     @if (preview(); as url) {
       <img class="d-block rounded border my-2" [src]="url" alt="Selected image preview"
         style="width: 140px; height: 140px; object-fit: contain">
     }
     <button class="btn btn-outline-primary mt-2" type="button" [disabled]="!file() || busy()"
-      (click)="upload(primary.checked, picker)">{{ isCategory() ? 'Upload to CDN' : 'Upload image' }}</button>
+      (click)="upload(primary.checked, picker)">{{ barcode() ? 'Replace image' : isCategory() ? 'Upload to CDN' : 'Upload image' }}</button>
     @if (isCategory()) {
       <div class="mt-3">
         <label for="category-image-url" class="form-label">Or use a category image URL</label>
@@ -42,10 +43,12 @@ import { CategoryApi } from '@data/categories/category.api';
 export class ImageUploadComponent {
   private readonly api = inject(MediaApi);
   private readonly categories = inject(CategoryApi);
+  private readonly gallery = inject(ImageGalleryApi);
   private readonly destroy = inject(DestroyRef);
   private readonly cancelUpload = new Subject<void>();
   readonly ownerId = input.required<string>();
   readonly ownerType = input.required<MediaOwnerType>();
+  readonly barcode = input<string | null>(null);
   readonly isCategory = () => this.ownerType() === MediaOwnerType.Category;
   readonly uploaded = output<string | undefined>();
   readonly busy = signal(false);
@@ -97,9 +100,11 @@ export class ImageUploadComponent {
     if (!file || this.busy()) return;
     this.busy.set(true);
     this.progress.set(null);
-    if (this.isCategory()) {
-      this.message.set('Saving category image…');
-      this.categories.replaceImage(this.ownerId(), file).pipe(
+    const barcode = this.barcode();
+    if (this.isCategory() || barcode) {
+      this.message.set('Saving image to the CDN…');
+      const upload = barcode ? this.gallery.replaceProduct(barcode, file) : this.categories.replaceImage(this.ownerId(), file);
+      upload.pipe(
         takeUntil(this.cancelUpload),
         takeUntilDestroyed(this.destroy),
         finalize(() => this.busy.set(false)),

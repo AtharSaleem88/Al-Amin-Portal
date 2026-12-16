@@ -1,3 +1,4 @@
+import { showFeedback } from '@shared/utils/save-alert';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subscription, finalize, switchMap, timer } from 'rxjs';
 import { Coupon, CouponApi, CouponSummary } from '@data/coupons/coupon.api';
@@ -52,7 +53,6 @@ export class CouponsListComponent implements OnInit {
   formError = '';
   isEditing = false;
   formCoupon: Partial<Coupon> = {};
-  actionFeedback: string | null = null;
   copiedCode: string | null = null;
 
   constructor(private modalService: NgbModal) {}
@@ -115,10 +115,11 @@ export class CouponsListComponent implements OnInit {
     try {
       await navigator.clipboard.writeText(code);
       this.copiedCode = code;
-      this.actionFeedback = 'Coupon code copied.';
+      showFeedback('Coupon code copied.');
       setTimeout(() => { if (this.copiedCode === code) this.copiedCode = null; }, 2500);
     } catch {
       this.actionError = 'Could not copy the coupon code.';
+      showFeedback(this.actionError, 'error');
     }
   }
 
@@ -186,7 +187,10 @@ export class CouponsListComponent implements OnInit {
         this.onPageChange(form.id ? this.currentPage : 1);
         void showSaveSuccess('Coupon saved.');
       },
-      error: error => { this.formError = error.error?.title || error.error?.message || 'Could not save the coupon.'; },
+      error: error => {
+        this.formError = error.error?.title || error.error?.message || 'Could not save the coupon.';
+        showFeedback(this.formError, 'error');
+      },
     });
   }
 
@@ -196,8 +200,11 @@ export class CouponsListComponent implements OnInit {
     this.busy = true;
     this.actionError = '';
     this.api.delete(coupon.id).pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; })).subscribe({
-      next: () => { this.actionFeedback = 'Coupon retired.'; this.onPageChange(this.currentPage); },
-      error: error => { this.actionError = error.error?.title || 'Could not retire the coupon.'; },
+      next: () => { showFeedback('Coupon retired.'); this.onPageChange(this.currentPage); },
+      error: error => {
+        this.actionError = error.error?.title || 'Could not retire the coupon.';
+        showFeedback(this.actionError, 'error');
+      },
     });
   }
 

@@ -1,3 +1,5 @@
+import { showFeedback } from '@shared/utils/save-alert';
+import { confirmAction } from '@shared/utils/confirmation';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -25,7 +27,6 @@ export class OrderLookupComponent {
   private readonly reload = new Subject<void>();
   readonly admin = inject(AuthenticationService).user?.role === 'Admin';
   readonly number = new FormControl('', { nonNullable: true });
-  readonly mutationMessage = signal('');
   readonly saving = signal(false);
   readonly statuses: Record<OrderStatus, string> = {
     [OrderStatus.Received]: 'Received',
@@ -56,7 +57,6 @@ export class OrderLookupComponent {
   constructor() {
     this.requestedNumber.pipe(takeUntilDestroyed()).subscribe(number => {
       this.number.setValue(number);
-      this.mutationMessage.set('');
     });
   }
 
@@ -73,20 +73,20 @@ export class OrderLookupComponent {
     });
   }
 
-  accept(order: OrderSummary): void {
-    if (this.saving() || order.orderStatus !== OrderStatus.Received || !window.confirm('Accept this order?')) return;
+  async accept(order: OrderSummary): Promise<void> {
+    if (this.saving() || order.orderStatus !== OrderStatus.Received) return;
+    if (!(await confirmAction('Confirm acceptance of this order.', 'Accept this order?', 'Accept order')) || this.destroy.destroyed || this.saving()) return;
     this.saving.set(true);
-    this.mutationMessage.set('');
     this.api.confirm(order.id).pipe(
       takeUntilDestroyed(this.destroy),
       finalize(() => this.saving.set(false)),
     ).subscribe({
       next: () => {
-        this.mutationMessage.set('Order accepted.');
+        showFeedback('Order accepted.');
         this.reload.next();
       },
       error: () => {
-        this.mutationMessage.set('The order could not be accepted. Check its current status.');
+        showFeedback('The order could not be accepted. Check its current status.', 'error');
         this.reload.next();
       },
     });

@@ -1,3 +1,4 @@
+import { showFeedback, showSaveValidation } from '@shared/utils/save-alert';
 import { showSaveSuccess } from '@shared/utils/save-alert';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
@@ -351,7 +352,6 @@ export class CustomerWalletsComponent implements OnInit {
   bulkCampaignName: string = 'Weekend Super Saver Special';
 
   // Notification Toast
-  actionFeedback: string | null = null;
 
   constructor(private modalService: NgbModal) {}
 
@@ -471,20 +471,20 @@ export class CustomerWalletsComponent implements OnInit {
     if (!this.selectedWallet) return;
     const amt = Number(this.adjustAmount) || 0;
     if (amt <= 0) {
-      alert('Please enter a valid amount.');
+      void showSaveValidation('Please enter a valid amount.');
       return;
     }
 
     if (this.adjustType === 'Credit') {
       if (this.selectedWallet.currentBalance + amt > this.config.maxWalletBalanceLimit) {
-        alert(`Cannot exceed maximum wallet balance limit of Rs. ${this.config.maxWalletBalanceLimit}.`);
+        void showSaveValidation(`Cannot exceed maximum wallet balance limit of Rs. ${this.config.maxWalletBalanceLimit}.`);
         return;
       }
       this.selectedWallet.currentBalance += amt;
       this.selectedWallet.lifetimeTopups += amt;
     } else {
       if (amt > this.selectedWallet.currentBalance) {
-        alert('Cannot debit more than the current wallet balance.');
+        void showSaveValidation('Cannot debit more than the current wallet balance.');
         return;
       }
       this.selectedWallet.currentBalance -= amt;
@@ -513,7 +513,7 @@ export class CustomerWalletsComponent implements OnInit {
   applyBulkCashback(modal: any) {
     const amt = Number(this.bulkAmount) || 0;
     if (amt <= 0) {
-      alert('Please enter a valid amount.');
+      void showSaveValidation('Please enter a valid amount.');
       return;
     }
 
@@ -552,10 +552,7 @@ export class CustomerWalletsComponent implements OnInit {
   }
 
   showNotification(msg: string) {
-    this.actionFeedback = msg;
-    setTimeout(() => {
-      this.actionFeedback = null;
-    }, 4500);
+    showFeedback(msg);
   }
 }
 

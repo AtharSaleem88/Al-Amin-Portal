@@ -5,7 +5,7 @@
       <div class="form-button">
         <form class="d-flex align-items-center justify-content-center">
           <input type="text" class="form-control w-50 border-0 rounded bg-light text-white bg-opacity-25" placeholder="code" required="" value="CODE123">
-          <button type="button" data-toast data-toast-text="Your Promo Code Apply Successfully" (click)="showSuccess(successTpl)" class="btn btn-light ms-2 rounded-2">
+          <button type="button" (click)="showSuccess()" class="btn btn-light ms-2 rounded-2">
             Apply
           </button>
         </form>
@@ -58,6 +58,4 @@
     </svg>
   </div>
 </div>
-<ng-template #successTpl> Your Promo Code Apply Successfully </ng-template>
-<toast-container aria-live="polite" aria-atomic="true"></toast-container>
 

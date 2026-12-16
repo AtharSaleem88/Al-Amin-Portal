@@ -1,3 +1,5 @@
+import { showFeedback } from '@shared/utils/save-alert';
+import { confirmAction } from '@shared/utils/confirmation';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -39,7 +41,6 @@ const guid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
         </fieldset>
       </form>
       @if (error()) { <p class="text-danger mt-3" role="alert">{{ error() }}</p> }
-      @if (success()) { <p class="mt-3" role="status">{{ success() }}</p> }
     </section>
   `,
 })
@@ -49,7 +50,6 @@ export class NotificationSendComponent {
   private readonly forms = inject(FormBuilder);
   readonly sending = signal(false);
   readonly error = signal('');
-  readonly success = signal('');
   readonly form = this.forms.nonNullable.group({
     title: ['', Validators.required],
     message: ['', Validators.required],
@@ -57,11 +57,10 @@ export class NotificationSendComponent {
     customers: '',
   });
 
-  send(): void {
+  async send(): Promise<void> {
     if (this.form.invalid || this.sending()) return;
     const { title, message, audience, customers } = this.form.getRawValue();
     this.error.set('');
-    this.success.set('');
     if (!title.trim() || !message.trim() || !audience) {
       this.error.set('Enter the title, message, and recipients.');
       return;
@@ -74,7 +73,7 @@ export class NotificationSendComponent {
     }
     const target = audience === 'specific' ? customerIds.length + ' selected customers' :
       audience === 'All' ? 'all customers and riders' : audience === 'Rider' ? 'all riders' : 'all customers';
-    if (!window.confirm('Send this push notification to ' + target + '?')) return;
+    if (!(await confirmAction('Send this push notification to ' + target + '?', 'Send notification?', 'Send')) || this.destroy.destroyed || this.sending()) return;
 
     const text = { title: title.trim(), message: message.trim() };
     const request: SendNotificationRequest = audience === 'specific'
@@ -86,7 +85,7 @@ export class NotificationSendComponent {
       finalize(() => this.sending.set(false)),
     ).subscribe({
       next: result => {
-        this.success.set(result.message);
+        showFeedback(result.message);
         this.form.reset();
       },
       error: error => {

@@ -1,5 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import Swal from 'sweetalert2';
 import { portalSmokeProviders } from '../../../../testing/portal-smoke-providers';
 
 import { CategoryList } from './category-list.component';
@@ -59,5 +60,30 @@ describe('CategoryList', () => {
     expect(component.paginatedCategories[0].priority).toBe(2);
     expect(component.categoryCounts).toEqual({ all: 1, active: 1, inactive: 0 });
     expect(component.total).toBe(1);
+  });
+
+  it('shows a SweetAlert when a category status changes', () => {
+    const fire = spyOn(Swal, 'fire').and.stub();
+    const category = { id: 'baby-products', name: 'BABY PRODUCTS', isActive: true, status: 'Active' };
+    const flushList = () => httpMock.expectOne(r => r.url === '/api/Category/Admin' && r.method === 'GET').flush({
+      data: [category],
+      total: 1,
+      page: 1,
+      pageSize: 10,
+      summary: { all: 1, active: 1, inactive: 0, totalSubCategories: 0, totalProducts: 0 },
+    });
+    flushList();
+
+    component.toggleStatus(component.paginatedCategories[0], new Event('change'));
+    const update = httpMock.expectOne('/api/Category/Admin/baby-products/Status');
+    expect(update.request.body).toEqual({ isActive: false });
+    update.flush({ ...category, isActive: false, status: 'Inactive' });
+    flushList();
+
+    expect(fire).toHaveBeenCalledWith(jasmine.objectContaining({
+      icon: 'success',
+      text: '"BABY PRODUCTS" status updated to Inactive',
+      toast: true,
+    }));
   });
 });

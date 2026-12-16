@@ -87,20 +87,23 @@
               <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-4">
                 
                 <!-- Left: Large Product Image Preview Box (165x165px, clean cover fit, NO Ready badge) -->
-                <div class="product-image-preview-card flex-shrink-0" [class.has-image]="!!product.image">
-                  @if (product.image) {
-                    <img [src]="product.image" alt="Product Preview" (error)="onImageError($event)">
+                <div class="product-image-preview-card flex-shrink-0" [class.has-image]="hasImagePreview">
+                  @if (hasImagePreview) {
+                    <app-catalog-image-preview class="w-100 h-100" [url]="filePreview || product.image"
+                      [basePath]="imageBasePath" [fallbackUrls]="barcodeImageUrls" [size]="165" alt="Product image preview" />
                     <div class="image-hover-actions">
                       <button type="button" class="btn btn-sm btn-light shadow-sm text-dark px-2.5 py-1.5 d-inline-flex align-items-center gap-1.5 cursor-pointer"
                               (click)="fileInput.click()" title="Change Image">
                         <i  class="portal-icon ti ti-camera fs-14" aria-hidden="true"></i>
                         <span class="fs-11 fw-semibold">Change</span>
                       </button>
-                      <button type="button" class="btn btn-sm btn-danger shadow-sm px-2.5 py-1.5 d-inline-flex align-items-center gap-1.5 cursor-pointer"
+                      @if (product.image || filePreview) {
+                        <button type="button" class="btn btn-sm btn-danger shadow-sm px-2.5 py-1.5 d-inline-flex align-items-center gap-1.5 cursor-pointer"
                               (click)="removeImage()" title="Remove Image">
                         <i  class="portal-icon ti ti-trash fs-14" aria-hidden="true"></i>
                         <span class="fs-11 fw-semibold">Remove</span>
-                      </button>
+                        </button>
+                      }
                     </div>
                   } @else {
                     <div class="no-image-placeholder text-center p-3 cursor-pointer" (click)="fileInput.click()">
@@ -123,10 +126,10 @@
                               style="background: #53174D; border-color: #53174D;"
                               (click)="fileInput.click()">
                         <i  class="portal-icon ti ti-upload fs-16" aria-hidden="true"></i>
-                        <span class="fw-semibold">{{ product.image ? 'Change Product Photo' : 'Upload Product Photo' }}</span>
+                        <span class="fw-semibold">{{ hasImagePreview ? 'Change Product Photo' : 'Upload Product Photo' }}</span>
                       </button>
 
-                      @if (product.image) {
+                      @if (product.image || filePreview) {
                         <button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 px-2.5 py-1.5 cursor-pointer"
                                 (click)="removeImage()">
                           <i  class="portal-icon ti ti-trash fs-15" aria-hidden="true"></i>
@@ -134,7 +137,7 @@
                         </button>
                       }
 
-                      <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*" class="d-none">
+                      <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/png,image/jpeg,image/webp" class="d-none">
                     </div>
 
                     <span class="text-muted fs-11">Recommended: 600&times;600 px &bull; PNG, JPG, WEBP (Max 5MB)</span>
@@ -172,8 +175,9 @@
                       <span class="input-group-text bg-light border-end-0 text-muted">
                         <i  class="portal-icon ti ti-link fs-14" aria-hidden="true"></i>
                       </span>
-                      <input type="text" [(ngModel)]="product.image" class="form-control form-control-sm form-control-sleek border-start-0" 
-                             placeholder="https://images.unsplash.com/... or hosted CDN image link">
+                      <input type="url" [ngModel]="product.image" (ngModelChange)="changeImageUrl($event)"
+                             class="form-control form-control-sm form-control-sleek border-start-0"
+                             placeholder="https://images.al-aminhypermart.com/...">
                     </div>
                   </div>
 

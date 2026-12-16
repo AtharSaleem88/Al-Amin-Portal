@@ -1,3 +1,4 @@
+import { showFeedback, showSaveValidation } from '@shared/utils/save-alert';
 import { showSaveSuccess } from '@shared/utils/save-alert';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
@@ -415,7 +416,6 @@ export class LoyaltyPointsComponent implements OnInit {
   adjustReason: string = 'Special Store Visit Goodwill Reward';
 
   // Feedback Notification
-  actionFeedback: string | null = null;
 
   constructor(private modalService: NgbModal) {}
 
@@ -529,7 +529,7 @@ export class LoyaltyPointsComponent implements OnInit {
     if (!this.selectedCustomer) return;
     const pts = Number(this.adjustPointsCount) || 0;
     if (pts <= 0) {
-      alert('Please enter a valid points count.');
+      void showSaveValidation('Please enter a valid points count.');
       return;
     }
 
@@ -538,7 +538,7 @@ export class LoyaltyPointsComponent implements OnInit {
       this.selectedCustomer.totalPointsEarned += pts;
     } else {
       if (pts > this.selectedCustomer.currentPoints) {
-        alert('Cannot deduct more points than customer balance.');
+        void showSaveValidation('Cannot deduct more points than customer balance.');
         return;
       }
       this.selectedCustomer.currentPoints -= pts;
@@ -562,10 +562,7 @@ export class LoyaltyPointsComponent implements OnInit {
   }
 
   showNotification(msg: string) {
-    this.actionFeedback = msg;
-    setTimeout(() => {
-      this.actionFeedback = null;
-    }, 4500);
+    showFeedback(msg);
   }
 }
 

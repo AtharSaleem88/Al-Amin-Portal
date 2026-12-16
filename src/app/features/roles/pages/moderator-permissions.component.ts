@@ -1,3 +1,5 @@
+import { showFeedback } from '@shared/utils/save-alert';
+import { confirmAction } from '@shared/utils/confirmation';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -25,7 +27,6 @@ type PermissionState =
         </div>
       </form>
 
-      <p role="status" class="mt-3">{{ message() }}</p>
       @if (state(); as view) {
         @switch (view.status) {
           @case ('loading') { <p role="status">Loading permissions…</p> }
@@ -53,7 +54,6 @@ export class ModeratorPermissionsComponent {
   private readonly selectedStaff = new Subject<string>();
   readonly supported = moderatorPermissions;
   readonly saving = signal(false);
-  readonly message = signal('');
   readonly staffId = new FormControl('', {
     nonNullable: true,
     validators: [Validators.required, Validators.pattern(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i)],
@@ -69,27 +69,25 @@ export class ModeratorPermissionsComponent {
 
   load(): void {
     if (this.staffId.invalid || this.saving()) return;
-    this.message.set('');
     this.selectedStaff.next(this.staffId.value);
   }
 
-  change(staff: Extract<PermissionState, {status: 'ready'}>, permission: ModeratorPermission): void {
+  async change(staff: Extract<PermissionState, {status: 'ready'}>, permission: ModeratorPermission): Promise<void> {
     if (this.saving()) return;
     const revoke = staff.granted.includes(permission);
-    if (!window.confirm((revoke ? 'Revoke ' : 'Grant ') + permission + ' for this staff member?')) return;
+    if (!(await confirmAction((revoke ? 'Revoke ' : 'Grant ') + permission + ' for this staff member?', 'Change permission?', revoke ? 'Revoke' : 'Grant')) || this.destroy.destroyed || this.saving()) return;
 
     this.saving.set(true);
-    this.message.set('');
     const operation = revoke ? this.api.revoke(staff.staffId, permission) : this.api.grant(staff.staffId, permission);
     operation.pipe(
       takeUntilDestroyed(this.destroy),
       finalize(() => this.saving.set(false)),
     ).subscribe({
       next: () => {
-        this.message.set(revoke ? 'Permission revoked.' : 'Permission granted.');
+        showFeedback(revoke ? 'Permission revoked.' : 'Permission granted.');
         this.selectedStaff.next(staff.staffId);
       },
-      error: () => this.message.set('The permission change could not be saved.'),
+      error: () => showFeedback('The permission change could not be saved.', 'error'),
     });
   }
 }

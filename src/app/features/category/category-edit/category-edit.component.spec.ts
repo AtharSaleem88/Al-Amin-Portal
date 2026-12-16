@@ -29,6 +29,21 @@ describe('CategoryEdit', () => {
     httpMock.verify();
   });
 
+  it('previews the saved category image and updates when the URL changes', () => {
+    const saved = 'https://images.al-aminhypermart.com/Category/BABY%20PRODUCTS.jpeg';
+    component.category.image = saved;
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('app-catalog-image-preview img')?.getAttribute('src')).toBe(saved);
+
+    const replacement = 'https://images.al-aminhypermart.com/Category/BABY%20PRODUCTS.jpg';
+    const input = root.querySelector<HTMLInputElement>('input[name="image"]')!;
+    input.value = replacement;
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(root.querySelector('app-catalog-image-preview img')?.getAttribute('src')).toBe(replacement);
+  });
+
   it('should update master category via backend API', () => {
     spyOn(activeModal, 'close');
     component.category = {

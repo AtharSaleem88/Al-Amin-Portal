@@ -1,3 +1,4 @@
+import { showFeedback } from '@shared/utils/save-alert';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject, Subscription, catchError, finalize, map, merge, of, switchMap, timer } from 'rxjs';
 import { Promotion, PromotionApi, PromotionCounts, PromotionProduct, PromotionSave, PromotionTarget, PromotionTargets } from '@data/promotions/promotion.api';
@@ -397,7 +398,6 @@ export class PromotionsListComponent implements OnInit {
   error = '';
   actionError = '';
   busy = false;
-  actionFeedback: string | null = null;
 
   isEditing = false;
   private activePromoModalRef?: NgbModalRef;
@@ -663,7 +663,10 @@ export class PromotionsListComponent implements OnInit {
           this.onPageChange(id ? this.currentPage : 1);
           void showSaveSuccess('Promotion saved.');
         },
-        error: error => { this.formError = error.error?.title || error.error?.message || 'Could not save the promotion.'; },
+        error: error => {
+          this.formError = error.error?.title || error.error?.message || 'Could not save the promotion.';
+          showFeedback(this.formError, 'error');
+        },
       });
   }
 
@@ -672,8 +675,11 @@ export class PromotionsListComponent implements OnInit {
     this.busy = true;
     this.actionError = '';
     this.api.delete(promotion.id).pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; })).subscribe({
-      next: () => { this.actionFeedback = 'Promotion deleted.'; this.onPageChange(this.currentPage); },
-      error: error => { this.actionError = error.error?.title || 'Could not delete the promotion.'; },
+      next: () => { showFeedback('Promotion deleted.'); this.onPageChange(this.currentPage); },
+      error: error => {
+        this.actionError = error.error?.title || 'Could not delete the promotion.';
+        showFeedback(this.actionError, 'error');
+      },
     });
   }
 }

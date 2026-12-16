@@ -1,3 +1,4 @@
+import { showFeedback } from '@shared/utils/save-alert';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -60,7 +61,6 @@ export class OrderFeedbackComponent implements OnInit {
   selectedFeedback: RainbowOrderFeedback | null = null;
   moderatorNoteInput: string = '';
   storeReplyInput: string = '';
-  actionFeedback: string | null = null;
 
   branches: { id: string; name: string }[] = [
     { id: 'all', name: 'All Branches' },
@@ -245,10 +245,7 @@ export class OrderFeedbackComponent implements OnInit {
   }
 
   showNotification(msg: string) {
-    this.actionFeedback = msg;
-    setTimeout(() => {
-      this.actionFeedback = null;
-    }, 4500);
+    showFeedback(msg);
   }
 
   getStarArray(rating: number): number[] {

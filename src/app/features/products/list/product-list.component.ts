@@ -1,3 +1,4 @@
+import { showFeedback } from '@shared/utils/save-alert';
 import { confirmAction } from '@shared/utils/confirmation';
 import { showSaveValidation } from '@shared/utils/save-alert';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, inject } from '@angular/core';
@@ -133,8 +134,6 @@ export class ProductListComponent implements OnInit {
   }
 
   // Toast feedback
-  toastMessage: string | null = null;
-  toastType: 'success' | 'info' | 'warning' = 'success';
 
   ngOnInit(): void {
     this.authService.currentUser$
@@ -455,11 +454,7 @@ export class ProductListComponent implements OnInit {
   }
 
   triggerToast(msg: string, type: 'success' | 'info' | 'warning' = 'success'): void {
-    this.toastMessage = msg;
-    this.toastType = type;
-    setTimeout(() => {
-      if (this.toastMessage === msg) this.toastMessage = null;
-    }, 3500);
+    showFeedback(msg, type);
   }
 
   onImageError(event: Event): void {

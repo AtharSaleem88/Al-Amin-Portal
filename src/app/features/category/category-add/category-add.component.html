@@ -43,7 +43,10 @@
             <input type="text" class="form-control form-control-sm fs-12" 
                    [(ngModel)]="category.image" name="image" 
                    placeholder="https://images.unsplash.com/...">
-            <small class="text-muted fs-11">High-resolution square or 4:3 product department image</small>
+            @if (category.image || category.imageBasePath) {
+              <app-catalog-image-preview class="mt-2 rounded border" style="width: 96px; height: 96px"
+                [url]="category.image ?? null" [basePath]="category.imageBasePath ?? null" alt="Category image preview" />
+            }
           </div>
 
           <!-- Description -->

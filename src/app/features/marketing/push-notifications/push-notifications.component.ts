@@ -1,3 +1,4 @@
+import { showFeedback } from '@shared/utils/save-alert';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription, finalize, switchMap, timer } from 'rxjs';
 import { CampaignAudience, CampaignTarget, NotificationCampaign, NotificationCampaignApi, NotificationRecipient, NotificationSummary } from '@data/notifications/notification-campaign.api';
@@ -697,7 +698,6 @@ export class PushNotificationsComponent implements OnInit {
   loadError = '';
   actionError = '';
   formError = '';
-  actionFeedback: string | null = null;
   selectedNotification: NotificationCampaign | null = null;
 
   formTitle = '';
@@ -894,12 +894,14 @@ export class PushNotificationsComponent implements OnInit {
     const target = this.target;
     if (!title || title.length > 100 || !message || message.length > 250 || !target) {
       this.formError = 'Enter a title and message, then choose an audience.';
+      showFeedback(this.formError, 'warning');
       return;
     }
     const scheduled = this.formTiming === 'scheduled';
     const timestamp = scheduled ? Date.parse(this.formScheduleDate + 'T' + this.formScheduleTime + ':00+05:00') : null;
     if (timestamp !== null && (!Number.isFinite(timestamp) || timestamp <= Date.now())) {
       this.formError = 'Choose a future date and time in Pakistan time.';
+      showFeedback(this.formError, 'warning');
       return;
     }
 
@@ -911,15 +913,19 @@ export class PushNotificationsComponent implements OnInit {
             this.formError = campaign.recipientsCount === 0
               ? 'No active customer app devices were found for this audience.'
               : 'Notification dispatch failed. Check Firebase credentials or device tokens.';
+            showFeedback(this.formError, 'error');
             this.loadPage(1);
             return;
           }
-          this.actionFeedback = campaign.status === 'Sent' ? 'Campaign sent.' :
-            campaign.status === 'Scheduled' && campaign.scheduledAt ? 'Campaign scheduled.' : 'Campaign queued for dispatch.';
+          showFeedback(campaign.status === 'Sent' ? 'Campaign sent.' :
+            campaign.status === 'Scheduled' && campaign.scheduledAt ? 'Campaign scheduled.' : 'Campaign queued for dispatch.');
           this.formTitle = this.formMessage = '';
           this.resetFilters();
         },
-        error: error => { this.formError = error.error?.title || error.error?.message || 'Could not submit the campaign.'; },
+        error: error => {
+          this.formError = error.error?.title || error.error?.message || 'Could not submit the campaign.';
+          showFeedback(this.formError, 'error');
+        },
       });
   }
 
@@ -930,8 +936,11 @@ export class PushNotificationsComponent implements OnInit {
     this.busy = true;
     this.actionError = '';
     this.api.cancel(campaign.id).pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; })).subscribe({
-      next: () => { this.actionFeedback = 'Scheduled dispatch cancelled.'; this.loadPage(this.currentPage); },
-      error: error => { this.actionError = error.error?.title || 'Could not cancel the scheduled dispatch.'; },
+      next: () => { showFeedback('Scheduled dispatch cancelled.'); this.loadPage(this.currentPage); },
+      error: error => {
+        this.actionError = error.error?.title || 'Could not cancel the scheduled dispatch.';
+        showFeedback(this.actionError, 'error');
+      },
     });
   }
 

@@ -3,6 +3,12 @@ import { roleGuard } from '@core/guards/role.guard';
 
 export const FEATURES_ROUTES: Route[] = [
   {
+    path: 'store-settings',
+    canActivate: [roleGuard],
+    data: { title: 'Store Configuration', roles: ['Admin'] },
+    loadComponent: () => import('./store-settings/store-settings.component').then(module => module.StoreSettingsComponent),
+  },
+  {
     path: 'index',
     loadComponent: () => import('./dashboard/dashboard.component').then(module => module.DashboardComponent),
     canActivate: [roleGuard],
@@ -14,6 +20,12 @@ export const FEATURES_ROUTES: Route[] = [
     data: { roles: ['Admin'] },
     loadChildren: () =>
       import('./products/products.routes').then((mod) => mod.PRODUCT_ROUTES),
+  },
+  {
+    path: 'image-gallery',
+    canActivate: [roleGuard],
+    data: { title: 'Image Gallery', roles: ['Admin'] },
+    loadComponent: () => import('./image-gallery/image-gallery.component').then(module => module.ImageGalleryComponent),
   },
   {
     path: 'category',

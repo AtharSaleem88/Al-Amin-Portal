@@ -1,3 +1,5 @@
+import { showFeedback } from '@shared/utils/save-alert';
+import { confirmAction } from '@shared/utils/confirmation';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,7 +11,6 @@ import { MediaOwnerType } from '@data/media/media.api';
 import { ProductApi, type ProductWrite } from '@data/products/product.api';
 import { CdnImageComponent } from '@shared/media/cdn-image.component';
 import { ImageUploadComponent } from '@shared/media/image-upload.component';
-import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-product-editor',
@@ -23,7 +24,6 @@ export class ProductEditorComponent {
   private readonly brands = inject(BrandApi);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly toast = inject(ToastrService);
   private readonly forms = inject(FormBuilder);
   readonly id = inject(ActivatedRoute).snapshot.queryParamMap.get('id');
 
@@ -56,7 +56,7 @@ export class ProductEditorComponent {
       brands: this.brands.list(),
     }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: choices => this.choices.set(choices),
-      error: () => this.toast.warning('Catalog choices are currently unavailable.'),
+      error: () => showFeedback('Catalog choices are currently unavailable.', 'warning'),
     });
 
     if (!this.id) {
@@ -99,16 +99,18 @@ export class ProductEditorComponent {
     this.mutate(this.id ? this.api.update(this.id, product) : this.api.create(product), 'Product saved.');
   }
 
-  remove(): void {
-    if (this.id && this.loaded() && !this.saving() && window.confirm('Delete this product?')) {
-      this.mutate(this.api.delete(this.id), 'Product deleted.');
+  async remove(): Promise<void> {
+    const id = this.id;
+    if (!id || !this.loaded() || this.saving()) return;
+    if ((await confirmAction('Confirm deletion of this product.', 'Delete this product?')) && !this.destroyRef.destroyed && this.id === id && !this.saving()) {
+      this.mutate(this.api.delete(id), 'Product deleted.');
     }
   }
 
   refreshGallery(id: string): void {
     this.api.get(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: product => this.gallery.set(product?.imageGallery ?? []),
-      error: () => this.toast.warning('The image gallery could not be refreshed.'),
+      error: () => showFeedback('The image gallery could not be refreshed.', 'warning'),
     });
   }
 
@@ -121,10 +123,10 @@ export class ProductEditorComponent {
     ).subscribe({
       next: () => {
         this.form.markAsPristine();
-        this.toast.success(message);
+        showFeedback(message);
         void this.router.navigate(['/product/list'], { queryParams: { search: this.form.controls.productCode.value } });
       },
-      error: () => this.error.set('The product change could not be saved.'),
+      error: () => showFeedback('The product change could not be saved.', 'error'),
     });
   }
 }

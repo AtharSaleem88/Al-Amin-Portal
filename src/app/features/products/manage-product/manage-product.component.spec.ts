@@ -34,6 +34,29 @@ describe('ManageProductComponent', () => {
     httpMock.verify();
   });
 
+  it('previews a selected file and saves the returned barcode image URL', () => {
+    httpMock.expectOne('/api/Product/Admin/Lookups').flush({ categories: [], departments: [], brands: [] });
+    component.product.name = 'Milk';
+    component.product.barcode = '000035';
+    component.product.sellingPrice = 100;
+    component.readFile(new File(['image'], 'milk.jpeg', { type: 'image/jpeg' }));
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('app-catalog-image-preview img')?.getAttribute('src')).toBe(component.filePreview);
+    expect(component.product.image).toBe('');
+
+    component.saveProduct();
+    httpMock.expectOne('/api/Product/Admin').flush({ id: 'p1', productCode: '000035', name: 'Milk' });
+    const upload = httpMock.expectOne('/api/image-gallery/products/000035/image');
+    expect(upload.request.body.get('file').name).toBe('milk.jpeg');
+    const cdnImageUrl = 'https://images.al-aminhypermart.com/Product/000035.jpeg?v=1';
+    upload.flush({ cdnImageUrl });
+    const update = httpMock.expectOne('/api/Product/Admin/p1');
+    expect(update.request.body.image).toBe(cdnImageUrl);
+    update.flush({ id: 'p1' });
+  });
+
   it('loads lookups and creates a product via backend API', () => {
     const lookupsReq = httpMock.expectOne('/api/Product/Admin/Lookups');
     expect(lookupsReq.request.method).toBe('GET');

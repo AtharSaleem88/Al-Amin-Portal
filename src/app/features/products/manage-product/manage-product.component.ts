@@ -4,7 +4,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { finalize, forkJoin, of } from 'rxjs';
+import { finalize, forkJoin, of, switchMap } from 'rxjs';
+import { ImageGalleryApi, productCdnPreviewUrls } from '@data/media/image-gallery.api';
+import { CatalogImagePreviewComponent } from '@shared/media/catalog-image-preview.component';
 import {
   AdminProductBrandOption,
   AdminProductCategoryOption,
@@ -20,7 +22,7 @@ import { ThemedSelectComponent, ThemedSelectOption } from '../themed-select/them
 @Component({
   selector: 'app-manage-product',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ThemedSelectComponent],
+  imports: [CommonModule, FormsModule, RouterLink, ThemedSelectComponent, CatalogImagePreviewComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './manage-product.component.html',
   styleUrl: './manage-product.component.scss',
@@ -29,7 +31,12 @@ export class ManageProductComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly productApi = inject(ProductApi);
+  private readonly images = inject(ImageGalleryApi);
   private readonly destroyRef = inject(DestroyRef);
+  private pendingImage: File | null = null;
+  filePreview: string | null = null;
+  imageBasePath: string | null = null;
+  barcodeImageUrls: string[] = [];
 
   isEditMode = false;
   productId: string | null = null;
@@ -74,6 +81,7 @@ export class ManageProductComponent implements OnInit {
   };
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => this.clearFilePreview());
     this.route.queryParams
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(params => {
@@ -83,6 +91,9 @@ export class ManageProductComponent implements OnInit {
   }
 
   private loadForm(id: string | null): void {
+    this.clearFilePreview();
+    this.imageBasePath = null;
+    this.barcodeImageUrls = [];
     this.loading = true;
     this.isEditMode = !!id;
     this.productId = id;
@@ -160,6 +171,8 @@ export class ManageProductComponent implements OnInit {
     this.isTopSelling = row.isTopSelling;
     this.isLandingPage = row.isLandingPage;
     this.alternativeBarcodes = [...row.alternativeBarcodes];
+    this.imageBasePath = row.imageBasePath;
+    this.barcodeImageUrls = productCdnPreviewUrls(row.productCode);
 
     this.product = {
       ...this.product,
@@ -296,6 +309,10 @@ export class ManageProductComponent implements OnInit {
   // Image Upload & File Handling
   isDraggingOver = false;
 
+  get hasImagePreview(): boolean {
+    return !!(this.filePreview || this.product.image || this.imageBasePath || this.barcodeImageUrls.length);
+  }
+
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files[0]) {
@@ -326,26 +343,33 @@ export class ManageProductComponent implements OnInit {
   }
 
   readFile(file: File): void {
-    if (!file.type.startsWith('image/')) {
-      void showSaveValidation('Please upload a valid image file (PNG, JPG, JPEG, WEBP).');
+    if (this.saving || this.loading) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size <= 0 || file.size > 5 * 1024 * 1024) {
+      void showSaveValidation('Choose a JPEG, PNG, or WebP image up to 5 MB.');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = (e: ProgressEvent<FileReader>) => {
-      if (e.target?.result) {
-        this.product.image = e.target.result as string;
-      }
-    };
-    reader.readAsDataURL(file);
+    this.clearFilePreview();
+    this.pendingImage = file;
+    this.filePreview = URL.createObjectURL(file);
   }
 
   removeImage(): void {
-    this.product.image = '';
+    if (this.filePreview) {
+      this.clearFilePreview();
+      return;
+    }
+    this.changeImageUrl('');
   }
 
-  onImageError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    img.src = 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=500&auto=format&fit=crop&q=80';
+  changeImageUrl(url: string): void {
+    this.clearFilePreview();
+    this.product.image = url;
+  }
+
+  private clearFilePreview(): void {
+    if (this.filePreview) URL.revokeObjectURL(this.filePreview);
+    this.filePreview = null;
+    this.pendingImage = null;
   }
 
   saveProduct(): void {
@@ -411,21 +435,43 @@ export class ManageProductComponent implements OnInit {
     };
 
     this.saving = true;
+    const pendingImage = this.pendingImage;
+    let detailsSaved = false;
     const request$ = this.isEditMode && this.productId
       ? this.productApi.updateAdmin(this.productId, payload)
       : this.productApi.createAdmin(payload);
 
     request$.pipe(
+      switchMap(row => {
+        if (!pendingImage) return of(row);
+
+        detailsSaved = true;
+        this.productId = row.id;
+        this.isEditMode = true;
+        this.product.barcode = row.productCode;
+        this.pageTitle = `Edit Product: ${row.name}`;
+        return this.images.replaceProduct(row.productCode, pendingImage).pipe(
+          switchMap(({ cdnImageUrl }) => this.productApi.updateAdmin(row.id, { ...payload, image: cdnImageUrl })),
+        );
+      }),
       takeUntilDestroyed(this.destroyRef),
       finalize(() => { this.saving = false; }),
     ).subscribe({
       next: () => {
+        this.clearFilePreview();
         void showSaveSuccess('Product saved successfully.').then(() => {
           void this.router.navigate(['/product/list']);
         });
       },
       error: err => {
-        void showSaveValidation(extractProductApiError(err, 'Could not save product.'));
+        if (detailsSaved) {
+          const detail = extractProductApiError(err, err.status === 404
+            ? 'There is no image to replace for this barcode in the CDN Product folder. You can save an existing image URL.'
+            : 'Try saving again to retry the photo.');
+          void showSaveValidation(`Product details were saved. The photo change could not be completed. ${detail}`);
+        } else {
+          void showSaveValidation(extractProductApiError(err, 'Could not save product.'));
+        }
       },
     });
   }

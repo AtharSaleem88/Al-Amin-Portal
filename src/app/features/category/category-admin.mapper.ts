@@ -13,6 +13,7 @@ export function toMasterCategory(row: AdminCategoryRow): MasterCategory {
     name: row.name,
     slug,
     image: row.image ?? '',
+    imageBasePath: row.imageBasePath,
     icon: 'solar:box-minimalistic-linear',
     subCategoryCount: row.subCategoryCount,
     totalProducts: row.totalProducts,

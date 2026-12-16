@@ -5,6 +5,7 @@ export interface MasterCategory {
   name: string;
   slug: string;
   image: string;
+  imageBasePath?: string | null;
   icon: string;
   subCategoryCount: number;
   totalProducts: number;
@@ -22,6 +23,7 @@ export interface SubCategory {
   parentCategoryId: string;
   parentCategoryName: string;
   image: string;
+  imageBasePath?: string | null;
   icon: string;
   subSubCategoryCount: number;
   totalProducts: number;

@@ -1,93 +1,102 @@
 <div class="landing-sections-page">
-  @if (message) { <div class="alert alert-success py-2" role="status">{{ message }}</div> }
-  @if (error) { <div class="alert alert-danger py-2" role="alert">{{ error }}</div> }
-
-  <div class="workspace-grid">
-  <section class="sections-panel" aria-label="Product sections">
-    <div class="panel-heading">
-      <div>
+  @if (!loaded) {
+    @if (loading) {
+      <p role="status">Loading sections…</p>
+    } @else {
+      <button type="button" class="btn btn-outline-primary" (click)="load()">Try again</button>
+    }
+  } @else {
+    <section class="sections-panel" aria-label="Product sections">
+      <div class="panel-heading">
         <h3>Product sections</h3>
-        <p>Drag a handle or use the arrows to change the order.</p>
+        <span class="section-count">{{ sections.length }} / {{ maxSections }} sections</span>
       </div>
-      <div class="panel-actions">
-        <span class="section-count"><i class="portal-icon ti ti-layers-subtract"  aria-hidden="true"></i> {{ sections.length }} sections</span>
-        @if (isDirty) { <button type="button" class="btn discard-button" (click)="discardChanges()">Discard</button> }
-        <button type="button" class="btn btn-primary save-button" (click)="save()" [disabled]="!isDirty">
-          <i class="portal-icon ti ti-device-floppy"  aria-hidden="true"></i>
-          Save changes
+
+      <div class="column-headings" aria-hidden="true">
+        <span>Order</span><span>Product source</span><span>Section title</span><span>Arrange</span>
+      </div>
+      <div cdkDropList [cdkDropListData]="sections" (cdkDropListDropped)="drop($event)" class="sections-list">
+        @for (section of sections; track section.id; let index = $index) {
+          <div class="section-row" cdkDrag [cdkDragDisabled]="saving">
+            <div class="order-cell">
+              <button type="button" class="drag-handle" cdkDragHandle [disabled]="saving" [attr.aria-label]="'Drag section ' + (index + 1) + ' to reorder'">
+                <i class="portal-icon ti ti-menu-2" aria-hidden="true"></i>
+              </button>
+              <span class="order-number">{{ index + 1 }}</span>
+            </div>
+            <div class="source-fields">
+              <select class="form-select" [ngModel]="section.categoryId" (ngModelChange)="changeCategory(section, $event)"
+                [disabled]="saving" [attr.aria-label]="'Category for section ' + (index + 1)">
+                @if (!hasCategory(section.categoryId)) { <option [value]="section.categoryId">Unavailable category</option> }
+                @for (category of categories; track category.id) { <option [value]="category.id">{{ category.name }}</option> }
+              </select>
+              <select class="form-select" [(ngModel)]="section.subcategoryId" [disabled]="saving || !hasCategory(section.categoryId)"
+                [attr.aria-label]="'Subcategory for section ' + (index + 1)">
+                <option [ngValue]="null">Entire category</option>
+                @if (section.subcategoryId && !hasSubcategory(section)) {
+                  <option [ngValue]="section.subcategoryId">Unavailable subcategory</option>
+                }
+                @for (subcategory of subcategories(section.categoryId); track subcategory.id) {
+                  <option [ngValue]="subcategory.id">{{ subcategory.name }}</option>
+                }
+              </select>
+            </div>
+            <input class="form-control" [(ngModel)]="section.title" [disabled]="saving" maxlength="80"
+              placeholder="Section title" [attr.aria-label]="'Title for section ' + (index + 1)">
+            <div class="row-actions">
+              <button type="button" class="move-button" (click)="moveSection(index, -1)" [disabled]="saving || index === 0"
+                [attr.aria-label]="'Move section ' + (index + 1) + ' up'"><i class="portal-icon ti ti-chevron-up" aria-hidden="true"></i></button>
+              <button type="button" class="move-button" (click)="moveSection(index, 1)" [disabled]="saving || index === sections.length - 1"
+                [attr.aria-label]="'Move section ' + (index + 1) + ' down'"><i class="portal-icon ti ti-chevron-down" aria-hidden="true"></i></button>
+              <button type="button" class="remove-button" (click)="removeSection(section.id)" [disabled]="saving"
+                [attr.aria-label]="'Remove section ' + (index + 1)"><i class="portal-icon ti ti-trash" aria-hidden="true"></i></button>
+            </div>
+          </div>
+        } @empty {
+          <p class="empty-state mb-0">No product sections yet.</p>
+        }
+      </div>
+    </section>
+
+    <section class="sections-panel add-panel" aria-labelledby="add-section-title">
+      <div class="panel-heading"><h3 id="add-section-title">Add a product section</h3></div>
+      <form class="add-fields" (ngSubmit)="addSection()">
+        <div>
+          <label for="new-section-category">Category</label>
+          <select id="new-section-category" name="category" class="form-select" [ngModel]="draft.categoryId"
+            (ngModelChange)="changeCategory(draft, $event)" [disabled]="saving || sections.length >= maxSections">
+            <option value="">Select a category</option>
+            @for (category of categories; track category.id) { <option [value]="category.id">{{ category.name }}</option> }
+          </select>
+        </div>
+        <div>
+          <label for="new-section-subcategory">Subcategory</label>
+          <select id="new-section-subcategory" name="subcategory" class="form-select" [(ngModel)]="draft.subcategoryId"
+            [disabled]="saving || !draft.categoryId || sections.length >= maxSections">
+            <option [ngValue]="null">Entire category</option>
+            @for (subcategory of subcategories(draft.categoryId); track subcategory.id) {
+              <option [ngValue]="subcategory.id">{{ subcategory.name }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="new-section-title">Section title</label>
+          <input id="new-section-title" name="title" class="form-control" [(ngModel)]="draft.title" maxlength="80"
+            [disabled]="saving || sections.length >= maxSections">
+        </div>
+        <button type="submit" class="btn btn-outline-primary add-button" [disabled]="saving || sections.length >= maxSections">
+          Add section
         </button>
-      </div>
-    </div>
+      </form>
+    </section>
 
-    <div class="column-headings" aria-hidden="true">
-      <span>Order</span><span>Product category</span><span>Section heading</span><span>Arrange</span>
-    </div>
-    <div cdkDropList [cdkDropListData]="sections" (cdkDropListDropped)="drop($event)" class="sections-list">
-      @for (section of sections; track section.id; let index = $index) {
-        <div class="section-row" cdkDrag>
-          <div class="order-cell">
-            <button type="button" class="drag-handle" cdkDragHandle [attr.aria-label]="'Drag ' + section.displayName + ' to reorder'" title="Drag to reorder">
-              <i class="portal-icon ti ti-menu-2"  aria-hidden="true"></i>
-            </button>
-            <span class="order-number">{{ (index + 1).toString().padStart(2, '0') }}</span>
-          </div>
-          <label class="mobile-label" [for]="'category-' + section.id">Category</label>
-          <app-themed-select class="section-category-select" [id]="'category-' + section.id" [ariaLabel]="'Category for ' + section.displayName" [options]="categoryOptions" [(ngModel)]="section.categoryId" [name]="'category-' + section.id" />
-          <label class="mobile-label" [for]="'name-' + section.id">Display name</label>
-          <input class="form-control" [id]="'name-' + section.id" [(ngModel)]="section.displayName" [name]="'name-' + section.id" maxlength="80" placeholder="Section heading">
-          <div class="row-actions">
-            <button type="button" class="move-button" (click)="moveSection(index, -1)" [disabled]="index === 0" [attr.aria-label]="'Move ' + section.displayName + ' up'" title="Move up"><i class="portal-icon ti ti-chevron-up"  aria-hidden="true"></i></button>
-            <button type="button" class="move-button" (click)="moveSection(index, 1)" [disabled]="index === sections.length - 1" [attr.aria-label]="'Move ' + section.displayName + ' down'" title="Move down"><i class="portal-icon ti ti-chevron-down"  aria-hidden="true"></i></button>
-            <button type="button" class="remove-button" (click)="removeSection(section.id)" [attr.aria-label]="'Remove ' + section.displayName" title="Remove section">
-              <i class="portal-icon ti ti-trash"  aria-hidden="true"></i>
-            </button>
-          </div>
-        </div>
-      } @empty {
-        <div class="empty-state">No product sections yet. Add one below.</div>
+    <div class="panel-actions">
+      @if (isDirty) {
+        <button type="button" class="btn discard-button" (click)="discardChanges()" [disabled]="saving">Discard</button>
       }
-    </div>
-  </section>
-
-  <aside class="preview-panel" aria-label="Section outline preview">
-    <div class="preview-head">
-      <span class="preview-icon"><i class="portal-icon ti ti-category"  aria-hidden="true"></i></span>
-      <div><h3>Homepage outline</h3><p>Headings and order update as you edit.</p></div>
-    </div>
-    <div class="preview-content">
-      @for (section of sections; track section.id; let index = $index) {
-        <div class="preview-section">
-          <span class="preview-index">{{ (index + 1).toString().padStart(2, '0') }}</span>
-          <div class="preview-section-text">
-            <strong>{{ section.displayName.trim() || 'Untitled section' }}</strong>
-            <span>{{ getCategoryName(section.categoryId) }}</span>
-          </div>
-        </div>
-      } @empty { <p class="preview-empty">Add a section to see its place here.</p> }
-    </div>
-  </aside>
-  </div>
-
-  <section class="sections-panel add-panel" aria-labelledby="add-section-title">
-    <div class="panel-heading">
-      <div>
-        <h3 id="add-section-title">Add a product section</h3>
-        <p>Choose from all 20 master categories, or use “All categories” for a mixed product section.</p>
-      </div>
-    </div>
-    <div class="add-fields">
-      <div>
-        <label for="new-section-category">Category</label>
-        <app-themed-select class="section-category-select" id="new-section-category" ariaLabel="Category for new section" [options]="newCategoryOptions" [(ngModel)]="newCategoryId" (ngModelChange)="onNewCategoryChange()" />
-      </div>
-      <div>
-        <label for="new-section-name">Display name</label>
-        <input id="new-section-name" class="form-control" [(ngModel)]="newDisplayName" maxlength="80" placeholder="Heading shown on the landing page">
-      </div>
-      <button type="button" class="btn btn-outline-primary add-button" (click)="addSection()">
-        <i class="portal-icon ti ti-circle-plus"  aria-hidden="true"></i>
-        Add section
+      <button type="button" class="btn btn-primary save-button" (click)="save()" [disabled]="!isDirty || saving">
+        {{ saving ? 'Saving…' : 'Save changes' }}
       </button>
     </div>
-  </section>
+  }
 </div>

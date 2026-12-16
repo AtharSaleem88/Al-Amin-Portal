@@ -41,7 +41,10 @@
             <label class="form-label fs-12 fw-semibold text-dark mb-1">Category Thumbnail Image URL</label>
             <input type="text" class="form-control form-control-sm fs-12" 
                    [(ngModel)]="category.image" name="image">
-            <small class="text-muted fs-11">Direct image URL for department icon/thumbnail</small>
+            @if (category.image || category.imageBasePath) {
+              <app-catalog-image-preview class="mt-2 rounded border" style="width: 96px; height: 96px"
+                [url]="category.image" [basePath]="category.imageBasePath ?? null" alt="Category image preview" />
+            }
           </div>
 
           <!-- Description -->

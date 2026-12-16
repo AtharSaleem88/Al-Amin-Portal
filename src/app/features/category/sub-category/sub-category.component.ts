@@ -1,3 +1,5 @@
+import { showFeedback } from '@shared/utils/save-alert';
+import { CatalogImagePreviewComponent } from '@shared/media/catalog-image-preview.component';
 import { showSaveSuccess, showSaveValidation } from '@shared/utils/save-alert';
 import { confirmAction } from '@shared/utils/confirmation';
 import { Component, OnInit, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject } from '@angular/core';
@@ -34,6 +36,7 @@ function toSubCategory(row: AdminDepartmentRow): SubCategory {
     parentCategoryId: row.categoryId ?? '',
     parentCategoryName: row.parentCategoryName,
     image: row.image ?? '',
+    imageBasePath: row.imageBasePath,
     icon: 'solar:box-linear',
     subSubCategoryCount: 0,
     totalProducts: row.totalProducts,
@@ -52,6 +55,7 @@ function toSubCategory(row: AdminDepartmentRow): SubCategory {
     NgbPaginationModule,
     NgbTooltipModule,
     ThemedSelectComponent,
+    CatalogImagePreviewComponent,
     SubCategoryMetricsComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -127,7 +131,6 @@ export class SubCategoryComponent implements OnInit {
   selectedIds: Set<string> = new Set<string>();
 
   // Toast
-  toastMessage: string | null = null;
 
   // Add/Edit SubCategory Model
   modalMode: 'add' | 'edit' = 'add';
@@ -224,7 +227,7 @@ export class SubCategoryComponent implements OnInit {
       error: err => {
         this.paginatedSubCategories = [];
         this.total = 0;
-        this.triggerToast(extractCategoryApiError(err, 'Could not load subcategories.'));
+        this.triggerToast(extractCategoryApiError(err, 'Could not load subcategories.'), 'error');
       },
     });
   }
@@ -395,7 +398,8 @@ export class SubCategoryComponent implements OnInit {
       name: sub.name,
       parentCategoryId: sub.parentCategoryId,
       status: sub.status,
-      image: sub.image
+      image: sub.image,
+      imageBasePath: sub.imageBasePath,
     };
     this.modalService.open(content, { centered: true, beforeDismiss: () => !this.saving });
   }
@@ -451,11 +455,8 @@ export class SubCategoryComponent implements OnInit {
     });
   }
 
-  triggerToast(msg: string): void {
-    this.toastMessage = msg;
-    setTimeout(() => {
-      if (this.toastMessage === msg) this.toastMessage = null;
-    }, 3000);
+  triggerToast(msg: string, type: 'success' | 'info' | 'warning' | 'error' = 'success'): void {
+    showFeedback(msg, type);
   }
 
   onImageError(event: Event): void {

@@ -1,3 +1,4 @@
+import { showFeedback } from '@shared/utils/save-alert';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, expand, finalize, reduce, switchMap } from 'rxjs';
 import { AccessProfile, AccessRole, OperationsApi, StaffRow, downloadOperationsFile } from '@data/operations/operations.api';
@@ -351,7 +352,6 @@ export class PermissionsComponent implements OnInit {
   userError = '';
   loading = false;
   busy = false;
-  actionFeedback: string | null = null;
   error = '';
   modalSelectedUser: PermissionsComponent['userProfiles'][number] | null = null;
   private modalProfile: AccessProfile | null = null;
@@ -486,7 +486,7 @@ export class PermissionsComponent implements OnInit {
       next: () => {
         role.allowedKeys = keys;
         this.profiles.clear();
-        this.actionFeedback = 'Role permissions saved.';
+        showFeedback('Role permissions saved.');
       },
       error: error => { this.error = error.error?.title || 'Could not save role permissions.'; },
     });
@@ -537,7 +537,7 @@ export class PermissionsComponent implements OnInit {
     ).subscribe({
       next: profile => {
         this.profiles.set(user.staffId, profile);
-        this.actionFeedback = 'User overrides reset.';
+        showFeedback('User overrides reset.');
       },
       error: error => { this.error = error.error?.title || 'Could not reset user overrides.'; },
     });
@@ -553,7 +553,7 @@ export class PermissionsComponent implements OnInit {
     ).subscribe({
       next: () => {
         this.profiles.delete(user.staffId);
-        this.actionFeedback = 'User permissions saved.';
+        showFeedback('User permissions saved.');
         modal.close();
       },
       error: error => { this.error = error.error?.title || 'Could not save user permissions.'; },

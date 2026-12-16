@@ -1,3 +1,4 @@
+import { showFeedback } from '@shared/utils/save-alert';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -690,7 +691,6 @@ export class OrdersListComponent implements OnInit {
   targetOrderForAssignment: RainbowOrder | null = null;
   riderSearchTerm: string = '';
   riderFilterTab: 'available' | 'all' = 'available';
-  assignmentToast: string | null = null;
   activeAssignModalRef: any = null;
 
   // Priority Override State
@@ -960,8 +960,7 @@ export class OrdersListComponent implements OnInit {
         reasonFinal.trim(),
         this.currentUser
       );
-      this.assignmentToast = `Order #${this.targetOrderForPriority.id} urgency updated to ${this.selectedOverrideUrgency}!`;
-      setTimeout(() => this.assignmentToast = null, 4000);
+      showFeedback(`Order #${this.targetOrderForPriority.id} urgency updated to ${this.selectedOverrideUrgency}!`);
       if (this.activePriorityModalRef) {
         this.activePriorityModalRef.close();
       }
@@ -985,10 +984,9 @@ export class OrdersListComponent implements OnInit {
     order.urgency = newUrgency;
     order.priorityTier = isCurrentlyPriority ? 'P3' : 'P1';
 
-    this.assignmentToast = isCurrentlyPriority
+    showFeedback(isCurrentlyPriority
       ? `Order #${order.id} set to Standard Queue.`
-      : `Order #${order.id} set to Priority (Fast-track for riders)!`;
-    setTimeout(() => this.assignmentToast = null, 3500);
+      : `Order #${order.id} set to Priority (Fast-track for riders)!`);
   }
 
   // =========================================================================
@@ -1011,8 +1009,7 @@ export class OrdersListComponent implements OnInit {
       this.currentUser
     );
 
-    this.assignmentToast = `Exception on Order #${this.targetOrderForException.id} marked Resolved!`;
-    setTimeout(() => this.assignmentToast = null, 4000);
+    showFeedback(`Exception on Order #${this.targetOrderForException.id} marked Resolved!`);
 
     if (this.activeExceptionModalRef) {
       this.activeExceptionModalRef.close();
@@ -1055,8 +1052,7 @@ export class OrdersListComponent implements OnInit {
       return;
     }
 
-    this.assignmentToast = res.message;
-    setTimeout(() => this.assignmentToast = null, 4000);
+    showFeedback(res.message);
     if (this.activeCancelModalRef) {
       this.activeCancelModalRef.close();
     }
@@ -1314,8 +1310,7 @@ export class OrdersListComponent implements OnInit {
         }
       }
 
-      this.assignmentToast = `Order #${this.selectedOrderForEdit.id} items and substitutions updated successfully. New total: Rs. ${this.getCalculatedNetTotal().toFixed(2)}`;
-      setTimeout(() => this.assignmentToast = null, 4000);
+      showFeedback(`Order #${this.selectedOrderForEdit.id} items and substitutions updated successfully. New total: Rs. ${this.getCalculatedNetTotal().toFixed(2)}`);
 
       if (this.activeEditModalRef) {
         this.activeEditModalRef.close();
@@ -1380,8 +1375,7 @@ export class OrdersListComponent implements OnInit {
       return;
     }
 
-    this.assignmentToast = result.message;
-    setTimeout(() => this.assignmentToast = null, 4000);
+    showFeedback(result.message);
     if (this.activeRefundModalRef) {
       this.activeRefundModalRef.close();
     }
@@ -1550,10 +1544,7 @@ export class OrdersListComponent implements OnInit {
       this.activeAssignModalRef.close();
     }
 
-    this.assignmentToast = `Rider ${rider.name} assigned to Order #${order.id}.`;
-    setTimeout(() => {
-      this.assignmentToast = null;
-    }, 4500);
+    showFeedback(`Rider ${rider.name} assigned to Order #${order.id}.`);
   }
 
   unassignRider(order: RainbowOrder) {
@@ -1567,10 +1558,7 @@ export class OrdersListComponent implements OnInit {
       }
       order.assignedRider = undefined;
       order.status = 'Accepted';
-      this.assignmentToast = `Rider unassigned from Order #${order.id}. Status restored to Accepted.`;
-      setTimeout(() => {
-        this.assignmentToast = null;
-      }, 4000);
+      showFeedback(`Rider unassigned from Order #${order.id}. Status restored to Accepted.`);
     }
   }
 

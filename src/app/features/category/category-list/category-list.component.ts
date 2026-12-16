@@ -1,3 +1,4 @@
+import { showFeedback } from '@shared/utils/save-alert';
 import { confirmAction } from '@shared/utils/confirmation';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -118,8 +119,6 @@ export class CategoryListComponent implements OnInit {
   selectedIds: Set<string> = new Set<string>();
 
   // Feedback notifications
-  toastMessage: string | null = null;
-  toastType: 'success' | 'info' | 'warning' = 'success';
 
   ngOnInit(): void {
     this.loadCategories(1);
@@ -306,7 +305,7 @@ export class CategoryListComponent implements OnInit {
     ).subscribe({
       next: updated => {
         const mapped = toMasterCategory(updated);
-        this.triggerToast(`"${mapped.name}" status updated to ${mapped.status}`, 'info');
+        this.triggerToast(`"${mapped.name}" status updated to ${mapped.status}`, 'success');
         this.loadCategories(this.currentPage);
       },
       error: err => {
@@ -376,11 +375,7 @@ export class CategoryListComponent implements OnInit {
 
   // Toast Trigger
   triggerToast(message: string, type: 'success' | 'info' | 'warning' = 'success'): void {
-    this.toastMessage = message;
-    this.toastType = type;
-    setTimeout(() => {
-      if (this.toastMessage === message) this.toastMessage = null;
-    }, 3500);
+    showFeedback(message, type);
   }
 
   // Calculate percentage of highest category

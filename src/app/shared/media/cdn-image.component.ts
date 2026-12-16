@@ -33,6 +33,7 @@ export class CdnImageComponent {
   readonly placeholder = input('#F5F3F8');
   readonly cdnBaseUrl = input<string | null>(null);
   readonly fallbackUrl = input<string | null>(null);
+  readonly fallbackUrls = input<readonly string[]>([]);
   readonly originalCdnUrl = input<string | null>(null);
   private readonly failed = signal<ReadonlySet<string>>(new Set());
 
@@ -51,7 +52,8 @@ export class CdnImageComponent {
     const original = this.originalCdnUrl();
     if (original && !failed.has(original)) return original;
     const fallback = this.fallbackUrl();
-    return fallback && !failed.has(fallback) ? fallback : null;
+    if (fallback && !failed.has(fallback)) return fallback;
+    return this.fallbackUrls().find(url => !failed.has(url)) ?? null;
   });
 
   hideFailed(url: string): void {

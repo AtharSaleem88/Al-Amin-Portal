@@ -30,19 +30,6 @@
 <!-- ========================================================
      Toast / Operational Feedback Alert
      ======================================================== -->
-@if (toastMessage) {
-  <div class="alert alert-dismissible fade show d-flex align-items-center gap-2 py-2 px-3 mb-3 border fs-12 shadow-sm"
-       [ngClass]="{
-         'alert-success border-success-subtle bg-success-subtle text-success': toastType === 'success',
-         'alert-info border-info-subtle bg-info-subtle text-info': toastType === 'info',
-         'alert-warning border-warning-subtle bg-warning-subtle text-warning': toastType === 'warning'
-       }">
-    <i  class="portal-icon ti ti-circle-check fs-16 flex-shrink-0" aria-hidden="true"></i>
-    <div class="flex-grow-1 fw-medium">{{ toastMessage }}</div>
-    <button type="button" class="btn-close p-2 fs-10" (click)="toastMessage = null"></button>
-  </div>
-}
-
 <!-- ========================================================
      Update Inventory from Excel Card
      ======================================================== -->

@@ -15,8 +15,8 @@ export const PRODUCT_ROUTES: Route[] = [
   },
   {
     path: 'images',
-    loadComponent: () => import('./gallery/product-image-gallery.component').then(module => module.ProductImageGalleryComponent),
-    data: { title: 'Product Images' },
+    redirectTo: '/image-gallery',
+    pathMatch: 'full',
   },
   {
     path: 'add',

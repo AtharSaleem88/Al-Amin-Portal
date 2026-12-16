@@ -25,14 +25,6 @@
 <!-- ========================================================
      Toast / Feedback Notification
      ======================================================== -->
-@if (toastMessage) {
-  <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 py-2 px-3 mb-3 border fs-12 shadow-sm">
-    <i  class="portal-icon ti ti-circle-check fs-16 flex-shrink-0 text-success" aria-hidden="true"></i>
-    <div class="flex-grow-1 fw-medium text-dark">{{ toastMessage }}</div>
-    <button type="button" class="btn-close p-2 fs-10" (click)="toastMessage = null"></button>
-  </div>
-}
-
 <!-- ========================================================
      Sub Categories Table Card
      ======================================================== -->
@@ -359,18 +351,13 @@
 
     <div class="mb-0">
       <label class="form-label fs-12 fw-semibold text-dark mb-1">Thumbnail Image URL</label>
-      <div class="d-flex align-items-center gap-2">
-        <input type="text" [(ngModel)]="subCategoryForm.image" class="form-control form-control-sm fs-12 flex-grow-1" 
-               placeholder="https://images.unsplash.com/...">
-        <div class="d-flex align-items-center justify-content-center rounded-2 border bg-light flex-shrink-0" 
-             style="width: 44px; height: 44px; overflow: hidden;">
-          @if (subCategoryForm.image) {
-            <img [src]="subCategoryForm.image" alt="Preview" style="width: 100%; height: 100%; object-fit: cover;">
-          } @else {
-            <i  class="portal-icon ti ti-photo text-muted fs-20" aria-hidden="true"></i>
-          }
-        </div>
-      </div>
+      <input type="url" [(ngModel)]="subCategoryForm.image" class="form-control form-control-sm fs-12"
+             placeholder="https://images.al-aminhypermart.com/...">
+      @if (subCategoryForm.image || subCategoryForm.imageBasePath) {
+        <app-catalog-image-preview class="mt-2 rounded border" style="width: 96px; height: 96px"
+          [url]="subCategoryForm.image ?? null" [basePath]="subCategoryForm.imageBasePath ?? null"
+          alt="Subcategory image preview" />
+      }
     </div>
   </div>
 

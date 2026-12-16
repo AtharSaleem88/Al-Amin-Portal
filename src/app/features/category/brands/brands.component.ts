@@ -1,3 +1,4 @@
+import { showFeedback } from '@shared/utils/save-alert';
 import { showSaveSuccess, showSaveValidation } from '@shared/utils/save-alert';
 import { confirmAction } from '@shared/utils/confirmation';
 import { Component, OnInit, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject } from '@angular/core';
@@ -136,7 +137,6 @@ export class BrandsComponent implements OnInit {
   selectedIds: Set<string> = new Set<string>();
 
   // Toast
-  toastMessage: string | null = null;
 
   // Modal form fields
   isEditMode: boolean = false;
@@ -239,7 +239,7 @@ export class BrandsComponent implements OnInit {
       error: err => {
         this.paginatedBrands = [];
         this.total = 0;
-        this.triggerToast(extractCategoryApiError(err, 'Could not load brands.'));
+        this.triggerToast(extractCategoryApiError(err, 'Could not load brands.'), 'error');
       },
     });
   }
@@ -497,11 +497,8 @@ export class BrandsComponent implements OnInit {
     });
   }
 
-  triggerToast(msg: string): void {
-    this.toastMessage = msg;
-    setTimeout(() => {
-      if (this.toastMessage === msg) this.toastMessage = null;
-    }, 3000);
+  triggerToast(msg: string, type: 'success' | 'info' | 'warning' | 'error' = 'success'): void {
+    showFeedback(msg, type);
   }
 
   onImageError(event: Event): void {

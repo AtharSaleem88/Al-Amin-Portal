@@ -1,3 +1,4 @@
+import { CatalogImagePreviewComponent } from '@shared/media/catalog-image-preview.component';
 import { showSaveSuccess, showSaveValidation } from '@shared/utils/save-alert';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -14,7 +15,7 @@ import { ThemedSelectComponent, ThemedSelectOption } from '../../products/themed
 @Component({
   selector: 'app-category-add',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ThemedSelectComponent],
+  imports: [CommonModule, FormsModule, RouterLink, ThemedSelectComponent, CatalogImagePreviewComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './category-add.component.html',
   styles: [`

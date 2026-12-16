@@ -1,0 +1,65 @@
+.store-card { overflow: hidden; }
+.store-header, .store-content, .store-footer { padding: clamp(1rem, 2vw, 1.75rem); }
+.store-header, .store-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.store-header, .store-steps { border-bottom: 1px solid var(--bs-border-color); }
+.store-footer { border-top: 1px solid var(--bs-border-color); }
+.store-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .5rem;
+  padding: .75rem clamp(1rem, 2vw, 1.75rem);
+}
+.step {
+  display: flex;
+  gap: .65rem;
+  align-items: center;
+  text-align: start;
+  padding: .5rem;
+  border: 1px solid transparent;
+  border-radius: .5rem;
+  background: transparent;
+  color: var(--bs-body-color);
+  font-weight: 600;
+}
+.step span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.9rem;
+  height: 1.9rem;
+  border-radius: .4rem;
+  background: var(--bs-tertiary-bg);
+}
+.step.selected { border-color: var(--bs-primary); color: var(--bs-primary); }
+.step.selected span { background: var(--bs-primary); color: white; }
+label:not(.option) { display: grid; gap: .35rem; font-weight: 500; min-width: 0; }
+.store-name { max-width: 32rem; }
+.field-grid, .time-grid, .day-grid, .schedule, .zones-layout, .zone-controls { display: grid; gap: .75rem; }
+.field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.time-grid, .day-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.schedule {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  padding: 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: .75rem;
+  margin-bottom: .75rem;
+}
+.schedule-remove { grid-column: 1 / -1; justify-self: end; }
+.option { display: inline-flex; gap: .45rem; align-items: center; }
+.option input { flex: 0 0 auto; margin: 0; }
+.day { padding: .45rem; border-radius: .4rem; border: 1px solid var(--bs-border-color); }
+.zones-layout { gap: 1rem; }
+.zone-controls { align-content: start; }
+.justify-self-start { justify-self: start; }
+@media (max-width: 640px) {
+  .store-steps, .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .schedule { grid-template-columns: 1fr; }
+}
+@media (max-width: 360px) {
+  .field-grid, .time-grid { grid-template-columns: 1fr; }
+}

@@ -27,6 +27,13 @@ export const MENU: MenuItem[] = [
     roles: ['Admin', 'Staff'],
   },
   {
+    key: 'store-settings',
+    icon: 'ti-building-store',
+    label: 'Store Configuration',
+    link: '/store-settings',
+    roles: ['Admin'],
+  },
+  {
     key: 'catalog-title',
     label: 'CATALOG',
     isTitle: true,
@@ -85,10 +92,16 @@ export const MENU: MenuItem[] = [
     roles: ['Admin'],
   },
   {
-    key: 'product-images',
+    key: 'media-title',
+    label: 'MEDIA',
+    isTitle: true,
+    roles: ['Admin'],
+  },
+  {
+    key: 'image-gallery',
     icon: 'ti-photo',
-    label: 'Product Images',
-    link: '/product/images',
+    label: 'Image Gallery',
+    link: '/image-gallery',
     roles: ['Admin'],
   },
   {

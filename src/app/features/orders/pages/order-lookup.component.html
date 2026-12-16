@@ -11,7 +11,6 @@
       </div>
     </form>
   }
-  <p role="status">{{ mutationMessage() }}</p>
   @if (state(); as view) {
     @switch (view.status) {
       @case ('unavailable') { <p>The moderator queue requires a paged fulfillment endpoint.</p> }

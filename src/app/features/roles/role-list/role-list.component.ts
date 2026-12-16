@@ -1,3 +1,4 @@
+import { showFeedback } from '@shared/utils/save-alert';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Observable, expand, finalize, map, of, reduce, switchMap } from 'rxjs';
 import { OperationsApi, StaffRow, TimeLog, downloadOperationsFile } from '@data/operations/operations.api';
@@ -316,7 +317,6 @@ export class RoleListComponent implements OnInit {
   loading = false;
   error = '';
   busy = false;
-  actionFeedback: string | null = null;
 
   paginatedTimeLogs: TimeLog[] = [];
   timeLogTotal = 0;
@@ -479,6 +479,7 @@ export class RoleListComponent implements OnInit {
     const contact = { name: this.formStaff.name.trim(), phone: this.formStaff.phone.trim(), email: this.formStaff.email.trim() };
     if (!contact.name || !contact.phone || !contact.email || (!this.editing && !this.createdId && this.password.length < 12)) {
       this.formError = 'Enter a name, phone, email, and a password of at least 12 characters for a new account.';
+      showFeedback(this.formError, 'warning');
       return;
     }
     this.busy = true;
@@ -501,12 +502,13 @@ export class RoleListComponent implements OnInit {
       next: () => {
         this.activeModalRef?.close();
         this.loadStaff(this.currentPage);
-        this.actionFeedback = 'Staff saved.';
+        showFeedback('Staff saved.');
       },
       error: error => {
         this.formError = this.createdId
           ? 'Account created. The remaining changes could not be saved. Retry to update the same account.'
           : error.error?.title || 'Could not finish saving staff. Reload the directory to check any saved changes.';
+        showFeedback(this.formError, 'error');
       },
     });
   }
@@ -526,7 +528,7 @@ export class RoleListComponent implements OnInit {
   private mutateStaff(request: Observable<void>, message: string): void {
     this.busy = true;
     request.pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; })).subscribe({
-      next: () => { this.actionFeedback = message; this.loadStaff(this.currentPage); },
+      next: () => { showFeedback(message); this.loadStaff(this.currentPage); },
       error: error => { this.error = error.error?.title || 'Could not update staff.'; },
     });
   }
@@ -577,6 +579,7 @@ export class RoleListComponent implements OnInit {
     if (!log || this.busy) return;
     if (!Number.isFinite(correction.getTime()) || !reason || reason.length > 500) {
       this.formError = 'Enter a valid timestamp and a correction reason of up to 500 characters.';
+      showFeedback(this.formError, 'warning');
       return;
     }
     this.busy = true;
@@ -584,7 +587,10 @@ export class RoleListComponent implements OnInit {
     this.api.correct(log, correction.toISOString(), reason)
       .pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; })).subscribe({
         next: () => { this.timeLogModalRef?.close(); this.loadTimeLogs(this.timeLogCurrentPage); },
-        error: error => { this.formError = error.error?.title || 'Could not save the correction.'; },
+        error: error => {
+          this.formError = error.error?.title || 'Could not save the correction.';
+          showFeedback(this.formError, 'error');
+        },
       });
   }
 }
