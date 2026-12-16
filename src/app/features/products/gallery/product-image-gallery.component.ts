@@ -15,6 +15,7 @@ interface ImageOwner {
   productCode?: string;
   image?: string | null;
   imageBasePath?: string | null;
+  cdnImageUrl?: string | null;
 }
 
 type GalleryState =
@@ -41,6 +42,7 @@ export class ProductImageGalleryComponent {
   private readonly refresh = new BehaviorSubject(0);
   private readonly refreshDetail = new BehaviorSubject(0);
   private readonly term = signal('');
+  private readonly savedCategoryImages = signal<ReadonlyMap<string, string>>(new Map());
 
   readonly ownerTypes = MediaOwnerType;
   readonly ownerType = signal(MediaOwnerType.Product);
@@ -92,13 +94,20 @@ export class ProductImageGalleryComponent {
     if (state?.status !== 'ready') return [];
     if (this.ownerType() === MediaOwnerType.Product && this.term()) return state.items;
     const start = (this.page() - 1) * this.pageSize;
-    return state.items.slice(start, start + this.pageSize);
+    const items = state.items.slice(start, start + this.pageSize);
+    if (this.ownerType() !== MediaOwnerType.Category) return items;
+
+    const savedImages = this.savedCategoryImages();
+    return items.map(item => this.withCategoryImage(item, savedImages.get(item.id)));
   });
 
   readonly detail = toSignal(combineLatest([toObservable(this.selection), this.refreshDetail]).pipe(
     switchMap(([selected]) => {
       if (!selected) return of(null);
       const { owner, type } = selected;
+      if (type === MediaOwnerType.Category) {
+        return of<ImageDetail>({ status: 'ready', owner, paths: [] });
+      }
       if (type === MediaOwnerType.Product) {
         return this.products.get(owner.id).pipe(
           map((product): ImageDetail => product
@@ -157,12 +166,23 @@ export class ProductImageGalleryComponent {
   }
 
   reload(): void {
+    this.savedCategoryImages.set(new Map());
     this.refresh.next(this.refresh.value + 1);
   }
 
-  imageUploaded(): void {
+  imageUploaded(url?: string): void {
+    const selected = this.selection();
+    if (selected?.type === MediaOwnerType.Category && url) {
+      this.savedCategoryImages.update(images => new Map(images).set(selected.owner.id, url));
+      this.selection.set({ ...selected, owner: this.withCategoryImage(selected.owner, url) });
+      return;
+    }
     this.refreshDetail.next(this.refreshDetail.value + 1);
     this.reload();
+  }
+
+  private withCategoryImage(owner: ImageOwner, url?: string): ImageOwner {
+    return url ? { ...owner, imageBasePath: null, image: url, cdnImageUrl: url } : owner;
   }
 
   displayPath(owner: ImageOwner): string | null {

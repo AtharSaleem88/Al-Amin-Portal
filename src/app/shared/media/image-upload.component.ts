@@ -2,18 +2,34 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject, exhaustMap, filter, finalize, switchMap, take, takeUntil, timeout, timer } from 'rxjs';
 import { MediaApi, MediaOwnerType, MediaUploadStatus } from '@data/media/media.api';
+import { CategoryApi } from '@data/categories/category.api';
 
 @Component({
   selector: 'app-image-upload',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <label class="form-label w-100">Image
-      <input class="form-control" type="file" accept="image/jpeg,image/png,image/webp"
+      <input #picker class="form-control" type="file" accept="image/jpeg,image/png,image/webp"
         [disabled]="busy()" (change)="select($event)">
     </label>
-    <label class="d-block"><input type="checkbox" #primary [disabled]="busy()"> Make primary</label>
+    <label [class.d-block]="!isCategory()" [hidden]="isCategory()"><input type="checkbox" #primary [disabled]="busy()"> Make primary</label>
+    @if (preview(); as url) {
+      <img class="d-block rounded border my-2" [src]="url" alt="Selected image preview"
+        style="width: 140px; height: 140px; object-fit: contain">
+    }
     <button class="btn btn-outline-primary mt-2" type="button" [disabled]="!file() || busy()"
-      (click)="upload(primary.checked)">Upload image</button>
+      (click)="upload(primary.checked, picker)">{{ isCategory() ? 'Upload to CDN' : 'Upload image' }}</button>
+    @if (isCategory()) {
+      <div class="mt-3">
+        <label for="category-image-url" class="form-label">Or use a category image URL</label>
+        <div class="input-group">
+          <input id="category-image-url" #imageUrl type="url" class="form-control" [disabled]="busy()"
+            placeholder="https://images.al-aminhypermart.com/Category/BEVERAGES.png">
+          <button type="button" class="btn btn-outline-primary" [disabled]="busy()"
+            (click)="saveUrl(imageUrl, picker)">Save URL</button>
+        </div>
+      </div>
+    }
     @if (busy()) {
       <button class="btn btn-link" type="button" (click)="cancel()">Cancel</button>
       @if (progress() !== null) {
@@ -25,20 +41,28 @@ import { MediaApi, MediaOwnerType, MediaUploadStatus } from '@data/media/media.a
 })
 export class ImageUploadComponent {
   private readonly api = inject(MediaApi);
+  private readonly categories = inject(CategoryApi);
   private readonly destroy = inject(DestroyRef);
   private readonly cancelUpload = new Subject<void>();
   readonly ownerId = input.required<string>();
   readonly ownerType = input.required<MediaOwnerType>();
-  readonly uploaded = output<void>();
+  readonly isCategory = () => this.ownerType() === MediaOwnerType.Category;
+  readonly uploaded = output<string | undefined>();
   readonly busy = signal(false);
   readonly progress = signal<number | null>(null);
   readonly message = signal('');
   readonly file = signal<File | null>(null);
+  readonly preview = signal<string | null>(null);
+
+  constructor() {
+    this.destroy.onDestroy(() => this.clearPreview());
+  }
 
   select(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     this.file.set(null);
+    this.clearPreview();
     this.message.set('');
     if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size <= 0 || file.size > 10 * 1024 * 1024) {
@@ -47,13 +71,44 @@ export class ImageUploadComponent {
       return;
     }
     this.file.set(file);
+    this.preview.set(URL.createObjectURL(file));
   }
 
-  upload(replacePrimary: boolean): void {
+  saveUrl(field: HTMLInputElement, picker: HTMLInputElement): void {
+    if (this.busy()) return;
+    if (!field.value.trim() || !field.checkValidity()) {
+      this.message.set('Enter a valid category image URL.');
+      return;
+    }
+    this.busy.set(true);
+    this.message.set('Saving image URL…');
+    this.categories.setImageUrl(this.ownerId(), field.value.trim()).pipe(
+      takeUntil(this.cancelUpload),
+      takeUntilDestroyed(this.destroy),
+      finalize(() => this.busy.set(false)),
+    ).subscribe({
+      next: result => { field.value = ''; this.complete(picker, result.cdnImageUrl); },
+      error: error => this.message.set(this.categoryError(error)),
+    });
+  }
+
+  upload(replacePrimary: boolean, picker: HTMLInputElement): void {
     const file = this.file();
     if (!file || this.busy()) return;
     this.busy.set(true);
     this.progress.set(null);
+    if (this.isCategory()) {
+      this.message.set('Saving category image…');
+      this.categories.replaceImage(this.ownerId(), file).pipe(
+        takeUntil(this.cancelUpload),
+        takeUntilDestroyed(this.destroy),
+        finalize(() => this.busy.set(false)),
+      ).subscribe({
+        next: result => this.complete(picker, result.cdnImageUrl),
+        error: error => this.message.set(this.categoryError(error)),
+      });
+      return;
+    }
     this.message.set('Preparing upload…');
     this.api.requestUpload({
       ownerId: this.ownerId(), ownerType: this.ownerType(),
@@ -78,15 +133,39 @@ export class ImageUploadComponent {
     ).subscribe({
       next: result => {
         if (result.status === MediaUploadStatus.Completed) {
-          this.message.set('Image uploaded.');
-          this.file.set(null);
-          this.uploaded.emit();
+          this.complete(picker);
         } else {
           this.message.set('Image processing failed. Try uploading again.');
         }
       },
       error: () => this.message.set('Could not finish the upload. Refresh to check its status before retrying.'),
     });
+  }
+
+  private categoryError(error: { status?: number; error?: { title?: string } }): string {
+    switch (error.status) {
+      case 0: return 'Could not reach the configured API. Check the HTTPS API URL and whether it allows this portal origin.';
+      case 401: return 'Sign in to the configured API and try again.';
+      case 403: return 'Your account cannot edit category images.';
+      case 404:
+      case 405: return 'The category or image endpoint was not found. Check the API URL and deployment.';
+      case 413: return 'The API rejected the file size. Choose an image up to 10 MiB or check the IIS request limit.';
+      default: return error.error?.title || 'Could not save the category image.';
+    }
+  }
+
+  private complete(picker: HTMLInputElement, imageUrl?: string): void {
+    this.message.set('Image saved.');
+    this.file.set(null);
+    this.clearPreview();
+    picker.value = '';
+    this.uploaded.emit(imageUrl);
+  }
+
+  private clearPreview(): void {
+    const url = this.preview();
+    if (url) URL.revokeObjectURL(url);
+    this.preview.set(null);
   }
 
   cancel(): void {

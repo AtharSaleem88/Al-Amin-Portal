@@ -9,6 +9,7 @@ export interface Category {
   isActive: boolean;
   image?: string | null;
   imageBasePath?: string | null;
+  cdnImageUrl?: string | null;
 }
 
 // Additional field from Sparedy.Data/Entities/Department.cs.
@@ -100,5 +101,17 @@ export class CategoryApi {
 
   deleteAdmin(id: string) {
     return this.http.delete<void>(this.adminUrl + '/' + encodeURIComponent(id));
+  }
+
+  replaceImage(id: string, file: File) {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.put<{ cdnImageUrl: string }>(this.baseUrl + '/Category/' + encodeURIComponent(id) + '/image', body, {
+      params: { storage: 'cdn' },
+    });
+  }
+
+  setImageUrl(id: string, url: string) {
+    return this.http.put<{ cdnImageUrl: string }>(this.baseUrl + '/Category/' + encodeURIComponent(id) + '/image-url', { url });
   }
 }

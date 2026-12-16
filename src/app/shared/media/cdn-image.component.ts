@@ -18,9 +18,9 @@ import { APP_CONFIG } from '@core/config/runtime-config';
       <img [src]="url" [attr.width]="width()" [attr.height]="height()" [alt]="alt()"
         loading="lazy" decoding="async" [style.background-color]="placeholder()" (error)="hideFailed(url)">
     } @else {
-      <span class="d-inline-block bg-secondary-subtle rounded"
+      <span class="d-inline-block bg-secondary-subtle rounded text-muted small text-center"
         [style.width.px]="width()" [style.height.px]="height()"
-        role="img" [attr.aria-label]="alt() || 'Image unavailable'"></span>
+        role="img" [attr.aria-label]="alt() ? alt() + ' image unavailable' : 'Image unavailable'">Image unavailable</span>
     }
   `,
 })
@@ -33,6 +33,7 @@ export class CdnImageComponent {
   readonly placeholder = input('#F5F3F8');
   readonly cdnBaseUrl = input<string | null>(null);
   readonly fallbackUrl = input<string | null>(null);
+  readonly originalCdnUrl = input<string | null>(null);
   private readonly failed = signal<ReadonlySet<string>>(new Set());
 
   readonly source = computed(() => {
@@ -47,6 +48,8 @@ export class CdnImageComponent {
         if (!failed.has(source)) return source;
       }
     }
+    const original = this.originalCdnUrl();
+    if (original && !failed.has(original)) return original;
     const fallback = this.fallbackUrl();
     return fallback && !failed.has(fallback) ? fallback : null;
   });

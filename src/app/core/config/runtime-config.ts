@@ -20,8 +20,13 @@ export async function loadRuntimeConfig(): Promise<RuntimeConfig> {
     throw new Error('Invalid portal configuration.');
   }
 
+  const apiBaseUrl = values.apiBaseUrl.replace(/\/+$/, '');
+  if (!/^\/(?!\/)/.test(apiBaseUrl) && !/^https:\/\//i.test(apiBaseUrl)) {
+    throw new Error('Configure a same-origin API path or an absolute HTTPS API URL.');
+  }
+
   return {
-    apiBaseUrl: values.apiBaseUrl.replace(/\/+$/, ''),
+    apiBaseUrl,
     cdnBaseUrl: values.cdnBaseUrl,
   };
 }

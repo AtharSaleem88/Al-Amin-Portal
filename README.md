@@ -35,9 +35,37 @@ The portal uses standalone Angular features. Cross-feature dependencies belong i
 - `src/app/features` contains lazy routes and screens. Migrated catalog and product pages are in their feature's `pages` folder.
 - `src/app/shared` holds cross-feature UI and utilities.
 
-Start the backend with your local HTTPS profile, run `npm ci`, then run `npm start`. Angular proxies `/api` to the HTTPS target in `proxy.conf.json`. Use port 44360 with the current local profile, or change the proxy to port 7035 when using the backend project HTTPS profile. Use a backend admin account for testing. The access token is in memory and a page reload requires sign-in. The backend enforces access. UI role checks control visibility only.
+Start the local backend with its HTTPS profile, then run `npm ci` and `npm start`. The portal uses `/api` from `public/app-config.json`. The Angular development proxy sends those requests to `https://localhost:44360`. Sign in with your development account.
 
 Run `npm run build:staging` or `npm run build:prod`. Set `apiBaseUrl` (including the API path) and `cdnBaseUrl` in the deployed `app-config.json`. For cross-origin API deployment, add the exact portal origin to the backend CORS allowlist. For a same-origin deployment, serve or reverse proxy `/api` on the portal origin. Keep credentials out of runtime configuration.
+
+In **Image Gallery → Categories → Manage images**, select a JPEG, PNG or WebP up to 10 MiB, or use **Save URL** with an existing image under `https://images.al-aminhypermart.com/Category/`. File uploads generate a new WebP filename on each save. The API updates the selected active category in the database configured by `ConnectionStrings:ALAmin`. The gallery and open preview update from the saved response.
+
+### Store category images on the CDN during development
+
+Keep the portal on `/api` and the local backend in `Development`. The local backend calls the existing production route `PUT /api/Category/{id}/image?uploadOnly=true` over HTTPS, then saves the returned CDN URL in the named local database configured by `ConnectionStrings:ALAmin`. In upload-only mode the production API only validates, optimizes and publishes the WebP file. **Save URL** works independently of the relay.
+
+1. Generate a dedicated RSA signing key pair of at least 2048 bits. Store the private PKCS#8 PEM in a protected directory readable by the local API identity. Copy only the public PEM (SPKI) to a path readable by the production `Sparedy` app pool. Use a key pair dedicated to category uploads.
+2. Deploy the updated production API and set `FileStorage__CategoryUploadRelay__VerificationPublicKeyPath` to the public PEM path. Keep `FileStorage__CategoryCdnRootPath=C:\inetpub\wwwroot\MediaStorage\AlAmin\Category` and the folder permissions described below. Recycle `Sparedy` after configuring the public key.
+3. Configure the local backend through .NET user secrets or process environment variables. Set `FileStorage:CategoryUploadRelay:ProductionApiBaseUrl` to `https://api.al-aminhmb.com/api` and `FileStorage:CategoryUploadRelay:SigningPrivateKeyPath` to the absolute local path of the private PEM. Restart the local backend. Keep the signing key and these settings out of the Angular bundle and source control.
+
+The relay uses a separate RSA-signed token valid for 60 seconds with a category ID and upload-only purpose. The production API requires an ordinary administrator token for category database updates. A relay token cannot use the normal upload mode or **Save URL**. Keep the existing HTTPS binding and Cloudflare path. This flow uses the existing IIS HTTPS endpoint.
+
+### Publish category image support to IIS
+
+1. Build the API with `dotnet publish SparedyAPI/SparedyAPI.csproj -c Release -o <staging-directory>` from the backend checkout. Build the portal with `npm run build`. In the published portal's `app-config.json`, set `apiBaseUrl` to `https://api.al-aminhmb.com/api` unless the deployed portal already routes `/api` to production.
+2. On the production server, confirm `Sparedy-Backend` runs under the `Sparedy` application pool. In its ASP.NET Core Module environment variables, set `ASPNETCORE_ENVIRONMENT=Production` and `FileStorage__CategoryCdnRootPath=C:\inetpub\wwwroot\MediaStorage\AlAmin\Category`. Preserve the existing Al-Amin database and JWT settings. Keep these site-specific values in the site's configuration when replacing the published files.
+3. Set `Cors__AngularOrigins__0` to the deployed portal's exact origin, including the scheme and any nondefault port. If it is already listed, no additional entry is required. Add further approved origins with consecutive indexes. `http://localhost:4200` and `https://localhost:4200` are already allowed. Request origins contain no path or trailing slash.
+4. Confirm that `AlAminMedia` serves `/Category/` from that physical folder. In IIS MIME Types, ensure `.webp` maps to `image/webp`. From an elevated PowerShell on **that server**, grant `Modify` to the API app pool and `Read & execute` to the media app pool, scoped to the category folder:
+
+   ```powershell
+   $categoryPath = 'C:\inetpub\wwwroot\MediaStorage\AlAmin\Category'
+   icacls $categoryPath /grant 'IIS AppPool\Sparedy:(OI)(CI)(M)' 'IIS AppPool\AlAminMedia:(OI)(CI)(RX)'
+   ```
+
+   If IIS request filtering has a custom request limit, allow at least 10,551,296 bytes for the multipart request. The API still enforces a 10 MiB image limit.
+5. Publish the staged API files to `Sparedy-Backend`, recycle the `Sparedy` pool, and deploy the configured Angular browser output. No database migration is required.
+6. With approval to change the data, sign in to the deployed API from each portal origin and upload to a designated test category. Check that the API returns a new CDN URL, the corresponding WebP exists in the IIS category folder, and the public URL responds with `200 image/webp`. Replace it again and confirm the filename changes. Verify **Save URL** separately using an existing CDN image.
 
 ### Add a feature
 

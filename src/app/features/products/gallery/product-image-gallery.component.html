@@ -50,7 +50,7 @@
             <article class="image-card">
               <div class="image-tile">
                 <app-cdn-image class="image-tile-content" [basePath]="displayPath(item)" [cdnBaseUrl]="mediaConfig()?.cdnBaseUrl ?? null"
-                  [fallbackUrl]="item.image ?? null" [width]="300" [height]="300" [alt]="item.name" />
+                  [originalCdnUrl]="item.cdnImageUrl ?? null" [fallbackUrl]="item.image ?? null" [width]="300" [height]="300" [alt]="item.name" />
               </div>
               <div class="p-3">
                 <h2 class="h6 mb-1">{{ item.name }}</h2>
@@ -101,10 +101,10 @@
                   </div>
                 }
               </div>
-            } @else if (displayPath(view.owner) || view.owner.image) {
+            } @else if (displayPath(view.owner) || view.owner.cdnImageUrl || view.owner.image) {
               <div class="image-tile image-preview mb-3">
                 <app-cdn-image class="image-tile-content" [basePath]="displayPath(view.owner)" [cdnBaseUrl]="mediaConfig()?.cdnBaseUrl ?? null"
-                  [fallbackUrl]="view.owner.image ?? null" [width]="300" [height]="300" [alt]="view.owner.name" />
+                  [originalCdnUrl]="view.owner.cdnImageUrl ?? null" [fallbackUrl]="view.owner.image ?? null" [width]="300" [height]="300" [alt]="view.owner.name" />
               </div>
             } @else {
               <p class="text-muted">No image uploaded yet.</p>
@@ -112,10 +112,10 @@
           }
         }
       }
-      @if (mediaConfig()?.catalogPathsEnabled === false) {
+      @if (selected.type !== ownerTypes.Category && mediaConfig()?.catalogPathsEnabled === false) {
         <p class="small text-muted">New images appear here after catalog media is enabled on the server.</p>
       }
-      <app-image-upload [ownerId]="selected.owner.id" [ownerType]="selected.type" (uploaded)="imageUploaded()" />
+      <app-image-upload [ownerId]="selected.owner.id" [ownerType]="selected.type" (uploaded)="imageUploaded($event)" />
     </div>
   }
 </ng-template>
