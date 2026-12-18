@@ -1,6 +1,6 @@
 <section class="cat-main-card p-3 p-md-4">
   <h1 class="h4 mb-3">Image Gallery</h1>
-  <div class="filter-segmented-control flex-wrap mb-3" role="group" aria-label="Image type">
+  <div class="filter-segmented-control mb-3" role="group" aria-label="Image type">
     <button class="segment-btn" type="button" [class.active]="ownerType() === ownerTypes.Category"
       [attr.aria-pressed]="ownerType() === ownerTypes.Category" (click)="selectType(ownerTypes.Category)">Categories</button>
     <button class="segment-btn" type="button" [class.active]="ownerType() === ownerTypes.Department"
@@ -44,10 +44,10 @@
                   [fallbackUrl]="item.image ?? null" [fallbackUrls]="item.previewUrls ?? []"
                   [width]="300" [height]="300" [alt]="item.name" />
               </div>
-              <div class="p-3">
-                <h2 class="h6 mb-1">{{ item.name }}</h2>
+              <div class="image-card-body p-2 p-sm-3 d-flex flex-column flex-grow-1">
+                <h2 class="h6 mb-2 image-card-title">{{ item.name }}</h2>
                 @if (!view.directPreview) {
-                  <button type="button" class="btn btn-sm btn-outline-primary mt-1" (click)="openImages(item, manageImages)">
+                  <button type="button" class="btn btn-sm btn-outline-primary mt-auto w-100" (click)="openImages(item, manageImages)">
                     {{ ownerType() === ownerTypes.Product ? 'Replace image' : 'Manage images' }}
                   </button>
                 }
@@ -73,19 +73,23 @@
 
 <ng-template #manageImages let-modal>
   @if (selection(); as selected) {
-    <div class="modal-header">
-      <h2 class="modal-title h5" id="gallery-image-title">{{ selected.owner.name }}</h2>
+    <div class="modal-header px-3 py-2 px-sm-4 py-sm-3">
+      <h2 class="modal-title h6 fw-semibold mb-0" id="gallery-image-title">{{ selected.owner.name }}</h2>
       <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
     </div>
-    <div class="modal-body">
-      <div class="image-tile image-preview mb-3">
-        <app-cdn-image class="image-tile-content" [basePath]="displayPath(selected.owner)"
-          [cdnBaseUrl]="mediaConfig()?.cdnBaseUrl ?? null" [fallbackUrl]="selected.owner.image ?? null"
-          [width]="300" [height]="300" [alt]="selected.owner.name" />
+    <div class="modal-body p-3 p-sm-4">
+      <div class="gallery-manage-layout d-flex flex-column flex-md-row align-items-stretch align-items-md-start gap-3 gap-md-4">
+        <div class="image-tile image-preview mx-auto mx-md-0 flex-shrink-0">
+          <app-cdn-image class="image-tile-content" [basePath]="displayPath(selected.owner)"
+            [cdnBaseUrl]="mediaConfig()?.cdnBaseUrl ?? null" [fallbackUrl]="selected.owner.image ?? null"
+            [width]="300" [height]="300" [alt]="selected.owner.name" />
+        </div>
+        <div class="flex-grow-1 min-w-0">
+          <app-image-upload [ownerId]="selected.owner.id" [ownerType]="selected.type"
+            [barcode]="selected.type === ownerTypes.Product ? (selected.owner.productCode ?? null) : null"
+            (uploaded)="imageUploaded($event)" />
+        </div>
       </div>
-      <app-image-upload [ownerId]="selected.owner.id" [ownerType]="selected.type"
-        [barcode]="selected.type === ownerTypes.Product ? (selected.owner.productCode ?? null) : null"
-        (uploaded)="imageUploaded($event)" />
     </div>
   }
 </ng-template>

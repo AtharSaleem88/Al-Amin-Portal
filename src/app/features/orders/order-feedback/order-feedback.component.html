@@ -1,18 +1,18 @@
 <!-- ========================================================
      Executive Page Header & Actions
      ======================================================== -->
-<div class="d-flex flex-wrap align-items-center justify-content-end gap-3 mb-3">
+<div class="feedback-top-actions d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3">
   @if (isBranchLocked) {
-    <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><i  class="portal-icon ti ti-lock align-middle me-1" aria-hidden="true"></i>{{currentBranchDisplayName}}</span>
+    <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-auto"><i  class="portal-icon ti ti-lock align-middle me-1" aria-hidden="true"></i>{{currentBranchDisplayName}}</span>
   }
 
-  <div class="d-flex align-items-center gap-2 flex-wrap">
+  <div class="feedback-top-btn-group d-flex align-items-center gap-2 flex-wrap">
     <!-- Actions -->
-    <button type="button" (click)="resetFilters()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Reload / Reset Filters">
+    <button type="button" (click)="resetFilters()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center gap-2 py-2 px-3 fs-12 cursor-pointer" title="Reload / Reset Filters">
       <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
       <span>Reload</span>
     </button>
-    <button type="button" (click)="exportToCsv()" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Export CSV">
+    <button type="button" (click)="exportToCsv()" class="btn btn-sm btn-outline-success d-inline-flex align-items-center justify-content-center gap-2 py-2 px-3 fs-12 cursor-pointer" title="Export CSV">
       <i  class="portal-icon ti ti-file-download fs-14" aria-hidden="true"></i>
       <span>Export CSV</span>
     </button>
@@ -84,7 +84,7 @@
       <!-- Rating Filter -->
       <div class="filter-control-wrap">
         <span class="filter-title">Star Rating:</span>
-        <select appThemedDropdown [(ngModel)]="selectedRating" class="filter-dropdown" (change)="currentPage = 1">
+        <select appThemedDropdown [(ngModel)]="selectedRating" class="filter-dropdown" (ngModelChange)="currentPage = 1">
           <option value="all">All Star Ratings</option>
           <option value="5">★★★★★ (5 Stars)</option>
           <option value="4">★★★★☆ (4 Stars)</option>
@@ -117,8 +117,8 @@
         <tr>
           <!-- Expand/Collapse Control Column: Visible only on < 992px -->
           <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
-          <th style="min-width: 140px;">Order &amp; Rating</th>
-          <th style="min-width: 170px;">Customer</th>
+          <th class="feedback-col-rating">Order &amp; Rating</th>
+          <th class="feedback-col-customer">Customer</th>
           <th class="d-none d-lg-table-cell" style="min-width: 250px;">Review Comment &amp; Reply</th>
           <th class="d-none d-lg-table-cell text-center" style="width: 130px;">Storefront Status</th>
           <th class="d-none d-lg-table-cell text-end" style="width: 90px;">Actions</th>
@@ -144,25 +144,25 @@
 
             <!-- Col 1: ORDER & RATING -->
             <td>
-              <div class="d-inline-block badge bg-primary-subtle text-primary border border-primary-subtle font-monospace fs-11 px-2 py-0.5">
+              <div class="d-inline-block badge bg-primary-subtle text-primary border border-primary-subtle font-monospace fs-11 px-2 py-1">
                 #{{ item.orderId }}
               </div>
-              <div class="feedback-rating d-flex align-items-center gap-0.5 text-warning fs-12 mt-1">
+              <div class="feedback-rating d-flex align-items-center gap-1 text-warning fs-12 mt-1">
                 @for (star of getStarArray(item.rating); track $index) {
                   @if (star === 1) {
-                    <i class="portal-icon ti ti-star" aria-hidden="true"></i>
+                    <i class="portal-icon ti ti-star-filled" aria-hidden="true"></i>
                   } @else {
-                    <i  class="portal-icon ti ti-star text-muted" aria-hidden="true"></i>
+                    <i  class="portal-icon ti ti-star text-muted opacity-50" aria-hidden="true"></i>
                   }
                 }
-                <span class="text-dark fw-bold fs-11 ms-0.5">({{ item.rating }}.0)</span>
+                <span class="text-dark fw-bold fs-11 ms-1">({{ item.rating }}.0)</span>
               </div>
-              <small class="feedback-date text-muted fs-11 d-block mt-0.5">{{ item.date }}</small>
+              <small class="feedback-date text-muted fs-11 d-block mt-1">{{ item.date }}</small>
             </td>
 
             <!-- Col 2: CUSTOMER -->
             <td>
-              <div class="d-flex align-items-center gap-2 mb-0.5 flex-wrap">
+              <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
                 <span class="fw-bold text-dark fs-13">{{ item.customer.name }}</span>
                 @if (item.customer.totalOrders > 1) {
                   <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-10 fw-semibold">
@@ -254,14 +254,14 @@
                       <tr>
                         <th class="dtr-child-title">Action</th>
                         <td class="dtr-child-data">
-                          <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                            <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 py-1 px-2.5 fs-12 cursor-pointer text-nowrap"
+                          <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 py-1 px-2 fs-12 cursor-pointer text-nowrap"
                                     (click)="openDetailModal(item, detailModal)">
                               <i  class="portal-icon ti ti-eye fs-14 text-primary" aria-hidden="true"></i>
                               <span>Reply</span>
                             </button>
                             @if (item.status === 'Pending Moderation') {
-                              <button type="button" class="btn btn-sm btn-success-subtle d-inline-flex align-items-center gap-1 py-1 px-2.5 fs-12 cursor-pointer text-nowrap"
+                              <button type="button" class="btn btn-sm btn-success-subtle d-inline-flex align-items-center gap-1 py-1 px-2 fs-12 cursor-pointer text-nowrap"
                                       (click)="approveFeedback(item)">
                                 <i  class="portal-icon ti ti-circle-check fs-14 text-success" aria-hidden="true"></i>
                                 <span>Publish</span>
@@ -289,7 +289,7 @@
   </div>
 
   <!-- Table Pagination Footer -->
-  <div class="p-2.5 p-sm-3 border-top bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+  <div class="p-2 p-sm-3 border-top bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
     <div class="fs-11 fs-sm-12 text-muted">
       Showing <span class="fw-semibold text-dark">{{ filteredFeedbacks.length ? currentStartIndex : 0 }}</span> to
       <span class="fw-semibold text-dark">{{ currentEndIndex }}</span> of
@@ -313,10 +313,17 @@
      ======================================================== -->
 <ng-template #detailModal let-modal>
   @if (selectedFeedback) {
-    <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-      <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
-        Customer Feedback {{ selectedFeedback.id }}
-      </h5>
+    <div class="modal-header orders-modal-header">
+      <div class="orders-modal-title-wrap">
+        <span class="modal-header-icon" aria-hidden="true">
+          <i class="portal-icon ti ti-message-circle"></i>
+        </span>
+        <div class="orders-modal-title-text">
+          <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
+            Customer Feedback {{ selectedFeedback.id }}
+          </h5>
+        </div>
+      </div>
       <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.dismiss()"></button>
     </div>
 
@@ -326,7 +333,7 @@
         <!-- Order & Customer -->
         <div class="col-md-6">
           <div class="p-3 border rounded-3 bg-light-subtle h-100">
-            <h6 class="fs-11 text-uppercase text-muted fw-bold mb-2.5" style="letter-spacing: 0.5px;">Order &amp; Customer Information</h6>
+            <h6 class="fs-11 text-uppercase text-muted fw-bold mb-2" style="letter-spacing: 0.5px;">Order &amp; Customer Information</h6>
             <div class="d-flex justify-content-between py-1 border-bottom border-light">
               <span class="text-muted fs-12">Order Ref:</span>
               <span class="fw-bold font-monospace text-primary fs-12">#{{ selectedFeedback.orderId }}</span>
@@ -345,15 +352,15 @@
         <!-- Rating & Aspects -->
         <div class="col-md-6">
           <div class="p-3 border rounded-3 bg-light-subtle h-100">
-            <h6 class="fs-11 text-uppercase text-muted fw-bold mb-2.5" style="letter-spacing: 0.5px;">Review Assessment</h6>
+            <h6 class="fs-11 text-uppercase text-muted fw-bold mb-2" style="letter-spacing: 0.5px;">Review Assessment</h6>
             <div class="d-flex justify-content-between align-items-center py-1 border-bottom border-light">
               <span class="text-muted fs-12">Star Rating:</span>
               <div class="d-flex align-items-center gap-1 text-warning fs-14">
                 @for (star of getStarArray(selectedFeedback.rating); track $index) {
                   @if (star === 1) {
-                    <i class="portal-icon ti ti-star" aria-hidden="true"></i>
+                    <i class="portal-icon ti ti-star-filled" aria-hidden="true"></i>
                   } @else {
-                    <i  class="portal-icon ti ti-star text-muted" aria-hidden="true"></i>
+                    <i  class="portal-icon ti ti-star text-muted opacity-50" aria-hidden="true"></i>
                   }
                 }
                 <span class="text-dark fw-bold fs-12 ms-1">{{ selectedFeedback.rating }}.0</span>
@@ -375,18 +382,18 @@
 
       <!-- Customer's Review Comment Card -->
       <div class="p-3 border rounded-3 bg-light mb-3">
-        <div class="d-flex align-items-center gap-1.5 mb-1.5 text-primary">
+        <div class="d-flex align-items-center gap-2 mb-2 text-primary">
           <i  class="portal-icon ti ti-message fs-15" aria-hidden="true"></i>
           <span class="fw-semibold fs-12">Customer Review Comment</span>
         </div>
-        <p class="fs-13 text-dark mb-0 bg-white p-2.5 rounded-2 border">
+        <p class="fs-13 text-dark mb-0 bg-white p-2 rounded-2 border">
           &ldquo;{{ selectedFeedback.comment }}&rdquo;
         </p>
       </div>
 
       <!-- Moderation Notes & Reply Inputs -->
       <div class="p-3 border rounded-3 bg-light-subtle">
-        <div class="mb-2.5">
+        <div class="mb-2">
           <label class="form-label fs-12 fw-semibold text-dark mb-1">
             Store Reply (Visible to customer on mobile app)
           </label>
@@ -416,11 +423,11 @@
       </div>
     </div>
 
-    <div class="modal-footer border-top py-2.5 px-4 bg-light d-flex justify-content-between align-items-center">
-      <button type="button" class="btn btn-sm btn-outline-secondary fs-12 cursor-pointer px-3" (click)="modal.dismiss()">
+    <div class="modal-footer border-top py-2 px-3 px-sm-4 bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <button type="button" class="btn btn-modal-cancel cursor-pointer" (click)="modal.dismiss()">
         Close
       </button>
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
         <button type="button" 
                 class="btn btn-sm btn-outline-danger fs-12 cursor-pointer px-3" 
                 (click)="rejectFeedback(selectedFeedback, modal)">
@@ -428,8 +435,7 @@
           Reject / Hide Review
         </button>
         <button type="button" 
-                class="btn btn-sm btn-primary fs-12 cursor-pointer px-3" 
-                style="background: #53174D; border-color: #53174D;"
+                class="btn btn-modal-primary cursor-pointer" 
                 (click)="approveFeedback(selectedFeedback, modal)">
           <i  class="portal-icon ti ti-circle-check fs-15 align-middle me-1" aria-hidden="true"></i>
           Approve &amp; Make Live

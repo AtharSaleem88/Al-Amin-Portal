@@ -16,8 +16,8 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
   styles: [`
     .customer-segments {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, max(11rem, calc((100% - 3rem) / 4))), 1fr));
-      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9.5rem, calc((100% - 3rem) / 5))), 1fr));
+      gap: 0.75rem;
     }
 
     .segment-card {
@@ -32,6 +32,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       border: 1px solid var(--bs-border-color);
       border-radius: .75rem;
       cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
       &:hover,
       &.active { border-color: var(--rh-primary); }
@@ -51,6 +52,30 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       font-variant-numeric: tabular-nums;
     }
     .segment-desc { font-size: .75rem; color: var(--bs-secondary-color); line-height: 1.4; }
+
+    .toolbar-search-group {
+      flex-wrap: nowrap !important;
+      max-width: 100%;
+
+      .search-box-wrapper {
+        flex: 1 1 220px;
+        width: 220px;
+        min-width: 0 !important;
+        max-width: 280px !important;
+      }
+    }
+
+    @media (max-width: 767.98px) {
+      .toolbar-search-group {
+        width: 100%;
+
+        .search-box-wrapper {
+          flex: 1 1 auto;
+          width: auto;
+          max-width: none !important;
+        }
+      }
+    }
   `],
 })
 export class CustomerListComponent implements OnInit {

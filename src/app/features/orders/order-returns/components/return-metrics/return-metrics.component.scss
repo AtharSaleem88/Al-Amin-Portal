@@ -28,3 +28,26 @@
 .font-jost {
   font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
 }
+
+@media (max-width: 575.98px) {
+  .cat-metric-card {
+    padding: 12px 13px;
+
+    .fs-12 {
+      font-size: 10.5px !important;
+      line-height: 1.25;
+    }
+
+    .fs-22 {
+      font-size: 18px !important;
+      line-height: 1.2;
+    }
+  }
+
+  .cat-metric-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 16px;
+  }
+}

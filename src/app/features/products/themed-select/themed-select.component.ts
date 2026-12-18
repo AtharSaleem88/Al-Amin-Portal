@@ -35,7 +35,7 @@ export interface ThemedSelectOption {
   `,
   styles: [`
     :host { display: block; min-width: 0; width: 100%; }
-    :host(.themed-page-size) { flex: 0 0 105px; width: 105px; }
+    :host(.themed-page-size) { flex: 0 0 112px; width: 112px; }
     :host(.themed-filter) { flex: 1 1 180px; min-width: 180px; }
     :host(.section-category-select) .themed-select-trigger { min-height: 42px; }
     .themed-select { width: 100%; }

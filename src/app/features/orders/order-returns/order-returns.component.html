@@ -1,18 +1,18 @@
 <!-- ========================================================
      Executive Page Header & Actions
      ======================================================== -->
-<div class="d-flex flex-wrap align-items-center justify-content-end gap-3 mb-3">
+<div class="returns-top-actions d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3">
   @if (isBranchLocked) {
-    <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><i  class="portal-icon ti ti-lock align-middle me-1" aria-hidden="true"></i>{{currentBranchDisplayName}}</span>
+    <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-auto"><i  class="portal-icon ti ti-lock align-middle me-1" aria-hidden="true"></i>{{currentBranchDisplayName}}</span>
   }
 
-  <div class="d-flex align-items-center gap-2 flex-wrap">
+  <div class="returns-top-btn-group d-flex align-items-center gap-2 flex-wrap">
     <!-- Actions -->
-    <button type="button" (click)="resetFilters()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Reload / Reset Filters">
+    <button type="button" (click)="resetFilters()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center gap-2 py-2 px-3 fs-12 cursor-pointer" title="Reload / Reset Filters">
       <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
       <span>Reload</span>
     </button>
-    <button type="button" (click)="exportToCsv()" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Export CSV">
+    <button type="button" (click)="exportToCsv()" class="btn btn-sm btn-outline-success d-inline-flex align-items-center justify-content-center gap-2 py-2 px-3 fs-12 cursor-pointer" title="Export CSV">
       <i  class="portal-icon ti ti-file-download fs-14" aria-hidden="true"></i>
       <span>Export CSV</span>
     </button>
@@ -79,12 +79,12 @@
   </div>
 
   <!-- Secondary Filter Strip -->
-  <div class="filter-bar-strip d-flex flex-wrap align-items-center justify-content-between gap-3">
-    <div class="d-flex flex-wrap align-items-center gap-3">
+  <div class="filter-bar-strip d-flex flex-wrap align-items-center justify-content-between gap-2 gap-md-3">
+    <div class="d-flex flex-wrap align-items-center gap-2 gap-md-3 w-100 w-md-auto">
       <!-- Reason Filter -->
       <div class="filter-control-wrap">
         <span class="filter-title">Return Reason:</span>
-        <select appThemedDropdown [(ngModel)]="selectedReason" class="filter-dropdown" (change)="currentPage = 1">
+        <select appThemedDropdown [(ngModel)]="selectedReason" class="filter-dropdown" (ngModelChange)="currentPage = 1">
           @for (r of reasons; track r) {
             <option [value]="r">{{ r }}</option>
           }
@@ -94,7 +94,7 @@
       <!-- Refund Channel Filter -->
       <div class="filter-control-wrap">
         <span class="filter-title">Refund Destination:</span>
-        <select appThemedDropdown [(ngModel)]="selectedRefundChannel" class="filter-dropdown" (change)="currentPage = 1">
+        <select appThemedDropdown [(ngModel)]="selectedRefundChannel" class="filter-dropdown" (ngModelChange)="currentPage = 1">
           <option value="all">All Channels</option>
           <option value="Rainbow Wallet">Rainbow Wallet</option>
           <option value="Original Payment (Cash/COD)">Original Payment</option>
@@ -108,7 +108,7 @@
       <span class="text-muted fs-11">
         Found <strong>{{ filteredReturns.length }}</strong> claims
       </span>
-      @if (searchTerm || selectedStatus !== 'all' || selectedReason !== 'all' || selectedRefundChannel !== 'all') {
+      @if (searchTerm || selectedStatus !== 'all' || selectedReason !== 'All Reasons' || selectedRefundChannel !== 'all') {
         <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 fs-11 text-danger d-inline-flex align-items-center gap-1"
                 (click)="resetFilters()">
           <i class="portal-icon ti ti-trash" aria-hidden="true"></i>
@@ -125,8 +125,8 @@
         <tr>
           <!-- Expand/Collapse Control Column: Visible only on < 992px -->
           <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
-          <th style="min-width: 120px;">Return Ref / Order</th>
-          <th style="min-width: 160px;">Customer</th>
+          <th class="returns-col-ref">Return Ref / Order</th>
+          <th class="returns-col-customer">Customer</th>
           <th class="d-none d-lg-table-cell" style="min-width: 110px;">Refund Claim</th>
           <th class="d-none d-lg-table-cell text-center" style="width: 120px;">Status</th>
           <th class="d-none d-lg-table-cell text-end" style="width: 90px;">Actions</th>
@@ -153,14 +153,14 @@
             <!-- Col 1: RETURN REF / ORDER -->
             <td>
               <div class="fw-bold text-dark font-monospace fs-12">{{ ret.id }}</div>
-              <div class="d-inline-block badge bg-primary-subtle text-primary border border-primary-subtle font-monospace fs-10 px-1.5 py-0.5 mt-0.5">
+              <div class="d-inline-block badge bg-primary-subtle text-primary border border-primary-subtle font-monospace fs-10 px-2 py-1 mt-1">
                 #{{ ret.orderId }}
               </div>
             </td>
 
             <!-- Col 2: CUSTOMER -->
             <td>
-              <div class="d-flex align-items-center gap-1.5 flex-wrap">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="fw-bold text-dark fs-13">{{ ret.customer.name }}</span>
               </div>
               <a [href]="'tel:' + ret.customer.phone" class="text-primary fs-11 text-decoration-none fw-medium d-block">
@@ -228,19 +228,19 @@
                       <tr>
                         <th class="dtr-child-title">Action</th>
                         <td class="dtr-child-data">
-                          <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                            <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 py-1 px-2.5 fs-12 cursor-pointer text-nowrap"
+                          <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 py-1 px-2 fs-12 cursor-pointer text-nowrap"
                                     (click)="openReviewModal(ret, reviewModal)">
                               <i  class="portal-icon ti ti-eye fs-14 text-primary" aria-hidden="true"></i>
                               <span>Review</span>
                             </button>
                             @if (ret.status === 'Pending Review') {
-                              <button type="button" class="btn btn-sm btn-success-subtle d-inline-flex align-items-center gap-1 py-1 px-2.5 fs-12 cursor-pointer text-nowrap"
+                              <button type="button" class="btn btn-sm btn-success-subtle d-inline-flex align-items-center gap-1 py-1 px-2 fs-12 cursor-pointer text-nowrap"
                                       (click)="approveReturn(ret)">
                                 <i  class="portal-icon ti ti-circle-check fs-14 text-success" aria-hidden="true"></i>
                                 <span>Approve</span>
                               </button>
-                              <button type="button" class="btn btn-sm btn-danger-subtle d-inline-flex align-items-center gap-1 py-1 px-2.5 fs-12 cursor-pointer text-nowrap"
+                              <button type="button" class="btn btn-sm btn-danger-subtle d-inline-flex align-items-center gap-1 py-1 px-2 fs-12 cursor-pointer text-nowrap"
                                       (click)="rejectReturn(ret)">
                                 <i  class="portal-icon ti ti-circle-x fs-14 text-danger" aria-hidden="true"></i>
                                 <span>Reject</span>
@@ -268,7 +268,7 @@
   </div>
 
   <!-- Table Pagination Footer -->
-  <div class="p-2.5 p-sm-3 border-top bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+  <div class="p-2 p-sm-3 border-top bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
     <div class="fs-11 fs-sm-12 text-muted">
       Showing <span class="fw-semibold text-dark">{{ filteredReturns.length ? currentStartIndex : 0 }}</span> to
       <span class="fw-semibold text-dark">{{ currentEndIndex }}</span> of
@@ -292,10 +292,17 @@
      ======================================================== -->
 <ng-template #reviewModal let-modal>
   @if (selectedReturn) {
-    <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-      <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
-        Return Request {{ selectedReturn.id }}
-      </h5>
+    <div class="modal-header orders-modal-header">
+      <div class="orders-modal-title-wrap">
+        <span class="modal-header-icon" aria-hidden="true">
+          <i class="portal-icon ti ti-package"></i>
+        </span>
+        <div class="orders-modal-title-text">
+          <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
+            Return Request {{ selectedReturn.id }}
+          </h5>
+        </div>
+      </div>
       <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.dismiss()"></button>
     </div>
 
@@ -305,7 +312,7 @@
         <!-- Order & Customer -->
         <div class="col-md-6">
           <div class="p-3 border rounded-3 bg-light-subtle h-100">
-            <h6 class="fs-11 text-uppercase text-muted fw-bold mb-2.5" style="letter-spacing: 0.5px;">Order &amp; Customer Information</h6>
+            <h6 class="fs-11 text-uppercase text-muted fw-bold mb-2" style="letter-spacing: 0.5px;">Order &amp; Customer Information</h6>
             <div class="d-flex justify-content-between py-1 border-bottom border-light">
               <span class="text-muted fs-12">Order Ref:</span>
               <span class="fw-bold font-monospace text-primary fs-12">#{{ selectedReturn.orderId }}</span>
@@ -318,8 +325,8 @@
               <span class="text-muted fs-12">Phone:</span>
               <span class="font-monospace text-dark fs-12">{{ selectedReturn.customer.phone }}</span>
             </div>
-            <div class="pt-1.5">
-              <span class="text-muted fs-11 d-block mb-0.5">Delivery Address:</span>
+            <div class="pt-2">
+              <span class="text-muted fs-11 d-block mb-1">Delivery Address:</span>
               <span class="text-dark fs-11 fw-medium">{{ selectedReturn.customer.deliveryAddress }}</span>
             </div>
           </div>
@@ -328,9 +335,9 @@
         <!-- Item Claimed -->
         <div class="col-md-6">
           <div class="p-3 border rounded-3 bg-light-subtle h-100">
-            <h6 class="fs-11 text-uppercase text-muted fw-bold mb-2.5" style="letter-spacing: 0.5px;">Item Return Details</h6>
+            <h6 class="fs-11 text-uppercase text-muted fw-bold mb-2" style="letter-spacing: 0.5px;">Item Return Details</h6>
             
-            <div class="d-flex align-items-center gap-2 p-2 bg-white rounded-2 border mb-2.5">
+            <div class="d-flex align-items-center gap-2 p-2 bg-white rounded-2 border mb-2">
               <img [src]="selectedReturn.item.image" alt="item" class="rounded object-fit-cover border flex-shrink-0" width="44" height="44">
               <div>
                 <span class="fw-bold text-dark fs-12 d-block">{{ selectedReturn.item.name }}</span>
@@ -349,7 +356,7 @@
                 {{ selectedReturn.refundChannel }}
               </span>
             </div>
-            <div class="d-flex justify-content-between pt-1.5">
+            <div class="d-flex justify-content-between pt-2">
               <span class="text-muted fs-12 fw-semibold">Total Refund Claim:</span>
               <span class="fw-bold text-dark fs-14 font-monospace font-jost">Rs. {{ selectedReturn.refundAmount | number }}</span>
             </div>
@@ -360,11 +367,11 @@
       <!-- Customer Note / Comment -->
       @if (selectedReturn.customerNotes) {
         <div class="p-3 border rounded-3 bg-light mb-3">
-          <div class="d-flex align-items-center gap-1.5 mb-1 text-primary">
+          <div class="d-flex align-items-center gap-2 mb-1 text-primary">
             <i  class="portal-icon ti ti-message-circle fs-15" aria-hidden="true"></i>
             <span class="fw-semibold fs-12">Customer Statement / Notes</span>
           </div>
-          <p class="fs-12 text-dark mb-0 bg-white p-2.5 rounded-2 border">
+          <p class="fs-12 text-dark mb-0 bg-white p-2 rounded-2 border">
             &ldquo;{{ selectedReturn.customerNotes }}&rdquo;
           </p>
         </div>
@@ -390,11 +397,11 @@
       </div>
     </div>
 
-    <div class="modal-footer border-top py-2.5 px-4 bg-light d-flex justify-content-between align-items-center">
-      <button type="button" class="btn btn-sm btn-outline-secondary fs-12 cursor-pointer px-3" (click)="modal.dismiss()">
+    <div class="modal-footer border-top py-2 px-3 px-sm-4 bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <button type="button" class="btn btn-modal-cancel cursor-pointer" (click)="modal.dismiss()">
         Close
       </button>
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
         <button type="button" 
                 class="btn btn-sm btn-outline-danger fs-12 cursor-pointer px-3" 
                 (click)="rejectReturn(selectedReturn, modal)">
@@ -402,8 +409,7 @@
           Reject Request
         </button>
         <button type="button" 
-                class="btn btn-sm btn-primary fs-12 cursor-pointer px-3" 
-                style="background: #53174D; border-color: #53174D;"
+                class="btn btn-modal-primary cursor-pointer" 
                 (click)="approveReturn(selectedReturn, modal)">
           <i  class="portal-icon ti ti-circle-check fs-15 align-middle me-1" aria-hidden="true"></i>
           Approve &amp; Refund Rs. {{ selectedReturn.refundAmount | number }}

@@ -4,7 +4,7 @@
 <!-- ========================================================
      Executive Metrics Cards (4 Minimal Cards)
      ======================================================== -->
-<div class="row g-3 mb-3">
+<div class="row g-2 g-sm-3 mb-3 loyalty-metrics-row">
   <!-- Card 1: Total Points Issued -->
   <div class="col-6 col-lg-3">
     <div class="cat-metric-card">
@@ -80,26 +80,26 @@
       <div class="p-3 p-md-4">
         <div class="row g-3 mb-3">
           <!-- 1. Earning Ratio -->
-          <div class="col-md-6">
-            <label class="form-label fw-semibold fs-12 text-dark mb-1">
+          <div class="col-12 col-md-6">
+            <label for="loyalty-earn-ratio" class="form-label fw-semibold fs-12 text-dark mb-1">
               Points Earning Ratio <span class="text-danger">*</span>
             </label>
-            <div class="input-group input-group-sm">
+            <div class="input-group input-group-sm loyalty-input-group">
               <span class="input-group-text bg-light fs-11">Spend Rs.</span>
-              <input type="number" class="form-control form-control-sleek fw-bold" [(ngModel)]="config.earnPointsPerSpend" min="10">
-              <span class="input-group-text bg-light fs-11">= 1 Point</span>
+              <input id="loyalty-earn-ratio" type="number" class="form-control form-control-sleek fw-bold" [(ngModel)]="config.earnPointsPerSpend" (ngModelChange)="clampSimPoints()" min="1">
+              <span class="input-group-text bg-light fs-11">= 1 Pt</span>
             </div>
-            <div class="text-muted fs-10 mt-1">1 point rewarded per Rs. {{ config.earnPointsPerSpend }} spent.</div>
+            <div class="text-muted fs-10 mt-1">1 point rewarded per Rs. {{ config.earnPointsPerSpend || 0 }} spent.</div>
           </div>
 
           <!-- 2. Redemption Value in PKR -->
-          <div class="col-md-6">
-            <label class="form-label fw-semibold fs-12 text-dark mb-1">
+          <div class="col-12 col-md-6">
+            <label for="loyalty-redeem-value" class="form-label fw-semibold fs-12 text-dark mb-1">
               Redemption Value in PKR <span class="text-danger">*</span>
             </label>
-            <div class="input-group input-group-sm">
-              <span class="input-group-text bg-light fs-11">1 Point =</span>
-              <input type="number" class="form-control form-control-sleek fw-bold text-success" [(ngModel)]="config.redeemValueInPkr" step="0.1" min="0.1">
+            <div class="input-group input-group-sm loyalty-input-group">
+              <span class="input-group-text bg-light fs-11">1 Pt =</span>
+              <input id="loyalty-redeem-value" type="number" class="form-control form-control-sleek fw-bold text-success" [(ngModel)]="config.redeemValueInPkr" (ngModelChange)="clampSimPoints()" step="0.1" min="0.1">
               <span class="input-group-text bg-light fs-11">PKR</span>
             </div>
             <div class="text-muted fs-10 mt-1">Discount value per point at checkout.</div>
@@ -108,62 +108,63 @@
 
         <div class="row g-3 mb-3">
           <!-- 3. Minimum Points to Redeem -->
-          <div class="col-md-6">
-            <label class="form-label fw-semibold fs-12 text-dark mb-1">
+          <div class="col-12 col-md-6">
+            <label for="loyalty-min-points" class="form-label fw-semibold fs-12 text-dark mb-1">
               Minimum Points to Redeem <span class="text-danger">*</span>
             </label>
-            <div class="input-group input-group-sm">
-              <input type="number" class="form-control form-control-sleek" [(ngModel)]="config.minPointsToRedeem" min="1">
+            <div class="input-group input-group-sm loyalty-input-group">
+              <input id="loyalty-min-points" type="number" class="form-control form-control-sleek" [(ngModel)]="config.minPointsToRedeem" min="1">
               <span class="input-group-text bg-light fs-11">Points</span>
             </div>
             <div class="text-muted fs-10 mt-1">Minimum threshold required to apply points.</div>
           </div>
 
           <!-- 4. Max Order Redemption % -->
-          <div class="col-md-6">
-            <label class="form-label fw-semibold fs-12 text-dark mb-1">
+          <div class="col-12 col-md-6">
+            <label for="loyalty-max-pct" class="form-label fw-semibold fs-12 text-dark mb-1">
               Max Bill Coverage per Order
             </label>
-            <div class="input-group input-group-sm">
-              <input type="number" class="form-control form-control-sleek" [(ngModel)]="config.maxOrderRedemptionPercentage" min="10" max="100">
-              <span class="input-group-text bg-light fs-11">% of Total Bill</span>
+            <div class="input-group input-group-sm loyalty-input-group">
+              <input id="loyalty-max-pct" type="number" class="form-control form-control-sleek" [(ngModel)]="config.maxOrderRedemptionPercentage" (ngModelChange)="clampSimPoints()" min="1" max="100">
+              <span class="input-group-text bg-light fs-11">% of Bill</span>
             </div>
-            <div class="text-muted fs-10 mt-1">Caps point deduction to {{ config.maxOrderRedemptionPercentage }}% of order total.</div>
+            <div class="text-muted fs-10 mt-1">Caps point deduction to {{ config.maxOrderRedemptionPercentage || 0 }}% of order total.</div>
           </div>
         </div>
 
-        <!-- 5. Rainbow Wallet Conversion Option -->
-        <div class="p-2.5 bg-light rounded-3 border mb-3">
-          <div class="d-flex align-items-center justify-content-between">
-            <div>
-              <div class="fw-semibold text-dark fs-12 d-flex align-items-center gap-1">
-                <i  class="portal-icon ti ti-wallet text-warning" aria-hidden="true"></i>
-                Allow 1-Tap Conversion to Rainbow Wallet Cash
+        <!-- 5. Wallet Conversion Option -->
+        <div class="p-3 bg-light rounded-3 border mb-3">
+          <div class="d-flex align-items-center justify-content-between gap-3">
+            <div class="loyalty-flex-min-zero">
+              <div class="fw-semibold text-dark fs-12 d-flex align-items-center gap-2 mb-1">
+                <i class="portal-icon ti ti-wallet text-warning flex-shrink-0" aria-hidden="true"></i>
+                <span>Allow 1-Tap Conversion to Al-Amin Wallet Cash</span>
               </div>
               <div class="text-muted fs-11">
                 Shoppers can convert points directly into instant spendable wallet balance in the app.
               </div>
             </div>
-            <div class="form-check form-switch mb-0">
-              <input class="form-check-input cursor-pointer" type="checkbox" [(ngModel)]="config.allowWalletConversion">
+            <div class="form-check form-switch mb-0 flex-shrink-0">
+              <input class="form-check-input cursor-pointer" type="checkbox" aria-label="Allow wallet conversion" [(ngModel)]="config.allowWalletConversion">
             </div>
           </div>
         </div>
 
         <!-- Points Validity & Action -->
         <div class="row g-3 align-items-end">
-          <div class="col-md-6">
-            <label class="form-label fw-semibold fs-12 text-dark mb-1">Points Validity Period</label>
-            <div class="input-group input-group-sm">
-              <input type="number" class="form-control form-control-sleek" [(ngModel)]="config.pointsValidityMonths" min="1">
+          <div class="col-12 col-sm-6">
+            <label for="loyalty-validity-months" class="form-label fw-semibold fs-12 text-dark mb-1">Points Validity Period</label>
+            <div class="input-group input-group-sm loyalty-input-group">
+              <input id="loyalty-validity-months" type="number" class="form-control form-control-sleek" [(ngModel)]="config.pointsValidityMonths" min="1">
               <span class="input-group-text bg-light fs-11">Months</span>
             </div>
           </div>
-          <div class="col-md-6">
-            <button type="button" class="btn btn-sm btn-primary w-100 py-1.5 fw-semibold shadow-sm"
+          <div class="col-12 col-sm-6">
+            <button type="button" class="btn btn-sm btn-primary w-100 d-inline-flex align-items-center justify-content-center gap-2 py-2 fw-semibold shadow-sm"
                     style="background: #53174D; border-color: #53174D;"
                     (click)="saveRules()">
-              <i  class="portal-icon ti ti-circle-check align-middle me-1 fs-15" aria-hidden="true"></i> Save Loyalty Rules
+              <i class="portal-icon ti ti-circle-check fs-15" aria-hidden="true"></i>
+              <span>Save Loyalty Rules</span>
             </button>
           </div>
         </div>
@@ -185,58 +186,58 @@
       <div class="p-3 p-md-4 bg-light bg-opacity-50">
         <!-- Input 1: Cart Bill -->
         <div class="mb-3">
-          <label class="form-label fs-11 text-muted mb-1">Customer Cart Total (PKR)</label>
-          <div class="input-group input-group-sm">
+          <label for="sim-cart-total" class="form-label fs-11 text-muted mb-1">Customer Cart Total (PKR)</label>
+          <div class="input-group input-group-sm loyalty-input-group">
             <span class="input-group-text bg-white fw-semibold fs-11">Rs.</span>
-            <input type="number" class="form-control form-control-sleek bg-white fw-bold" [(ngModel)]="simCartTotal" min="100" step="500">
+            <input id="sim-cart-total" type="number" class="form-control form-control-sleek bg-white fw-bold" [(ngModel)]="simCartTotal" (ngModelChange)="clampSimPoints()" min="0" step="500">
           </div>
         </div>
 
         <!-- Input 2: Customer Available Points -->
         <div class="mb-3">
-          <label class="form-label fs-11 text-muted mb-1">Customer Available Points Balance</label>
-          <div class="input-group input-group-sm">
-            <input type="number" class="form-control form-control-sleek bg-white fw-bold text-warning-emphasis" [(ngModel)]="simCustomerPoints" min="0" step="100">
-            <span class="input-group-text bg-white fs-11">pts (= Rs. {{ (simCustomerPoints * config.redeemValueInPkr) | number }})</span>
+          <label for="sim-customer-points" class="form-label fs-11 text-muted mb-1">Customer Available Points Balance</label>
+          <div class="input-group input-group-sm loyalty-input-group">
+            <input id="sim-customer-points" type="number" class="form-control form-control-sleek bg-white fw-bold text-warning-emphasis" [(ngModel)]="simCustomerPoints" (ngModelChange)="clampSimPoints()" min="0" step="100">
+            <span class="input-group-text bg-white fs-11">pts (= Rs. {{ ((simCustomerPoints || 0) * (config.redeemValueInPkr || 0)) | number }})</span>
           </div>
         </div>
 
         <!-- Input 3: Points to Redeem Slider -->
         <div class="mb-3">
-          <div class="d-flex justify-content-between align-items-center fs-11 mb-1.5">
+          <div class="d-flex justify-content-between align-items-center fs-11 mb-2 gap-2 flex-wrap">
             <span class="fw-semibold text-dark">Slide to Adjust Points to Redeem:</span>
-            <span class="badge rounded-pill px-2.5 py-1 text-white font-jost fs-12 fw-bold" style="background-color: #53174D;">
-              {{ simPointsToRedeem }} Points
+            <span class="badge rounded-pill px-3 py-1 text-white font-jost fs-12 fw-bold" style="background-color: #53174D;">
+              {{ effectiveSimPoints }} Points
             </span>
           </div>
           <div class="range-slider-wrapper">
             <input type="range" class="custom-prominent-range" [(ngModel)]="simPointsToRedeem" [min]="0" [max]="maxRedeemablePoints" step="50">
           </div>
-          <div class="d-flex justify-content-between text-muted fs-10 mt-1">
+          <div class="d-flex justify-content-between text-muted fs-10 mt-1 gap-2 flex-wrap">
             <span>0 pts</span>
-            <span>Max Capped: <strong>{{ maxRedeemablePoints }} pts</strong> ({{ config.maxOrderRedemptionPercentage }}% of bill)</span>
+            <span>Max Capped: <strong>{{ maxRedeemablePoints }} pts</strong> ({{ config.maxOrderRedemptionPercentage || 0 }}% of bill)</span>
           </div>
         </div>
 
         <!-- Simulated Checkout Bill Box -->
         <div class="card border rounded-3 p-3 bg-white shadow-sm mb-0">
-          <div class="d-flex align-items-center justify-content-between mb-1.5 fs-11">
+          <div class="d-flex align-items-center justify-content-between mb-2 fs-11">
             <span class="text-muted">Subtotal Bill:</span>
-            <strong class="text-dark">Rs. {{ simCartTotal | number:'1.2-2' }}</strong>
+            <strong class="text-dark">Rs. {{ (simCartTotal || 0) | number:'1.2-2' }}</strong>
           </div>
-          <div class="d-flex align-items-center justify-content-between mb-1.5 fs-11 text-success">
+          <div class="d-flex align-items-center justify-content-between mb-2 fs-11 text-success">
             <span>
               <i  class="portal-icon ti ti-tag align-middle me-1" aria-hidden="true"></i>
-              Points Discount ({{ simPointsToRedeem }} pts):
+              Points Discount ({{ effectiveSimPoints }} pts):
             </span>
             <strong class="fw-bold">- Rs. {{ simDiscountAmount | number:'1.2-2' }}</strong>
           </div>
-          <hr class="my-1.5 border-light">
-          <div class="d-flex align-items-center justify-content-between mb-2">
+          <hr class="my-2 border-light">
+          <div class="d-flex align-items-center justify-content-between mb-2 gap-2">
             <span class="fw-bold text-dark fs-12">Customer Final Payable:</span>
             <h5 class="fw-bold text-primary font-jost mb-0" style="color: #53174D !important;">Rs. {{ simFinalPayable | number:'1.2-2' }}</h5>
           </div>
-          <div class="p-1.5 bg-success-subtle rounded text-center fs-11 text-success fw-medium">
+          <div class="p-2 bg-success-subtle rounded text-center fs-11 text-success fw-medium">
             <i  class="portal-icon ti ti-sparkles align-middle me-1" aria-hidden="true"></i>
             Customer will also earn <strong>+{{ simPointsEarnedOnOrder }} Points</strong> on this order!
           </div>
@@ -250,7 +251,7 @@
      Category Bonuses
      ======================================================== -->
 <div class="cat-main-card mb-4">
-  <div class="p-3 border-bottom bg-white d-flex align-items-center justify-content-between">
+  <div class="p-3 border-bottom bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
     <h5 class="fs-14 fw-bold text-dark mb-0 font-jost d-flex align-items-center gap-2">
       <i  class="portal-icon ti ti-building-store text-success fs-16" aria-hidden="true"></i>
       Branch Bonus Multipliers
@@ -303,8 +304,8 @@
       </div>
 
       <!-- Search Box with Clear Button -->
-      <div class="d-flex align-items-center gap-2 ms-auto">
-        <div class="search-box-wrapper">
+      <div class="loyalty-search-wrap d-flex align-items-center gap-2 ms-sm-auto">
+        <div class="search-box-wrapper flex-grow-1">
           <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
           <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
                  class="form-control search-input shadow-none"
@@ -320,8 +321,17 @@
   </div>
 
   <!-- Secondary Filter Strip -->
-  <div class="filter-bar-strip d-flex flex-wrap align-items-center justify-content-between gap-3">
-    <div class="d-flex flex-wrap align-items-center gap-3">
+  <div class="filter-bar-strip d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <div class="filter-control-wrap">
+        <span class="filter-title">Tier:</span>
+        <select appThemedDropdown class="filter-dropdown" [ngModel]="selectedTier" (ngModelChange)="setTierTab($event)">
+          <option value="all">All Tiers ({{ counts.all }})</option>
+          <option value="Gold VIP Member">Gold VIP ({{ counts.gold }})</option>
+          <option value="Silver Preferred">Silver Preferred ({{ counts.silver }})</option>
+          <option value="Bronze Member">Bronze ({{ counts.bronze }})</option>
+        </select>
+      </div>
     </div>
 
     <!-- Active Filter Counter & Reset -->
@@ -329,7 +339,7 @@
       <span class="text-muted fs-11">
         Found <strong>{{ filteredCustomers.length }}</strong> customers
       </span>
-      @if (searchTerm) {
+      @if (searchTerm || selectedTier !== 'all') {
         <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 fs-11 text-danger d-inline-flex align-items-center gap-1"
                 (click)="resetFilters()">
           <i class="portal-icon ti ti-trash" aria-hidden="true"></i>
@@ -378,7 +388,7 @@
 
             <!-- Current Points Balance -->
             <td class="d-none d-lg-table-cell">
-              <span class="badge rounded-pill fw-bold px-2.5 py-1 fs-12 border" style="background-color: #EDE8F2; color: #703F6C; border-color: #D1C5E0 !important;">
+              <span class="badge rounded-pill fw-bold px-2 py-1 fs-12 border loyalty-points-pill">
                 <i  class="portal-icon ti ti-sparkles align-middle me-1" aria-hidden="true"></i>
                 {{ cust.currentPoints | number }} pts
               </span>
@@ -422,7 +432,7 @@
                       <tr>
                         <th class="dtr-child-title">Points Balance</th>
                         <td class="dtr-child-data">
-                          <span class="badge rounded-pill fw-bold px-2.5 py-1 fs-12 border" style="background-color: #EDE8F2; color: #703F6C; border-color: #D1C5E0 !important;">
+                          <span class="badge rounded-pill fw-bold px-2 py-1 fs-12 border loyalty-points-pill">
                             <i  class="portal-icon ti ti-sparkles align-middle me-1" aria-hidden="true"></i>
                             {{ cust.currentPoints | number }} pts
                           </span>
@@ -475,7 +485,7 @@
   </div>
 
   <!-- Pagination Footer -->
-  <div class="p-2.5 p-sm-3 border-top bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+  <div class="p-2 p-sm-3 border-top bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
     <div class="fs-11 fs-sm-12 text-muted">
       Showing <span class="fw-semibold text-dark">{{ filteredCustomers.length ? currentStartIndex : 0 }}</span> to
       <span class="fw-semibold text-dark">{{ currentEndIndex }}</span> of
@@ -492,14 +502,21 @@
      Adjust Points Modal
      ======================================================== -->
 <ng-template #adjustModal let-modal>
-  <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-    <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
-      Adjust Loyalty Points
-    </h5>
+  <div class="modal-header loyalty-modal-header">
+    <div class="loyalty-modal-title-wrap">
+      <span class="modal-header-icon" aria-hidden="true">
+        <i class="portal-icon ti ti-edit"></i>
+      </span>
+      <div class="loyalty-modal-title-text">
+        <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
+          Adjust Loyalty Points
+        </h5>
+      </div>
+    </div>
     <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.dismiss()"></button>
   </div>
 
-  <div class="modal-body p-4" *ngIf="selectedCustomer">
+  <div class="modal-body loyalty-modal-body" *ngIf="selectedCustomer">
     <!-- Current Balance Card -->
     <div class="p-3 bg-light rounded-3 border text-center mb-3">
       <div class="text-muted fs-11 text-uppercase fw-semibold mb-1">Current Points Balance</div>
@@ -510,7 +527,7 @@
     <!-- Action Type: Award vs Deduct -->
     <div class="mb-3">
       <label class="form-label fw-semibold fs-12 text-dark mb-1">Select Action <span class="text-danger">*</span></label>
-      <div class="d-flex gap-2">
+      <div class="d-flex gap-2 flex-wrap">
         <div class="p-2 border rounded-3 flex-grow-1 cursor-pointer"
              [class.border-success]="adjustAction === 'Award'" [class.bg-success-subtle]="adjustAction === 'Award'"
              (click)="adjustAction = 'Award'" role="button">
@@ -536,17 +553,17 @@
 
     <!-- Points Count -->
     <div class="mb-3">
-      <label class="form-label fw-semibold fs-12 text-dark mb-1">Number of Points <span class="text-danger">*</span></label>
+      <label for="adjust-points-count" class="form-label fw-semibold fs-12 text-dark mb-1">Number of Points <span class="text-danger">*</span></label>
       <div class="input-group input-group-sm">
-        <input type="number" class="form-control form-control-sleek fw-bold" [(ngModel)]="adjustPointsCount" min="1" step="50">
-        <span class="input-group-text bg-light fs-11">pts (= Rs. {{ (adjustPointsCount * config.redeemValueInPkr) | number }})</span>
+        <input id="adjust-points-count" type="number" class="form-control form-control-sleek fw-bold" [(ngModel)]="adjustPointsCount" min="1" step="50">
+        <span class="input-group-text bg-light fs-11">pts (= Rs. {{ ((adjustPointsCount || 0) * (config.redeemValueInPkr || 0)) | number }})</span>
       </div>
     </div>
 
     <!-- Reason -->
     <div class="mb-3">
-      <label class="form-label fw-semibold fs-12 text-dark mb-1">Reason / Description <span class="text-danger">*</span></label>
-      <select appThemedDropdown class="form-select form-control-sleek" [(ngModel)]="adjustReason">
+      <label for="adjust-points-reason" class="form-label fw-semibold fs-12 text-dark mb-1">Reason / Description <span class="text-danger">*</span></label>
+      <select id="adjust-points-reason" appThemedDropdown class="form-select form-control-sleek" [(ngModel)]="adjustReason">
         <option value="Supermarket Promotion Bonus">Supermarket Promotion Bonus</option>
         <option value="Special Store Visit Goodwill Reward">Special Store Visit Goodwill Reward</option>
         <option value="Branch Opening Celebration Bonus">Branch Opening Celebration Bonus</option>
@@ -557,23 +574,22 @@
     </div>
 
     <!-- Projected Balance Preview -->
-    <div class="p-2.5 rounded-3 border fs-11" [ngClass]="adjustAction === 'Award' ? 'bg-success-subtle border-success-subtle' : 'bg-danger-subtle border-danger-subtle'">
-      <div class="d-flex justify-content-between align-items-center">
+    <div class="p-3 rounded-3 border fs-11" [ngClass]="adjustAction === 'Award' ? 'bg-success-subtle border-success-subtle' : 'bg-danger-subtle border-danger-subtle'">
+      <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
         <span class="fw-semibold">Resulting Balance:</span>
         <strong class="fs-13">
           {{ (adjustAction === 'Award' ? (selectedCustomer.currentPoints + (+adjustPointsCount || 0)) : (selectedCustomer.currentPoints - (+adjustPointsCount || 0))) | number }} pts
-          (Rs. {{ ((adjustAction === 'Award' ? (selectedCustomer.currentPoints + (+adjustPointsCount || 0)) : (selectedCustomer.currentPoints - (+adjustPointsCount || 0))) * config.redeemValueInPkr) | number:'1.2-2' }})
+          (Rs. {{ ((adjustAction === 'Award' ? (selectedCustomer.currentPoints + (+adjustPointsCount || 0)) : (selectedCustomer.currentPoints - (+adjustPointsCount || 0))) * (config.redeemValueInPkr || 0)) | number:'1.2-2' }})
         </strong>
       </div>
     </div>
   </div>
 
-  <div class="modal-footer border-top py-2.5 px-4 bg-light d-flex justify-content-end gap-2">
-    <button type="button" class="btn btn-sm btn-outline-secondary fs-12 cursor-pointer px-3" (click)="modal.close()">
+  <div class="modal-footer">
+    <button type="button" class="btn btn-modal-cancel cursor-pointer" (click)="modal.close()">
       Cancel
     </button>
-    <button type="button" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3" 
-            style="background: #53174D; border-color: #53174D;"
+    <button type="button" class="btn btn-modal-primary cursor-pointer"
             (click)="applyPointsAdjustment(modal)">
       <i  class="portal-icon ti ti-circle-check fs-15 align-middle me-1" aria-hidden="true"></i>
       Confirm {{ adjustAction }} Points
@@ -585,14 +601,21 @@
      Transaction History Ledger Modal
      ======================================================== -->
 <ng-template #historyModal let-modal>
-  <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-    <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
-      Points Ledger History
-    </h5>
+  <div class="modal-header loyalty-modal-header">
+    <div class="loyalty-modal-title-wrap">
+      <span class="modal-header-icon" aria-hidden="true">
+        <i class="portal-icon ti ti-history"></i>
+      </span>
+      <div class="loyalty-modal-title-text">
+        <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
+          Points Ledger History
+        </h5>
+      </div>
+    </div>
     <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.dismiss()"></button>
   </div>
 
-  <div class="modal-body p-4" *ngIf="selectedCustomer">
+  <div class="modal-body loyalty-modal-body" *ngIf="selectedCustomer">
     <div *ngIf="selectedCustomer.history && selectedCustomer.history.length > 0; else noHistory">
       <div class="table-responsive">
         <table class="table table-clean align-middle mb-0">
@@ -630,8 +653,8 @@
     </ng-template>
   </div>
 
-  <div class="modal-footer border-top py-2.5 px-4 bg-light d-flex justify-content-end">
-    <button type="button" class="btn btn-sm btn-outline-secondary fs-12 cursor-pointer px-3" (click)="modal.close()">
+  <div class="modal-footer">
+    <button type="button" class="btn btn-modal-cancel cursor-pointer" (click)="modal.close()">
       Close
     </button>
   </div>

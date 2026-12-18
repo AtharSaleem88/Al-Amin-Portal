@@ -1,8 +1,8 @@
 <!-- ========================================================
      Executive Page Header & Actions
      ======================================================== -->
-<div class="d-flex flex-wrap align-items-center justify-content-end gap-3 mb-3">
-  <div class="d-flex align-items-center gap-2 flex-wrap">
+<div class="d-flex flex-wrap align-items-center justify-content-end gap-2 gap-sm-3 mb-3">
+  <div class="d-flex align-items-center gap-2 flex-wrap product-header-actions">
     <!-- Export CSV Button -->
     <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer"
             (click)="exportCSV()" ngbTooltip="Export catalog SKUs to CSV">
@@ -85,10 +85,11 @@
      ======================================================== -->
 <div class="cat-main-card overflow-hidden mb-4">
   
-  <!-- Header Toolbar: Single-Row Unified Layout -->
-  <div class="p-2 p-sm-3 border-bottom bg-white">
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-      
+  <!-- Header Toolbar: Responsive 2-Row Layout -->
+  <div class="border-bottom bg-white">
+    <!-- Row 1: Stock Tabs + Search, Page Size, Load & Reset -->
+    <div class="p-2 p-sm-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+
       <!-- Left: Stock Status Filter Tabs -->
       <div class="filter-segmented-control">
         <button type="button" class="segment-btn" [class.active]="stockFilter === 'all'" (click)="setStockFilter('all')">
@@ -105,34 +106,13 @@
         </button>
       </div>
 
-      <!-- Right: Category, Sub Category, Brand, Sort, Search, Page Size & Reset -->
-      <div class="d-flex flex-wrap align-items-center gap-1.5 gap-xxl-2 toolbar-controls-group">
-        <!-- Category Selector -->
-        <div class="filter-control-wrap">
-          <app-themed-select ariaLabel="Category" [options]="categoryOptions" [(ngModel)]="selectedCategory" (ngModelChange)="onCategoryChange()" />
-        </div>
-
-        <!-- Sub Category Selector -->
-        <div class="filter-control-wrap">
-          <app-themed-select ariaLabel="Sub category" [options]="subCategoryOptions" [(ngModel)]="selectedSubCategory" (ngModelChange)="onFilterChange()" />
-        </div>
-
-        <!-- Brand Selector -->
-        <div class="filter-control-wrap">
-          <app-themed-select ariaLabel="Brand" [options]="brandOptions" [(ngModel)]="selectedBrand" (ngModelChange)="onFilterChange()" />
-        </div>
-
-        <!-- Sort By Dropdown -->
-        <div class="filter-control-wrap">
-          <app-themed-select ariaLabel="Sort products" [options]="sortOptions" [(ngModel)]="sortBy" (ngModelChange)="onSortChange()" />
-        </div>
-
+      <!-- Right: Search, Page Size, Load & Reset -->
+      <div class="d-flex flex-wrap align-items-center gap-2 toolbar-controls-group">
         <!-- Search Bar & Page Size -->
         <div class="d-flex align-items-center gap-2 toolbar-search-group">
-          <!-- Search Input with Clear Action -->
           <div class="search-box-wrapper flex-grow-1">
             <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
-            <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
+            <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()" (keydown.enter)="loadProducts(1)"
                    class="form-control search-input shadow-none"
                    placeholder="Search products" aria-label="Search products">
             @if (searchTerm) {
@@ -142,14 +122,13 @@
             }
           </div>
 
-          <!-- Page Size Selector -->
           <div class="page-size-dropdown" ngbDropdown>
             <button type="button" class="page-size-trigger" ngbDropdownToggle aria-label="Products per page">
               <span>{{ pageSize }} / page</span>
               <i class="portal-icon ti ti-chevron-down"  aria-hidden="true"></i>
             </button>
             <div class="page-size-menu" ngbDropdownMenu aria-label="Products per page">
-              @for (size of [10, 20, 50]; track size) {
+              @for (size of [10, 20, 50, 100]; track size) {
                 <button type="button" ngbDropdownItem class="page-size-option" [class.selected]="pageSize === size" (click)="onPageSizeChange(size)">
                   <span>{{ size }} / page</span>
                   @if (pageSize === size) { <i class="portal-icon ti ti-circle-check"  aria-hidden="true"></i> }
@@ -159,14 +138,45 @@
           </div>
         </div>
 
-        <!-- Reset Filters Button -->
-        <button type="button" class="btn btn-sm btn-light border text-muted fs-12 d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer toolbar-reset-btn"
-                (click)="resetAllFilters()">
-          <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
-          <span>Reset Filters</span>
-        </button>
+        <div class="d-flex align-items-center gap-2 toolbar-action-buttons">
+          <!-- Load Products Button -->
+          <button type="button" class="btn btn-sm fs-12 d-inline-flex align-items-center px-3 py-1 cursor-pointer toolbar-load-btn"
+                  [disabled]="loading"
+                  (click)="loadProducts(1)">
+            <i class="portal-icon ti ti-list-search fs-15" aria-hidden="true"></i>
+            <span>{{ loading ? 'Loading...' : 'Load' }}</span>
+          </button>
+
+          <!-- Reset Filters Button -->
+          <button type="button" class="btn btn-sm btn-light border text-muted fs-12 d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer toolbar-reset-btn"
+                  (click)="resetAllFilters()">
+            <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
+            <span>Reset Filters</span>
+          </button>
+        </div>
       </div>
 
+    </div>
+
+    <!-- Row 2: Responsive Filter Strip (4 cols desktop, 2 cols tablet, 1 col mobile) -->
+    <div class="filter-bar-strip">
+      <div class="product-filters-grid">
+        <div class="filter-control-wrap">
+          <app-themed-select ariaLabel="Category" [options]="categoryOptions" [(ngModel)]="selectedCategory" (ngModelChange)="onCategoryChange()" />
+        </div>
+
+        <div class="filter-control-wrap">
+          <app-themed-select ariaLabel="Sub category" [options]="subCategoryOptions" [(ngModel)]="selectedSubCategory" (ngModelChange)="onFilterChange()" />
+        </div>
+
+        <div class="filter-control-wrap">
+          <app-themed-select ariaLabel="Brand" [options]="brandOptions" [(ngModel)]="selectedBrand" (ngModelChange)="onFilterChange()" />
+        </div>
+
+        <div class="filter-control-wrap">
+          <app-themed-select ariaLabel="Sort products" [options]="sortOptions" [(ngModel)]="sortBy" (ngModelChange)="onSortChange()" />
+        </div>
+      </div>
     </div>
   </div>
 
@@ -192,27 +202,29 @@
   <!-- Products Table (Order: Product, Barcode, Category, Sub Category, Brand, Price, Stock, Actions) -->
   <div class="table-responsive">
     <table class="table table-clean product-table table-hover align-middle mb-0">
-      <thead>
-        <tr>
-          <!-- Expand/Collapse Control Column: Visible below 1400px -->
-          <th class="dtr-control-col d-xxl-none" style="width: 36px;"></th>
+      @if (paginatedProducts.length > 0) {
+        <thead>
+          <tr>
+            <!-- Expand/Collapse Control Column: Visible below 1400px -->
+            <th class="dtr-control-col d-xxl-none" style="width: 36px;"></th>
 
-          <th style="width: 38px;" class="text-center">
-            <div class="form-check m-0 d-flex justify-content-center">
-              <input type="checkbox" class="form-check-input cursor-pointer" aria-label="Select all products"
-                     [checked]="isAllSelected" 
-                     (change)="toggleSelectAll($event)">
-            </div>
-          </th>
-          <th class="product-name-column">Product</th>
-          <th class="d-none d-xxl-table-cell">Barcode</th>
-          <th class="d-none d-lg-table-cell product-category-column">Category</th>
-          <th class="d-none d-xxl-table-cell">Sub Category</th>
-          <th class="d-none d-xxl-table-cell">Brand</th>
-          <th class="d-none d-md-table-cell product-price-column">Price</th>
-          <th class="d-none d-lg-table-cell text-end product-actions-column">Actions</th>
-        </tr>
-      </thead>
+            <th style="width: 38px;" class="text-center">
+              <div class="form-check m-0 d-flex justify-content-center">
+                <input type="checkbox" class="form-check-input cursor-pointer" aria-label="Select all products"
+                       [checked]="isAllSelected" 
+                       (change)="toggleSelectAll($event)">
+              </div>
+            </th>
+            <th class="product-name-column">Product</th>
+            <th class="d-none d-xxl-table-cell">Barcode</th>
+            <th class="d-none d-lg-table-cell product-category-column">Category</th>
+            <th class="d-none d-xxl-table-cell">Sub Category</th>
+            <th class="d-none d-xxl-table-cell">Brand</th>
+            <th class="d-none d-md-table-cell product-price-column">Price</th>
+            <th class="d-none d-lg-table-cell text-end product-actions-column">Actions</th>
+          </tr>
+        </thead>
+      }
       <tbody>
         @for(item of paginatedProducts; track item.id) {
           <tr class="cat-row" [class.table-light]="isSelected(item.id)" [class.dtr-row-expanded]="isRowExpanded(item.id)">
@@ -367,11 +379,23 @@
                 <div class="rounded-circle p-3 bg-light text-muted mb-2">
                   <i  class="portal-icon ti ti-package fs-32" aria-hidden="true"></i>
                 </div>
-                <h6 class="fw-bold text-dark mb-1">No Supermarket Products Found</h6>
-                <button type="button" class="btn btn-sm btn-outline-primary fs-12 cursor-pointer" 
-                        (click)="resetAllFilters()">
-                  Reset All Filters
-                </button>
+                @if (loading) {
+                  <h6 class="fw-bold text-dark mb-1">Loading Products...</h6>
+                } @else if (!hasLoaded) {
+                  <h6 class="fw-bold text-dark mb-1">Products Not Loaded Yet</h6>
+                  <p class="text-muted fs-12 mb-3">Choose filters above if needed and click Load to view products.</p>
+                  <button type="button" class="btn btn-sm fs-12 px-3 py-1.5 cursor-pointer toolbar-load-btn"
+                          (click)="loadProducts(1)">
+                    <i class="portal-icon ti ti-list-search fs-15 me-1" aria-hidden="true"></i>
+                    <span>Load Products</span>
+                  </button>
+                } @else {
+                  <h6 class="fw-bold text-dark mb-1">No Supermarket Products Found</h6>
+                  <button type="button" class="btn btn-sm btn-outline-primary fs-12 cursor-pointer" 
+                          (click)="resetAllFilters()">
+                    Reset All Filters
+                  </button>
+                }
               </div>
             </td>
           </tr>

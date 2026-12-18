@@ -130,14 +130,12 @@
   <!-- Secondary Filter Strip -->
   <div class="filter-bar-strip d-flex flex-wrap align-items-center justify-content-between gap-3">
     <div class="d-flex flex-wrap align-items-center gap-3">
-      <!-- Duty Status Filter -->
+      <!-- Status Filter -->
       <div class="filter-control-wrap">
-        <span class="filter-title">Duty Status:</span>
+        <span class="filter-title">Status:</span>
         <select appThemedDropdown [(ngModel)]="selectedStatus" class="filter-dropdown" (ngModelChange)="loadStaff(1)">
           <option value="all">All Statuses</option>
           <option value="Active">Active accounts</option>
-          <option value="On Duty">On Duty</option>
-          <option value="Off Duty">Off Duty</option>
           <option value="Suspended">Suspended</option>
         </select>
       </div>
@@ -167,7 +165,7 @@
           <th class="d-none d-lg-table-cell">STAFF ID</th>
           <th>STAFF NAME &amp; CONTACT</th>
           <th class="d-none d-lg-table-cell">ROLE</th>
-          <th class="d-none d-lg-table-cell text-center">DUTY STATUS</th>
+          <th class="d-none d-lg-table-cell text-center">STATUS</th>
           <th class="d-none d-lg-table-cell text-end">ACTIONS</th>
         </tr>
       </thead>
@@ -209,7 +207,7 @@
                 @if (staff.kind === 'Staff') {
                   <span class="badge bg-warning-subtle text-warning border border-warning-subtle fs-11 fw-semibold">
                     <i  class="portal-icon ti ti-shield-check align-middle me-1" aria-hidden="true"></i>
-                    Store Staff
+                    {{ staff.role || 'Store Staff' }}
                   </span>
                 } @else {
                   <span class="badge bg-info-subtle text-info border border-info-subtle fs-11 fw-semibold">
@@ -220,7 +218,7 @@
               </div>
             </td>
 
-            <!-- Col 5: DUTY STATUS -->
+            <!-- Col 5: STATUS -->
             <td class="d-none d-lg-table-cell text-center">
               <span class="badge px-2 py-1 fs-11 fw-semibold" [ngClass]="getStatusBadgeClass(statusLabel(staff))">
                 {{ statusLabel(staff) }}
@@ -235,9 +233,6 @@
                 </button>
                 <button type="button" class="cat-action-btn" [disabled]="busy || staff.kind !== 'Staff'" (click)="openEditModal(staff, staffModal)" ngbTooltip="Edit Staff Member">
                   <i  class="portal-icon ti ti-pencil fs-15" aria-hidden="true"></i>
-                </button>
-                <button type="button" class="cat-action-btn" [disabled]="busy || staff.kind !== 'Staff' || !staff.isActive" (click)="toggleDutyStatus(staff)" [ngbTooltip]="statusLabel(staff) === 'Off Duty' ? 'Mark Active' : 'Mark Off Duty'">
-                  <iconify-icon [icon]="statusLabel(staff) === 'Off Duty' ? 'solar:play-circle-linear' : 'solar:pause-circle-linear'" [class.text-success]="statusLabel(staff) === 'Off Duty'" [class.text-muted]="statusLabel(staff) !== 'Off Duty'" class="fs-15"></iconify-icon>
                 </button>
                 <button type="button" class="cat-action-btn btn-delete" [disabled]="busy || !isAdmin || staff.kind !== 'Staff'" (click)="deleteStaff(staff)" [ngbTooltip]="staff.isActive ? 'Suspend account' : 'Restore account'">
                   <i  class="portal-icon ti ti-trash fs-15" aria-hidden="true"></i>
@@ -259,7 +254,7 @@
                           @if (staff.kind === 'Staff') {
                             <span class="badge bg-warning-subtle text-warning border border-warning-subtle fs-11 fw-semibold">
                               <i  class="portal-icon ti ti-shield-check align-middle me-1" aria-hidden="true"></i>
-                              Store Staff
+                              {{ staff.role || 'Store Staff' }}
                             </span>
                           } @else {
                             <span class="badge bg-info-subtle text-info border border-info-subtle fs-11 fw-semibold">
@@ -270,7 +265,7 @@
                         </td>
                       </tr>
                       <tr>
-                        <th class="dtr-child-title">Duty Status</th>
+                        <th class="dtr-child-title">Status</th>
                         <td class="dtr-child-data">
                           <span class="badge px-2 py-1 fs-11 fw-semibold" [ngClass]="getStatusBadgeClass(statusLabel(staff))">
                             {{ statusLabel(staff) }}
@@ -288,10 +283,6 @@
                             <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1 text-primary" [disabled]="busy || staff.kind !== 'Staff'" (click)="openEditModal(staff, staffModal)">
                               <i  class="portal-icon ti ti-pencil fs-14" aria-hidden="true"></i>
                               <span>Edit</span>
-                            </button>
-                            <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1" [disabled]="busy || staff.kind !== 'Staff' || !staff.isActive" (click)="toggleDutyStatus(staff)">
-                              <iconify-icon [icon]="statusLabel(staff) === 'Off Duty' ? 'solar:play-circle-linear' : 'solar:pause-circle-linear'" [class.text-success]="statusLabel(staff) === 'Off Duty'" class="fs-14"></iconify-icon>
-                              <span>{{ statusLabel(staff) === 'Off Duty' ? 'Activate' : 'Off Duty' }}</span>
                             </button>
                             <button type="button" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1 text-danger" [disabled]="busy || !isAdmin || staff.kind !== 'Staff'" (click)="deleteStaff(staff)">
                               <i  class="portal-icon ti ti-trash fs-14" aria-hidden="true"></i>
@@ -400,8 +391,10 @@
       <!-- Staff Role -->
       <div class="col-md-6">
         <label class="form-label fs-12 fw-semibold text-dark mb-1">Staff Role <span class="text-danger">*</span></label>
-        <select appThemedDropdown [(ngModel)]="formStaff.role" disabled class="form-select form-select-sm shadow-none">
-          <option [value]="formStaff.role">{{ formStaff.role }}</option>
+        <select appThemedDropdown [(ngModel)]="formStaff.role" [disabled]="!isAdmin" class="form-select form-select-sm shadow-none">
+          @for (roleOption of availableRoles; track roleOption.value) {
+            <option [value]="roleOption.value">{{ roleOption.label }}</option>
+          }
         </select>
       </div>
 
@@ -422,26 +415,6 @@
       <div class="col-md-6">
         <label class="form-label fs-12 fw-semibold text-dark mb-1">CNIC (National Identity)</label>
         <input type="text" [(ngModel)]="formStaff.cnic" disabled title="Unavailable in the staff API" class="form-control form-control-sm shadow-none" placeholder="35202-0000000-1">
-      </div>
-
-      <!-- Shift Timing -->
-      <div class="col-md-6">
-        <label class="form-label fs-12 fw-semibold text-dark mb-1">Operating Shift</label>
-        <select appThemedDropdown [(ngModel)]="formStaff.shift" class="form-select form-select-sm shadow-none">
-          <option value="Morning (08:00 AM - 04:00 PM)">Morning (08:00 AM - 04:00 PM)</option>
-          <option value="Evening (04:00 PM - 12:00 AM)">Evening (04:00 PM - 12:00 AM)</option>
-          <option value="Night (12:00 AM - 08:00 AM)">Night (12:00 AM - 08:00 AM)</option>
-          <option value="General Full Day">General Full Day</option>
-        </select>
-      </div>
-
-      <!-- Duty Status -->
-      <div class="col-md-6">
-        <label class="form-label fs-12 fw-semibold text-dark mb-1">Duty Status</label>
-        <select appThemedDropdown [(ngModel)]="formStaff.status" class="form-select form-select-sm shadow-none">
-          <option value="Active">Active / On Duty</option>
-          <option value="Off Duty">Off Duty</option>
-        </select>
       </div>
 
       @if (!isEditing) {
@@ -509,29 +482,22 @@
           </div>
         </div>
 
-        <!-- Role & Work Metrics -->
+        <!-- Role & Account Details -->
         <div class="col-md-6">
           <div class="p-3 border rounded-3 bg-light-subtle h-100">
-            <h6 class="fs-11 text-uppercase text-muted fw-bold mb-2.5" style="letter-spacing: 0.5px;">Operations &amp; Work Shift</h6>
+            <h6 class="fs-11 text-uppercase text-muted fw-bold mb-2.5" style="letter-spacing: 0.5px;">Account Details</h6>
             <div class="d-flex justify-content-between py-1 border-bottom border-light">
               <span class="text-muted fs-12">Designation:</span>
               <span class="fw-bold text-dark fs-12">{{ selectedStaff.role }}</span>
             </div>
             <div class="d-flex justify-content-between py-1 border-bottom border-light">
-              <span class="text-muted fs-12">Shift:</span>
-              <span class="text-dark fs-12">{{ selectedStaff.shift }}</span>
-            </div>
-            <div class="d-flex justify-content-between py-1 border-bottom border-light">
-              <span class="text-muted fs-12">Duty Status:</span>
+              <span class="text-muted fs-12">Status:</span>
               <span class="badge px-2 py-0.5 fs-11" [ngClass]="getStatusBadgeClass(statusLabel(selectedStaff))">{{ statusLabel(selectedStaff) }}</span>
             </div>
             <div class="d-flex justify-content-between pt-1">
               <span class="text-muted fs-12">Joining Date:</span>
               <span class="text-dark fs-12">—</span>
             </div>
-
-
-
           </div>
         </div>
       </div>

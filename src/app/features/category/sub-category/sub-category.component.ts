@@ -63,7 +63,7 @@ function toSubCategory(row: AdminDepartmentRow): SubCategory {
   styleUrl: './sub-category.component.scss',
 })
 export class SubCategoryComponent implements OnInit {
-  pageSizeOptions: ThemedSelectOption[] = [10, 20, 50].map(size => ({ value: size, label: `${size} / pg` }));
+  pageSizeOptions: ThemedSelectOption[] = [10, 20, 50, 100].map(size => ({ value: size, label: `${size} / pg` }));
   sortOptions: ThemedSelectOption[] = [
     { value: 'name_asc', label: 'Name: A to Z' },
   ];

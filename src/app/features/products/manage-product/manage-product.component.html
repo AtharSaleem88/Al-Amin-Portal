@@ -1,12 +1,12 @@
 <!-- ========================================================
      Executive Page Header & Actions
      ======================================================== -->
-<div class="d-flex flex-wrap align-items-center justify-content-end gap-3 mb-4">
-  <div class="d-flex align-items-center gap-2">
+<div class="manage-action-bar d-flex flex-wrap align-items-center justify-content-end gap-3 mb-3 mb-md-4">
+  <div class="manage-action-group d-flex align-items-center gap-2">
     <a routerLink="/product/list" class="btn btn-sm btn-outline-secondary fs-12 px-3 cursor-pointer">
       Cancel
     </a>
-    <button type="button" [disabled]="saving || loading" (click)="saveProduct()" class="btn btn-sm btn-primary fs-12 px-3 cursor-pointer shadow-sm d-flex align-items-center gap-1.5"
+    <button type="button" [disabled]="saving || loading" (click)="saveProduct()" class="btn btn-sm btn-primary fs-12 px-3 cursor-pointer shadow-sm d-flex align-items-center justify-content-center gap-2"
             style="background: #53174D; border-color: #53174D;">
       <i  class="portal-icon ti ti-circle-check fs-16" aria-hidden="true"></i>
       <span>{{ isEditMode ? 'Update Product' : 'Save & Publish Product' }}</span>
@@ -84,21 +84,21 @@
           <div class="col-12">
             <label class="form-label fs-12 fw-semibold text-dark mb-2">Product Photo & Media</label>
             <div class="product-media-wrapper p-3 p-md-4 rounded-3 border">
-              <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-4">
+              <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-3 gap-md-4">
                 
                 <!-- Left: Large Product Image Preview Box (165x165px, clean cover fit, NO Ready badge) -->
-                <div class="product-image-preview-card flex-shrink-0" [class.has-image]="hasImagePreview">
+                <div class="product-image-preview-card flex-shrink-0 mx-auto mx-md-0" [class.has-image]="hasImagePreview">
                   @if (hasImagePreview) {
                     <app-catalog-image-preview class="w-100 h-100" [url]="filePreview || product.image"
                       [basePath]="imageBasePath" [fallbackUrls]="barcodeImageUrls" [size]="165" alt="Product image preview" />
                     <div class="image-hover-actions">
-                      <button type="button" class="btn btn-sm btn-light shadow-sm text-dark px-2.5 py-1.5 d-inline-flex align-items-center gap-1.5 cursor-pointer"
+                      <button type="button" class="btn btn-sm btn-light shadow-sm text-dark px-2 py-1 d-inline-flex align-items-center gap-1 cursor-pointer"
                               (click)="fileInput.click()" title="Change Image">
                         <i  class="portal-icon ti ti-camera fs-14" aria-hidden="true"></i>
                         <span class="fs-11 fw-semibold">Change</span>
                       </button>
                       @if (product.image || filePreview) {
-                        <button type="button" class="btn btn-sm btn-danger shadow-sm px-2.5 py-1.5 d-inline-flex align-items-center gap-1.5 cursor-pointer"
+                        <button type="button" class="btn btn-sm btn-danger shadow-sm px-2 py-1 d-inline-flex align-items-center gap-1 cursor-pointer"
                               (click)="removeImage()" title="Remove Image">
                         <i  class="portal-icon ti ti-trash fs-14" aria-hidden="true"></i>
                         <span class="fs-11 fw-semibold">Remove</span>
@@ -111,18 +111,18 @@
                         <i  class="portal-icon ti ti-photo-plus fs-32 text-muted opacity-75" aria-hidden="true"></i>
                       </div>
                       <span class="fs-12 fw-semibold text-dark d-block">No Product Image</span>
-                      <span class="fs-11 text-muted d-block mt-0.5">Click to upload photo</span>
+                      <span class="fs-11 text-muted d-block mt-1">Click to upload photo</span>
                     </div>
                   }
                 </div>
 
                 <!-- Right: Action Buttons, Drag & Drop Upload Zone & URL Input with generous spacing -->
-                <div class="flex-grow-1">
+                <div class="flex-grow-1 min-w-0">
                   
                   <!-- Top Row: Upload / Change & Remove Buttons + File Specs -->
-                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                    <div class="d-flex align-items-center gap-2">
-                      <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1.5 px-3 py-1.5 cursor-pointer shadow-sm"
+                  <div class="d-flex flex-column flex-md-row flex-wrap align-items-stretch align-items-md-center justify-content-between gap-2 mb-3">
+                    <div class="media-upload-actions d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-2">
+                      <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center justify-content-center gap-2 px-3 py-1 cursor-pointer shadow-sm"
                               style="background: #53174D; border-color: #53174D;"
                               (click)="fileInput.click()">
                         <i  class="portal-icon ti ti-upload fs-16" aria-hidden="true"></i>
@@ -130,7 +130,7 @@
                       </button>
 
                       @if (product.image || filePreview) {
-                        <button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 px-2.5 py-1.5 cursor-pointer"
+                        <button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center gap-1 px-2 py-1 cursor-pointer"
                                 (click)="removeImage()">
                           <i  class="portal-icon ti ti-trash fs-15" aria-hidden="true"></i>
                           <span>Remove</span>
@@ -140,11 +140,11 @@
                       <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/png,image/jpeg,image/webp" class="d-none">
                     </div>
 
-                    <span class="text-muted fs-11">Recommended: 600&times;600 px &bull; PNG, JPG, WEBP (Max 5MB)</span>
+                    <span class="media-spec-note text-muted fs-11 text-center text-md-start">Recommended: 600&times;600 px &bull; PNG, JPG, WEBP (Max 5MB)</span>
                   </div>
 
                   <!-- Middle: Drag & Drop Dropzone Box with comfortable breathing room -->
-                  <div class="image-dropzone-box py-3 px-3.5 mb-3 cursor-pointer"
+                  <div class="image-dropzone-box py-3 px-3 mb-3 cursor-pointer"
                        (click)="fileInput.click()"
                        (dragover)="onDragOver($event)"
                        (dragleave)="onDragLeave($event)"
@@ -154,7 +154,7 @@
                       <div class="dropzone-icon-circle flex-shrink-0">
                         <i  class="portal-icon ti ti-cloud-upload fs-22 text-primary" style="color: #53174D !important;" aria-hidden="true"></i>
                       </div>
-                      <div class="flex-grow-1">
+                      <div class="flex-grow-1 min-w-0">
                         <div class="fs-12 fw-semibold text-dark">
                           Click to browse or drag & drop photo here
                         </div>
@@ -167,7 +167,7 @@
 
                   <!-- Bottom: Direct Image URL Input (clearly separated with pt-3 and border-top) -->
                   <div class="url-input-section pt-3">
-                    <label class="form-label fs-11 fw-semibold text-muted text-uppercase mb-2 d-flex align-items-center gap-1.5">
+                    <label class="form-label fs-11 fw-semibold text-muted text-uppercase mb-2 d-flex align-items-center gap-1">
                       <i  class="portal-icon ti ti-link fs-13 text-primary" aria-hidden="true"></i>
                       <span>Or specify direct image URL</span>
                     </label>
@@ -285,9 +285,9 @@
     </div>
 
     <!-- Action Buttons Bar -->
-    <div class="p-3 bg-white border rounded-3 shadow-sm mb-4 d-flex justify-content-end gap-2">
+    <div class="manage-action-bar manage-action-bar-bottom p-3 bg-white border rounded-3 shadow-sm mb-4 d-flex justify-content-end gap-2">
       <a routerLink="/product/list" class="btn btn-sm btn-outline-secondary px-3 cursor-pointer">Cancel</a>
-      <button type="button" [disabled]="saving || loading" (click)="saveProduct()" class="btn btn-sm btn-primary px-4 cursor-pointer shadow-sm d-flex align-items-center gap-1.5"
+      <button type="button" [disabled]="saving || loading" (click)="saveProduct()" class="btn btn-sm btn-primary px-4 cursor-pointer shadow-sm d-flex align-items-center justify-content-center gap-2"
               style="background: #53174D; border-color: #53174D;">
         <i  class="portal-icon ti ti-circle-check fs-16" aria-hidden="true"></i>
         <span>{{ isEditMode ? 'Update Product' : 'Save & Publish Product' }}</span>

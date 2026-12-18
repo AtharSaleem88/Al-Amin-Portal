@@ -1,38 +1,32 @@
 <!-- ========================================================
      Executive Page Header & Actions
      ======================================================== -->
-<div class="d-flex flex-wrap align-items-center justify-content-start gap-2 mb-3">
-  <div class="d-flex align-items-center gap-2 flex-wrap">
-    <!-- Secondary View Mode Switcher -->
-    <div class="filter-segmented-control">
-      <button type="button" class="segment-btn" [class.active]="selectedEntityType === 'all'" (click)="selectedEntityType = 'all'; load(1)">
-        <i  class="portal-icon ti ti-history fs-14" aria-hidden="true"></i>
-        <span>All Events</span>
-      </button>
-      <button type="button" class="segment-btn" [class.active]="selectedEntityType === 'Priority'" (click)="selectedEntityType = 'Priority'; load(1)">
-        <i  class="portal-icon ti ti-bolt fs-14" aria-hidden="true"></i>
-        <span>Overrides</span>
-      </button>
-      <button type="button" class="segment-btn" [class.active]="selectedEntityType === 'Refund'" (click)="selectedEntityType = 'Refund'; load(1)">
-        <i  class="portal-icon ti ti-wallet fs-14" aria-hidden="true"></i>
-        <span>Refunds</span>
-      </button>
-    </div>
-
-    <!-- Actions -->
-    <button type="button" (click)="reloadLogs()" class="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Reload Audit Logs">
-      <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
-      <span>Reload</span>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <div class="filter-segmented-control">
+    <button type="button" class="segment-btn" [class.active]="selectedEntityType === 'all'" (click)="selectedEntityType = 'all'; load(1)">
+      <i class="portal-icon ti ti-history fs-14" aria-hidden="true"></i>
+      <span>All Events</span>
+    </button>
+    <button type="button" class="segment-btn" [class.active]="selectedEntityType === 'Priority'" (click)="selectedEntityType = 'Priority'; load(1)">
+      <i class="portal-icon ti ti-bolt fs-14" aria-hidden="true"></i>
+      <span>Overrides</span>
+    </button>
+    <button type="button" class="segment-btn" [class.active]="selectedEntityType === 'Refund'" (click)="selectedEntityType = 'Refund'; load(1)">
+      <i class="portal-icon ti ti-wallet fs-14" aria-hidden="true"></i>
+      <span>Refunds</span>
     </button>
   </div>
-</div>
 
-<!-- Action Buttons Row (Row 2, Left-Aligned) -->
-<div class="d-flex align-items-center gap-2 flex-wrap mb-3">
-  <button type="button" (click)="exportAuditCsv()" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Export CSV">
-    <i  class="portal-icon ti ti-file-download fs-14" aria-hidden="true"></i>
-    <span>Export CSV</span>
-  </button>
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    <button type="button" (click)="reloadLogs()" class="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-2 py-2 px-3 fs-12" title="Reload Audit Logs">
+      <i class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
+      <span>Reload</span>
+    </button>
+    <button type="button" (click)="exportAuditCsv()" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-2 py-2 px-3 fs-12" title="Export CSV">
+      <i class="portal-icon ti ti-file-download fs-14" aria-hidden="true"></i>
+      <span>Export CSV</span>
+    </button>
+  </div>
 </div>
 
 <div class="cat-main-card overflow-hidden mb-4">
@@ -40,20 +34,34 @@
   <div class="p-3 border-bottom bg-white d-flex flex-wrap align-items-center justify-content-between gap-3">
     <div class="d-flex align-items-center gap-2 flex-wrap">
       <span class="fs-12 fw-semibold text-muted text-uppercase">Filter Entity:</span>
-      <select appThemedDropdown [(ngModel)]="selectedEntityType" (ngModelChange)="load(1)" class="form-select form-select-sm shadow-none" style="width: 170px;">
+      <select appThemedDropdown [(ngModel)]="selectedEntityType" (ngModelChange)="load(1)" class="form-select form-select-sm filter-dropdown shadow-none" style="width: 195px;">
         <option value="all">All Audit Events</option>
+        <option value="Category">Master Categories</option>
+        <option value="SubCategory">Sub Categories</option>
+        <option value="Brand">Brands</option>
+        <option value="Product">Products</option>
+        <option value="Promotion">Promotions</option>
+        <option value="Coupon">Coupons</option>
+        <option value="Notification">Push Notifications</option>
+        <option value="Order">Orders</option>
+        <option value="Refund">Refunds &amp; Cancels</option>
+        <option value="StoreSettings">Store Settings</option>
+        <option value="Staff">Staff</option>
+        <option value="Role">Roles &amp; Permissions</option>
+        <option value="User">User Overrides</option>
+        <option value="TimeLog">TimeLog Corrections</option>
         <option value="Priority">Priority Overrides</option>
         <option value="Rider">Rider Assignments</option>
         <option value="Branch">Store Routing</option>
-        <option value="Refund">Refunds &amp; Cancels</option>
         <option value="Threshold">Threshold Tuning</option>
-        <option value="TimeLog">TimeLog Corrections</option>
       </select>
     </div>
 
-    <div class="search-box-wrapper">
-      <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
-      <input type="text" [(ngModel)]="searchTerm" maxlength="100" (ngModelChange)="load(1, 300)" class="form-control search-input shadow-none" placeholder="Search audit logs" aria-label="Search audit logs">
+    <div class="d-flex align-items-center gap-2 ms-md-auto toolbar-search-group">
+      <div class="search-box-wrapper flex-grow-1">
+        <i class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
+        <input type="text" [(ngModel)]="searchTerm" maxlength="100" (ngModelChange)="load(1, 300)" class="form-control search-input shadow-none" placeholder="Search audit logs" aria-label="Search audit logs">
+      </div>
     </div>
   </div>
 

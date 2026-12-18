@@ -9,35 +9,37 @@ import { ImageGalleryApi } from '@data/media/image-gallery.api';
   selector: 'app-image-upload',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <label class="form-label w-100">Image
-      <input #picker class="form-control" type="file" accept="image/jpeg,image/png,image/webp"
+    <label class="form-label w-100 fs-12 fw-semibold text-dark mb-2">Image
+      <input #picker class="form-control form-control-sm mt-1" type="file" accept="image/jpeg,image/png,image/webp"
         [disabled]="busy()" (change)="select($event)">
     </label>
-    <label [class.d-block]="!isCategory() && !barcode()" [hidden]="isCategory() || !!barcode()"><input type="checkbox" #primary [disabled]="busy()"> Make primary</label>
+    <label class="small text-dark mb-2" [class.d-flex]="!isCategory() && !barcode()" [class.align-items-center]="!isCategory() && !barcode()" [class.gap-2]="!isCategory() && !barcode()" [hidden]="isCategory() || !!barcode()"><input type="checkbox" #primary [disabled]="busy()"> Make primary</label>
     @if (preview(); as url) {
-      <img class="d-block rounded border my-2" [src]="url" alt="Selected image preview"
-        style="width: 140px; height: 140px; object-fit: contain">
+      <img class="d-block rounded border mx-auto mx-md-0 my-2" [src]="url" alt="Selected image preview"
+        style="width: 120px; height: 120px; object-fit: contain">
     }
-    <button class="btn btn-outline-primary mt-2" type="button" [disabled]="!file() || busy()"
+    <button class="btn btn-sm btn-primary w-100 mt-1" type="button" [disabled]="!file() || busy()"
       (click)="upload(primary.checked, picker)">{{ barcode() ? 'Replace image' : isCategory() ? 'Upload to CDN' : 'Upload image' }}</button>
     @if (isCategory()) {
-      <div class="mt-3">
-        <label for="category-image-url" class="form-label">Or use a category image URL</label>
-        <div class="input-group">
+      <div class="mt-3 pt-3 border-top">
+        <label for="category-image-url" class="form-label fs-12 fw-semibold text-dark mb-1">Or use a category image URL</label>
+        <div class="input-group input-group-sm">
           <input id="category-image-url" #imageUrl type="url" class="form-control" [disabled]="busy()"
             placeholder="https://images.al-aminhypermart.com/Category/BEVERAGES.png">
-          <button type="button" class="btn btn-outline-primary" [disabled]="busy()"
+          <button type="button" class="btn btn-outline-primary px-3" [disabled]="busy()"
             (click)="saveUrl(imageUrl, picker)">Save URL</button>
         </div>
       </div>
     }
     @if (busy()) {
-      <button class="btn btn-link" type="button" (click)="cancel()">Cancel</button>
-      @if (progress() !== null) {
-        <progress class="ms-2" aria-label="Upload progress" max="100" [value]="progress() ?? 0"></progress>
-      }
+      <div class="d-flex align-items-center gap-2 mt-2">
+        <button class="btn btn-sm btn-link px-0" type="button" (click)="cancel()">Cancel</button>
+        @if (progress() !== null) {
+          <progress class="flex-grow-1" aria-label="Upload progress" max="100" [value]="progress() ?? 0"></progress>
+        }
+      </div>
     }
-    <p role="status">{{ message() }}</p>
+    <p role="status" class="small text-muted mb-0" [class.mt-2]="!!message()">{{ message() }}</p>
   `,
 })
 export class ImageUploadComponent {

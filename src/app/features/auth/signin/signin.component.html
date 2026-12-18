@@ -11,17 +11,34 @@
       
       <!-- Al-Amin Brand Logo (Top Center) -->
       <div class="text-center mb-3">
-        <img src="assets/images/logo-sm.png" alt="" class="rainbow-card-logo" />
+        <div class="mobile-logo-halo d-inline-flex align-items-center justify-content-center">
+          <img src="assets/images/logo-sm.png" alt="" class="rainbow-card-logo" />
+        </div>
       </div>
 
       <!-- Heading -->
-      <h2 class="rainbow-auth-title text-center mb-3">Al-Amin Portal</h2>
+      <div class="text-center mb-3">
+        <div class="d-sm-none mb-2">
+          <span class="portal-badge-pill">
+            <span class="portal-badge-dot" aria-hidden="true"></span>
+            ADMINISTRATION PORTAL
+          </span>
+        </div>
+        <h2 class="rainbow-auth-title text-center mb-1">Al-Amin Portal</h2>
+        <p class="mobile-auth-subtitle d-sm-none mb-0">Sign in to manage operations, catalog &amp; orders</p>
+      </div>
 
       @if (sessionExpired) {
-        <p role="status">Your session expired. Sign in again to continue.</p>
+        <div class="auth-status-banner auth-status-warning mb-3" role="status">
+          <i class="portal-icon ti ti-clock-exclamation flex-shrink-0" aria-hidden="true"></i>
+          <span>Your session expired. Sign in again to continue.</span>
+        </div>
       }
       @if (error()) {
-        <p role="alert" class="text-danger">{{ error() }}</p>
+        <div class="auth-status-banner auth-status-danger mb-3" role="alert">
+          <i class="portal-icon ti ti-alert-circle flex-shrink-0" aria-hidden="true"></i>
+          <span>{{ error() }}</span>
+        </div>
       }
 
       <!-- Login Form -->
@@ -81,6 +98,12 @@
 
       <!-- Copyright -->
       <div class="text-center mt-4 pt-2 border-top border-light-subtle">
+        <div class="d-sm-none mb-2 mt-2">
+          <span class="admin-security-pill py-1 px-3 rounded-pill">
+            <i class="portal-icon ti ti-shield-lock security-icon" aria-hidden="true"></i>
+            <span>Encrypted Portal Access</span>
+          </span>
+        </div>
         <div class="text-muted fs-11 mt-2 opacity-75">
           © 2026 Al-Amin Portal. All rights reserved.
         </div>

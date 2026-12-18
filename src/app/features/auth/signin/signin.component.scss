@@ -395,90 +395,132 @@
   }
 }
 
+.auth-status-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+
+  i {
+    font-size: 16px;
+    margin-top: 1px;
+  }
+}
+
+.auth-status-warning {
+  background: #FFF8EB;
+  border: 1px solid #FADAA2;
+  color: #7C4A03;
+
+  i { color: #D98212; }
+}
+
+.auth-status-danger {
+  background: #FDF2F5;
+  border: 1px solid #F3C4D1;
+  color: #841937;
+
+  i { color: #C22550; }
+}
+
+.mobile-auth-subtitle {
+  font-size: 12.5px;
+  color: #7D6491;
+}
+
 /* Responsive adjustments for mobile and small screens */
 @media (max-width: 575.98px) {
   .rainbow-login-viewport {
-    padding: 16px 12px !important;
+    min-height: 100dvh;
+    padding: 20px 16px !important;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(83, 23, 77, 0.12) 0%, transparent 48%),
+      radial-gradient(circle at 85% 90%, rgba(248, 156, 36, 0.16) 0%, transparent 50%);
   }
 
   .rainbow-login-card {
-    border-radius: 20px !important;
+    border-radius: 24px !important;
     max-width: 100%;
+    overflow: hidden;
+    box-shadow:
+      0 22px 48px -12px rgba(83, 23, 77, 0.18),
+      0 0 0 1px rgba(235, 229, 241, 0.95) !important;
+
+    &::before {
+      content: '';
+      display: block;
+      height: 4px;
+      width: 100%;
+      background: linear-gradient(90deg, #53174D 0%, #833B7C 55%, #F89C24 100%);
+    }
 
     .card-body {
-      padding: 22px 16px !important;
+      padding: 26px 20px 22px !important;
     }
+  }
+
+  .mobile-logo-halo {
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+    background: #F6F3F9;
+    border: 1px solid #EBE5F1;
+    box-shadow: 0 8px 20px rgba(83, 23, 77, 0.1);
+    padding: 10px;
   }
 
   .rainbow-card-logo {
-    height: 48px;
+    height: 46px;
   }
 
   .rainbow-auth-title {
-    font-size: 1.35rem;
-    margin-bottom: 0.75rem !important;
-  }
-
-  .role-selector-container {
-    margin-bottom: 1.25rem !important;
-
-    .role-pill-group {
-      padding: 3px;
-      gap: 2px;
-      border-radius: 10px;
-    }
-
-    .role-pill-btn {
-      padding: 6.5px 3px;
-      font-size: 11.5px;
-      gap: 3.5px;
-      border-radius: 8px;
-
-      .role-pill-icon {
-        font-size: 13px;
-      }
-    }
+    font-size: 1.45rem;
+    margin-bottom: 4px !important;
   }
 
   .rainbow-form-label {
     font-size: 12.5px;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
   }
 
   .rainbow-form-control {
-    padding: 10px 14px 10px 42px !important;
-    font-size: 13px !important;
-    border-radius: 10px !important;
+    height: 46px;
+    padding: 11px 14px 11px 42px !important;
+    font-size: 13.5px !important;
+    border-radius: 12px !important;
+    background: #FCFAFD !important;
 
     &::placeholder {
-      font-size: 12.5px !important;
+      font-size: 13px !important;
+    }
+
+    &:focus {
+      background: #ffffff !important;
     }
   }
 
   .rainbow-input-wrapper {
     .input-leading-icon {
-      left: 13px;
-      font-size: 17px;
+      left: 14px;
+      font-size: 18px;
     }
 
     .password-eye-btn {
       right: 12px;
-      font-size: 17px;
+      font-size: 18px;
     }
   }
 
-  .rainbow-check .rainbow-check-label {
-    font-size: 12px;
-  }
-
-  .rainbow-forgot-link {
-    font-size: 12px;
-  }
-
   .rainbow-submit-btn {
-    padding: 11px 18px !important;
-    font-size: 14px !important;
-    border-radius: 10px !important;
+    height: 46px;
+    margin-top: 6px;
+    padding: 12px 18px !important;
+    font-size: 14.5px !important;
+    border-radius: 12px !important;
   }
 
   .admin-security-pill {
@@ -494,28 +536,24 @@
 /* Extra small screens (e.g. 320px - 360px) */
 @media (max-width: 374.98px) {
   .rainbow-login-viewport {
-    padding: 12px 8px !important;
+    padding: 14px 12px !important;
   }
 
   .rainbow-login-card .card-body {
-    padding: 18px 12px !important;
+    padding: 22px 16px 18px !important;
   }
 
-  .role-selector-container .role-pill-btn {
-    padding: 6px 1px;
-    font-size: 10.5px;
-    gap: 2.5px;
-
-    .role-pill-icon {
-      font-size: 12px;
-    }
+  .mobile-logo-halo {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
   }
 
   .rainbow-card-logo {
-    height: 44px;
+    height: 40px;
   }
 
   .rainbow-auth-title {
-    font-size: 1.25rem;
+    font-size: 1.3rem;
   }
 }

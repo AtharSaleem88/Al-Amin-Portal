@@ -1,5 +1,6 @@
 import { showFeedback } from '@shared/utils/save-alert';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
@@ -578,6 +579,32 @@ import {
       margin-left: auto;
     }
 
+    @media (min-width: 992px) {
+      .order-col-id {
+        min-width: 100px;
+      }
+
+      .order-col-customer {
+        min-width: 160px;
+      }
+    }
+
+    :host-context(html[data-bs-theme="dark"]) {
+      .cat-main-card,
+      .cat-metric-card,
+      .rider-card {
+        background: #301631;
+        border-color: rgba(248, 156, 36, 0.25);
+        color: #E8E1EF;
+      }
+
+      .form-control-sleek {
+        background: #290E28;
+        border-color: rgba(248, 156, 36, 0.3);
+        color: #ffffff;
+      }
+    }
+
     @media (max-width: 767.98px) {
       .toolbar-search-group {
         width: 100%;
@@ -587,13 +614,13 @@ import {
 
         .search-box-wrapper {
           flex: 1 1 auto;
-          min-width: 0;
-          max-width: none;
+          min-width: 0 !important;
+          max-width: none !important;
         }
 
         .page-select-input {
-          width: 85px;
-          min-width: 85px;
+          width: 88px;
+          min-width: 88px;
           padding-left: 6px;
           padding-right: 20px;
           font-size: 11.5px;
@@ -602,12 +629,12 @@ import {
 
       .filter-segmented-control {
         width: 100%;
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
 
         .segment-btn {
-          flex: 1;
           justify-content: center;
-          padding: 5px 6px;
+          padding: 6px 6px;
           font-size: 11.5px;
           gap: 4px;
 
@@ -632,15 +659,52 @@ import {
 
       .table-clean th {
         font-size: 11px;
-        padding: 9px 10px;
+        padding: 9px 8px;
       }
       .table-clean td {
-        padding: 9px 10px;
+        padding: 9px 8px;
         font-size: 12.5px;
       }
 
       tbody tr.cat-row:nth-of-type(odd) {
         background-color: #FBFAFD;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .orders-top-btn-group {
+        width: 100%;
+
+        .btn {
+          flex: 1 1 0;
+        }
+      }
+
+      .orders-metrics-row {
+        .cat-metric-card {
+          padding: 12px 13px;
+
+          .fs-12 {
+            font-size: 10.5px !important;
+            line-height: 1.25;
+          }
+
+          .fs-22 {
+            font-size: 18px !important;
+            line-height: 1.2;
+          }
+        }
+
+        .cat-metric-icon {
+          width: 32px;
+          height: 32px;
+          border-radius: 8px;
+          font-size: 16px;
+        }
+      }
+
+      .filter-segmented-control {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
   `]
@@ -664,6 +728,7 @@ export class OrdersListComponent implements OnInit {
     return this.expandedRowIds.has(id);
   }
 
+  private readonly destroyRef = inject(DestroyRef);
   authService = inject(AuthenticationService);
   currentUser = this.authService.user;
   workflowService = inject(OrdersWorkflowService);
@@ -780,12 +845,12 @@ export class OrdersListComponent implements OnInit {
   ngOnInit(): void {
     this.applyRoleBranchScoping(this.authService.user);
 
-    this.authService.currentUser$.subscribe((user: any) => {
+    this.authService.currentUser$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((user: any) => {
       this.currentUser = user;
       this.applyRoleBranchScoping(user);
     });
 
-    this.workflowService.orders$.subscribe((updatedOrders) => {
+    this.workflowService.orders$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((updatedOrders) => {
       this.orders = updatedOrders;
       if (this.selectedOrder) {
         const refreshed = updatedOrders.find(o => o.id === this.selectedOrder!.id);
@@ -899,7 +964,9 @@ export class OrdersListComponent implements OnInit {
   }
 
   get paginatedOrders(): RainbowOrder[] {
-    const start = (this.currentPage - 1) * this.pageSize;
+    const totalPages = Math.max(1, Math.ceil(this.filteredOrders.length / this.pageSize));
+    const safePage = Math.min(this.currentPage, totalPages);
+    const start = (safePage - 1) * this.pageSize;
     return this.filteredOrders.slice(start, start + this.pageSize);
   }
 
@@ -923,7 +990,7 @@ export class OrdersListComponent implements OnInit {
   openOrderModal(order: RainbowOrder, content: any) {
     this.selectedOrder = order;
     this.copyFeedback = false;
-    this.modalService.open(content, { size: 'xl', centered: true, scrollable: true });
+    this.modalService.open(content, { size: 'xl', centered: true, scrollable: true, windowClass: 'orders-modal-window' });
   }
 
   updateStatus(order: RainbowOrder, newStatus: any) {
@@ -944,7 +1011,7 @@ export class OrdersListComponent implements OnInit {
     this.overrideReason = 'Customer requested expedited / priority dispatch';
     this.overrideCustomNote = '';
     this.overrideError = null;
-    this.activePriorityModalRef = this.modalService.open(content, { centered: true, size: 'md' });
+    this.activePriorityModalRef = this.modalService.open(content, { centered: true, size: 'md', scrollable: true, windowClass: 'orders-modal-window' });
   }
 
   confirmPriorityOverride() {
@@ -996,7 +1063,7 @@ export class OrdersListComponent implements OnInit {
     this.targetOrderForException = order;
     this.selectedResolutionAction = 'widen_rider_radius';
     this.exceptionResolutionNote = '';
-    this.activeExceptionModalRef = this.modalService.open(content, { centered: true, size: 'lg' });
+    this.activeExceptionModalRef = this.modalService.open(content, { centered: true, size: 'lg', scrollable: true, windowClass: 'orders-modal-window' });
   }
 
   confirmResolveException() {
@@ -1029,7 +1096,7 @@ export class OrdersListComponent implements OnInit {
     } else {
       this.cancelReasonCategory = 'Customer requested cancellation via phone/app';
     }
-    this.activeCancelModalRef = this.modalService.open(content, { centered: true, size: 'md' });
+    this.activeCancelModalRef = this.modalService.open(content, { centered: true, size: 'md', scrollable: true, windowClass: 'orders-modal-window' });
   }
 
   confirmOrderCancellation() {
@@ -1074,7 +1141,7 @@ export class OrdersListComponent implements OnInit {
     }));
     this.customSubName = {};
     this.customSubPrice = {};
-    this.activeEditModalRef = this.modalService.open(content, { centered: true, size: 'lg', scrollable: true });
+    this.activeEditModalRef = this.modalService.open(content, { centered: true, size: 'lg', scrollable: true, windowClass: 'orders-modal-window' });
   }
 
   applySpecificReplacement(item: RainbowOrderItem, choice: SpecificReplacementChoice) {
@@ -1343,7 +1410,7 @@ export class OrdersListComponent implements OnInit {
     this.refundReason = '';
     this.refundActionType = 'Refund';
     this.refundError = null;
-    this.activeRefundModalRef = this.modalService.open(content, { centered: true, size: 'md' });
+    this.activeRefundModalRef = this.modalService.open(content, { centered: true, size: 'md', scrollable: true, windowClass: 'orders-modal-window' });
   }
 
   openCancelDialog(order: RainbowOrder, content: any) {
@@ -1352,7 +1419,7 @@ export class OrdersListComponent implements OnInit {
     this.refundReason = '';
     this.refundActionType = 'Cancel';
     this.refundError = null;
-    this.activeRefundModalRef = this.modalService.open(content, { centered: true, size: 'md' });
+    this.activeRefundModalRef = this.modalService.open(content, { centered: true, size: 'md', scrollable: true, windowClass: 'orders-modal-window' });
   }
 
   confirmRefundOrCancel() {
@@ -1487,7 +1554,9 @@ export class OrdersListComponent implements OnInit {
     this.activeAssignModalRef = this.modalService.open(modalContent, {
       size: 'lg',
       centered: true,
+      scrollable: true,
       backdrop: 'static',
+      windowClass: 'orders-modal-window',
     });
   }
 
