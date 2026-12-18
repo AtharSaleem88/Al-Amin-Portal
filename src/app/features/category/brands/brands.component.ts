@@ -75,7 +75,7 @@ function toBrandViewModel(row: AdminBrandRow): Brand {
   styleUrl: './brands.component.scss',
 })
 export class BrandsComponent implements OnInit {
-  pageSizeOptions: ThemedSelectOption[] = [10, 20, 50].map(size => ({ value: size, label: `${size} / pg` }));
+  pageSizeOptions: ThemedSelectOption[] = [10, 20, 50, 100].map(size => ({ value: size, label: `${size} / pg` }));
   sortOptions: ThemedSelectOption[] = [
     { value: 'name_asc', label: 'Name: A to Z' },
   ];

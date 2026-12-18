@@ -2,21 +2,14 @@
 <!-- ========================================================
      Executive Page Header & Actions
      ======================================================== -->
-<div class="d-flex flex-wrap align-items-center justify-content-end gap-3 mb-3">
-  <div class="d-flex align-items-center gap-2 flex-wrap">
-    <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer"
-            (click)="resetFilters()" ngbTooltip="Reset all filters">
-      <i  class="portal-icon ti ti-refresh fs-15" aria-hidden="true"></i>
-      <span>Reset Filters</span>
-    </button>
-
-    <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer shadow-sm"
-            style="background: #53174D; border-color: #53174D;"
-            (click)="openCreateModal(couponModal)">
-      <i  class="portal-icon ti ti-circle-plus fs-16" aria-hidden="true"></i>
-      <span>Create Customer Coupon</span>
-    </button>
-  </div>
+<div class="coupon-top-actions d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3">
+  <button type="button"
+          class="btn btn-sm btn-primary coupon-create-btn d-inline-flex align-items-center justify-content-center gap-2 py-2 px-3 fs-12 cursor-pointer shadow-sm"
+          style="background: #53174D; border-color: #53174D;"
+          (click)="openCreateModal(couponModal)">
+    <i class="portal-icon ti ti-circle-plus fs-16" aria-hidden="true"></i>
+    <span>Create Customer Coupon</span>
+  </button>
 </div>
 
 <!-- ========================================================
@@ -32,10 +25,10 @@
      ======================================================== -->
 <div class="cat-main-card overflow-hidden mb-4">
   
-  <!-- Header Toolbar: 2-Row Unified Layout -->
-  <div class="p-3 border-bottom bg-white">
-    <!-- Top Row: Status Tabs + Search Box -->
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+  <!-- Header Toolbar: Responsive 2-Row Layout -->
+  <div class="border-bottom bg-white">
+    <!-- Row 1: Status Tabs + Search & Page Size -->
+    <div class="p-2 p-sm-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
       
       <!-- Left: Status Filter Segmented Control -->
       <div class="filter-segmented-control">
@@ -58,8 +51,8 @@
       </div>
 
       <!-- Right: Search Box with Clear Button & Page Size -->
-      <div class="d-flex align-items-center gap-2 ms-auto" style="gap: 12px;">
-        <div class="search-box-wrapper">
+      <div class="d-flex align-items-center gap-2 ms-md-auto coupon-search-group">
+        <div class="search-box-wrapper flex-grow-1">
           <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
           <input type="text" [(ngModel)]="searchTerm" maxlength="150" (ngModelChange)="onSearchChange()"
                  class="form-control search-input shadow-none"
@@ -80,13 +73,11 @@
 
     </div>
 
-    <!-- Secondary Filter Strip: Discount Type, Customer Segment & Reset -->
-    <div class="filter-bar-strip d-flex flex-wrap align-items-center gap-3 mt-3 rounded-2">
-      
-      <!-- Discount Type Filter -->
+    <!-- Row 2: Discount Type, Customer Segment & Reset -->
+    <div class="filter-bar-strip">
       <div class="filter-control-wrap">
         <span class="filter-title">Discount:</span>
-        <select appThemedDropdown [(ngModel)]="selectedDiscountType" (ngModelChange)="onPageChange(1)" class="form-select filter-dropdown shadow-none" style="min-width: 170px;">
+        <select appThemedDropdown [(ngModel)]="selectedDiscountType" (ngModelChange)="onPageChange(1)" class="form-select filter-dropdown shadow-none">
           <option value="all">All Discount Types</option>
           <option value="percentage">Percentage</option>
           <option value="fixed_amount">Fixed Amount</option>
@@ -94,10 +85,9 @@
         </select>
       </div>
 
-      <!-- Customer Segment Filter -->
       <div class="filter-control-wrap">
         <span class="filter-title">Customer:</span>
-        <select appThemedDropdown [(ngModel)]="selectedSegment" (ngModelChange)="onPageChange(1)" class="form-select filter-dropdown shadow-none" style="min-width: 170px;">
+        <select appThemedDropdown [(ngModel)]="selectedSegment" (ngModelChange)="onPageChange(1)" class="form-select filter-dropdown shadow-none">
           <option value="all">All Customer Types</option>
           <option value="All Customers">All Shoppers</option>
           <option value="New Customers (First Order)">New Customers</option>
@@ -105,13 +95,11 @@
         </select>
       </div>
 
-      <!-- Reset Action Button -->
-      <button type="button" class="btn btn-sm btn-light border text-muted fs-12 ms-auto d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer"
+      <button type="button" class="btn btn-sm btn-light border text-muted fs-12 d-inline-flex align-items-center cursor-pointer coupon-reset-btn"
               (click)="resetFilters()">
         <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
         <span>Reset Filters</span>
       </button>
-
     </div>
   </div>
 
@@ -121,8 +109,8 @@
       <thead>
         <tr>
           <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
-          <th style="min-width: 160px;">Coupon Code</th>
-          <th style="min-width: 160px;">Offer & Min Spend</th>
+          <th class="coupon-col-code">Coupon Code</th>
+          <th class="coupon-col-offer">Offer & Min Spend</th>
           <th class="d-none d-lg-table-cell" style="width: 150px;">Target Customers</th>
           <th class="d-none d-lg-table-cell" style="min-width: 160px;">Usage & Limits</th>
           <th class="d-none d-lg-table-cell" style="width: 110px;">Status</th>
@@ -148,14 +136,14 @@
 
             <!-- 1. Coupon Code -->
             <td>
-              <div class="d-flex align-items-center gap-1.5">
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace fs-12 px-2 py-1 fw-bold tracking-wider">
+              <div class="d-flex align-items-center gap-2 coupon-code-cell">
+                <span class="badge coupon-code-pill font-monospace fs-12 px-2 py-1 fw-bold tracking-wider">
                   {{ coupon.code }}
                 </span>
                 <button type="button" 
                         (click)="copyCode(coupon.code)" 
                         [ngbTooltip]="copiedCode === coupon.code ? 'Copied!' : 'Copy Code'" 
-                        class="cat-action-btn cursor-pointer" 
+                        class="cat-action-btn cursor-pointer flex-shrink-0" 
                         style="width: 24px; height: 24px;">
                   <iconify-icon [icon]="copiedCode === coupon.code ? 'solar:check-circle-linear' : 'solar:copy-linear'" [class.text-success]="copiedCode === coupon.code" class="fs-13"></iconify-icon>
                 </button>
@@ -167,15 +155,15 @@
               <div>
                 <div class="fw-bold text-dark fs-14 font-jost">
                   @if (coupon.discountType === 'percentage') {
-                    <span class="text-success">{{ coupon.discountValue }}% OFF</span>
+                    <span class="coupon-offer-dark">{{ coupon.discountValue }}% OFF</span>
                     @if (coupon.maxDiscountCap) {
                       <span class="text-muted fs-11 fw-normal ms-1">(Cap: Rs. {{ coupon.maxDiscountCap | number }})</span>
                     }
                   } @else if (coupon.discountType === 'fixed_amount') {
-                    <span class="text-success">Rs. {{ coupon.discountValue | number }} OFF</span>
+                    <span class="coupon-offer-dark">Rs. {{ coupon.discountValue | number }} OFF</span>
                   } @else {
-                    <span class="text-info d-inline-flex align-items-center gap-1">
-                      <i  class="portal-icon ti ti-truck-delivery fs-13" aria-hidden="true"></i>
+                    <span class="coupon-offer-dark d-inline-flex align-items-center gap-1">
+                      <i  class="portal-icon ti ti-truck-delivery fs-14" aria-hidden="true"></i>
                       Free Delivery
                     </span>
                   }
@@ -406,111 +394,217 @@
 <!-- ============================================================== -->
 <ng-template #couponModal let-modal>
   <!-- Modal Header -->
-  <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-    <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
-      {{ isEditing ? 'Edit Customer Coupon' : 'Create Customer Coupon' }}
-    </h5>
+  <div class="modal-header coupon-modal-header">
+    <div class="coupon-modal-title-wrap">
+      <span class="modal-header-icon" aria-hidden="true">
+        <i class="portal-icon ti ti-ticket"></i>
+      </span>
+      <div class="coupon-modal-title-text">
+        <h5 class="modal-title font-jost mb-0">
+          {{ isEditing ? 'Edit Customer Coupon' : 'Create Customer Coupon' }}
+        </h5>
+        <p class="mb-0 coupon-modal-subtitle">Promo code, discount, limits &amp; schedule</p>
+      </div>
+    </div>
     <button type="button" class="btn-close cursor-pointer" (click)="modal.dismiss()" aria-label="Close"></button>
   </div>
 
   <!-- Modal Body -->
-  <div class="modal-body p-4">
-    @if (formError) { <p class="alert alert-danger" role="alert">{{ formError }}</p> }
-    <!-- Coupon Promo Code -->
-    <div class="mb-3">
-      <label class="form-label fs-12 fw-semibold text-dark mb-1">Coupon Promo Code <span class="text-danger">*</span></label>
-      <div class="input-group input-group-sm">
-        <input type="text" [(ngModel)]="formCoupon.code" maxlength="150" class="form-control form-control-sleek font-monospace fw-bold text-uppercase" placeholder="e.g. SAVE10">
-        <button type="button" (click)="generateRandomCode()" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1.5 px-3" title="Generate Random Code">
-          <i  class="portal-icon ti ti-wand fs-15" aria-hidden="true"></i>
-          <span class="fs-11 fw-semibold">Generate Code</span>
-        </button>
+  <div class="modal-body coupon-modal-body">
+    @if (formError) {
+      <div class="alert alert-danger py-2 px-3 fs-12 mb-3" role="alert">{{ formError }}</div>
+    }
+
+    <!-- Section 1: Promo Code -->
+    <div class="coupon-form-section">
+      <div class="coupon-section-header">
+        <i class="portal-icon ti ti-tag" aria-hidden="true"></i>
+        <span>Promo Code</span>
+      </div>
+      <div>
+        <label for="coupon-code" class="form-label coupon-field-label">
+          Coupon Promo Code <span class="text-danger">*</span>
+        </label>
+        <div class="input-group coupon-input-group">
+          <input id="coupon-code"
+                 type="text"
+                 [(ngModel)]="formCoupon.code"
+                 maxlength="150"
+                 autocomplete="off"
+                 class="form-control coupon-code-input font-monospace fw-bold text-uppercase"
+                 placeholder="e.g. SAVE10">
+          <button type="button"
+                  (click)="generateRandomCode()"
+                  class="btn coupon-generate-btn d-inline-flex align-items-center gap-1"
+                  title="Generate Random Code">
+            <i class="portal-icon ti ti-wand fs-15" aria-hidden="true"></i>
+            <span>Generate Code</span>
+          </button>
+        </div>
+        <small class="coupon-field-hint">Letters, digits, hyphens, or underscores only.</small>
       </div>
     </div>
 
-    <!-- Discount Formula & Cart Limits -->
-    <div class="p-3 bg-light rounded-3 border mb-3">
-      <span class="fs-11 text-uppercase text-muted fw-bold d-block mb-2">Discount Formula & Minimum Cart Spend</span>
-      <div class="row g-3 align-items-center">
-        <div class="col-md-4">
-          <label class="form-label fs-11 text-muted mb-1">Discount Type</label>
-          <select appThemedDropdown [(ngModel)]="formCoupon.discountType" class="form-select form-select-sm form-control-sleek">
+    <!-- Section 2: Discount Formula & Minimum Spend -->
+    <div class="coupon-form-section">
+      <div class="coupon-section-header">
+        <i class="portal-icon ti ti-discount-2" aria-hidden="true"></i>
+        <span>Discount Formula &amp; Minimum Spend</span>
+      </div>
+      <div class="row g-2 g-sm-3">
+        <div [class]="formCoupon.discountType === 'fixed_amount' ? 'col-12 col-md-4' : formCoupon.discountType === 'free_delivery' ? 'col-6' : 'col-12 col-sm-6'">
+          <label for="coupon-discount-type" class="form-label coupon-field-label">Discount Type</label>
+          <select id="coupon-discount-type"
+                  appThemedDropdown
+                  [(ngModel)]="formCoupon.discountType"
+                  (ngModelChange)="onDiscountTypeChange($event)"
+                  class="form-select">
             <option value="percentage">Percentage Discount</option>
             <option value="fixed_amount">Fixed Amount Discount</option>
             <option value="free_delivery">Free Delivery</option>
           </select>
         </div>
-        <div class="col-md-4">
-          <label class="form-label fs-11 text-muted mb-1">Discount Value</label>
-          <div class="input-group input-group-sm">
-            <input type="number" [(ngModel)]="formCoupon.discountValue" [disabled]="formCoupon.discountType === 'free_delivery'" class="form-control form-control-sleek font-jost fw-bold" placeholder="e.g. 15">
-            <span class="input-group-text bg-light text-muted fw-semibold">
-              {{ formCoupon.discountType === 'percentage' ? '%' : 'PKR' }}
-            </span>
+
+        @if (formCoupon.discountType !== 'free_delivery') {
+          <div [class]="formCoupon.discountType === 'fixed_amount' ? 'col-6 col-md-4' : 'col-6'">
+            <label for="coupon-discount-value" class="form-label coupon-field-label">
+              Discount Value <span class="text-danger">*</span>
+            </label>
+            <div class="input-group coupon-input-group">
+              <input id="coupon-discount-value"
+                     type="number"
+                     min="0.01"
+                     [attr.max]="formCoupon.discountType === 'percentage' ? 100 : null"
+                     step="0.01"
+                     [(ngModel)]="formCoupon.discountValue"
+                     class="form-control font-jost fw-bold"
+                     [placeholder]="formCoupon.discountType === 'percentage' ? 'e.g. 15' : 'e.g. 250'">
+              <span class="input-group-text">
+                {{ formCoupon.discountType === 'percentage' ? '%' : 'Rs.' }}
+              </span>
+            </div>
+          </div>
+        }
+
+        <div [class]="formCoupon.discountType === 'fixed_amount' ? 'col-6 col-md-4' : 'col-6'">
+          <label for="coupon-min-cart" class="form-label coupon-field-label">Min. Order Value</label>
+          <div class="input-group coupon-input-group">
+            <span class="input-group-text">Rs.</span>
+            <input id="coupon-min-cart"
+                   type="number"
+                   min="0"
+                   step="1"
+                   [(ngModel)]="formCoupon.minCartValue"
+                   class="form-control font-jost"
+                   placeholder="0">
           </div>
         </div>
-        <div class="col-md-4">
-          <label class="form-label fs-11 text-muted mb-1">Min. Order Value (Rs.)</label>
-          <div class="input-group input-group-sm">
-            <span class="input-group-text bg-light text-muted fw-semibold">PKR</span>
-            <input type="number" [(ngModel)]="formCoupon.minCartValue" class="form-control form-control-sleek font-jost" placeholder="e.g. 2500">
-          </div>
-        </div>
+
         @if (formCoupon.discountType === 'percentage') {
-          <div class="col-md-6 mt-2">
-            <label class="form-label fs-11 text-muted mb-1">Maximum Discount Cap (Rs.)</label>
-            <div class="input-group input-group-sm">
-              <span class="input-group-text bg-light text-muted fw-semibold">PKR</span>
-              <input type="number" [(ngModel)]="formCoupon.maxDiscountCap" class="form-control form-control-sleek font-jost" placeholder="e.g. 500">
+          <div class="col-12 col-sm-6">
+            <label for="coupon-max-cap" class="form-label coupon-field-label">
+              Max Discount Cap <span class="coupon-optional-tag">(Optional)</span>
+            </label>
+            <div class="input-group coupon-input-group">
+              <span class="input-group-text">Rs.</span>
+              <input id="coupon-max-cap"
+                     type="number"
+                     min="0.01"
+                     step="1"
+                     [(ngModel)]="formCoupon.maxDiscountCap"
+                     class="form-control font-jost"
+                     placeholder="No cap">
+            </div>
+          </div>
+        }
+
+        @if (formCoupon.discountType === 'free_delivery') {
+          <div class="col-12">
+            <div class="coupon-delivery-note">
+              <i class="portal-icon ti ti-truck-delivery fs-15" aria-hidden="true"></i>
+              <span>Standard delivery fee will be waived for orders meeting the minimum spend.</span>
             </div>
           </div>
         }
       </div>
     </div>
 
-
-    <!-- Customer Target & Usage Limits -->
-    <div class="row g-3 mb-3">
-      <div class="col-md-4">
-        <label class="form-label fs-11 text-muted mb-1">Customer Eligibility</label>
-        <select appThemedDropdown [(ngModel)]="formCoupon.customerSegment" class="form-select form-select-sm form-control-sleek">
-          <option value="All Customers">All Customers</option>
-          <option value="New Customers (First Order)">New Customers (First Order)</option>
-          <option value="Repeat Customers (3+ Orders)">Repeat VIP Customers</option>
-        </select>
+    <!-- Section 3: Eligibility & Usage Limits -->
+    <div class="coupon-form-section">
+      <div class="coupon-section-header">
+        <i class="portal-icon ti ti-users" aria-hidden="true"></i>
+        <span>Eligibility &amp; Usage Limits</span>
       </div>
-      <div class="col-md-4">
-        <label class="form-label fs-11 text-muted mb-1">Total Redemptions Pool</label>
-        <input type="number" [(ngModel)]="formCoupon.usageLimitTotal" class="form-control form-control-sm form-control-sleek font-jost" placeholder="Unlimited">
-      </div>
-      <div class="col-md-4">
-        <label class="form-label fs-11 text-muted mb-1">Usage Per Customer</label>
-        <input type="number" [(ngModel)]="formCoupon.usageLimitPerCustomer" class="form-control form-control-sm form-control-sleek font-jost" placeholder="Unlimited">
+      <div class="row g-2 g-sm-3">
+        <div class="col-12 col-md-4">
+          <label for="coupon-segment" class="form-label coupon-field-label">Customer Eligibility</label>
+          <select id="coupon-segment"
+                  appThemedDropdown
+                  [(ngModel)]="formCoupon.customerSegment"
+                  class="form-select">
+            <option value="All Customers">All Customers</option>
+            <option value="New Customers (First Order)">New Customers (First Order)</option>
+            <option value="Repeat Customers (3+ Orders)">Repeat VIP Customers</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-4">
+          <label for="coupon-total-limit" class="form-label coupon-field-label">Total Redemptions</label>
+          <input id="coupon-total-limit"
+                 type="number"
+                 min="1"
+                 step="1"
+                 [(ngModel)]="formCoupon.usageLimitTotal"
+                 class="form-control font-jost"
+                 placeholder="Unlimited">
+        </div>
+        <div class="col-6 col-md-4">
+          <label for="coupon-user-limit" class="form-label coupon-field-label">Usage Per Customer</label>
+          <input id="coupon-user-limit"
+                 type="number"
+                 min="1"
+                 step="1"
+                 [(ngModel)]="formCoupon.usageLimitPerCustomer"
+                 class="form-control font-jost"
+                 placeholder="Unlimited">
+        </div>
       </div>
     </div>
 
-    <!-- Validity Schedule -->
-    <div class="row g-3">
-      <div class="col-md-6">
-        <label class="form-label fs-11 text-muted mb-1">Valid From</label>
-        <input type="date" [(ngModel)]="formCoupon.startDate" class="form-control form-control-sm form-control-sleek">
+    <!-- Section 4: Validity Schedule -->
+    <div class="coupon-form-section mb-0">
+      <div class="coupon-section-header">
+        <i class="portal-icon ti ti-calendar" aria-hidden="true"></i>
+        <span>Validity Schedule</span>
       </div>
-      <div class="col-md-6">
-        <label class="form-label fs-11 text-muted mb-1">Valid Until</label>
-        <input type="date" [(ngModel)]="formCoupon.endDate" class="form-control form-control-sm form-control-sleek">
+      <div class="row g-2 g-sm-3">
+        <div class="col-6">
+          <label for="coupon-start-date" class="form-label coupon-field-label">Valid From</label>
+          <input id="coupon-start-date"
+                 type="date"
+                 [(ngModel)]="formCoupon.startDate"
+                 class="form-control">
+        </div>
+        <div class="col-6">
+          <label for="coupon-end-date" class="form-label coupon-field-label">Valid Until</label>
+          <input id="coupon-end-date"
+                 type="date"
+                 [(ngModel)]="formCoupon.endDate"
+                 class="form-control">
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Modal Footer -->
-  <div class="modal-footer border-top py-2.5 px-4 bg-light d-flex align-items-center justify-content-end gap-2">
-    <button type="button" class="btn btn-sm btn-outline-secondary px-3 cursor-pointer" (click)="modal.dismiss()">
+  <div class="modal-footer">
+    <button type="button" class="btn btn-modal-cancel cursor-pointer" (click)="modal.dismiss()">
       Cancel
     </button>
-    <button type="button" class="btn btn-sm btn-primary px-3 cursor-pointer shadow-sm d-flex align-items-center gap-1.5"
-            style="background: #53174D; border-color: #53174D;"
-            [disabled]="busy" (click)="saveCoupon()">
-      <i  class="portal-icon ti ti-circle-check fs-16" aria-hidden="true"></i>
+    <button type="button"
+            class="btn btn-modal-primary cursor-pointer"
+            [disabled]="busy"
+            (click)="saveCoupon()">
+      <i class="portal-icon ti ti-circle-check fs-16" aria-hidden="true"></i>
       <span>{{ isEditing ? 'Update Coupon' : 'Publish Coupon' }}</span>
     </button>
   </div>

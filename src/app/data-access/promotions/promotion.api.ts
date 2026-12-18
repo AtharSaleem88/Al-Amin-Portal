@@ -49,6 +49,16 @@ export interface PromotionProduct extends CatalogOption {
   subcategoryId?: string | null;
   brandId?: string | null;
 }
+export interface BulkPromotionProduct {
+  id: string;
+  productId: string;
+  name: string;
+  sku: string;
+  originalPrice: number;
+  discountType: 'percentage' | 'fixed_amount';
+  discountValue: number;
+  promoPrice: number;
+}
 export interface PromotionTargets {
   categories: CatalogOption[];
   subcategories: (CatalogOption & { categoryId: string })[];
@@ -81,5 +91,22 @@ export class PromotionApi {
 
   delete(id: string) {
     return this.http.delete<void>(this.url + '/' + encodeURIComponent(id));
+  }
+
+  products(id: string, params: { search?: string; page: number; pageSize: number }) {
+    return this.http.get<Page<BulkPromotionProduct>>(this.url + '/' + encodeURIComponent(id) + '/Products', { params });
+  }
+
+  updateProduct(id: string, productId: string, payload: { discountType: 'percentage' | 'fixed_amount'; discountValue: number }) {
+    return this.http.put<BulkPromotionProduct>(
+      this.url + '/' + encodeURIComponent(id) + '/Products/' + encodeURIComponent(productId),
+      payload,
+    );
+  }
+
+  deleteProduct(id: string, productId: string) {
+    return this.http.delete<void>(
+      this.url + '/' + encodeURIComponent(id) + '/Products/' + encodeURIComponent(productId),
+    );
   }
 }

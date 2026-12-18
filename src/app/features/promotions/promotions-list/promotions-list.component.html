@@ -1,15 +1,15 @@
 <!-- ========================================================
      Executive Page Header & Actions
      ======================================================== -->
-<div class="d-flex flex-wrap align-items-center justify-content-end gap-3 mb-3">
-  <div class="d-flex align-items-center gap-2 flex-wrap">
-    <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer"
+<div class="promo-top-actions d-flex flex-wrap align-items-center justify-content-end gap-3 mb-3">
+  <div class="promo-top-action-group d-flex align-items-center gap-2 flex-wrap">
+    <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center gap-2 py-1 px-3 fs-12 cursor-pointer"
             (click)="resetFilters()" ngbTooltip="Reset all filters">
       <i  class="portal-icon ti ti-refresh fs-15" aria-hidden="true"></i>
       <span>Reset Filters</span>
     </button>
 
-    <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer shadow-sm"
+    <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center justify-content-center gap-2 py-1 px-3 fs-12 cursor-pointer shadow-sm"
             style="background: #53174D; border-color: #53174D;"
             [disabled]="busy" (click)="openCreateModal(promoModal)">
       <i  class="portal-icon ti ti-circle-plus fs-16" aria-hidden="true"></i>
@@ -84,11 +84,11 @@
      ======================================================== -->
 <div class="cat-main-card overflow-hidden mb-4">
   
-  <!-- Header Toolbar: 2-Row Unified Layout -->
-  <div class="p-3 border-bottom bg-white">
-    <!-- Top Row: Status Tabs + Scope Tabs + Search -->
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-      
+  <!-- Header Toolbar: Responsive 2-Row Layout -->
+  <div class="border-bottom bg-white">
+    <!-- Row 1: Status Tabs + Search -->
+    <div class="p-2 p-sm-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+
       <!-- Left: Status Filter Segmented Control -->
       <div class="filter-segmented-control">
         <button type="button" class="segment-btn" [class.active]="selectedStatus === 'all'" (click)="setStatusTab('all')">
@@ -109,57 +109,49 @@
         </button>
       </div>
 
-      <!-- Right: Scope Filter & Search Box -->
-      <div class="d-flex align-items-center gap-2 ms-auto flex-wrap" style="gap: 12px;">
-        <!-- Scope Pills -->
-        <div class="d-inline-flex align-items-center gap-1 bg-light p-1 rounded-2 border">
-          <button type="button" class="scope-pill-btn" [class.active]="selectedScope === 'all'" (click)="setScopeTab('all')">
-            All Scopes
+      <!-- Right: Search Box with Clear Button -->
+      <div class="search-box-wrapper promo-toolbar-search">
+        <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
+        <input type="text" [(ngModel)]="searchTerm" maxlength="100" (ngModelChange)="onSearchChange()"
+               class="form-control search-input shadow-none"
+               placeholder="Search promotions" aria-label="Search promotions">
+        @if (searchTerm) {
+          <button class="clear-search-btn" type="button" (click)="clearSearch()" title="Clear search">
+            <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
           </button>
-          <button type="button" class="scope-pill-btn" [class.active]="selectedScope === 'individual'" (click)="setScopeTab('individual')">
-            Individual SKU
-          </button>
-          <button type="button" class="scope-pill-btn" [class.active]="selectedScope === 'bulk'" (click)="setScopeTab('bulk')">
-            Bulk Category/Brand
-          </button>
-        </div>
-
-        <!-- Search Box with Clear Button -->
-        <div class="search-box-wrapper">
-          <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
-          <input type="text" [(ngModel)]="searchTerm" maxlength="100" (ngModelChange)="onSearchChange()"
-                 class="form-control search-input shadow-none"
-                 placeholder="Search promotions" aria-label="Search promotions">
-          @if (searchTerm) {
-            <button class="clear-search-btn" type="button" (click)="clearSearch()" title="Clear search">
-              <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
-            </button>
-          }
-        </div>
+        }
       </div>
 
     </div>
 
-    <!-- Secondary Filter Strip: Discount Type & Reset -->
-    <div class="filter-bar-strip d-flex flex-wrap align-items-center gap-3 mt-3 rounded-2">
-      
-      <!-- Discount Type Filter -->
+    <!-- Row 2: Scope Pills, Discount Type & Reset -->
+    <div class="filter-bar-strip">
+      <div class="scope-pill-group">
+        <button type="button" class="scope-pill-btn" [class.active]="selectedScope === 'all'" (click)="setScopeTab('all')">
+          All Scopes
+        </button>
+        <button type="button" class="scope-pill-btn" [class.active]="selectedScope === 'individual'" (click)="setScopeTab('individual')">
+          Individual SKU
+        </button>
+        <button type="button" class="scope-pill-btn" [class.active]="selectedScope === 'bulk'" (click)="setScopeTab('bulk')">
+          Bulk Category/Brand
+        </button>
+      </div>
+
       <div class="filter-control-wrap">
         <span class="filter-title">Discount Type:</span>
-        <select appThemedDropdown [(ngModel)]="selectedDiscountType" (ngModelChange)="onPageChange(1)" class="form-select filter-dropdown shadow-none" style="min-width: 180px;">
+        <select appThemedDropdown [(ngModel)]="selectedDiscountType" (ngModelChange)="onPageChange(1)" class="form-select filter-dropdown shadow-none">
           <option value="all">All Discount Types</option>
           <option value="percentage">Percentage</option>
           <option value="fixed_amount">Fixed Amount</option>
         </select>
       </div>
 
-      <!-- Reset Action Button -->
-      <button type="button" class="btn btn-sm btn-light border text-muted fs-12 ms-auto d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer"
+      <button type="button" class="btn btn-sm btn-light border text-muted fs-12 d-inline-flex align-items-center cursor-pointer promo-reset-btn"
               (click)="resetFilters()">
         <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
         <span>Reset Filters</span>
       </button>
-
     </div>
   </div>
 
@@ -171,20 +163,23 @@
       <thead>
         <tr>
           <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
-          <th style="min-width: 200px;">Promotion Title</th>
-          <th class="d-none d-lg-table-cell" style="min-width: 230px;">Product Info</th>
-          <th class="d-none d-lg-table-cell" style="min-width: 170px;">Price & Discount</th>
+          <th style="min-width: 180px;">Promotion Title</th>
+          <th class="d-none d-lg-table-cell" style="min-width: 220px;">Product Info</th>
+          <th class="d-none d-lg-table-cell" style="min-width: 150px;">Price & Discount</th>
+          <th class="d-none d-lg-table-cell" style="min-width: 195px;">Start & End Date</th>
           <th class="d-none d-lg-table-cell text-end" style="width: 100px;">Actions</th>
         </tr>
       </thead>
       <tbody>
         @for (promo of (loading ? [] : paginatedPromotions); track promo.id) {
-          <tr>
+          <tr [class.promo-bulk-row]="promo.scope === 'bulk'"
+              [class.bulk-expanded]="isBulkExpanded(promo.id)"
+              (click)="promo.scope === 'bulk' && toggleBulkProducts(promo)">
             <!-- 0. Mobile expand/collapse control -->
             <td class="dtr-control-col d-lg-none text-center">
               <button type="button" 
                       class="dtr-control-btn border-0 bg-transparent p-0" 
-                      (click)="toggleRowExpand(promo.id)" 
+                      (click)="toggleRowExpand(promo.id); $event.stopPropagation()" 
                       [attr.aria-expanded]="isRowExpanded(promo.id)"
                       [title]="isRowExpanded(promo.id) ? 'Collapse details' : 'Expand details'">
                 <iconify-icon [icon]="isRowExpanded(promo.id) ? 'solar:minus-circle-linear' : 'solar:add-circle-linear'"
@@ -210,11 +205,19 @@
                   </span>
                 </div>
               } @else {
-                <div class="d-flex align-items-center gap-1.5">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
                   <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-10">
                     {{ promo.bulkTargetType === 'subcategory' ? 'Sub Category' : (promo.bulkTargetType | titlecase) }}
                   </span>
                   <span class="fw-semibold text-dark fs-12">{{ promo.bulkTargetValue }}</span>
+                  <span class="promo-items-pill">
+                    @if (promo.estimatedItemsCount != null) {
+                      <span>{{ promo.estimatedItemsCount }} items</span>
+                    } @else {
+                      <span>View Products</span>
+                    }
+                    <i class="portal-icon ti fs-12" [class.ti-chevron-down]="isBulkExpanded(promo.id)" [class.ti-chevron-right]="!isBulkExpanded(promo.id)" aria-hidden="true"></i>
+                  </span>
                 </div>
               }
             </td>
@@ -223,12 +226,12 @@
             <td class="d-none d-lg-table-cell">
               @if (promo.scope === 'individual' && promo.originalPrice != null && promo.promoPrice != null) {
                 <div class="d-flex align-items-baseline gap-1.5" [title]="promo.discountType === 'percentage' ? promo.discountValue + '% OFF' : 'Save Rs. ' + (promo.discountValue | number)">
-                  <span class="fw-bold text-dark fs-14 font-jost">Rs. {{ promo.promoPrice | number }}</span>
-                  <span class="text-muted text-decoration-line-through fs-11">Rs. {{ promo.originalPrice | number }}</span>
+                  <span class="promo-price-dark fs-14 font-jost">Rs. {{ promo.promoPrice | number }}</span>
+                  <span class="promo-orig-price text-decoration-line-through fs-11">Rs. {{ promo.originalPrice | number }}</span>
                 </div>
               } @else {
                 <div>
-                  <span class="fw-bold text-success fs-14 font-jost d-block">
+                  <span class="promo-price-dark fs-14 font-jost d-block">
                     @if (promo.discountType === 'percentage') {
                       {{ promo.discountValue }}% OFF Flat
                     } @else {
@@ -239,13 +242,21 @@
               }
             </td>
 
+            <!-- 4. Start & End Date -->
+            <td class="d-none d-lg-table-cell">
+              <span class="promo-date-badge">
+                <i class="portal-icon ti ti-calendar fs-13 text-muted" aria-hidden="true"></i>
+                <span>{{ promo.startDate | date:'dd MMM yyyy' }} – {{ promo.endDate | date:'dd MMM yyyy' }}</span>
+              </span>
+            </td>
+
 
             <!-- 5. Actions (Edit & Delete only, no play/pause) -->
-            <td class="d-none d-lg-table-cell text-end">
+            <td class="d-none d-lg-table-cell text-end" (click)="$event.stopPropagation()">
               <div class="d-flex align-items-center justify-content-end gap-1.5">
                 <!-- Edit Promotion -->
                 <button type="button" 
-                        [disabled]="busy" (click)="openEditModal(promo, promoModal)"
+                        [disabled]="busy" (click)="openEditModal(promo, promoModal); $event.stopPropagation()"
                         class="cat-action-btn cursor-pointer"
                         ngbTooltip="Edit Promotion">
                   <i  class="portal-icon ti ti-pencil fs-15" aria-hidden="true"></i>
@@ -253,7 +264,7 @@
 
                 <!-- Delete Promotion -->
                 <button type="button" 
-                        [disabled]="busy" (click)="deletePromotion(promo)"
+                        [disabled]="busy" (click)="deletePromotion(promo); $event.stopPropagation()"
                         class="cat-action-btn btn-delete cursor-pointer"
                         ngbTooltip="Delete Promotion">
                   <i  class="portal-icon ti ti-trash fs-15" aria-hidden="true"></i>
@@ -262,10 +273,216 @@
             </td>
           </tr>
 
+          <!-- Expanded Bulk Promotion Products Row -->
+          @if (promo.scope === 'bulk' && isBulkExpanded(promo.id)) {
+            <tr class="bulk-products-row">
+              <td colspan="6" class="p-0 border-0">
+                <div class="bulk-products-drawer">
+                  <div class="bulk-drawer-header d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-2 mb-2">
+                    <div class="d-flex flex-column gap-1 min-w-0">
+                      <div class="d-flex align-items-start justify-content-between gap-2">
+                        <div class="d-flex flex-wrap align-items-center gap-2 min-w-0">
+                          <span class="fw-bold text-dark fs-13">Products in {{ promo.bulkTargetValue }}</span>
+                          <span class="promo-items-pill">{{ bulkProductsLoading ? (promo.estimatedItemsCount ?? 0) : bulkProductsTotal }} items</span>
+                        </div>
+                        <button type="button" class="btn-close fs-10 d-md-none flex-shrink-0 mt-1" aria-label="Close products list" (click)="closeBulkProducts()"></button>
+                      </div>
+                      <span class="promo-date-badge">
+                        <i class="portal-icon ti ti-calendar fs-13 text-muted" aria-hidden="true"></i>
+                        <span>{{ promo.startDate | date:'dd MMM yyyy' }} – {{ promo.endDate | date:'dd MMM yyyy' }}</span>
+                      </span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 justify-content-end flex-shrink-0">
+                      <div class="search-box-wrapper bulk-products-search">
+                        <i class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
+                        <input type="text" [(ngModel)]="bulkProductsSearch" (ngModelChange)="onBulkProductsSearchChange()"
+                               class="form-control search-input shadow-none"
+                               placeholder="Search products" aria-label="Search bulk promotion products">
+                        @if (bulkProductsSearch) {
+                          <button class="clear-search-btn" type="button" (click)="clearBulkProductsSearch()" title="Clear search">
+                            <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
+                          </button>
+                        }
+                      </div>
+                      <button type="button" class="btn-close fs-10 d-none d-md-inline-block" aria-label="Close products list" (click)="closeBulkProducts()"></button>
+                    </div>
+                  </div>
+
+                  @if (bulkProductsLoading) {
+                    <p class="text-muted fs-12 mb-0 py-2" role="status">Loading products…</p>
+                  } @else if (bulkProductsError) {
+                    <div class="d-flex align-items-center gap-2 text-danger fs-12 py-2">
+                      <span>{{ bulkProductsError }}</span>
+                      <button type="button" class="btn btn-xs btn-outline-primary fs-11" (click)="loadBulkProducts(promo, bulkProductsPage)">Retry</button>
+                    </div>
+                  } @else if (bulkProducts.length === 0) {
+                    <p class="text-muted fs-12 mb-0 py-2">No matching products found for this promotion.</p>
+                  } @else {
+                    <!-- Desktop/Tablet Product Table -->
+                    <div class="d-none d-md-block table-responsive bulk-products-table">
+                      <table class="table table-sm align-middle mb-0">
+                        <thead>
+                          <tr>
+                            <th>Product</th>
+                            <th>Barcode / SKU</th>
+                            <th class="text-end">Original Price</th>
+                            <th class="text-end">Discount</th>
+                            <th class="text-end">Promo Price</th>
+                            <th class="text-end" style="width: 110px;">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (item of bulkProducts; track item.productId) {
+                            <tr>
+                              <td class="fw-semibold text-dark">{{ item.name }}</td>
+                              <td><span class="badge bg-light text-secondary border font-monospace fs-11">{{ item.sku || '—' }}</span></td>
+                              <td class="text-end promo-orig-price">Rs. {{ item.originalPrice | number }}</td>
+                              <td class="text-end">
+                                @if (editingBulkProductId === item.productId) {
+                                  <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                                    <select [(ngModel)]="editingBulkDiscountType" class="form-select form-select-sm form-control-sleek" style="width: 78px;" aria-label="Discount type">
+                                      <option value="percentage">%</option>
+                                      <option value="fixed_amount">PKR</option>
+                                    </select>
+                                    <input type="number" [(ngModel)]="editingBulkDiscountValue" min="0.01" step="0.01"
+                                           class="form-control form-control-sm form-control-sleek text-end fw-semibold" style="width: 82px;" aria-label="Discount value">
+                                  </div>
+                                } @else {
+                                  <span class="badge bg-light text-dark border fs-11">
+                                    {{ item.discountType === 'percentage' ? item.discountValue + '%' : 'Rs. ' + (item.discountValue | number) }}
+                                  </span>
+                                }
+                              </td>
+                              <td class="text-end promo-price-dark font-jost">
+                                @if (editingBulkProductId === item.productId) {
+                                  Rs. {{ getEditedBulkPromoPrice(item.originalPrice) | number }}
+                                } @else {
+                                  Rs. {{ item.promoPrice | number }}
+                                }
+                              </td>
+                              <td class="text-end">
+                                @if (editingBulkProductId === item.productId) {
+                                  <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                                    <button type="button" [disabled]="savingBulkProduct" (click)="saveBulkProduct(promo, item)"
+                                            class="cat-action-btn cursor-pointer text-dark" ngbTooltip="Save">
+                                      <i class="portal-icon ti ti-check fs-15" aria-hidden="true"></i>
+                                    </button>
+                                    <button type="button" [disabled]="savingBulkProduct" (click)="cancelEditBulkProduct()"
+                                            class="cat-action-btn cursor-pointer" ngbTooltip="Cancel">
+                                      <i class="portal-icon ti ti-x fs-15" aria-hidden="true"></i>
+                                    </button>
+                                  </div>
+                                } @else {
+                                  <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                                    <button type="button" [disabled]="savingBulkProduct" (click)="startEditBulkProduct(item)"
+                                            class="cat-action-btn cursor-pointer" ngbTooltip="Edit Product Discount">
+                                      <i class="portal-icon ti ti-pencil fs-15" aria-hidden="true"></i>
+                                    </button>
+                                    <button type="button" [disabled]="savingBulkProduct" (click)="deleteBulkProduct(promo, item)"
+                                            class="cat-action-btn btn-delete cursor-pointer" ngbTooltip="Remove Product from Promotion">
+                                      <i class="portal-icon ti ti-trash fs-15" aria-hidden="true"></i>
+                                    </button>
+                                  </div>
+                                }
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <!-- Mobile Compact Product Cards -->
+                    <div class="d-md-none bulk-products-mobile-list">
+                      @for (item of bulkProducts; track item.productId) {
+                        <div class="bulk-product-mobile-card">
+                          <div class="d-flex align-items-start justify-content-between gap-2">
+                            <div class="min-w-0 flex-grow-1">
+                              <div class="fw-semibold text-dark fs-12 lh-sm text-break">{{ item.name }}</div>
+                              <div class="mt-1">
+                                <span class="badge bg-light text-secondary border font-monospace fs-10">{{ item.sku || '—' }}</span>
+                              </div>
+                            </div>
+                            <div class="d-inline-flex align-items-center gap-1 flex-shrink-0">
+                              @if (editingBulkProductId === item.productId) {
+                                <button type="button" [disabled]="savingBulkProduct" (click)="saveBulkProduct(promo, item)"
+                                        class="cat-action-btn cursor-pointer text-dark" aria-label="Save discount">
+                                  <i class="portal-icon ti ti-check fs-15" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" [disabled]="savingBulkProduct" (click)="cancelEditBulkProduct()"
+                                        class="cat-action-btn cursor-pointer" aria-label="Cancel edit">
+                                  <i class="portal-icon ti ti-x fs-15" aria-hidden="true"></i>
+                                </button>
+                              } @else {
+                                <button type="button" [disabled]="savingBulkProduct" (click)="startEditBulkProduct(item)"
+                                        class="cat-action-btn cursor-pointer" aria-label="Edit Product Discount">
+                                  <i class="portal-icon ti ti-pencil fs-15" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" [disabled]="savingBulkProduct" (click)="deleteBulkProduct(promo, item)"
+                                        class="cat-action-btn btn-delete cursor-pointer" aria-label="Remove Product from Promotion">
+                                  <i class="portal-icon ti ti-trash fs-15" aria-hidden="true"></i>
+                                </button>
+                              }
+                            </div>
+                          </div>
+
+                          @if (editingBulkProductId === item.productId) {
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2 pt-2 border-top">
+                              <div class="d-inline-flex align-items-center gap-1">
+                                <select [(ngModel)]="editingBulkDiscountType" class="form-select form-select-sm form-control-sleek" style="width: 72px;" aria-label="Discount type">
+                                  <option value="percentage">%</option>
+                                  <option value="fixed_amount">PKR</option>
+                                </select>
+                                <input type="number" [(ngModel)]="editingBulkDiscountValue" min="0.01" step="0.01"
+                                       class="form-control form-control-sm form-control-sleek text-end fw-semibold" style="width: 82px;" aria-label="Discount value">
+                              </div>
+                              <div class="d-flex align-items-baseline gap-2">
+                                <span class="promo-orig-price text-decoration-line-through fs-11">Rs. {{ item.originalPrice | number }}</span>
+                                <span class="promo-price-dark font-jost fs-13">Rs. {{ getEditedBulkPromoPrice(item.originalPrice) | number }}</span>
+                              </div>
+                            </div>
+                          } @else {
+                            <div class="d-flex align-items-center justify-content-between gap-2 mt-2 pt-2 border-top">
+                              <div class="d-flex align-items-baseline gap-2 flex-wrap">
+                                <span class="promo-price-dark font-jost fs-13">Rs. {{ item.promoPrice | number }}</span>
+                                <span class="promo-orig-price text-decoration-line-through fs-11">Rs. {{ item.originalPrice | number }}</span>
+                              </div>
+                              <span class="badge bg-light text-dark border fs-11 flex-shrink-0">
+                                {{ item.discountType === 'percentage' ? item.discountValue + '%' : 'Rs. ' + (item.discountValue | number) }}
+                              </span>
+                            </div>
+                          }
+                        </div>
+                      }
+                    </div>
+
+                    @if (bulkProductsTotal > bulkProductsPageSize) {
+                      <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 mt-2">
+                        <span class="fs-11 text-muted">
+                          Showing {{ ((bulkProductsPage - 1) * bulkProductsPageSize) + 1 }} to {{ bulkProductsEndIndex }} of {{ bulkProductsTotal }}
+                        </span>
+                        <ngb-pagination
+                          [page]="bulkProductsPage"
+                          [pageSize]="bulkProductsPageSize"
+                          [collectionSize]="bulkProductsTotal"
+                          [maxSize]="3"
+                          [rotate]="true"
+                          [boundaryLinks]="false"
+                          (pageChange)="loadBulkProducts(promo, $event)"
+                          class="pagination-sm mb-0 cursor-pointer">
+                        </ngb-pagination>
+                      </div>
+                    }
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+
           <!-- Mobile Child Row -->
           @if (isRowExpanded(promo.id)) {
             <tr class="dtr-child-row d-lg-none">
-              <td colspan="5" class="p-0 border-0">
+              <td colspan="6" class="p-0 border-0">
                 <div class="dtr-child-box">
                   <table class="table dtr-child-table mb-0">
                     <tbody>
@@ -282,6 +499,10 @@
                                 {{ promo.bulkTargetType === 'subcategory' ? 'Sub Category' : (promo.bulkTargetType | titlecase) }}
                               </span>
                               <span class="fw-semibold text-dark fs-12">{{ promo.bulkTargetValue }}</span>
+                              <button type="button" class="btn btn-xs btn-outline-primary fs-11 py-0.5 px-2 cursor-pointer"
+                                      (click)="toggleBulkProducts(promo); $event.stopPropagation()">
+                                {{ isBulkExpanded(promo.id) ? 'Hide Products' : 'View Products' }}
+                              </button>
                             </div>
                           }
                         </td>
@@ -291,9 +512,9 @@
                         <td class="dtr-child-data">
                           @if (promo.scope === 'individual' && promo.originalPrice != null && promo.promoPrice != null) {
                             <div class="d-flex align-items-baseline gap-1.5 flex-wrap">
-                              <span class="fw-bold text-dark fs-14 font-jost">Rs. {{ promo.promoPrice | number }}</span>
-                              <span class="text-muted text-decoration-line-through fs-12">Rs. {{ promo.originalPrice | number }}</span>
-                              <span class="badge bg-success-subtle text-success fs-10">
+                              <span class="promo-price-dark fs-14 font-jost">Rs. {{ promo.promoPrice | number }}</span>
+                              <span class="promo-orig-price text-decoration-line-through fs-12">Rs. {{ promo.originalPrice | number }}</span>
+                              <span class="badge bg-light border promo-price-dark fs-10">
                                 @if (promo.discountType === 'percentage') {
                                   {{ promo.discountValue }}% OFF
                                 } @else {
@@ -302,7 +523,7 @@
                               </span>
                             </div>
                           } @else {
-                            <span class="fw-bold text-success fs-14 font-jost">
+                            <span class="promo-price-dark fs-14 font-jost">
                               @if (promo.discountType === 'percentage') {
                                 {{ promo.discountValue }}% OFF Flat
                               } @else {
@@ -310,6 +531,14 @@
                               }
                             </span>
                           }
+                        </td>
+                      </tr>
+                      <tr>
+                        <th class="dtr-child-title">Start & End Date</th>
+                        <td class="dtr-child-data">
+                          <span class="promo-date-badge">
+                            {{ promo.startDate | date:'dd MMM yyyy' }} – {{ promo.endDate | date:'dd MMM yyyy' }}
+                          </span>
                         </td>
                       </tr>
                       <tr>
@@ -339,7 +568,7 @@
           }
         } @empty {
           <tr>
-            <td colspan="5" class="text-center py-5">
+            <td colspan="6" class="text-center py-5">
               <div class="d-flex flex-column align-items-center justify-content-center">
                 <div class="rounded-circle p-3 bg-light text-muted mb-2">
                   <i  class="portal-icon ti ti-tag fs-32" aria-hidden="true"></i>
@@ -594,11 +823,11 @@
           <span class="form-label fs-11 text-muted mb-1 d-block">{{ formPromo.scope === 'individual' ? 'Resulting Promo Price' : 'Bulk Application' }}</span>
           @if (formPromo.scope === 'individual') {
             <div class="promotion-price-result rounded-2 bg-success-subtle border border-success-subtle text-center">
-              <span class="fw-bold text-success fs-15 font-jost">Rs. {{ formPromo.promoPrice | number }}</span>
+              <span class="promo-price-dark fs-15 font-jost">Rs. {{ formPromo.promoPrice | number }}</span>
             </div>
           } @else {
             <div class="promotion-price-result rounded-2 bg-info-subtle border border-info-subtle text-center">
-              <span class="fw-bold text-info fs-13 font-jost">{{ formPromo.discountValue }}{{ formPromo.discountType === 'percentage' ? '%' : ' Rs.' }} OFF all items</span>
+              <span class="promo-price-dark fs-13 font-jost">{{ formPromo.discountValue }}{{ formPromo.discountType === 'percentage' ? '%' : ' Rs.' }} OFF all items</span>
               @if (formPromo.estimatedItemsCount != null) { <small class="text-muted ms-2">{{ formPromo.estimatedItemsCount }} items</small> }
               @if (countError) { <small class="text-muted ms-2">{{ countError }}</small> }
             </div>

@@ -1,6 +1,6 @@
 import { showFeedback } from '@shared/utils/save-alert';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { EMPTY, Observable, expand, finalize, map, of, reduce, switchMap } from 'rxjs';
+import { EMPTY, Observable, expand, finalize, map, reduce } from 'rxjs';
 import { OperationsApi, StaffRow, TimeLog, downloadOperationsFile } from '@data/operations/operations.api';
 import { operationsQuery } from '../operations-query';
 import { confirmAction } from '@shared/utils/confirmation';
@@ -332,7 +332,13 @@ export class RoleListComponent implements OnInit {
   correctionNotes = '';
   timeLogModalRef?: NgbModalRef;
   selectedStaff: StaffRow | null = null;
-  formStaff = { name: '', email: '', phone: '', role: 'Staff', shift: 'General Full Day', status: 'Off Duty', cnic: '' };
+  availableRoles: Array<{ value: string; label: string }> = [
+    { value: 'Staff', label: 'Staff' },
+    { value: 'Rider', label: 'Delivery Rider' },
+    { value: 'Dispatcher', label: 'Dispatcher' },
+    { value: 'Admin', label: 'Admin' },
+  ];
+  formStaff = { name: '', email: '', phone: '', role: 'Staff', cnic: '' };
   password = '';
   isEditing = false;
   private editing: StaffRow | null = null;
@@ -427,7 +433,7 @@ export class RoleListComponent implements OnInit {
   statusLabel(row: StaffRow): string {
     if (!row.isActive) return 'Suspended';
     if (row.kind === 'Rider') return row.isOnline ? 'Online' : 'Offline';
-    return row.isOnDuty ? 'Active' : 'Off Duty';
+    return 'Active';
   }
 
   getStatusBadgeClass(status: string): string {
@@ -448,16 +454,44 @@ export class RoleListComponent implements OnInit {
   openCreateModal(content: TemplateRef<unknown>): void {
     if (!this.isAdmin) return;
     this.editing = null;
-    this.formStaff = { name: '', email: '', phone: '', role: 'Staff', shift: 'General Full Day', status: 'Off Duty', cnic: '' };
+    this.formStaff = { name: '', email: '', phone: '', role: 'Staff', cnic: '' };
+    this.loadAssignableRoles(true);
     this.openForm(content);
   }
 
   openEditModal(staff: StaffRow, content: TemplateRef<unknown>): void {
     if (staff.kind !== 'Staff') return;
     this.editing = staff;
-    this.formStaff = { name: staff.name, email: staff.email ?? '', phone: staff.phone ?? '', role: staff.role,
-      shift: staff.shift ?? 'General Full Day', status: staff.isOnDuty ? 'Active' : 'Off Duty', cnic: '' };
+    const role = staff.role || 'Staff';
+    this.formStaff = { name: staff.name, email: staff.email ?? '', phone: staff.phone ?? '', role, cnic: '' };
+    this.loadAssignableRoles(false);
     this.openForm(content);
+  }
+
+  private loadAssignableRoles(includeRider: boolean): void {
+    const base: Array<{ value: string; label: string }> = [
+      { value: 'Staff', label: 'Staff' },
+      ...(includeRider ? [{ value: 'Rider', label: 'Delivery Rider' }] : []),
+      { value: 'Dispatcher', label: 'Dispatcher' },
+      { value: 'Admin', label: 'Admin' },
+    ];
+    if (this.formStaff.role && !base.some(item => item.value === this.formStaff.role)) {
+      base.push({ value: this.formStaff.role, label: this.formStaff.role });
+    }
+    this.availableRoles = base;
+
+    if (!this.isAdmin) return;
+    this.api.matrix().pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: res => {
+        const merged = new Map<string, string>(base.map(item => [item.value, item.label]));
+        for (const role of res.roles ?? []) {
+          if (!role.role || role.roleType === 'Customer' || role.roleType === 'Rider') continue;
+          if (!merged.has(role.role)) merged.set(role.role, role.role);
+        }
+        this.availableRoles = Array.from(merged, ([value, label]) => ({ value, label }));
+      },
+      error: () => {},
+    });
   }
 
   private openForm(content: TemplateRef<unknown>): void {
@@ -476,7 +510,12 @@ export class RoleListComponent implements OnInit {
 
   saveStaff(): void {
     if (this.busy || (!this.editing && !this.isAdmin)) return;
-    const contact = { name: this.formStaff.name.trim(), phone: this.formStaff.phone.trim(), email: this.formStaff.email.trim() };
+    const contact = {
+      name: this.formStaff.name.trim(),
+      phone: this.formStaff.phone.trim(),
+      email: this.formStaff.email.trim(),
+      ...(this.isAdmin && this.formStaff.role ? { role: this.formStaff.role } : {}),
+    };
     if (!contact.name || !contact.phone || !contact.email || (!this.editing && !this.createdId && this.password.length < 12)) {
       this.formError = 'Enter a name, phone, email, and a password of at least 12 characters for a new account.';
       showFeedback(this.formError, 'warning');
@@ -491,11 +530,7 @@ export class RoleListComponent implements OnInit {
         this.password = '';
         return result.id;
       }));
-    const isOnDuty = this.formStaff.status === 'Active';
-    const shift = this.formStaff.shift;
     account.pipe(
-      switchMap(id => this.editing?.shift === shift && this.editing.isOnDuty === isOnDuty
-        ? of(undefined) : this.api.duty(id, shift, isOnDuty)),
       takeUntilDestroyed(this.destroy),
       finalize(() => { this.busy = false; }),
     ).subscribe({
@@ -511,11 +546,6 @@ export class RoleListComponent implements OnInit {
         showFeedback(this.formError, 'error');
       },
     });
-  }
-
-  toggleDutyStatus(staff: StaffRow): void {
-    if (staff.kind !== 'Staff' || !staff.isActive || this.busy) return;
-    this.mutateStaff(this.api.duty(staff.id, staff.shift ?? 'General Full Day', !staff.isOnDuty), 'Duty status updated.');
   }
 
   async deleteStaff(staff: StaffRow): Promise<void> {
@@ -549,8 +579,8 @@ export class RoleListComponent implements OnInit {
       takeUntilDestroyed(this.destroy),
     ).subscribe({
       next: rows => {
-        const csv = [['Staff ID', 'Name', 'Role', 'Phone', 'Email', 'Shift', 'Status'],
-          ...rows.map(row => [row.id, row.name, row.role, row.phone, row.email, row.shift, this.statusLabel(row)])]
+        const csv = [['Staff ID', 'Name', 'Role', 'Phone', 'Email', 'Status'],
+          ...rows.map(row => [row.id, row.name, row.role, row.phone, row.email, this.statusLabel(row)])]
           .map(row => row.map(value => {
             const text = value ?? '';
             const safe = /^(?:\s*[=+@-]|[\t\r\n])/.test(text) ? "'" + text : text;

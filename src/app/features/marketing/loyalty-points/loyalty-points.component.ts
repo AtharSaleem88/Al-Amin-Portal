@@ -336,6 +336,95 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       }
     }
 
+    .loyalty-flex-min-zero {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .loyalty-points-pill {
+      background-color: #EDE8F2;
+      color: #703F6C;
+      border-color: #D1C5E0 !important;
+    }
+
+    .loyalty-input-group {
+      flex-wrap: nowrap;
+
+      .form-control {
+        min-width: 60px;
+      }
+    }
+
+    :host-context(html[data-bs-theme="dark"]) {
+      .cat-main-card,
+      .cat-metric-card {
+        background: #301631;
+        border-color: rgba(248, 156, 36, 0.25);
+        color: #E8E1EF;
+      }
+
+      .form-control-sleek {
+        background: #290E28;
+        border-color: rgba(248, 156, 36, 0.3);
+        color: #ffffff;
+      }
+
+      .loyalty-points-pill {
+        background-color: #3E2443;
+        color: #F89C24;
+        border-color: rgba(248, 156, 36, 0.3) !important;
+      }
+    }
+
+    @media (max-width: 767.98px) {
+      .loyalty-search-wrap {
+        width: 100%;
+        margin-left: 0 !important;
+
+        .search-box-wrapper {
+          width: 100%;
+          min-width: 0 !important;
+          max-width: none !important;
+        }
+      }
+
+      .table-clean {
+        th,
+        td {
+          padding: 10px 10px;
+        }
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .loyalty-metrics-row {
+        .cat-metric-card {
+          padding: 12px 13px;
+
+          .fs-12 {
+            font-size: 10.5px !important;
+            line-height: 1.25;
+          }
+
+          .fs-22 {
+            font-size: 18px !important;
+            line-height: 1.2;
+          }
+
+          small.fs-11 {
+            font-size: 10px !important;
+          }
+        }
+
+        .cat-metric-icon {
+          width: 32px;
+          height: 32px;
+          border-radius: 8px;
+          font-size: 16px;
+        }
+      }
+    }
+
     /* Modal Button Styles */
     .btn-modal-cancel {
       padding: 7px 15px;
@@ -463,20 +552,37 @@ export class LoyaltyPointsComponent implements OnInit {
 
   // Simulator Calculations
   get maxRedeemablePoints(): number {
-    const maxByBill = Math.floor((this.simCartTotal * (this.config.maxOrderRedemptionPercentage / 100)) / this.config.redeemValueInPkr);
-    return Math.min(this.simCustomerPoints, maxByBill);
+    const cartTotal = Math.max(0, Number(this.simCartTotal) || 0);
+    const availablePts = Math.max(0, Number(this.simCustomerPoints) || 0);
+    const maxPct = Math.min(100, Math.max(0, Number(this.config.maxOrderRedemptionPercentage) || 0));
+    const redeemVal = Number(this.config.redeemValueInPkr) || 0;
+    if (redeemVal <= 0) return 0;
+    const maxByBill = Math.floor((cartTotal * (maxPct / 100)) / redeemVal);
+    return Math.max(0, Math.min(availablePts, maxByBill));
+  }
+
+  get effectiveSimPoints(): number {
+    return Math.min(Math.max(0, Number(this.simPointsToRedeem) || 0), this.maxRedeemablePoints);
+  }
+
+  clampSimPoints(): void {
+    this.simPointsToRedeem = this.effectiveSimPoints;
   }
 
   get simDiscountAmount(): number {
-    return Math.min(this.simPointsToRedeem, this.maxRedeemablePoints) * this.config.redeemValueInPkr;
+    const redeemVal = Math.max(0, Number(this.config.redeemValueInPkr) || 0);
+    return this.effectiveSimPoints * redeemVal;
   }
 
   get simFinalPayable(): number {
-    return Math.max(0, this.simCartTotal - this.simDiscountAmount);
+    const cartTotal = Math.max(0, Number(this.simCartTotal) || 0);
+    return Math.max(0, cartTotal - this.simDiscountAmount);
   }
 
   get simPointsEarnedOnOrder(): number {
-    return Math.floor(this.simFinalPayable / this.config.earnPointsPerSpend);
+    const earnPerSpend = Number(this.config.earnPointsPerSpend) || 0;
+    if (earnPerSpend <= 0) return 0;
+    return Math.floor(this.simFinalPayable / earnPerSpend);
   }
 
   get filteredCustomers(): CustomerLoyaltyRecord[] {
@@ -499,6 +605,22 @@ export class LoyaltyPointsComponent implements OnInit {
   }
 
   saveRules() {
+    const earn = Number(this.config.earnPointsPerSpend);
+    const redeem = Number(this.config.redeemValueInPkr);
+    const minPts = Number(this.config.minPointsToRedeem);
+    const maxPct = Number(this.config.maxOrderRedemptionPercentage);
+    const validity = Number(this.config.pointsValidityMonths);
+
+    if (!Number.isFinite(earn) || earn < 1 ||
+        !Number.isFinite(redeem) || redeem <= 0 ||
+        !Number.isFinite(minPts) || minPts < 1 ||
+        !Number.isFinite(maxPct) || maxPct < 1 || maxPct > 100 ||
+        !Number.isFinite(validity) || validity < 1) {
+      void showSaveValidation('Enter valid positive values for earning ratio, PKR value, minimum points, coverage % (1-100), and validity months.');
+      return;
+    }
+
+    this.clampSimPoints();
     void showSaveSuccess('Loyalty Points Earning & Redemption rules saved successfully.');
   }
 
@@ -507,27 +629,37 @@ export class LoyaltyPointsComponent implements OnInit {
     this.showNotification(`Loyalty Program is now ${this.config.isEnabled ? 'Active' : 'Paused'}.`);
   }
 
-  toggleBranchMultiplier(bm: any) {
+  toggleBranchMultiplier(bm: { category: string; dayOfWeek: string; isActive: boolean }) {
     bm.isActive = !bm.isActive;
-    this.showNotification(`${bm.branchName} multiplier updated to ${bm.isActive ? 'Active' : 'Inactive'}.`);
+    this.showNotification(`${bm.category} (${bm.dayOfWeek}) multiplier updated to ${bm.isActive ? 'Active' : 'Inactive'}.`);
   }
 
-  openAdjustPointsModal(cust: CustomerLoyaltyRecord, content: any) {
+  openAdjustPointsModal(cust: CustomerLoyaltyRecord, content: unknown) {
     this.selectedCustomer = cust;
     this.adjustAction = 'Award';
     this.adjustPointsCount = 100;
     this.adjustReason = 'Supermarket Promotion Bonus';
-    this.modalService.open(content, { size: 'md', centered: true });
+    this.modalService.open(content, {
+      size: 'md',
+      centered: true,
+      scrollable: true,
+      windowClass: 'loyalty-modal-window',
+    });
   }
 
-  openHistoryModal(cust: CustomerLoyaltyRecord, content: any) {
+  openHistoryModal(cust: CustomerLoyaltyRecord, content: unknown) {
     this.selectedCustomer = cust;
-    this.modalService.open(content, { size: 'lg', centered: true });
+    this.modalService.open(content, {
+      size: 'lg',
+      centered: true,
+      scrollable: true,
+      windowClass: 'loyalty-modal-window',
+    });
   }
 
-  applyPointsAdjustment(modal: any) {
+  applyPointsAdjustment(modal: { close: () => void }) {
     if (!this.selectedCustomer) return;
-    const pts = Number(this.adjustPointsCount) || 0;
+    const pts = Math.round(Number(this.adjustPointsCount) || 0);
     if (pts <= 0) {
       void showSaveValidation('Please enter a valid points count.');
       return;
@@ -545,14 +677,15 @@ export class LoyaltyPointsComponent implements OnInit {
       this.selectedCustomer.totalPointsRedeemed += pts;
     }
 
-    this.selectedCustomer.pointsValueInPkr = this.selectedCustomer.currentPoints * this.config.redeemValueInPkr;
+    const redeemVal = Number(this.config.redeemValueInPkr) || 0;
+    this.selectedCustomer.pointsValueInPkr = Math.round(this.selectedCustomer.currentPoints * redeemVal * 100) / 100;
 
     this.selectedCustomer.history.unshift({
       id: `LP-${Date.now().toString().slice(-4)}`,
       date: new Date().toISOString().slice(0, 10),
       type: this.adjustAction === 'Award' ? 'Admin Bonus' : 'Redeemed',
       points: this.adjustAction === 'Award' ? pts : -pts,
-      amountPkr: pts * this.config.redeemValueInPkr,
+      amountPkr: Math.round(pts * redeemVal * 100) / 100,
       description: this.adjustReason || 'Manual Admin Points Adjustment',
       branch: 'Head Office',
     });

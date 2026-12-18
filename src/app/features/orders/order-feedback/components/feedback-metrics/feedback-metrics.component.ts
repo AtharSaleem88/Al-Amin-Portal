@@ -23,4 +23,13 @@ export class FeedbackMetricsComponent {
     rejected: 0,
     averageRating: 0,
   };
+
+  get starStates(): ('full' | 'half' | 'empty')[] {
+    const rating = Math.max(0, Math.min(5, Number(this.counts?.averageRating) || 0));
+    return Array.from({ length: 5 }, (_, idx) => {
+      if (rating >= idx + 0.75) return 'full';
+      if (rating >= idx + 0.25) return 'half';
+      return 'empty';
+    });
+  }
 }

@@ -1,7 +1,7 @@
 import { showFeedback } from '@shared/utils/save-alert';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject, Subscription, catchError, finalize, map, merge, of, switchMap, timer } from 'rxjs';
-import { Promotion, PromotionApi, PromotionCounts, PromotionProduct, PromotionSave, PromotionTarget, PromotionTargets } from '@data/promotions/promotion.api';
+import { BulkPromotionProduct, Promotion, PromotionApi, PromotionCounts, PromotionProduct, PromotionSave, PromotionTarget, PromotionTargets } from '@data/promotions/promotion.api';
 import { showSaveSuccess, showSaveValidation } from '@shared/utils/save-alert';
 import { confirmAction } from '@shared/utils/confirmation';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, TemplateRef, inject } from '@angular/core';
@@ -109,20 +109,30 @@ const PRICE_DROPS_TITLE = 'Price Drops';
     }
 
     /* Scope Pills */
+    .scope-pill-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      background: #F6F3F9;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid #EBE5F1;
+    }
     .scope-pill-btn {
       padding: 5px 11px;
       font-size: 12px;
       font-weight: 600;
       border-radius: 6px;
-      border: 1px solid #EBE5F1;
-      background: #ffffff;
+      border: 1px solid transparent;
+      background: transparent;
       color: #836999;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.15s ease;
 
       &:hover:not(.active) {
-        background: #FBFAFC;
-        border-color: #DAD0E6;
+        background: rgba(255, 255, 255, 0.7);
         color: #290E28;
       }
 
@@ -134,10 +144,14 @@ const PRICE_DROPS_TITLE = 'Price Drops';
     }
 
     /* Search Box Wrapper */
+    .promo-toolbar-search {
+      flex: 0 1 280px;
+      min-width: 240px;
+      max-width: 320px;
+      width: 100%;
+    }
     .search-box-wrapper {
       position: relative;
-      min-width: 250px;
-      max-width: 320px;
 
       .search-icon {
         position: absolute;
@@ -188,9 +202,20 @@ const PRICE_DROPS_TITLE = 'Price Drops';
 
     /* Secondary Filter Strip */
     .filter-bar-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
       background: #FBFAFD;
       border-top: 1px solid #F6F3F9;
       padding: 10px 16px;
+    }
+    .promo-reset-btn {
+      height: 34px;
+      gap: 6px;
+      padding: 0 12px;
+      white-space: nowrap;
+      margin-left: auto;
     }
     .filter-control-wrap {
       display: inline-flex;
@@ -207,8 +232,9 @@ const PRICE_DROPS_TITLE = 'Price Drops';
       }
 
       .filter-dropdown {
-        height: 32px;
-        border-radius: 6px;
+        height: 34px;
+        min-width: 175px;
+        border-radius: 7px;
         border: 1px solid #DAD0E6;
         font-size: 12px;
         font-weight: 500;
@@ -221,6 +247,64 @@ const PRICE_DROPS_TITLE = 'Price Drops';
           border-color: #53174D;
           box-shadow: 0 0 0 2px rgba(83, 23, 77, 0.1);
         }
+      }
+    }
+
+    @media (max-width: 991.98px) {
+      .promo-toolbar-search {
+        flex: 1 1 220px;
+        min-width: 200px;
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 767.98px) {
+      .filter-segmented-control {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .segment-btn {
+        justify-content: center;
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+
+      .promo-toolbar-search {
+        width: 100%;
+        flex: 1 1 100%;
+        min-width: 0;
+        max-width: none;
+      }
+
+      .filter-bar-strip {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .scope-pill-group {
+        width: 100%;
+      }
+
+      .scope-pill-btn {
+        flex: 1 1 auto;
+        text-align: center;
+      }
+
+      .filter-control-wrap {
+        width: 100%;
+
+        .filter-dropdown {
+          flex: 1 1 auto;
+          min-width: 0;
+        }
+      }
+
+      .promo-reset-btn {
+        width: 100%;
+        margin-left: 0;
+        justify-content: center;
       }
     }
 
@@ -362,6 +446,112 @@ const PRICE_DROPS_TITLE = 'Price Drops';
       }
     }
 
+    .promo-price-dark {
+      color: #1F0B1E !important;
+      font-weight: 700;
+    }
+    .promo-orig-price {
+      color: #654A73 !important;
+    }
+    .promo-date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #290E28;
+      white-space: nowrap;
+    }
+
+    /* Bulk Promotion Expanded Products Panel */
+    .promo-bulk-row {
+      cursor: pointer;
+
+      &.bulk-expanded > td {
+        background-color: #F8F5FB;
+      }
+    }
+    .promo-items-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #53174D;
+      background: #F3EFF7;
+      border: 1px solid #E4DBEE;
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+    .bulk-products-drawer {
+      background: #FAF8FC;
+      border-top: 1px solid #EBE5F1;
+      border-bottom: 1px solid #EBE5F1;
+      padding: 12px 16px;
+    }
+    .bulk-products-search {
+      width: 100%;
+      min-width: 190px;
+      max-width: 240px;
+    }
+    .bulk-products-table {
+      background: #ffffff;
+      border: 1px solid #EBE5F1;
+      border-radius: 8px;
+      overflow-x: auto;
+
+      th {
+        font-size: 10.5px;
+        padding: 8px 12px;
+        background: #F6F3F9;
+      }
+
+      td {
+        font-size: 12.5px;
+        padding: 8px 12px;
+      }
+    }
+    .bulk-products-mobile-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bulk-product-mobile-card {
+      background: #ffffff;
+      border: 1px solid #EBE5F1;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    @media (max-width: 991.98px) {
+      .table-clean {
+        table-layout: fixed;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 767.98px) {
+      .bulk-products-drawer {
+        padding: 10px 12px;
+      }
+      .bulk-products-search {
+        flex: 1 1 100%;
+        min-width: 0;
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .promo-top-action-group {
+        width: 100%;
+
+        .btn {
+          flex: 1 1 0;
+        }
+      }
+    }
+
     /* Branch Checkbox Card */
     .branch-card-select {
       border: 1px solid #EBE5F1;
@@ -383,7 +573,20 @@ export class PromotionsListComponent implements OnInit {
   private listRequest?: Subscription;
   private targetsRequest?: Subscription;
   private countRequest?: Subscription;
+  private bulkProductsRequest?: Subscription;
   readonly expandedRowIds = new Set<string>();
+  expandedBulkPromo: Promotion | null = null;
+  bulkProducts: BulkPromotionProduct[] = [];
+  bulkProductsTotal = 0;
+  bulkProductsPage = 1;
+  readonly bulkProductsPageSize = 10;
+  bulkProductsSearch = '';
+  bulkProductsLoading = false;
+  bulkProductsError = '';
+  editingBulkProductId: string | null = null;
+  editingBulkDiscountType: 'percentage' | 'fixed_amount' = 'percentage';
+  editingBulkDiscountValue = 10;
+  savingBulkProduct = false;
 
   counts: PromotionCounts = { all: 0, active: 0, scheduled: 0, expired: 0, paused: 0, individual: 0, bulk: 0, totalSavingsGiven: null };
   paginatedPromotions: Promotion[] = [];
@@ -422,6 +625,7 @@ export class PromotionsListComponent implements OnInit {
   ngOnInit(): void { this.onPageChange(1); }
 
   get currentEndIndex(): number { return Math.min(this.currentPage * this.pageSize, this.total); }
+  get bulkProductsEndIndex(): number { return Math.min(this.bulkProductsPage * this.bulkProductsPageSize, this.bulkProductsTotal); }
   get bulkFilteredSubCategories() { return this.subcategories(this.bulkCategory); }
   get bulkFilteredBrands() { return this.brands; }
 
@@ -436,6 +640,154 @@ export class PromotionsListComponent implements OnInit {
 
   isRowExpanded(id: string): boolean { return this.expandedRowIds.has(id); }
 
+  isBulkExpanded(id: string): boolean { return this.expandedBulkPromo?.id === id; }
+
+  toggleBulkProducts(promo: Promotion): void {
+    if (promo.scope !== 'bulk' || !promo.bulkTargetType || !promo.bulkTargetId) return;
+    if (this.expandedBulkPromo?.id === promo.id) {
+      this.closeBulkProducts();
+      return;
+    }
+    this.expandedBulkPromo = promo;
+    this.bulkProductsSearch = '';
+    this.loadBulkProducts(promo, 1);
+  }
+
+  closeBulkProducts(): void {
+    this.bulkProductsRequest?.unsubscribe();
+    this.expandedBulkPromo = null;
+    this.bulkProducts = [];
+    this.bulkProductsTotal = 0;
+    this.bulkProductsPage = 1;
+    this.bulkProductsSearch = '';
+    this.bulkProductsLoading = false;
+    this.bulkProductsError = '';
+    this.cancelEditBulkProduct();
+  }
+
+  onBulkProductsSearchChange(): void {
+    if (this.expandedBulkPromo) {
+      this.loadBulkProducts(this.expandedBulkPromo, 1, 250);
+    }
+  }
+
+  clearBulkProductsSearch(): void {
+    this.bulkProductsSearch = '';
+    if (this.expandedBulkPromo) {
+      this.loadBulkProducts(this.expandedBulkPromo, 1);
+    }
+  }
+
+  loadBulkProducts(promo: Promotion, page: number, delay = 0): void {
+    if (promo.scope !== 'bulk') return;
+    this.bulkProductsRequest?.unsubscribe();
+    this.cancelEditBulkProduct();
+    this.bulkProductsPage = page;
+    this.bulkProductsLoading = true;
+    this.bulkProductsError = '';
+
+    const params: { search?: string; page: number; pageSize: number } = {
+      page,
+      pageSize: this.bulkProductsPageSize,
+    };
+    const search = this.bulkProductsSearch.trim();
+    if (search) params.search = search;
+
+    this.bulkProductsRequest = (delay > 0 ? timer(delay) : of(0)).pipe(
+      switchMap(() => this.api.products(promo.id, params)),
+      takeUntilDestroyed(this.destroy),
+      finalize(() => { this.bulkProductsLoading = false; }),
+    ).subscribe({
+      next: result => {
+        this.bulkProducts = result.data;
+        this.bulkProductsTotal = result.total;
+      },
+      error: () => {
+        this.bulkProducts = [];
+        this.bulkProductsTotal = 0;
+        this.bulkProductsError = 'Could not load products for this bulk promotion.';
+      },
+    });
+  }
+
+  startEditBulkProduct(item: BulkPromotionProduct): void {
+    this.editingBulkProductId = item.productId;
+    this.editingBulkDiscountType = item.discountType;
+    this.editingBulkDiscountValue = item.discountValue;
+  }
+
+  cancelEditBulkProduct(): void {
+    this.editingBulkProductId = null;
+  }
+
+  getEditedBulkPromoPrice(originalPrice: number): number {
+    const val = Number(this.editingBulkDiscountValue);
+    if (!Number.isFinite(val) || val <= 0) return originalPrice;
+    const raw = this.editingBulkDiscountType === 'percentage'
+      ? originalPrice * (100 - val) / 100
+      : originalPrice - val;
+    return Math.max(0, Math.round(raw * 100) / 100);
+  }
+
+  saveBulkProduct(promo: Promotion, item: BulkPromotionProduct): void {
+    if (this.savingBulkProduct) return;
+    const value = Number(this.editingBulkDiscountValue);
+    if (!Number.isFinite(value) || value <= 0 || (this.editingBulkDiscountType === 'percentage' && value > 100)) {
+      void showSaveValidation('Enter a valid positive discount (up to 100 for percentage).');
+      return;
+    }
+
+    this.savingBulkProduct = true;
+    this.api.updateProduct(promo.id, item.productId, {
+      discountType: this.editingBulkDiscountType,
+      discountValue: Math.round(value * 100) / 100,
+    }).pipe(
+      takeUntilDestroyed(this.destroy),
+      finalize(() => { this.savingBulkProduct = false; }),
+    ).subscribe({
+      next: updated => {
+        this.bulkProducts = this.bulkProducts.map(row => row.productId === updated.productId ? updated : row);
+        this.editingBulkProductId = null;
+        showFeedback(`Updated promotion discount for "${item.name}".`, 'success');
+      },
+      error: err => {
+        const title = (err as { error?: { title?: string } })?.error?.title;
+        void showSaveValidation(title || 'Could not update promotion product.');
+      },
+    });
+  }
+
+  async deleteBulkProduct(promo: Promotion, item: BulkPromotionProduct): Promise<void> {
+    if (this.savingBulkProduct) return;
+    if (!await confirmAction(`Remove "${item.name}" from "${promo.title}"?`) ||
+        this.destroy.destroyed || this.savingBulkProduct) {
+      return;
+    }
+
+    this.savingBulkProduct = true;
+    this.api.deleteProduct(promo.id, item.productId).pipe(
+      takeUntilDestroyed(this.destroy),
+      finalize(() => { this.savingBulkProduct = false; }),
+    ).subscribe({
+      next: () => {
+        this.editingBulkProductId = null;
+        if (typeof promo.estimatedItemsCount === 'number' && promo.estimatedItemsCount > 0) {
+          promo.estimatedItemsCount -= 1;
+        }
+        const remainingOnPage = this.bulkProducts.length - 1;
+        const targetPage = remainingOnPage === 0 && this.bulkProductsPage > 1
+          ? this.bulkProductsPage - 1
+          : this.bulkProductsPage;
+        this.loadBulkProducts(promo, targetPage);
+        showFeedback(`Removed "${item.name}" from promotion.`, 'warning');
+      },
+      error: err => {
+        const title = (err as { error?: { title?: string } })?.error?.title;
+        void showSaveValidation(title || 'Could not remove product from promotion.');
+      },
+    });
+  }
+
   setStatusTab(status: string): void { this.selectedStatus = status; this.onPageChange(1); }
   setScopeTab(scope: string): void { this.selectedScope = scope; this.onPageChange(1); }
   onSearchChange(): void { this.onPageChange(1, 300); }
@@ -443,6 +795,7 @@ export class PromotionsListComponent implements OnInit {
 
   onPageChange(page: number, delay = 0): void {
     this.listRequest?.unsubscribe();
+    this.closeBulkProducts();
     this.currentPage = page;
     this.loading = true;
     this.error = '';

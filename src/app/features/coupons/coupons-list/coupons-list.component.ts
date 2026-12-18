@@ -147,8 +147,34 @@ export class CouponsListComponent implements OnInit {
   private openModal(content: TemplateRef<unknown>): void {
     this.formError = '';
     this.activeModalRef = this.modalService.open(content, {
-      size: 'lg', centered: true, backdrop: 'static', beforeDismiss: () => !this.busy,
+      size: 'lg',
+      centered: true,
+      scrollable: true,
+      backdrop: 'static',
+      windowClass: 'coupon-modal-window',
+      beforeDismiss: () => !this.busy,
     });
+  }
+
+  onDiscountTypeChange(type: Coupon['discountType']): void {
+    this.formError = '';
+    if (type === 'free_delivery') {
+      this.formCoupon.discountValue = 0;
+      this.formCoupon.maxDiscountCap = null;
+      return;
+    }
+    if (type === 'fixed_amount') {
+      this.formCoupon.maxDiscountCap = null;
+    }
+    if (!this.formCoupon.discountValue || this.formCoupon.discountValue <= 0) {
+      this.formCoupon.discountValue = type === 'percentage' ? 15 : undefined;
+    }
+  }
+
+  private parseOptionalNumber(value: unknown): number | null {
+    if (value === null || value === undefined || value === '') return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : Number.NaN;
   }
 
   saveCoupon(): void {
@@ -158,11 +184,13 @@ export class CouponsListComponent implements OnInit {
     const { discountType, customerSegment } = form;
     const startDate = form.startDate || null;
     const endDate = form.endDate || null;
-    const discountValue = discountType === 'free_delivery' ? 0 : Number(form.discountValue);
-    const minCartValue = Number(form.minCartValue ?? 0);
-    const maxDiscountCap = discountType === 'percentage' ? form.maxDiscountCap ?? null : null;
-    const usageLimitTotal = form.usageLimitTotal ?? null;
-    const usageLimitPerCustomer = form.usageLimitPerCustomer ?? null;
+    const discountValue = discountType === 'free_delivery'
+      ? 0
+      : (form.discountValue === null || form.discountValue === undefined || String(form.discountValue) === '' ? Number.NaN : Number(form.discountValue));
+    const minCartValue = form.minCartValue === null || form.minCartValue === undefined || String(form.minCartValue) === '' ? 0 : Number(form.minCartValue);
+    const maxDiscountCap = discountType === 'percentage' ? this.parseOptionalNumber(form.maxDiscountCap) : null;
+    const usageLimitTotal = this.parseOptionalNumber(form.usageLimitTotal);
+    const usageLimitPerCustomer = this.parseOptionalNumber(form.usageLimitPerCustomer);
     const invalidLimits = [usageLimitTotal, usageLimitPerCustomer].some(limit =>
       limit !== null && (!Number.isInteger(limit) || limit < 1 || limit > 2_147_483_647));
 
@@ -173,7 +201,9 @@ export class CouponsListComponent implements OnInit {
         (maxDiscountCap !== null && (!Number.isFinite(maxDiscountCap) || maxDiscountCap <= 0)) ||
         invalidLimits || (usageLimitTotal !== null && usageLimitPerCustomer !== null && usageLimitPerCustomer > usageLimitTotal) ||
         (startDate && endDate && endDate < startDate)) {
-      void showSaveValidation('Enter a code using letters, digits, hyphens or underscores, a valid discount, valid usage limits, and a valid date range.');
+      const message = 'Enter a code using letters, digits, hyphens or underscores, a valid discount, valid usage limits, and a valid date range.';
+      this.formError = message;
+      void showSaveValidation(message);
       return;
     }
 

@@ -269,6 +269,122 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       }
     }
 
+    .wallet-flex-min-zero {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .wallet-balance-pill {
+      background-color: #F9F8FB;
+      color: #E08C24;
+      border-color: #FDDDB5 !important;
+    }
+
+    .wallet-input-group {
+      flex-wrap: nowrap;
+
+      .form-control {
+        min-width: 60px;
+      }
+    }
+
+    :host-context(html[data-bs-theme="dark"]) {
+      .cat-main-card,
+      .cat-metric-card {
+        background: #301631;
+        border-color: rgba(248, 156, 36, 0.25);
+        color: #E8E1EF;
+      }
+
+      .form-control-sleek {
+        background: #290E28;
+        border-color: rgba(248, 156, 36, 0.3);
+        color: #ffffff;
+      }
+
+      .wallet-balance-pill {
+        background-color: #3E2443;
+        color: #F89C24;
+        border-color: rgba(248, 156, 36, 0.3) !important;
+      }
+    }
+
+    @media (max-width: 767.98px) {
+      .wallet-search-wrap {
+        width: 100%;
+        margin-left: 0 !important;
+
+        .search-box-wrapper {
+          width: 100%;
+          min-width: 0 !important;
+          max-width: none !important;
+        }
+      }
+
+      .filter-control-wrap {
+        width: 100%;
+
+        .filter-dropdown {
+          flex: 1 1 auto;
+          min-width: 0;
+        }
+      }
+
+      .table-clean {
+        th,
+        td {
+          padding: 10px 10px;
+        }
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .wallet-metrics-row {
+        .cat-metric-card {
+          padding: 12px 13px;
+
+          .fs-12 {
+            font-size: 10.5px !important;
+            line-height: 1.25;
+          }
+
+          .fs-22 {
+            font-size: 18px !important;
+            line-height: 1.2;
+          }
+
+          small.fs-11 {
+            font-size: 10px !important;
+            display: block;
+            margin-top: 2px;
+          }
+        }
+
+        .cat-metric-icon {
+          width: 32px;
+          height: 32px;
+          border-radius: 8px;
+          font-size: 16px;
+        }
+      }
+
+      .wallet-save-btn {
+        width: 100%;
+      }
+
+      .filter-segmented-control {
+        width: 100%;
+        display: flex;
+
+        .segment-btn {
+          flex: 1;
+          justify-content: center;
+          padding: 6px 8px;
+          font-size: 12px;
+        }
+      }
+    }
+
     /* Modal Button Styles */
     .btn-modal-cancel {
       padding: 7px 15px;
@@ -416,7 +532,7 @@ export class CustomerWalletsComponent implements OnInit {
       // Balance range
       if (this.selectedBalanceRange === 'positive' && w.currentBalance <= 0) return false;
       if (this.selectedBalanceRange === 'zero' && w.currentBalance !== 0) return false;
-      if (this.selectedBalanceRange === 'high' && w.currentBalance < 3000) return false;
+      if (this.selectedBalanceRange === 'high' && w.currentBalance <= 3000) return false;
 
       // Search term
       if (this.searchTerm.trim()) {
@@ -437,6 +553,19 @@ export class CustomerWalletsComponent implements OnInit {
   }
 
   saveConfig() {
+    const cashback = Number(this.config.orderCashbackPercent);
+    const threshold = Number(this.config.topupBonusThreshold);
+    const maxLimit = Number(this.config.maxWalletBalanceLimit);
+    const minTopup = Number(this.config.minTopupAmount);
+
+    if (!Number.isFinite(cashback) || cashback < 0 || cashback > 100 ||
+        !Number.isFinite(threshold) || threshold < 0 ||
+        !Number.isFinite(maxLimit) || maxLimit <= 0 ||
+        !Number.isFinite(minTopup) || minTopup < 0) {
+      void showSaveValidation('Enter valid non-negative cashback/top-up limits and a positive max balance limit.');
+      return;
+    }
+
     void showSaveSuccess('Rainbow Wallet policies and balance limits saved successfully.');
   }
 
@@ -445,31 +574,46 @@ export class CustomerWalletsComponent implements OnInit {
     this.showNotification(`Wallet for ${wallet.customerName} has been ${wallet.walletStatus === 'Frozen' ? 'Frozen (Disabled from checkout)' : 'Unfrozen (Restored to Active)'}.`);
   }
 
-  openAdjustModal(wallet: CustomerWalletAccount, content: any) {
+  openAdjustModal(wallet: CustomerWalletAccount, content: unknown) {
     this.selectedWallet = wallet;
     this.adjustType = 'Credit';
     this.adjustAmount = 500;
     this.adjustReason = 'Customer Care Goodwill Refund';
     this.adjustChannel = 'Customer Care';
     this.adjustReference = `REF-${Date.now().toString().slice(-4)}`;
-    this.modalService.open(content, { size: 'md', centered: true });
+    this.modalService.open(content, {
+      size: 'md',
+      centered: true,
+      scrollable: true,
+      windowClass: 'wallet-modal-window',
+    });
   }
 
-  openStatementModal(wallet: CustomerWalletAccount, content: any) {
+  openStatementModal(wallet: CustomerWalletAccount, content: unknown) {
     this.selectedWallet = wallet;
-    this.modalService.open(content, { size: 'lg', centered: true });
+    this.modalService.open(content, {
+      size: 'lg',
+      centered: true,
+      scrollable: true,
+      windowClass: 'wallet-modal-window',
+    });
   }
 
-  openBulkModal(content: any) {
+  openBulkModal(content: unknown) {
     this.bulkTarget = 'VIP Customers';
     this.bulkAmount = 300;
     this.bulkCampaignName = 'Special Weekend Bonus Cashback';
-    this.modalService.open(content, { size: 'md', centered: true });
+    this.modalService.open(content, {
+      size: 'md',
+      centered: true,
+      scrollable: true,
+      windowClass: 'wallet-modal-window',
+    });
   }
 
-  applyBalanceAdjustment(modal: any) {
+  applyBalanceAdjustment(modal: { close: () => void }) {
     if (!this.selectedWallet) return;
-    const amt = Number(this.adjustAmount) || 0;
+    const amt = Math.round((Number(this.adjustAmount) || 0) * 100) / 100;
     if (amt <= 0) {
       void showSaveValidation('Please enter a valid amount.');
       return;
@@ -480,15 +624,15 @@ export class CustomerWalletsComponent implements OnInit {
         void showSaveValidation(`Cannot exceed maximum wallet balance limit of Rs. ${this.config.maxWalletBalanceLimit}.`);
         return;
       }
-      this.selectedWallet.currentBalance += amt;
-      this.selectedWallet.lifetimeTopups += amt;
+      this.selectedWallet.currentBalance = Math.round((this.selectedWallet.currentBalance + amt) * 100) / 100;
+      this.selectedWallet.lifetimeTopups = Math.round((this.selectedWallet.lifetimeTopups + amt) * 100) / 100;
     } else {
       if (amt > this.selectedWallet.currentBalance) {
         void showSaveValidation('Cannot debit more than the current wallet balance.');
         return;
       }
-      this.selectedWallet.currentBalance -= amt;
-      this.selectedWallet.lifetimeSpend += amt;
+      this.selectedWallet.currentBalance = Math.round((this.selectedWallet.currentBalance - amt) * 100) / 100;
+      this.selectedWallet.lifetimeSpend = Math.round((this.selectedWallet.lifetimeSpend + amt) * 100) / 100;
     }
 
     const now = new Date();
@@ -510,8 +654,8 @@ export class CustomerWalletsComponent implements OnInit {
     modal.close();
   }
 
-  applyBulkCashback(modal: any) {
-    const amt = Number(this.bulkAmount) || 0;
+  applyBulkCashback(modal: { close: () => void }) {
+    const amt = Math.round((Number(this.bulkAmount) || 0) * 100) / 100;
     if (amt <= 0) {
       void showSaveValidation('Please enter a valid amount.');
       return;
@@ -528,8 +672,8 @@ export class CustomerWalletsComponent implements OnInit {
       if (this.bulkTarget.includes('Clifton') && w.preferredBranch.includes('Clifton')) eligible = true;
 
       if (eligible && w.walletStatus === 'Active') {
-        w.currentBalance += amt;
-        w.totalCashbackReceived += amt;
+        w.currentBalance = Math.round((w.currentBalance + amt) * 100) / 100;
+        w.totalCashbackReceived = Math.round((w.totalCashbackReceived + amt) * 100) / 100;
         w.lastTransactionDate = now.toISOString().slice(0, 10);
         w.transactions.unshift({
           id: `WT-B${Date.now().toString().slice(-3)}${affectedCount}`,
@@ -539,7 +683,7 @@ export class CustomerWalletsComponent implements OnInit {
           isCredit: true,
           amount: amt,
           balanceAfter: w.currentBalance,
-          reference: this.bulkCampaignName,
+          reference: this.bulkCampaignName.trim() || 'Promotional Cashback Bonus',
           channel: 'Automated System',
           branch: w.preferredBranch,
         });

@@ -98,6 +98,7 @@ export class ProductListComponent implements OnInit {
   categoriesList: AdminProductCategoryOption[] = [];
   departmentsList: AdminProductDepartmentOption[] = [];
   brandsList: AdminProductBrandOption[] = [];
+  hasLoaded = false;
   loading = false;
   busy = false;
   selectedInventoryFile: File | null = null;
@@ -145,9 +146,24 @@ export class ProductListComponent implements OnInit {
     const initialSearch = this.route.snapshot.queryParamMap.get('search')?.trim();
     if (initialSearch) {
       this.searchTerm = initialSearch;
+      this.loadProducts(1);
+      return;
     }
 
-    this.loadProducts(1);
+    this.loadLookups();
+  }
+
+  loadLookups(): void {
+    this.productApi.getAdminLookups().pipe(
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: lookups => {
+        this.categoriesList = lookups.categories;
+        this.departmentsList = lookups.departments;
+        this.brandsList = lookups.brands;
+      },
+      error: () => {},
+    });
   }
 
   // Metrics getters
@@ -281,6 +297,7 @@ export class ProductListComponent implements OnInit {
       finalize(() => { this.loading = false; }),
     ).subscribe({
       next: (result: AdminProductPage) => {
+        this.hasLoaded = true;
         this.paginatedProducts = result.data.map(toProductViewModel);
         this.total = result.total;
         this.summary = result.summary;
@@ -308,16 +325,20 @@ export class ProductListComponent implements OnInit {
   // Filter & Page controls
   setStockFilter(tab: AdminProductStockFilter): void {
     this.stockFilter = tab;
-    this.loadProducts(1);
+    if (this.hasLoaded) {
+      this.loadProducts(1);
+    }
   }
 
   onSearchChange(): void {
-    this.loadProducts(1, 300);
+    // Wait for explicit Load click (or Enter key) before querying products.
   }
 
   clearSearch(): void {
     this.searchTerm = '';
-    this.loadProducts(1);
+    if (this.hasLoaded) {
+      this.loadProducts(1);
+    }
   }
 
   onCategoryChange(): void {
@@ -328,24 +349,29 @@ export class ProductListComponent implements OnInit {
         this.selectedBrand = 'all';
       }
     }
-    this.loadProducts(1);
   }
 
   onFilterChange(): void {
-    this.loadProducts(1);
+    // Filters apply when user clicks Load.
   }
 
   onSortChange(): void {
-    this.loadProducts(1);
+    if (this.hasLoaded) {
+      this.loadProducts(1);
+    }
   }
 
   onPageChange(page: number): void {
-    this.loadProducts(page);
+    if (this.hasLoaded) {
+      this.loadProducts(page);
+    }
   }
 
   onPageSizeChange(size: number): void {
     this.pageSize = Number(size);
-    this.loadProducts(1);
+    if (this.hasLoaded) {
+      this.loadProducts(1);
+    }
   }
 
   resetAllFilters(): void {
@@ -355,7 +381,9 @@ export class ProductListComponent implements OnInit {
     this.selectedBrand = 'all';
     this.stockFilter = 'all';
     this.sortBy = 'stock_desc';
-    this.loadProducts(1);
+    if (this.hasLoaded) {
+      this.loadProducts(1);
+    }
   }
 
   async deleteProduct(product: ProductType): Promise<void> {
@@ -494,7 +522,9 @@ export class ProductListComponent implements OnInit {
         this.selectedInventoryFile = null;
         if (input) input.value = '';
         this.triggerToast(result.message || 'Inventory updated from Excel.', 'success');
-        this.loadProducts(1);
+        if (this.hasLoaded) {
+          this.loadProducts(1);
+        }
       },
       error: err => {
         void showSaveValidation(extractProductApiError(err, 'Could not update inventory from Excel.'));

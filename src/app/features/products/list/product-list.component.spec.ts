@@ -17,6 +17,15 @@ describe('List', () => {
   const sampleBrandId = '33333333-3333-3333-3333-333333333333';
   const sampleProductId = '44444444-4444-4444-4444-444444444444';
 
+  function flushLookups() {
+    const req = httpMock.expectOne(r => r.url === '/api/Product/Admin/Lookups' && r.method === 'GET');
+    req.flush({
+      categories: [{ id: sampleCategoryId, name: 'Dairy, Bread & Eggs' }],
+      departments: [{ id: sampleDepartmentId, name: 'Fresh Milk', categoryId: sampleCategoryId }],
+      brands: [{ id: sampleBrandId, name: "Olper's", categoryId: sampleCategoryId, departmentId: sampleDepartmentId }],
+    });
+  }
+
   function flushList(categoryId: string | null = null) {
     const req = httpMock.expectOne(r => r.url === '/api/Product/Admin' && r.method === 'GET');
     expect(req.request.params.get('categoryId')).toBe(categoryId);
@@ -76,9 +85,17 @@ describe('List', () => {
     httpMock.verify();
   });
 
-  it('should create and load products from backend API', () => {
-    flushList();
+  it('should load lookups on init and load products when the Load button is clicked', () => {
+    flushLookups();
     expect(component).toBeTruthy();
+    expect(component.hasLoaded).toBeFalse();
+    expect(component.paginatedProducts.length).toBe(0);
+
+    const loadButton: HTMLButtonElement = fixture.nativeElement.querySelector('.toolbar-load-btn');
+    loadButton.click();
+    flushList();
+
+    expect(component.hasLoaded).toBeTrue();
     expect(component.paginatedProducts.length).toBe(1);
     expect(component.paginatedProducts[0].name).toBe("Olper's Full Cream Milk 1L");
     expect(component.totalProductsCount).toBe(1);
@@ -86,6 +103,8 @@ describe('List', () => {
   });
 
   it('spans only the visible columns when expanding a product', () => {
+    flushLookups();
+    component.loadProducts(1);
     flushList();
     component.toggleRowExpand(component.paginatedProducts[0].id);
     const at = (width: number) => {
@@ -103,17 +122,21 @@ describe('List', () => {
     expect(at(1440)).toBe(8);
   });
 
-  it('filters by category via backend API', () => {
-    flushList();
+  it('filters by category when Load is clicked', () => {
+    flushLookups();
 
     component.selectedCategory = sampleCategoryId;
     component.onCategoryChange();
-    flushList(sampleCategoryId);
-
     expect(component.selectedSubCategory).toBe('all');
+
+    const loadButton: HTMLButtonElement = fixture.nativeElement.querySelector('.toolbar-load-btn');
+    loadButton.click();
+    flushList(sampleCategoryId);
   });
 
-  it('uploads an inventory Excel file and reloads products from backend API', () => {
+  it('uploads an inventory Excel file and reloads products if already loaded', () => {
+    flushLookups();
+    component.loadProducts(1);
     flushList();
 
     const file = new File(['dummy'], 'inventory.xlsx', {

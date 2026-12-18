@@ -1,18 +1,18 @@
 <!-- ========================================================
      Executive Page Header & Actions
      ======================================================== -->
-<div class="d-flex flex-wrap align-items-center justify-content-end gap-3 mb-3">
+<div class="orders-top-actions d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3">
   @if (isBranchLocked) {
-    <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><i  class="portal-icon ti ti-lock align-middle me-1" aria-hidden="true"></i>{{currentBranchDisplayName}}</span>
+    <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-auto"><i  class="portal-icon ti ti-lock align-middle me-1" aria-hidden="true"></i>{{currentBranchDisplayName}}</span>
   }
 
-  <div class="d-flex align-items-center gap-2 flex-wrap">
+  <div class="orders-top-btn-group d-flex align-items-center gap-2 flex-wrap">
     <!-- Actions -->
-    <button type="button" (click)="resetFilters()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Reload / Reset Filters">
+    <button type="button" (click)="resetFilters()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center gap-2 py-2 px-3 fs-12 cursor-pointer" title="Reload / Reset Filters">
       <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
       <span>Reload</span>
     </button>
-    <button type="button" (click)="exportToExcel()" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Export Excel / CSV">
+    <button type="button" (click)="exportToExcel()" class="btn btn-sm btn-outline-success d-inline-flex align-items-center justify-content-center gap-2 py-2 px-3 fs-12 cursor-pointer" title="Export Excel / CSV">
       <i  class="portal-icon ti ti-file-download fs-14" aria-hidden="true"></i>
       <span>Export CSV</span>
     </button>
@@ -25,7 +25,7 @@
 <!-- ========================================================
      Executive Metrics Cards (4 Minimal Cards)
      ======================================================== -->
-<div class="row g-3 mb-3">
+<div class="row g-2 g-sm-3 mb-3 orders-metrics-row">
   <!-- Card 1: Total Orders -->
   <div class="col-6 col-lg-3">
     <div class="cat-metric-card">
@@ -115,7 +115,7 @@
       </div>
 
       <!-- Search Box with Clear Button & Page Size -->
-      <div class="d-flex align-items-center gap-2 ms-auto flex-wrap flex-sm-nowrap">
+      <div class="toolbar-search-group d-flex align-items-center gap-2 ms-md-auto">
         <div class="search-box-wrapper flex-grow-1">
           <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
           <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
@@ -161,9 +161,9 @@
         <tr>
           <!-- Expand/Collapse Control Column: Visible only on < 992px -->
           <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
-          <th style="min-width: 100px;">Order No</th>
+          <th class="order-col-id">Order No</th>
           <th class="d-none d-md-table-cell" style="min-width: 135px;">Priority &amp; SLA</th>
-          <th style="min-width: 160px;">Customer Details</th>
+          <th class="order-col-customer">Customer Details</th>
           <th class="d-none d-lg-table-cell" style="min-width: 130px;">Date &amp; Time</th>
           <th class="d-none d-lg-table-cell text-center" style="width: 110px;">Status</th>
           <th class="d-none d-lg-table-cell text-end" style="width: 110px;">Net Total</th>
@@ -378,7 +378,7 @@
                       <tr>
                         <th class="dtr-child-title">Action</th>
                         <td class="dtr-child-data">
-                          <div class="d-flex align-items-center gap-2">
+                          <div class="d-flex align-items-center gap-2 flex-wrap">
                             <button type="button" class="btn btn-sm btn-primary-subtle d-inline-flex align-items-center gap-1 py-1 px-3 fs-12 cursor-pointer"
                                     (click)="openOrderModal(item, orderDetailsModal)">
                               <i  class="portal-icon ti ti-eye fs-14" aria-hidden="true"></i>
@@ -413,7 +413,7 @@
   </div>
 
   <!-- Footer Pagination & Count Info -->
-  <div class="p-2.5 p-sm-3 bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+  <div class="p-2 p-sm-3 bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
     <div class="fs-11 fs-sm-12 text-muted">
       Showing <span class="fw-semibold text-dark">{{ filteredOrders.length ? currentStartIndex : 0 }}</span> to
       <span class="fw-semibold text-dark">{{ currentEndIndex }}</span> of
@@ -439,10 +439,17 @@
 <!-- ========================================================================= -->
 <ng-template #orderDetailsModal let-modal>
   @if(selectedOrder){
-    <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-      <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
-        Order #{{selectedOrder.id}} Details
-      </h5>
+    <div class="modal-header orders-modal-header">
+      <div class="orders-modal-title-wrap">
+        <span class="modal-header-icon" aria-hidden="true">
+          <i class="portal-icon ti ti-shopping-bag"></i>
+        </span>
+        <div class="orders-modal-title-text">
+          <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
+            Order #{{selectedOrder.id}} Details
+          </h5>
+        </div>
+      </div>
       <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.close()"></button>
     </div>
 
@@ -831,10 +838,17 @@
 <!-- ========================================================================= -->
 <ng-template #assignRiderModal let-modal>
   @if(targetOrderForAssignment){
-    <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-      <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
-        Assign Rider
-      </h5>
+    <div class="modal-header orders-modal-header">
+      <div class="orders-modal-title-wrap">
+        <span class="modal-header-icon" aria-hidden="true">
+          <i class="portal-icon ti ti-moped"></i>
+        </span>
+        <div class="orders-modal-title-text">
+          <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
+            Assign Rider
+          </h5>
+        </div>
+      </div>
       <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.close()"></button>
     </div>
 
@@ -956,12 +970,12 @@
 <!-- ========================================================================= -->
 <ng-template #priorityModal let-modal>
   @if(targetOrderForPriority){
-    <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-      <div class="d-flex align-items-center gap-2">
-        <div class="cat-metric-icon">
-          <i class="portal-icon ti ti-shield-exclamation" aria-hidden="true"></i>
-        </div>
-        <div>
+    <div class="modal-header orders-modal-header">
+      <div class="orders-modal-title-wrap">
+        <span class="modal-header-icon" aria-hidden="true">
+          <i class="portal-icon ti ti-shield-exclamation"></i>
+        </span>
+        <div class="orders-modal-title-text">
           <h5 class="modal-title fw-bold text-dark mb-0 fs-15 font-jost">
             Adjust Order Urgency &bull; #{{targetOrderForPriority.id}}
           </h5>
@@ -1052,16 +1066,16 @@
 <!-- ========================================================================= -->
 <ng-template #exceptionModal let-modal>
   @if(targetOrderForException && targetOrderForException.exception){
-    <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-      <div class="d-flex align-items-center gap-2">
-        <div class="cat-metric-icon">
-          <i class="portal-icon ti ti-alert-triangle" aria-hidden="true"></i>
-        </div>
-        <div>
+    <div class="modal-header orders-modal-header">
+      <div class="orders-modal-title-wrap">
+        <span class="modal-header-icon" aria-hidden="true">
+          <i class="portal-icon ti ti-alert-triangle"></i>
+        </span>
+        <div class="orders-modal-title-text">
           <h5 class="modal-title fw-bold text-dark mb-0 fs-15 font-jost">
             Exception Review &bull; Order #{{targetOrderForException.id}}
           </h5>
-          <small class="text-danger fs-11 fw-semibold">
+          <small class="text-danger fs-11 fw-semibold d-block text-truncate">
             {{ targetOrderForException.exception.title }} &bull; Flagged at {{ targetOrderForException.exception.flaggedAt }}
           </small>
         </div>
@@ -1115,10 +1129,17 @@
 <!-- ========================================================================= -->
 <ng-template #refundModal let-modal>
   @if(targetOrderForRefund){
-    <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-      <h5 class="modal-title fw-bold text-dark mb-0 fs-15 font-jost">
-        {{ refundActionType === 'Cancel' ? 'Confirm Order Cancellation' : 'Approve Customer Refund' }} &bull; #{{targetOrderForRefund.id}}
-      </h5>
+    <div class="modal-header orders-modal-header">
+      <div class="orders-modal-title-wrap">
+        <span class="modal-header-icon" aria-hidden="true">
+          <i class="portal-icon ti ti-wallet"></i>
+        </span>
+        <div class="orders-modal-title-text">
+          <h5 class="modal-title fw-bold text-dark mb-0 fs-15 font-jost">
+            {{ refundActionType === 'Cancel' ? 'Confirm Order Cancellation' : 'Approve Customer Refund' }} &bull; #{{targetOrderForRefund.id}}
+          </h5>
+        </div>
+      </div>
       <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.close()"></button>
     </div>
 
@@ -1175,12 +1196,12 @@
 <!-- ========================================================================= -->
 <ng-template #cancelReasonModal let-modal>
   @if(targetOrderForCancel){
-    <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-      <div class="d-flex align-items-center gap-2.5">
-        <div class="rounded-circle bg-danger-subtle text-danger p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+    <div class="modal-header orders-modal-header">
+      <div class="orders-modal-title-wrap">
+        <div class="rounded-circle bg-danger-subtle text-danger p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
           <i  class="portal-icon ti ti-circle-x fs-18" aria-hidden="true"></i>
         </div>
-        <div>
+        <div class="orders-modal-title-text">
           <h5 class="modal-title fw-bold text-dark mb-0 fs-15 font-jost">
             Cancel Order #{{targetOrderForCancel.id}}
           </h5>
@@ -1266,12 +1287,12 @@
 <!-- ========================================================================= -->
 <ng-template #editOrderModal let-modal>
   @if(selectedOrderForEdit){
-    <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-      <div class="d-flex align-items-center gap-2.5">
-        <div class="rounded-circle bg-primary-subtle text-primary p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+    <div class="modal-header orders-modal-header">
+      <div class="orders-modal-title-wrap">
+        <div class="rounded-circle bg-primary-subtle text-primary p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
           <i  class="portal-icon ti ti-edit fs-18" aria-hidden="true"></i>
         </div>
-        <div>
+        <div class="orders-modal-title-text">
           <h5 class="modal-title fw-bold text-dark mb-0 fs-15 font-jost">
             Edit Order Items &amp; Substitutions &bull; #{{selectedOrderForEdit.id}}
           </h5>

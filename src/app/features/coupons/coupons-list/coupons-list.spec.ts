@@ -56,4 +56,61 @@ describe('CouponsList', () => {
     expect(component.formError).toBe('This code already exists.');
     expect(component.busy).toBeFalse();
   });
+
+  it('normalizes cleared optional numeric fields to null and resets free-delivery discount values', fakeAsync(() => {
+    const component = TestBed.createComponent(CouponsList).componentInstance;
+    component.formCoupon = {
+      code: 'save20', discountType: 'percentage', discountValue: 20,
+      maxDiscountCap: '' as unknown as null, minCartValue: 500,
+      customerSegment: 'All Customers',
+      usageLimitTotal: '' as unknown as null, usageLimitPerCustomer: '' as unknown as null,
+      startDate: '2026-12-18', endDate: '2027-01-17',
+    };
+
+    component.saveCoupon();
+    const request = http.expectOne(url);
+    expect(request.request.body).toEqual({
+      code: 'SAVE20', discountType: 'percentage', discountValue: 20, maxDiscountCap: null, minCartValue: 500,
+      customerSegment: 'All Customers', usageLimitTotal: null, usageLimitPerCustomer: null,
+      startDate: '2026-12-18', endDate: '2027-01-17',
+    });
+    request.flush({ id: '1', ...request.request.body, status: 'Active', usageCount: 0, totalSavingsAwarded: 0 });
+    tick();
+    http.expectOne(req => req.url === url && req.params.get('page') === '1')
+      .flush({ data: [], total: 0, page: 1, pageSize: 8, summary });
+
+    component.onDiscountTypeChange('free_delivery');
+    expect(component.formCoupon.discountValue).toBe(0);
+    expect(component.formCoupon.maxDiscountCap).toBeNull();
+
+    component.onDiscountTypeChange('percentage');
+    expect(component.formCoupon.discountValue).toBe(15);
+  }));
+
+  it('opens the create coupon modal with scrollable layout and unclipped close button and footer', fakeAsync(() => {
+    const fixture = TestBed.createComponent(CouponsList);
+    fixture.detectChanges();
+    tick();
+    http.expectOne(request => request.url === url && request.params.get('page') === '1')
+      .flush({ data: [], total: 0, page: 1, pageSize: 8, summary });
+
+    const createButton = Array.from(fixture.nativeElement.querySelectorAll('button'))
+      .find(btn => (btn as HTMLButtonElement).textContent?.includes('Create Customer Coupon')) as HTMLButtonElement;
+    createButton.click();
+    fixture.detectChanges();
+    tick();
+
+    const modalWindow = document.querySelector('ngb-modal-window.coupon-modal-window') as HTMLElement;
+    expect(modalWindow).toBeTruthy();
+    const dialog = modalWindow.querySelector('.modal-dialog.modal-dialog-scrollable') as HTMLElement;
+    expect(dialog).toBeTruthy();
+    const header = modalWindow.querySelector('.modal-header') as HTMLElement;
+    const closeBtn = modalWindow.querySelector('.modal-header .btn-close') as HTMLElement;
+    const footer = modalWindow.querySelector('.modal-footer') as HTMLElement;
+    expect(closeBtn.getBoundingClientRect().right).toBeLessThanOrEqual(header.getBoundingClientRect().right + 1);
+    expect(footer.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight + 1);
+
+    closeBtn.click();
+    tick(300);
+  }));
 });

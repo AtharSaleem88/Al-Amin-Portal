@@ -4,7 +4,7 @@
 <!-- ========================================================
      Executive Metrics Cards (4 Minimal Cards)
      ======================================================== -->
-<div class="row g-3 mb-3">
+<div class="row g-2 g-sm-3 mb-3 wallet-metrics-row">
   <!-- Card 1: Total Wallet Float -->
   <div class="col-6 col-lg-3">
     <div class="cat-metric-card">
@@ -66,42 +66,42 @@
   <!-- Left: System Rules & Financial Limits -->
   <div class="col-xl-8 col-lg-7">
     <div class="cat-main-card h-100 d-flex flex-column">
-      <div class="p-3 border-bottom bg-white d-flex align-items-center justify-content-between">
-        <div class="d-flex align-items-center gap-2">
+      <div class="p-3 border-bottom bg-white d-flex align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2 wallet-flex-min-zero">
           <div class="cat-metric-icon">
             <i class="portal-icon ti ti-settings" aria-hidden="true"></i>
           </div>
-          <div>
+          <div class="wallet-flex-min-zero">
             <h5 class="fs-14 fw-bold text-dark mb-0 font-jost">Wallet Policy &amp; Financial Limits</h5>
             <span class="text-muted fs-11">Configure order cashback rewards, deposit bonuses, and anti-fraud balance caps</span>
           </div>
         </div>
-        <div class="form-check form-switch mb-0">
-          <input class="form-check-input cursor-pointer" type="checkbox" [(ngModel)]="config.isEnabled" title="Enable/Disable Wallet System">
+        <div class="form-check form-switch mb-0 flex-shrink-0">
+          <input class="form-check-input cursor-pointer" type="checkbox" aria-label="Enable or disable wallet system" [(ngModel)]="config.isEnabled" title="Enable/Disable Wallet System">
         </div>
       </div>
 
       <div class="p-3 p-md-4 flex-grow-1">
         <!-- Row 1: Cashback Settings -->
         <div class="row g-3 mb-3">
-          <div class="col-md-6">
-            <label class="form-label fw-semibold fs-12 text-dark mb-1">
+          <div class="col-12 col-md-6">
+            <label for="wallet-cashback-rate" class="form-label fw-semibold fs-12 text-dark mb-1">
               Order Cashback Rate (%)
             </label>
-            <div class="input-group input-group-sm">
-              <input type="number" class="form-control form-control-sleek fw-bold" [(ngModel)]="config.orderCashbackPercent" min="0" max="20" step="0.5">
+            <div class="input-group input-group-sm wallet-input-group">
+              <input id="wallet-cashback-rate" type="number" class="form-control form-control-sleek fw-bold" [(ngModel)]="config.orderCashbackPercent" min="0" max="20" step="0.5">
               <span class="input-group-text bg-light fs-11">% Cashback</span>
             </div>
             <div class="text-muted fs-10 mt-1">Automatic cashback credited to customer wallet upon order delivery.</div>
           </div>
 
-          <div class="col-md-6">
-            <label class="form-label fw-semibold fs-12 text-dark mb-1">
+          <div class="col-12 col-md-6">
+            <label for="wallet-topup-threshold" class="form-label fw-semibold fs-12 text-dark mb-1">
               Top-up Bonus Promotion
             </label>
-            <div class="input-group input-group-sm">
+            <div class="input-group input-group-sm wallet-input-group">
               <span class="input-group-text bg-light fs-11">Top-up &gt; Rs.</span>
-              <input type="number" class="form-control form-control-sleek" [(ngModel)]="config.topupBonusThreshold" step="1000">
+              <input id="wallet-topup-threshold" type="number" class="form-control form-control-sleek" [(ngModel)]="config.topupBonusThreshold" min="0" step="1000">
               <span class="input-group-text bg-light fs-11">{{ config.topupBonusPercent }}% Extra</span>
             </div>
             <div class="text-muted fs-10 mt-1">Encourages shoppers to pre-load money into their Rainbow Wallet.</div>
@@ -110,24 +110,24 @@
 
         <!-- Row 2: Financial Caps & Limits -->
         <div class="row g-3 mb-3">
-          <div class="col-md-6">
-            <label class="form-label fw-semibold fs-12 text-dark mb-1">
+          <div class="col-12 col-md-6">
+            <label for="wallet-max-balance" class="form-label fw-semibold fs-12 text-dark mb-1">
               Max Balance Limit (PKR)
             </label>
-            <div class="input-group input-group-sm">
+            <div class="input-group input-group-sm wallet-input-group">
               <span class="input-group-text bg-light fs-11">Rs.</span>
-              <input type="number" class="form-control form-control-sleek fw-bold text-primary" [(ngModel)]="config.maxWalletBalanceLimit" step="5000">
+              <input id="wallet-max-balance" type="number" class="form-control form-control-sleek fw-bold text-primary" [(ngModel)]="config.maxWalletBalanceLimit" min="1" step="5000">
             </div>
             <div class="text-muted fs-10 mt-1">Anti-fraud protection balance ceiling per account.</div>
           </div>
 
-          <div class="col-md-6">
-            <label class="form-label fw-semibold fs-12 text-dark mb-1">
+          <div class="col-12 col-md-6">
+            <label for="wallet-min-topup" class="form-label fw-semibold fs-12 text-dark mb-1">
               Minimum Top-up Deposit
             </label>
-            <div class="input-group input-group-sm">
+            <div class="input-group input-group-sm wallet-input-group">
               <span class="input-group-text bg-light fs-11">Rs.</span>
-              <input type="number" class="form-control form-control-sleek" [(ngModel)]="config.minTopupAmount" step="100">
+              <input id="wallet-min-topup" type="number" class="form-control form-control-sleek" [(ngModel)]="config.minTopupAmount" min="0" step="100">
             </div>
             <div class="text-muted fs-10 mt-1">Minimum amount for counter or online card deposits.</div>
           </div>
@@ -135,27 +135,28 @@
 
         <!-- Row 3: Instant Refund Toggle -->
         <div class="p-3 bg-light rounded-3 border mb-3">
-          <div class="d-flex align-items-center justify-content-between">
-            <div>
-              <div class="fw-semibold text-dark fs-12 d-flex align-items-center gap-1">
-                <i  class="portal-icon ti ti-refresh text-success" aria-hidden="true"></i>
-                Instant Order Return Refund to Wallet
+          <div class="d-flex align-items-center justify-content-between gap-3">
+            <div class="wallet-flex-min-zero">
+              <div class="fw-semibold text-dark fs-12 d-flex align-items-center gap-2 mb-1">
+                <i  class="portal-icon ti ti-refresh text-success flex-shrink-0" aria-hidden="true"></i>
+                <span>Instant Order Return Refund to Wallet</span>
               </div>
               <div class="text-muted fs-11">
                 When an order or return is approved, credit the refund instantly to the customer's Rainbow Wallet.
               </div>
             </div>
-            <div class="form-check form-switch mb-0">
-              <input class="form-check-input cursor-pointer" type="checkbox" [(ngModel)]="config.autoRefundReturnToWallet">
+            <div class="form-check form-switch mb-0 flex-shrink-0">
+              <input class="form-check-input cursor-pointer" type="checkbox" aria-label="Instant order return refund to wallet" [(ngModel)]="config.autoRefundReturnToWallet">
             </div>
           </div>
         </div>
 
         <div class="d-flex justify-content-end">
-          <button type="button" class="btn btn-sm btn-primary px-3 py-1.5 fw-semibold shadow-sm"
+          <button type="button" class="btn btn-sm btn-primary wallet-save-btn px-3 py-2 fw-semibold shadow-sm d-inline-flex align-items-center justify-content-center gap-2"
                   style="background: #53174D; border-color: #53174D;"
                   (click)="saveConfig()">
-            <i  class="portal-icon ti ti-circle-check align-middle me-1 fs-15" aria-hidden="true"></i> Save Wallet Policies
+            <i  class="portal-icon ti ti-circle-check fs-15" aria-hidden="true"></i>
+            <span>Save Wallet Policies</span>
           </button>
         </div>
       </div>
@@ -175,15 +176,15 @@
       <div class="p-3 p-md-4 flex-grow-1 bg-light bg-opacity-50 d-flex flex-column justify-content-between">
         <div>
           <div class="p-3 bg-white border rounded-3 mb-3 shadow-sm">
-            <div class="d-flex align-items-center justify-content-between mb-1.5 fs-11">
+            <div class="d-flex align-items-center justify-content-between mb-2 fs-11 gap-2">
               <span class="text-muted">VIP Shoppers:</span>
               <strong class="text-dark">700 Customers</strong>
             </div>
-            <div class="d-flex align-items-center justify-content-between mb-1.5 fs-11">
+            <div class="d-flex align-items-center justify-content-between mb-2 fs-11 gap-2">
               <span class="text-muted">Valencia Branch Shoppers:</span>
               <strong class="text-dark">4,850 Customers</strong>
             </div>
-            <div class="d-flex align-items-center justify-content-between fs-11">
+            <div class="d-flex align-items-center justify-content-between fs-11 gap-2">
               <span class="text-muted">Clifton Superstore Shoppers:</span>
               <strong class="text-dark">8,250 Customers</strong>
             </div>
@@ -191,12 +192,12 @@
         </div>
 
         <div>
-          <button type="button" class="btn btn-sm btn-outline-primary w-100 py-1.5 fw-semibold d-flex align-items-center justify-content-center gap-1.5"
+          <button type="button" class="btn btn-sm btn-outline-primary w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2"
                   (click)="openBulkModal(bulkModal)">
             <i  class="portal-icon ti ti-gift fs-15" aria-hidden="true"></i>
             <span>Launch Bulk Cashback Campaign</span>
           </button>
-          <div class="text-muted text-center mt-1.5 fs-10">
+          <div class="text-muted text-center mt-2 fs-10">
             Automated SMS &amp; push notification will be dispatched.
           </div>
         </div>
@@ -229,8 +230,8 @@
       </div>
 
       <!-- Search Box with Clear Button -->
-      <div class="d-flex align-items-center gap-2 ms-auto">
-        <div class="search-box-wrapper">
+      <div class="wallet-search-wrap d-flex align-items-center gap-2 ms-md-auto">
+        <div class="search-box-wrapper flex-grow-1">
           <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
           <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
                  class="form-control search-input shadow-none"
@@ -246,12 +247,12 @@
   </div>
 
   <!-- Secondary Filter Strip -->
-  <div class="filter-bar-strip d-flex flex-wrap align-items-center justify-content-between gap-3">
-    <div class="d-flex flex-wrap align-items-center gap-3">
+  <div class="filter-bar-strip d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
       <!-- Balance Range Filter -->
       <div class="filter-control-wrap">
         <span class="filter-title">Balance:</span>
-        <select appThemedDropdown class="filter-dropdown" [(ngModel)]="selectedBalanceRange" (change)="currentPage = 1">
+        <select appThemedDropdown class="filter-dropdown" [(ngModel)]="selectedBalanceRange" (ngModelChange)="currentPage = 1">
           <option value="all">All Balances</option>
           <option value="positive">Has Balance (&gt; Rs. 0)</option>
           <option value="high">High Balance (&gt; Rs. 3,000)</option>
@@ -331,8 +332,7 @@
 
             <!-- Current Wallet Balance -->
             <td class="d-none d-lg-table-cell">
-              <span class="badge rounded-pill px-2.5 py-1 fw-bold fs-12 border"
-                    style="background-color: #F9F8FB; color: #E08C24; border-color: #FDDDB5 !important;">
+              <span class="badge rounded-pill px-2 py-1 fw-bold fs-12 border wallet-balance-pill">
                 <i  class="portal-icon ti ti-wallet fs-13 me-1 align-middle" aria-hidden="true"></i>
                 Rs {{ wallet.currentBalance | number:'1.2-2' }}
               </span>
@@ -393,8 +393,7 @@
                       <tr>
                         <th class="dtr-child-title">Wallet Balance</th>
                         <td class="dtr-child-data">
-                          <span class="badge rounded-pill px-2.5 py-1 fw-bold fs-12 border"
-                                style="background-color: #F9F8FB; color: #E08C24; border-color: #FDDDB5 !important;">
+                          <span class="badge rounded-pill px-2 py-1 fw-bold fs-12 border wallet-balance-pill">
                             <i  class="portal-icon ti ti-wallet fs-13 me-1 align-middle" aria-hidden="true"></i>
                             Rs {{ wallet.currentBalance | number:'1.2-2' }}
                           </span>
@@ -447,7 +446,7 @@
   </div>
 
   <!-- Pagination Footer -->
-  <div class="p-2.5 p-sm-3 border-top bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+  <div class="p-2 p-sm-3 border-top bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
     <div class="fs-11 fs-sm-12 text-muted">
       Showing <span class="fw-semibold text-dark">{{ filteredWallets.length ? currentStartIndex : 0 }}</span> to
       <span class="fw-semibold text-dark">{{ currentEndIndex }}</span> of
@@ -464,14 +463,21 @@
      Adjust Wallet Balance Modal
      ======================================================== -->
 <ng-template #adjustModal let-modal>
-  <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-    <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
-      Adjust Wallet Balance
-    </h5>
+  <div class="modal-header wallet-modal-header">
+    <div class="wallet-modal-title-wrap">
+      <span class="modal-header-icon" aria-hidden="true">
+        <i class="portal-icon ti ti-wallet"></i>
+      </span>
+      <div class="wallet-modal-title-text">
+        <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
+          Adjust Wallet Balance
+        </h5>
+      </div>
+    </div>
     <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.dismiss()"></button>
   </div>
 
-  <div class="modal-body p-4" *ngIf="selectedWallet">
+  <div class="modal-body wallet-modal-body" *ngIf="selectedWallet">
     <!-- Current Balance Display -->
     <div class="p-3 bg-light rounded-3 border text-center mb-3">
       <div class="text-muted fs-11 text-uppercase fw-semibold mb-1">Current Wallet Balance</div>
@@ -481,7 +487,7 @@
     <!-- Action Type: Credit or Debit -->
     <div class="mb-3">
       <label class="form-label fw-semibold fs-12 text-dark mb-1">Action Type <span class="text-danger">*</span></label>
-      <div class="d-flex gap-2">
+      <div class="d-flex gap-2 flex-wrap">
         <div class="p-2 border rounded-3 flex-grow-1 cursor-pointer"
              [class.border-success]="adjustType === 'Credit'" [class.bg-success-subtle]="adjustType === 'Credit'"
              (click)="adjustType = 'Credit'" role="button">
@@ -507,26 +513,26 @@
 
     <!-- Amount Input -->
     <div class="mb-3">
-      <label class="form-label fw-semibold fs-12 text-dark mb-1">Amount in PKR (Rs.) <span class="text-danger">*</span></label>
+      <label for="wallet-adjust-amount" class="form-label fw-semibold fs-12 text-dark mb-1">Amount in PKR (Rs.) <span class="text-danger">*</span></label>
       <div class="input-group input-group-sm">
         <span class="input-group-text bg-light fs-11">Rs.</span>
-        <input type="number" class="form-control form-control-sleek fw-bold" [(ngModel)]="adjustAmount" min="1" step="50" placeholder="Enter amount">
+        <input id="wallet-adjust-amount" type="number" class="form-control form-control-sleek fw-bold" [(ngModel)]="adjustAmount" min="1" step="50" placeholder="Enter amount">
       </div>
     </div>
 
     <!-- Channel & Reason -->
     <div class="row g-2 mb-3">
-      <div class="col-md-5">
-        <label class="form-label fw-semibold fs-12 text-dark mb-1">Source / Channel</label>
-        <select appThemedDropdown class="form-select form-control-sleek" [(ngModel)]="adjustChannel">
+      <div class="col-12 col-sm-5">
+        <label for="wallet-adjust-channel" class="form-label fw-semibold fs-12 text-dark mb-1">Source / Channel</label>
+        <select id="wallet-adjust-channel" appThemedDropdown class="form-select form-control-sleek" [(ngModel)]="adjustChannel">
           <option value="Customer Care">Customer Care</option>
           <option value="POS Counter">POS Counter Cash</option>
           <option value="App Online">App Online Gateway</option>
         </select>
       </div>
-      <div class="col-md-7">
-        <label class="form-label fw-semibold fs-12 text-dark mb-1">Category / Reason</label>
-        <select appThemedDropdown class="form-select form-control-sleek" [(ngModel)]="adjustReason">
+      <div class="col-12 col-sm-7">
+        <label for="wallet-adjust-reason" class="form-label fw-semibold fs-12 text-dark mb-1">Category / Reason</label>
+        <select id="wallet-adjust-reason" appThemedDropdown class="form-select form-control-sleek" [(ngModel)]="adjustReason">
           <option value="Customer Care Goodwill Refund">Customer Care Goodwill Refund</option>
           <option value="Damaged Item Return Compensation">Damaged Item Return Compensation</option>
           <option value="Promotional Cashback / Bonus">Promotional Cashback / Bonus</option>
@@ -538,13 +544,13 @@
 
     <!-- Reference / Note -->
     <div class="mb-3">
-      <label class="form-label fw-semibold fs-12 text-dark mb-1">Reference / Note (Optional)</label>
-      <input type="text" class="form-control form-control-sleek" [(ngModel)]="adjustReference" placeholder="e.g. Order #60295A50 or Receipt #9076AA11">
+      <label for="wallet-adjust-ref" class="form-label fw-semibold fs-12 text-dark mb-1">Reference / Note (Optional)</label>
+      <input id="wallet-adjust-ref" type="text" class="form-control form-control-sleek" [(ngModel)]="adjustReference" placeholder="e.g. Order #60295A50 or Receipt #9076AA11">
     </div>
 
     <!-- Live Result Preview -->
-    <div class="p-2.5 rounded-3 border fs-11" [ngClass]="adjustType === 'Credit' ? 'bg-success-subtle border-success-subtle' : 'bg-danger-subtle border-danger-subtle'">
-      <div class="d-flex justify-content-between align-items-center">
+    <div class="p-2 rounded-3 border fs-11" [ngClass]="adjustType === 'Credit' ? 'bg-success-subtle border-success-subtle' : 'bg-danger-subtle border-danger-subtle'">
+      <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
         <span class="fw-semibold">Resulting Balance:</span>
         <strong class="fs-13">
           Rs {{ (adjustType === 'Credit' ? (selectedWallet.currentBalance + (+adjustAmount || 0)) : (selectedWallet.currentBalance - (+adjustAmount || 0))) | number:'1.2-2' }}
@@ -553,12 +559,11 @@
     </div>
   </div>
 
-  <div class="modal-footer border-top py-2.5 px-4 bg-light d-flex justify-content-end gap-2">
-    <button type="button" class="btn btn-sm btn-outline-secondary fs-12 cursor-pointer px-3" (click)="modal.close()">
+  <div class="modal-footer">
+    <button type="button" class="btn btn-modal-cancel cursor-pointer" (click)="modal.close()">
       Cancel
     </button>
-    <button type="button" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3" 
-            style="background: #53174D; border-color: #53174D;"
+    <button type="button" class="btn btn-modal-primary cursor-pointer"
             (click)="applyBalanceAdjustment(modal)">
       <i  class="portal-icon ti ti-circle-check fs-15 align-middle me-1" aria-hidden="true"></i>
       Confirm {{ adjustType }} Adjustment
@@ -570,30 +575,37 @@
      Wallet Statement Ledger Modal
      ======================================================== -->
 <ng-template #statementModal let-modal>
-  <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-    <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
-      Wallet Statement
-    </h5>
+  <div class="modal-header wallet-modal-header">
+    <div class="wallet-modal-title-wrap">
+      <span class="modal-header-icon" aria-hidden="true">
+        <i class="portal-icon ti ti-file-text"></i>
+      </span>
+      <div class="wallet-modal-title-text">
+        <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
+          Wallet Statement
+        </h5>
+      </div>
+    </div>
     <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.dismiss()"></button>
   </div>
 
-  <div class="modal-body p-4" *ngIf="selectedWallet">
+  <div class="modal-body wallet-modal-body" *ngIf="selectedWallet">
     <!-- Statement Top Summary -->
-    <div class="row g-2.5 mb-3">
+    <div class="row g-2 mb-3">
       <div class="col-md-4 col-6">
-        <div class="p-2.5 border rounded-3 text-center bg-light">
+        <div class="p-2 border rounded-3 text-center bg-light">
           <div class="text-muted fs-11">Current Balance</div>
           <h5 class="fw-bold text-warning-emphasis font-jost mb-0">Rs {{ selectedWallet.currentBalance | number:'1.2-2' }}</h5>
         </div>
       </div>
       <div class="col-md-4 col-6">
-        <div class="p-2.5 border rounded-3 text-center bg-light">
+        <div class="p-2 border rounded-3 text-center bg-light">
           <div class="text-muted fs-11">Lifetime Top-ups</div>
           <h5 class="fw-bold text-success font-jost mb-0">+Rs {{ selectedWallet.lifetimeTopups | number:'1.0-0' }}</h5>
         </div>
       </div>
       <div class="col-md-4 col-12">
-        <div class="p-2.5 border rounded-3 text-center bg-light">
+        <div class="p-2 border rounded-3 text-center bg-light">
           <div class="text-muted fs-11">Lifetime Spend</div>
           <h5 class="fw-bold text-danger font-jost mb-0">-Rs {{ selectedWallet.lifetimeSpend | number:'1.0-0' }}</h5>
         </div>
@@ -640,8 +652,8 @@
     </ng-template>
   </div>
 
-  <div class="modal-footer border-top py-2.5 px-4 bg-light d-flex justify-content-end">
-    <button type="button" class="btn btn-sm btn-outline-secondary fs-12 cursor-pointer px-3" (click)="modal.close()">
+  <div class="modal-footer">
+    <button type="button" class="btn btn-modal-cancel cursor-pointer" (click)="modal.close()">
       Close
     </button>
   </div>
@@ -651,18 +663,25 @@
      Bulk Promotional Cashback Modal
      ======================================================== -->
 <ng-template #bulkModal let-modal>
-  <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-    <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
-      Distribute Promotional Cashback
-    </h5>
+  <div class="modal-header wallet-modal-header">
+    <div class="wallet-modal-title-wrap">
+      <span class="modal-header-icon" aria-hidden="true">
+        <i class="portal-icon ti ti-gift"></i>
+      </span>
+      <div class="wallet-modal-title-text">
+        <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
+          Distribute Promotional Cashback
+        </h5>
+      </div>
+    </div>
     <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.dismiss()"></button>
   </div>
 
-  <div class="modal-body p-4">
+  <div class="modal-body wallet-modal-body">
     <!-- Target Audience -->
     <div class="mb-3">
-      <label class="form-label fw-semibold fs-12 text-dark mb-1">Select Target Cohort <span class="text-danger">*</span></label>
-      <select appThemedDropdown class="form-select form-control-sleek" [(ngModel)]="bulkTarget">
+      <label for="wallet-bulk-target" class="form-label fw-semibold fs-12 text-dark mb-1">Select Target Cohort <span class="text-danger">*</span></label>
+      <select id="wallet-bulk-target" appThemedDropdown class="form-select form-control-sleek" [(ngModel)]="bulkTarget">
         <option value="VIP Customers">All VIP Customers (700 Shoppers)</option>
         <option value="Valencia Branch Customers">Valencia Branch Customers (4,850 Shoppers)</option>
         <option value="Clifton Branch Customers">Clifton Superstore Customers (8,250 Shoppers)</option>
@@ -672,31 +691,30 @@
 
     <!-- Amount -->
     <div class="mb-3">
-      <label class="form-label fw-semibold fs-12 text-dark mb-1">Cashback Amount per Customer (PKR) <span class="text-danger">*</span></label>
+      <label for="wallet-bulk-amount" class="form-label fw-semibold fs-12 text-dark mb-1">Cashback Amount per Customer (PKR) <span class="text-danger">*</span></label>
       <div class="input-group input-group-sm">
         <span class="input-group-text bg-light fs-11">Rs.</span>
-        <input type="number" class="form-control form-control-sleek fw-bold" [(ngModel)]="bulkAmount" min="50" step="50">
+        <input id="wallet-bulk-amount" type="number" class="form-control form-control-sleek fw-bold" [(ngModel)]="bulkAmount" min="50" step="50">
       </div>
     </div>
 
     <!-- Campaign Name -->
     <div class="mb-3">
-      <label class="form-label fw-semibold fs-12 text-dark mb-1">Promotion / Campaign Name</label>
-      <input type="text" class="form-control form-control-sleek" [(ngModel)]="bulkCampaignName" placeholder="e.g. Weekend Flash Saver Bonus">
+      <label for="wallet-bulk-campaign" class="form-label fw-semibold fs-12 text-dark mb-1">Promotion / Campaign Name</label>
+      <input id="wallet-bulk-campaign" type="text" class="form-control form-control-sleek" [(ngModel)]="bulkCampaignName" placeholder="e.g. Weekend Flash Saver Bonus">
     </div>
 
-    <div class="alert alert-warning py-2 px-3 fs-11 mb-0 border-0 d-flex align-items-center gap-1.5">
+    <div class="alert alert-warning py-2 px-3 fs-11 mb-0 border-0 d-flex align-items-center gap-2">
       <i  class="portal-icon ti ti-info-circle fs-15 flex-shrink-0" aria-hidden="true"></i>
-      <span>This will instantly credit Rs. <strong>{{ bulkAmount }}</strong> to every active wallet in the selected cohort.</span>
+      <span>This will instantly credit Rs. <strong>{{ bulkAmount || 0 }}</strong> to every active wallet in the selected cohort.</span>
     </div>
   </div>
 
-  <div class="modal-footer border-top py-2.5 px-4 bg-light d-flex justify-content-end gap-2">
-    <button type="button" class="btn btn-sm btn-outline-secondary fs-12 cursor-pointer px-3" (click)="modal.close()">
+  <div class="modal-footer">
+    <button type="button" class="btn btn-modal-cancel cursor-pointer" (click)="modal.close()">
       Cancel
     </button>
-    <button type="button" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3" 
-            style="background: #53174D; border-color: #53174D;"
+    <button type="button" class="btn btn-modal-primary cursor-pointer"
             (click)="applyBulkCashback(modal)">
       <i  class="portal-icon ti ti-circle-check fs-15 align-middle me-1" aria-hidden="true"></i>
       Confirm &amp; Distribute

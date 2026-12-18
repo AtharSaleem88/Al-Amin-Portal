@@ -396,6 +396,16 @@
       margin-left: auto;
     }
 
+    @media (min-width: 992px) {
+      .returns-col-ref {
+        min-width: 120px;
+      }
+
+      .returns-col-customer {
+        min-width: 160px;
+      }
+    }
+
     @media (max-width: 767.98px) {
       .toolbar-search-group {
         width: 100%;
@@ -405,8 +415,8 @@
 
         .search-box-wrapper {
           flex: 1 1 auto;
-          min-width: 0;
-          max-width: none;
+          min-width: 0 !important;
+          max-width: none !important;
         }
 
         .page-select-input {
@@ -420,13 +430,13 @@
 
       .filter-segmented-control {
         width: 100%;
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
 
         .segment-btn {
-          flex: 1;
           justify-content: center;
-          padding: 5px 6px;
-          font-size: 11.5px;
+          padding: 6px 8px;
+          font-size: 12px;
           gap: 4px;
 
           .count-pill {
@@ -437,12 +447,17 @@
       }
 
       .filter-bar-strip {
-        padding: 8px 10px;
+        padding: 10px 12px;
 
         .filter-control-wrap {
           width: 100%;
+
+          .filter-title {
+            min-width: 124px;
+          }
+
           .filter-dropdown {
-            width: 100%;
+            flex: 1 1 auto;
             min-width: 0 !important;
           }
         }
@@ -459,5 +474,25 @@
 
       tbody tr.cat-row:nth-of-type(odd) {
         background-color: #FBFAFD;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .returns-top-btn-group {
+        width: 100%;
+
+        .btn {
+          flex: 1 1 0;
+        }
+      }
+
+      .filter-bar-strip .filter-control-wrap {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+
+        .filter-title {
+          min-width: 0;
+        }
       }
     }

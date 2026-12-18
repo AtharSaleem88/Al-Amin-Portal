@@ -21,7 +21,7 @@ export interface StaffRow {
 
 export interface StaffSummary { total: number; active: number; suspended: number; onDuty: number; staff: number; riders: number }
 export interface StaffQuery { search: string; role: string; status: string; page: number; pageSize: number }
-export interface StaffContact { name: string; phone: string; email: string }
+export interface StaffContact { name: string; phone: string; email: string; role?: string }
 export interface TimeLog {
   id: string; timestamp: string; eventType: string; source: string; version: string;
   orderCode: string | null; staffName: string | null; riderName: string | null; actorName: string | null;

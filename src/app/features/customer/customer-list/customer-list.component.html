@@ -16,27 +16,29 @@
   <!-- Card Header & Filter Controls -->
   <div class="card-header bg-white border-bottom py-3">
     <div class="d-flex flex-wrap align-items-center gap-2">
-      <h5 class="mb-0 me-3 fw-bold text-dark">Customers</h5>
+      <h5 class="mb-0 me-md-2 fw-bold text-dark">Customers</h5>
 
-      <div class="search-box-wrapper">
-        <i class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
-        <input type="text" [ngModel]="searchTerm" (ngModelChange)="changeSearch($event)" maxlength="100"
-               class="form-control search-input" placeholder="Search customers"
-               aria-label="Search customers by name, phone, or email">
-        <button *ngIf="searchTerm" (click)="changeSearch('')"
-                class="clear-search-btn" type="button" aria-label="Clear customer search">
-          <i class="portal-icon ti ti-x" aria-hidden="true"></i>
-        </button>
+      <div class="d-flex align-items-center gap-2 toolbar-search-group">
+        <div class="search-box-wrapper flex-grow-1">
+          <i class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
+          <input type="text" [ngModel]="searchTerm" (ngModelChange)="changeSearch($event)" maxlength="100"
+                 class="form-control search-input" placeholder="Search customers"
+                 aria-label="Search customers by name, phone, or email">
+          <button *ngIf="searchTerm" (click)="changeSearch('')"
+                  class="clear-search-btn" type="button" aria-label="Clear customer search">
+            <i class="portal-icon ti ti-x" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <select appThemedDropdown [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)"
+                class="form-select page-select-input shadow-none" aria-label="Customers per page">
+          <option [ngValue]="8">8 / page</option>
+          <option [ngValue]="16">16 / page</option>
+          <option [ngValue]="32">32 / page</option>
+        </select>
       </div>
 
-      <select appThemedDropdown [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)"
-              class="form-select page-select-input shadow-none" aria-label="Customers per page">
-        <option [ngValue]="8">8 / page</option>
-        <option [ngValue]="16">16 / page</option>
-        <option [ngValue]="32">32 / page</option>
-      </select>
-
-      <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
+      <div class="d-flex flex-wrap align-items-center gap-2 ms-md-auto">
         <button *ngIf="searchTerm || selectedSegment !== 'all'"
                 class="btn btn-sm btn-outline-secondary" (click)="resetFilters()" title="Reset Filters">
           <i  class="portal-icon ti ti-refresh align-middle" aria-hidden="true"></i> Reset
@@ -61,7 +63,7 @@
           <th style="width: 38px;" class="text-center"></th>
           <th style="min-width: 200px;">CUSTOMER DETAILS</th>
           <th class="d-none d-lg-table-cell" style="min-width: 150px;">USER ORDERS</th>
-          <th class="d-none d-xl-table-cell" style="min-width: 160px;">ORDER TIMELINE</th>
+          <th class="d-none d-lg-table-cell" style="min-width: 160px;">ORDER TIMELINE</th>
         </tr>
       </thead>
       <tbody>
@@ -111,8 +113,8 @@
               </div>
             </td>
 
-            <!-- Col 4: Order Timeline (Wide Screens) -->
-            <td class="d-none d-xl-table-cell">
+            <!-- Col 4: Order Timeline (Desktop) -->
+            <td class="d-none d-lg-table-cell">
               <div class="text-muted" style="font-size: 11px;">First Order Date:</div>
               <div class="fw-semibold text-dark" style="font-size: 12px;">{{ (item.firstOrderDate | date:'mediumDate') ?? '—' }}</div>
               <hr class="my-1 border-light opacity-50">
@@ -184,7 +186,7 @@
   </div>
 
   @if (!loading && !loadFailed) {
-    <div class="p-2.5 p-sm-3 bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="p-2 p-sm-3 bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
       <div class="fs-11 fs-sm-12 text-muted">
         Showing <span class="fw-semibold text-dark">{{ total ? ((currentPage - 1) * pageSize) + 1 : 0 }}</span> to
         <span class="fw-semibold text-dark">{{ (currentPage * pageSize) < total ? (currentPage * pageSize) : total }}</span> of

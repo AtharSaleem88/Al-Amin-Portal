@@ -1,5 +1,6 @@
 import { showFeedback } from '@shared/utils/save-alert';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
@@ -44,6 +45,7 @@ export class OrderFeedbackComponent implements OnInit {
     return this.expandedRowIds.has(id);
   }
 
+  private readonly destroyRef = inject(DestroyRef);
   authService = inject(AuthenticationService);
   currentUser = this.authService.user;
 
@@ -77,7 +79,7 @@ export class OrderFeedbackComponent implements OnInit {
 
   ngOnInit(): void {
     this.applyBranchScoping(this.authService.user);
-    this.authService.currentUser$.subscribe((user: any) => {
+    this.authService.currentUser$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((user: any) => {
       this.currentUser = user;
       this.applyBranchScoping(user);
     });
@@ -204,7 +206,13 @@ export class OrderFeedbackComponent implements OnInit {
     this.selectedFeedback = item;
     this.moderatorNoteInput = item.moderatorNotes || '';
     this.storeReplyInput = item.adminReply || '';
-    this.modalService.open(content, { size: 'lg', centered: true, backdrop: 'static' });
+    this.modalService.open(content, {
+      size: 'lg',
+      centered: true,
+      scrollable: true,
+      backdrop: 'static',
+      windowClass: 'orders-modal-window',
+    });
   }
 
   approveFeedback(item: RainbowOrderFeedback, modalRef?: any) {

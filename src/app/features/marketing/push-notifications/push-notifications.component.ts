@@ -573,7 +573,15 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
     }
 
     .toolbar-search-group {
-      margin-left: auto;
+      flex-wrap: nowrap !important;
+      max-width: 100%;
+
+      .search-box-wrapper {
+        flex: 1 1 220px;
+        width: 220px;
+        min-width: 0 !important;
+        max-width: 280px !important;
+      }
     }
 
     @media (max-width: 767.98px) {
@@ -585,28 +593,21 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
 
         .search-box-wrapper {
           flex: 1 1 auto;
-          min-width: 0;
-          max-width: none;
-        }
-
-        .page-select-input {
-          width: 85px;
-          min-width: 85px;
-          padding-left: 6px;
-          padding-right: 20px;
-          font-size: 11.5px;
+          width: auto;
+          min-width: 0 !important;
+          max-width: none !important;
         }
       }
 
       .filter-segmented-control {
         width: 100%;
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
 
         .segment-btn {
-          flex: 1;
           justify-content: center;
-          padding: 5px 6px;
-          font-size: 11.5px;
+          padding: 6px 8px;
+          font-size: 12px;
           gap: 4px;
 
           .count-pill {
@@ -617,12 +618,12 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       }
 
       .filter-bar-strip {
-        padding: 8px 10px;
+        padding: 10px 12px;
 
         .filter-control-wrap {
           width: 100%;
           .filter-dropdown {
-            width: 100%;
+            flex: 1 1 auto;
             min-width: 0 !important;
           }
         }
@@ -642,12 +643,82 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
       }
     }
 
+    .selected-customer-card {
+      background: #FBFAFC;
+      border: 1px solid #EBE5F1;
+    }
+
+    @media (min-width: 992px) {
+      .campaign-col-details {
+        min-width: 180px;
+      }
+    }
+
+    :host-context(html[data-bs-theme="dark"]) {
+      .cat-main-card,
+      .cat-metric-card,
+      .audience-option-card,
+      .timing-option-card,
+      .selected-customer-card,
+      .customer-combobox-menu,
+      .emoji-chip {
+        background: #301631;
+        border-color: rgba(248, 156, 36, 0.25);
+        color: #E8E1EF;
+      }
+
+      .audience-option-card.selected,
+      .timing-option-card.selected {
+        border-color: #F89C24;
+        background: #3E2443;
+      }
+
+      .customer-option-name {
+        color: #F5F3F8;
+      }
+
+      .customer-option-meta {
+        color: #AE98C8;
+      }
+
+      .customer-combobox-option:hover,
+      .customer-combobox-option.is-selected {
+        background: #3E2443;
+      }
+
+      .form-control-sleek {
+        background: #290E28;
+        border-color: rgba(248, 156, 36, 0.3);
+        color: #ffffff;
+      }
+    }
+
     @media (max-width: 575.98px) {
-      .filter-segmented-control {
-        flex-wrap: wrap;
-        .segment-btn {
-          flex: 1 1 calc(50% - 4px);
+      .push-metrics-row {
+        .cat-metric-card {
+          padding: 12px 13px;
+
+          .fs-12 {
+            font-size: 10.5px !important;
+            line-height: 1.25;
+          }
+
+          .fs-22 {
+            font-size: 18px !important;
+            line-height: 1.2;
+          }
         }
+
+        .cat-metric-icon {
+          width: 32px;
+          height: 32px;
+          border-radius: 8px;
+          font-size: 16px;
+        }
+      }
+
+      .push-submit-btn {
+        width: 100%;
       }
 
       .campaign-table {
@@ -946,7 +1017,12 @@ export class PushNotificationsComponent implements OnInit {
 
   openDetailsModal(campaign: NotificationCampaign, content: TemplateRef<unknown>): void {
     this.selectedNotification = campaign;
-    this.modalService.open(content, { size: 'lg', centered: true });
+    this.modalService.open(content, {
+      size: 'lg',
+      centered: true,
+      scrollable: true,
+      windowClass: 'push-details-modal-window',
+    });
   }
 }
 

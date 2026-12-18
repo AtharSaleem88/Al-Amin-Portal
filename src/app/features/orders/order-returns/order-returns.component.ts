@@ -1,5 +1,6 @@
 import { showFeedback } from '@shared/utils/save-alert';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
@@ -45,13 +46,14 @@ export class OrderReturnsComponent implements OnInit {
     return this.expandedRowIds.has(id);
   }
 
+  private readonly destroyRef = inject(DestroyRef);
   authService = inject(AuthenticationService);
   currentUser = this.authService.user;
 
   // Filter Dropdown States
   selectedBranch: string = 'all';
   selectedStatus: string = 'all';
-  selectedReason: string = 'all';
+  selectedReason: string = 'All Reasons';
   selectedRefundChannel: string = 'all';
   searchTerm: string = '';
 
@@ -87,7 +89,7 @@ export class OrderReturnsComponent implements OnInit {
 
   ngOnInit(): void {
     this.applyBranchScoping(this.authService.user);
-    this.authService.currentUser$.subscribe((user: any) => {
+    this.authService.currentUser$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((user: any) => {
       this.currentUser = user;
       this.applyBranchScoping(user);
     });
@@ -195,7 +197,7 @@ export class OrderReturnsComponent implements OnInit {
       this.selectedBranch = 'all';
     }
     this.selectedStatus = 'all';
-    this.selectedReason = 'all';
+    this.selectedReason = 'All Reasons';
     this.selectedRefundChannel = 'all';
     this.searchTerm = '';
     this.currentPage = 1;
@@ -217,7 +219,13 @@ export class OrderReturnsComponent implements OnInit {
   openReviewModal(ret: RainbowOrderReturn, content: any) {
     this.selectedReturn = ret;
     this.moderatorNoteInput = ret.moderatorNotes || '';
-    this.modalService.open(content, { size: 'lg', centered: true, backdrop: 'static' });
+    this.modalService.open(content, {
+      size: 'lg',
+      centered: true,
+      scrollable: true,
+      backdrop: 'static',
+      windowClass: 'orders-modal-window',
+    });
   }
 
   approveReturn(ret: RainbowOrderReturn, modalRef?: any) {

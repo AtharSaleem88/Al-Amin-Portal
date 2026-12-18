@@ -94,4 +94,53 @@ describe('PromotionsListComponent API integration', () => {
     });
     expect(results.length).toBe(1);
   }));
+
+  it('loads, edits, and deletes single products inside a bulk promotion row', fakeAsync(() => {
+    const fixture = TestBed.createComponent(PromotionsListComponent);
+    fixture.detectChanges();
+    tick();
+    http.expectOne(request => request.url === url && request.params.get('page') === '1').flush({
+      data: [{
+        id: 'bulk-1', title: 'Powder Drink Deal', badgeText: '10% OFF', scope: 'bulk', productId: null,
+        bulkTargetType: 'subcategory', bulkTargetId: 'sub-powder', bulkTargetValue: 'POWDER DRINK',
+        estimatedItemsCount: 2, discountType: 'percentage', discountValue: 10,
+        startDate: '2026-12-12', endDate: '2026-12-20', status: 'Active',
+      }],
+      total: 1, page: 1, pageSize: 8, summary: { ...summary, all: 1, active: 1, bulk: 1, totalSavingsGiven: 150 },
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Rs. 150');
+
+    const bulkRow: HTMLTableRowElement = fixture.nativeElement.querySelector('tr.promo-bulk-row');
+    expect(bulkRow).toBeTruthy();
+    bulkRow.click();
+    tick();
+
+    const productsReq = http.expectOne(r =>
+      r.url === url + '/bulk-1/Products' &&
+      r.params.get('page') === '1');
+    productsReq.flush({
+      data: [
+        { id: 'app-1', productId: 'p-1', name: 'Tang Orange 500g', sku: 'SKU-101', originalPrice: 500, discountType: 'percentage', discountValue: 10, promoPrice: 450 },
+        { id: 'app-2', productId: 'p-2', name: 'Tang Mango 500g', sku: 'SKU-102', originalPrice: 500, discountType: 'percentage', discountValue: 10, promoPrice: 450 },
+      ],
+      total: 2, page: 1, pageSize: 10,
+    });
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    expect(fixture.nativeElement.textContent).toContain('Tang Orange 500g');
+    expect(fixture.nativeElement.textContent).toContain('450');
+
+    component.startEditBulkProduct(component.bulkProducts[0]);
+    component.editingBulkDiscountType = 'percentage';
+    component.editingBulkDiscountValue = 20;
+    component.saveBulkProduct(component.expandedBulkPromo!, component.bulkProducts[0]);
+
+    const updateReq = http.expectOne(r => r.url === url + '/bulk-1/Products/p-1' && r.method === 'PUT');
+    expect(updateReq.request.body).toEqual({ discountType: 'percentage', discountValue: 20 });
+    updateReq.flush({ id: 'app-1', productId: 'p-1', name: 'Tang Orange 500g', sku: 'SKU-101', originalPrice: 500, discountType: 'percentage', discountValue: 20, promoPrice: 400 });
+    fixture.detectChanges();
+    expect(component.bulkProducts[0].promoPrice).toBe(400);
+  }));
 });

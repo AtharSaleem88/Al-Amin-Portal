@@ -5,12 +5,25 @@ import { APP_CONFIG } from '@core/config/runtime-config';
   selector: 'app-cdn-image',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
-    :host(.image-tile-content) img,
-    :host(.image-tile-content) span {
+    :host(.image-tile-content) img {
       display: block;
       width: 100% !important;
       height: 100% !important;
       object-fit: contain;
+    }
+
+    :host(.image-tile-content) .cdn-image-fallback {
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      width: 100% !important;
+      height: 100% !important;
+      padding: 0.75rem;
+    }
+
+    .cdn-image-fallback {
+      background-color: #F6F3F9;
+      color: #836999;
     }
   `],
   template: `
@@ -18,7 +31,7 @@ import { APP_CONFIG } from '@core/config/runtime-config';
       <img [src]="url" [attr.width]="width()" [attr.height]="height()" [alt]="alt()"
         loading="lazy" decoding="async" [style.background-color]="placeholder()" (error)="hideFailed(url)">
     } @else {
-      <span class="d-inline-block bg-secondary-subtle rounded text-muted small text-center"
+      <span class="cdn-image-fallback d-inline-flex align-items-center justify-content-center rounded small text-center"
         [style.width.px]="width()" [style.height.px]="height()"
         role="img" [attr.aria-label]="alt() ? alt() + ' image unavailable' : 'Image unavailable'">Image unavailable</span>
     }
