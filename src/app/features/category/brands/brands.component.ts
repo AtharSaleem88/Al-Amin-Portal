@@ -23,6 +23,24 @@ import { extractCategoryApiError } from '../category-admin.mapper';
 import { BrandMetricsComponent } from './components/brand-metrics/brand-metrics.component';
 import { ThemedSelectComponent, ThemedSelectOption } from '../../products/themed-select/themed-select.component';
 
+const suppliedBrandLogos = new Map<string, {file: string; background: string}>([
+  ["NESTLE", { file: 'nestle.webp', background: '#fff' }],
+  ["NEXT", { file: 'cola-next.png', background: '#cb0703' }],
+  ["COCA COLA", { file: 'coca-cola.jpg', background: '#f80505' }],
+  ["KNORR", { file: 'knorr.jpg', background: '#05752b' }],
+  ["K&NS", { file: 'k-and-ns.jpg', background: '#e31d26' }],
+  ["BAKE PARLOR", { file: 'bake-parlor.jpg', background: '#fc290c' }],
+  ["TAPAL", { file: 'tapal.jpg', background: '#f2191d' }],
+  ["ROCKET", { file: 'rocket.jpg', background: '#fff' }],
+  ["OLPERS", { file: 'olpers.png', background: '#b30f15' }],
+  ["PEEK FREANS", { file: 'peek-freans.png', background: '#ed1b24' }],
+  ["LAYS", { file: 'lays.png', background: '#ffe500' }],
+  ["SHANGRILA", { file: 'shangrila.jpg', background: '#d8181c' }],
+  ["NATIONAL", { file: 'national.jpg', background: '#cd0b20' }],
+  ["DALDA", { file: 'dalda.jpg', background: '#fff' }],
+  ["SUFI", { file: 'sufi.jpg', background: '#f1bc17' }],
+]);
+
 function toBrandViewModel(row: AdminBrandRow): Brand {
   const slug = row.name
     .toLowerCase()
@@ -499,6 +517,14 @@ export class BrandsComponent implements OnInit {
 
   triggerToast(msg: string, type: 'success' | 'info' | 'warning' | 'error' = 'success'): void {
     showFeedback(msg, type);
+  }
+
+  brandArtwork(brand: Pick<Brand, 'name' | 'logo'>): { src: string; background: string } | null {
+    if (brand.logo?.trim()) return { src: brand.logo.trim(), background: '#fff' };
+    const name = brand.name.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase()
+      .replace(/['’]/g, '').replace(/[-\s]+/g, ' ').trim();
+    const artwork = suppliedBrandLogos.get(name);
+    return artwork ? { src: 'assets/brand-logos/' + artwork.file, background: artwork.background } : null;
   }
 
   onImageError(event: Event): void {

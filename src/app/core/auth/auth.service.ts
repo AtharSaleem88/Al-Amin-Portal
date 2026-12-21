@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, map } from 'rxjs';
 import { AccountApi } from '@data/account/account.api';
 import { AuthSession } from './auth-session';
+import { OrderSoundService } from '@core/services/order-sound.service';
 
 interface PortalUser {
   id: string;
@@ -18,6 +19,7 @@ interface PortalUser {
 export class AuthenticationService {
   private readonly api = inject(AccountApi);
   private readonly authSession = inject(AuthSession);
+  private readonly orderSound = inject(OrderSoundService);
   private readonly currentUser = new BehaviorSubject<PortalUser | null>(null);
   readonly currentUser$ = this.currentUser.asObservable();
 
@@ -30,6 +32,7 @@ export class AuthenticationService {
   }
 
   login(email: string, password: string) {
+    if (this.orderSound.enabled()) void this.orderSound.unlock();
     return this.api.signIn({ email, password, rememberMe: false }).pipe(
       map(details => {
         const token = details.accessToken;

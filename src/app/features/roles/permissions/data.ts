@@ -1,5 +1,3 @@
-import { RAINBOW_STAFF_MEMBERS, BranchStaff } from '../../roles/role-list/data';
-
 export interface PermissionItem {
   key: string;
   label: string;

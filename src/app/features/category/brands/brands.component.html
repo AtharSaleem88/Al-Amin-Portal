@@ -162,11 +162,16 @@
 
             <!-- Brand Name & Description -->
             <td>
-              <div class="overflow-hidden">
-                <span class="fw-bold text-dark fs-13 text-truncate d-block">{{ b.name }}</span>
-                <small class="text-muted d-block text-truncate" style="max-width: 240px;">
-                  {{ b.description }}
-                </small>
+              <div class="brand-identity">
+                @let artwork = brandArtwork(b);
+                <div class="brand-logo-box" [style.background-color]="artwork?.background" aria-hidden="true">
+                  <span>{{ b.name.slice(0, 2).toUpperCase() }}</span>
+                  @if (artwork) {
+                    <img [src]="artwork.src" [style.background-color]="artwork.background"
+                      alt="" loading="lazy" decoding="async" (error)="onImageError($event)">
+                  }
+                </div>
+                <span class="fw-bold text-dark fs-13">{{ b.name }}</span>
               </div>
             </td>
 

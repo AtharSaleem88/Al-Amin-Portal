@@ -15,7 +15,7 @@ import {
   NgbOffcanvasModule,
 } from '@ng-bootstrap/ng-bootstrap';
 import { SimplebarAngularModule } from 'simplebar-angular';
-import { notificationsData } from './data';
+import { OrderNotificationsService } from '@core/services/order-notifications.service';
 
 import { AuthenticationService } from '@core/auth/auth.service';
 
@@ -30,6 +30,12 @@ import { AuthenticationService } from '@core/auth/auth.service';
     NgbDropdownModule,
   ],
   templateUrl: './topbar.component.html',
+  styles: [`
+    .dropdown-item { transition: background-color 180ms ease; }
+    .topbar-badge { animation: order-notification-enter 220ms ease-out; }
+    @keyframes order-notification-enter { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .dropdown-item { transition: none; } .topbar-badge { animation: none; } }
+  `],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [NgbActiveOffcanvas],
 })
@@ -43,7 +49,7 @@ export class TopbarComponent {
   authService = inject(AuthenticationService);
 
   get currentUser() { return this.authService.user; }
-  notificationList = notificationsData;
+  notifications = inject(OrderNotificationsService);
 
   settingMenu() {
     this.settingsButtonClicked.emit();

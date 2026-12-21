@@ -1,3 +1,5 @@
+@if(workflowService.loadError()){<div class="alert alert-warning" role="alert">{{workflowService.loadError()}} <button type="button" class="btn btn-link btn-sm" (click)="workflowService.refresh()">Retry</button></div>}
+@if(workflowService.loading() && !orders.length){<p role="status">Loading orders…</p>}
 <!-- ========================================================
      Executive Page Header & Actions
      ======================================================== -->
@@ -92,25 +94,29 @@
           <span>All Orders</span>
           <span class="count-pill">{{ statusCounts.all }}</span>
         </button>
-        <button type="button" class="segment-btn" [class.active]="selectedStatus === 'Pending'" (click)="setStatusTab('Pending')">
-          <span>Pending</span>
-          <span class="count-pill">{{ statusCounts.pending }}</span>
+        <button type="button" class="segment-btn" [class.active]="selectedStatus === 'Received'" (click)="setStatusTab('Received')">
+          <span>Placed</span>
+          <span class="count-pill">{{ statusCounts.received }}</span>
         </button>
         <button type="button" class="segment-btn" [class.active]="selectedStatus === 'Accepted'" (click)="setStatusTab('Accepted')">
           <span>Accepted</span>
           <span class="count-pill">{{ statusCounts.accepted }}</span>
         </button>
-        <button type="button" class="segment-btn" [class.active]="selectedStatus === 'Dispatch'" (click)="setStatusTab('Dispatch')">
-          <span>Dispatch</span>
+        <button type="button" class="segment-btn" [class.active]="selectedStatus === 'AssignedToRider'" (click)="setStatusTab('AssignedToRider')">
+          <span>Assigned to Rider</span>
           <span class="count-pill">{{ statusCounts.dispatch }}</span>
         </button>
-        <button type="button" class="segment-btn" [class.active]="selectedStatus === 'Delivered'" (click)="setStatusTab('Delivered')">
-          <span>Delivered</span>
+        <button type="button" class="segment-btn" [class.active]="selectedStatus === 'Completed'" (click)="setStatusTab('Completed')">
+          <span>Completed</span>
           <span class="count-pill">{{ statusCounts.delivered }}</span>
         </button>
-        <button type="button" class="segment-btn" [class.active]="selectedStatus === 'Rejected'" (click)="setStatusTab('Rejected')">
-          <span>Rejected</span>
+        <button type="button" class="segment-btn" [class.active]="selectedStatus === 'Cancelled'" (click)="setStatusTab('Cancelled')">
+          <span>Cancelled</span>
           <span class="count-pill">{{ statusCounts.rejected }}</span>
+        </button>
+        <button type="button" class="segment-btn" [class.active]="selectedStatus === 'Pending'" (click)="setStatusTab('Pending')">
+          <span>Pending</span>
+          <span class="count-pill">{{ statusCounts.pending }}</span>
         </button>
       </div>
 
@@ -142,7 +148,7 @@
     <!-- Active Filter Counter & Reset -->
     <div class="d-flex align-items-center gap-2">
       <span class="text-muted fs-11">
-        Found <strong>{{ filteredOrders.length }}</strong> orders
+        Found <strong>{{ totalMatching }}</strong> orders
       </span>
       @if (searchTerm || selectedStatus !== 'all') {
         <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 fs-11 text-danger d-inline-flex align-items-center gap-1"
@@ -190,7 +196,7 @@
 
             <!-- Col 1: ORDER NO -->
             <td>
-              <span class="fw-bold text-dark font-monospace fs-13">#{{item.id}}</span>
+              <span class="fw-bold text-dark font-monospace fs-13">#{{item.orderNo}}</span>
             </td>
 
             <!-- Col 2: PRIORITY & SLA (Desktop / Tablet) -->
@@ -268,7 +274,7 @@
                   <i  class="portal-icon ti ti-eye fs-15" aria-hidden="true"></i>
                 </button>
                 <!-- Cancel Order Button (Opens reason popup) -->
-                @if(item.status !== 'Delivered' && item.status !== 'Cancelled' && item.status !== 'Refunded'){
+                @if(item.status === 'Placed' && showOrderActions('Received')){
                   <button type="button" class="cat-action-btn text-danger border-danger-subtle bg-danger-subtle" (click)="openCancelOrderModal(item, cancelReasonModal)" ngbTooltip="Cancel Order">
                     <i  class="portal-icon ti ti-circle-x fs-15" aria-hidden="true"></i>
                   </button>
@@ -384,7 +390,7 @@
                               <i  class="portal-icon ti ti-eye fs-14" aria-hidden="true"></i>
                               <span>Details</span>
                             </button>
-                            @if(item.status !== 'Delivered' && item.status !== 'Cancelled' && item.status !== 'Refunded'){
+                            @if(item.status === 'Placed' && showOrderActions('Received')){
                               <button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 py-1 px-3 fs-12 cursor-pointer"
                                       (click)="openCancelOrderModal(item, cancelReasonModal)">
                                 <i  class="portal-icon ti ti-circle-x fs-14" aria-hidden="true"></i>
@@ -415,16 +421,16 @@
   <!-- Footer Pagination & Count Info -->
   <div class="p-2.5 p-sm-3 bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
     <div class="fs-11 fs-sm-12 text-muted">
-      Showing <span class="fw-semibold text-dark">{{ filteredOrders.length ? currentStartIndex : 0 }}</span> to
+      Showing <span class="fw-semibold text-dark">{{ totalMatching ? currentStartIndex : 0 }}</span> to
       <span class="fw-semibold text-dark">{{ currentEndIndex }}</span> of
-      <span class="fw-semibold text-dark">{{ filteredOrders.length }}</span>
+      <span class="fw-semibold text-dark">{{ totalMatching }}</span>
     </div>
 
-    @if (filteredOrders.length > pageSize) {
+    @if (totalMatching > pageSize) {
       <ngb-pagination
-        [(page)]="currentPage"
+        [(page)]="currentPage" (pageChange)="currentPage=$event;loadOrders()"
         [pageSize]="pageSize"
-        [collectionSize]="filteredOrders.length"
+        [collectionSize]="totalMatching"
         [maxSize]="3"
         [rotate]="true"
         [boundaryLinks]="false"
@@ -438,390 +444,69 @@
 <!-- ORDER DETAILS POPUP MODAL                                                 -->
 <!-- ========================================================================= -->
 <ng-template #orderDetailsModal let-modal>
-  @if(selectedOrder){
-    <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-      <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
-        Order #{{selectedOrder.id}} Details
-      </h5>
-      <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.close()"></button>
+  @if (selectedOrder; as order) {
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title h5 mb-1">Order #{{ order.orderNo }}</h2>
+        <span class="badge" [ngClass]="getStatusBadgeClass(order.status)">{{ order.status }}</span>
+      </div>
+      <button type="button" class="btn-close" aria-label="Close order details" (click)="modal.close()"></button>
     </div>
-
-    <div class="order-details-body modal-body p-4 bg-light-subtle">
-
-      <!-- Order Queue & Priority Card (Threshold Workflow) -->
-      <div class="card border rounded-3 p-3 mb-3 bg-white shadow-none">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <div class="d-flex align-items-center gap-2 flex-wrap">
-            <span class="fs-12 fw-bold text-dark font-jost text-uppercase" style="letter-spacing: 0.5px;">Queue Priority:</span>
-            @if (isOrderPriority(selectedOrder)) {
-              <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1 fs-12 fw-bold d-inline-flex align-items-center gap-1.5">
-                <i  class="portal-icon ti ti-bolt fs-14 flex-shrink-0" aria-hidden="true"></i>
-                <span>Priority Order (Rider Fast-Track)</span>
-              </span>
-            } @else if (selectedOrder.urgency === 'Scheduled' || selectedOrder.priorityTier === 'P4') {
-              <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2.5 py-1 fs-12 fw-semibold d-inline-flex align-items-center gap-1.5">
-                <i  class="portal-icon ti ti-calendar fs-14 flex-shrink-0" aria-hidden="true"></i>
-                <span>Scheduled Order (Slot: {{ selectedOrder.deliverySlotWindow || selectedOrder.deliveryTimeType }})</span>
-              </span>
-            } @else {
-              <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1 fs-12 fw-semibold d-inline-flex align-items-center gap-1.5">
-                <i  class="portal-icon ti ti-box fs-14 flex-shrink-0" aria-hidden="true"></i>
-                <span>Standard Store Order</span>
-              </span>
-            }
-          </div>
-
-          <!-- Quick Toggle Priority for Rider -->
-          <div class="d-flex align-items-center gap-2">
-            <button type="button"
-                    class="btn btn-xs py-1 px-2.5 fs-11 fw-semibold d-inline-flex align-items-center gap-1.5 cursor-pointer shadow-none"
-                    [ngClass]="isOrderPriority(selectedOrder) ? 'btn-outline-danger' : 'btn-outline-primary'"
-                    (click)="togglePriority(selectedOrder)"
-                    title="Toggle Priority fast-track for the rider queue">
-              <iconify-icon [icon]="isOrderPriority(selectedOrder) ? 'solar:bolt-linear' : 'solar:bolt-linear'" class="fs-14 flex-shrink-0"></iconify-icon>
-              <span>{{ isOrderPriority(selectedOrder) ? 'Priority Active (Click to Revert)' : 'Set as Priority Order' }}</span>
-            </button>
-          </div>
+    <div class="modal-body">
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <h3 class="h6">Customer and delivery</h3>
+          <div>{{ order.customer.name }}</div>
+          @if (order.customer.phone) { <div>{{ order.customer.phone }}</div> }
+          @if (order.customer.email) { <div>{{ order.customer.email }}</div> }
+          <div>{{ order.customer.deliveryAddress }}</div>
+          @if (order.assignedRider) { <div class="mt-2"><strong>Rider</strong> {{ order.assignedRider.name }}</div> }
+        </div>
+        <div class="col-md-6">
+          <h3 class="h6">Order and payment</h3>
+          <div>{{ order.date }} {{ order.time }}</div>
+          <div>{{ order.paymentType }} · {{ order.paymentVerified ? 'Paid' : 'Unpaid' }}</div>
+          @if (order.substitutionNotes) { <div>{{ order.substitutionNotes }}</div> }
+          @if (order.cancellationReason) { <div>{{ order.cancellationReason }}</div> }
         </div>
       </div>
-
-      <!-- Customer & Delivery Summary Card -->
-      <div class="card border rounded-3 p-3 mb-3 bg-white shadow-none">
-        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center pb-2 mb-3 border-bottom">
-          <span class="fw-bold text-dark fs-12 font-jost text-uppercase" style="letter-spacing: 0.5px;">Customer &amp; Delivery Summary</span>
-          <span class="text-muted font-monospace fs-11">Ref: {{selectedOrder.uniqueCode}}</span>
-        </div>
-
-        <div class="row g-3">
-          <!-- Customer Info -->
-          <div class="col-md-4 col-sm-6">
-            <small class="text-muted d-block fs-11 text-uppercase fw-semibold mb-1">Customer</small>
-            <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
-              <span class="fw-bold text-dark fs-13">{{selectedOrder.customer.name}}</span>
-              @if(selectedOrder.customer.isRepeatCustomer || selectedOrder.customer.totalOrders > 1){
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-10 fw-semibold">
-                  Repeat ({{selectedOrder.customer.totalOrders}})
-                </span>
-              } @else {
-                <span class="badge bg-light text-muted border fs-10">New</span>
-              }
-            </div>
-            <a [href]="'tel:' + selectedOrder.customer.phone" class="text-primary fw-medium fs-12 d-block text-decoration-none">
-              {{selectedOrder.customer.phone}}
-            </a>
-            <small class="text-muted font-monospace fs-10">{{selectedOrder.customer.email}}</small>
-          </div>
-
-          <!-- Delivery Address -->
-          <div class="col-md-3 col-sm-6">
-            <small class="text-muted d-block fs-11 text-uppercase fw-semibold mb-1">Delivery Address</small>
-            <p class="text-dark fs-12 mb-2">{{selectedOrder.customer.deliveryAddress}}</p>
-            <a href="https://maps.google.com/?q={{selectedOrder.customer.locationCoordinates?.lat}},{{selectedOrder.customer.locationCoordinates?.lng}}" 
-               target="_blank" 
-               class="btn btn-xs btn-outline-primary py-0 px-2 fw-semibold d-inline-flex align-items-center gap-1 fs-10">
-              <i class="portal-icon ti ti-map-pin" aria-hidden="true"></i>
-              <span>View Map</span>
-            </a>
-          </div>
-
-          <!-- Payment -->
-          <div class="col-md-3 col-sm-6">
-            <small class="text-muted d-block fs-11 text-uppercase fw-semibold mb-1">Payment</small>
-            <div class="d-flex align-items-center gap-1">
-              <span class="badge bg-light text-dark border fs-10">{{selectedOrder.paymentType}}</span>
-              <span class="badge bg-info-subtle text-info border fs-10">{{selectedOrder.deliveryTimeType}}</span>
-            </div>
-          </div>
-
-          <!-- Total Amount -->
-          <div class="col-md-2 col-sm-6 text-md-end">
-            <small class="text-muted d-block fs-11 text-uppercase fw-semibold mb-1">Net Amount</small>
-            <h5 class="fw-bold text-primary mb-0 font-jost" style="color: #53174D !important;">Rs {{selectedOrder.totalAmount | number:'1.2-2'}}</h5>
-            <small class="text-muted fs-11">{{selectedOrder.items.length}} items</small>
-          </div>
-        </div>
-      </div>
-
-
-      <!-- Dedicated Rider Card -->
-      @if(selectedOrder.assignedRider){
-        <div class="card border rounded-3 p-3 mb-3 bg-white shadow-none" style="border-left: 3px solid #866C9D !important;">
-          <div class="rider-row order-rider-row">
-            <div class="rider-info d-flex align-items-center gap-3">
-              <div class="cat-metric-icon">
-                {{selectedOrder.assignedRider.name.charAt(0)}}
-              </div>
-              <div>
-                <div class="d-flex align-items-center gap-2 flex-wrap">
-                  <h6 class="fw-bold text-dark mb-0 fs-13 font-jost">{{selectedOrder.assignedRider.name}}</h6>
-                  <span class="badge bg-success-subtle text-success border border-success-subtle fs-10">Fleet Rider</span>
-                </div>
-                <div class="d-flex align-items-center gap-3 mt-1 text-muted fs-11 flex-wrap">
-                  <span class="d-inline-flex align-items-center gap-1.5"><i  class="portal-icon ti ti-moped text-primary fs-14 flex-shrink-0" aria-hidden="true"></i><span>{{selectedOrder.assignedRider.vehicleType}} ({{selectedOrder.assignedRider.vehicleRegNo}})</span></span>
-                  <span class="badge bg-light text-dark border fs-10">Assigned</span>
-                  <a [href]="'tel:' + selectedOrder.assignedRider.phone" class="text-primary text-decoration-none fw-medium">
-                    {{selectedOrder.assignedRider.phone}}
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-              <button type="button" (click)="openAssignRiderModal(selectedOrder, assignRiderModal)" class="btn btn-sm btn-outline-secondary py-1 px-2.5 fs-11 d-inline-flex align-items-center gap-1.5">
-                <i  class="portal-icon ti ti-pencil fs-13 flex-shrink-0" aria-hidden="true"></i>
-                <span>Change</span>
-              </button>
-              <button type="button" (click)="unassignRider(selectedOrder)" class="btn btn-sm btn-outline-danger py-1 px-2.5 fs-11 d-inline-flex align-items-center gap-1.5" title="Unassign Rider">
-                <i  class="portal-icon ti ti-circle-x fs-13 flex-shrink-0" aria-hidden="true"></i>
-                <span>Unassign</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      } @else {
-        <div class="card border rounded-3 p-3 mb-3 bg-white shadow-none" style="border-left: 3px solid #F89C24 !important;">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div class="d-flex align-items-center gap-2.5">
-              <div class="rounded-circle bg-warning-subtle text-warning d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
-                <i  class="portal-icon ti ti-alert-circle fs-20" aria-hidden="true"></i>
-              </div>
-              <div>
-                <h6 class="fw-bold text-dark mb-0 fs-12">No Rider Assigned Yet</h6>
-                <small class="text-muted fs-11">Accept the order before assigning an available rider.</small>
-              </div>
-            </div>
-            <button type="button" (click)="openAssignRiderModal(selectedOrder, assignRiderModal)"
-                    [disabled]="selectedOrder.status !== 'Accepted' && selectedOrder.status !== 'Confirmed' && selectedOrder.status !== 'Packed'"
-                    class="btn btn-sm btn-primary py-1.5 px-3 fs-11 fw-semibold d-inline-flex align-items-center gap-2 cursor-pointer shadow-sm"
-                    style="background: #53174D; border-color: #53174D;">
-              <i  class="portal-icon ti ti-moped fs-15 flex-shrink-0" aria-hidden="true"></i>
-              <span>Assign Available Rider</span>
-            </button>
-          </div>
-        </div>
-      }
-
-      <!-- Customer Out-of-Stock Substitution Preference Banner -->
-      <div class="card border rounded-3 p-3 mb-3 bg-white" [ngClass]="selectedOrder.hasOutOfStockItems ? 'border-warning shadow-sm' : 'border-light-subtle'">
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-          <div class="d-flex align-items-center gap-3">
-            <div class="rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0"
-                 [ngClass]="selectedOrder.hasOutOfStockItems ? 'bg-warning-subtle text-warning' : 'bg-primary-subtle text-primary'"
-                 style="width: 40px; height: 40px;">
-              <iconify-icon [icon]="selectedOrder.substitutionPreference === 'Call Me' ? 'solar:phone-calling-linear' : (selectedOrder.substitutionPreference === 'Remove & Refund' ? 'solar:trash-bin-trash-linear' : 'solar:tag-price-linear')" class="fs-20"></iconify-icon>
-            </div>
-            <div>
-              <div class="d-flex align-items-center gap-2 flex-wrap">
-                <h6 class="fw-bold text-dark mb-0 fs-12">Customer Out-of-Stock Preference:</h6>
-                @if(selectedOrder.substitutionPreference === 'Call Me'){
-                  <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2.5 py-1 fs-11 fw-bold">
-                    <i  class="portal-icon ti ti-phone align-middle me-1" aria-hidden="true"></i>Call Me
-                  </span>
-                } @else if(selectedOrder.substitutionPreference === 'Remove & Refund'){
-                  <span class="badge bg-secondary-subtle text-dark border border-secondary-subtle px-2.5 py-1 fs-11 fw-bold">
-                    <i  class="portal-icon ti ti-trash align-middle me-1" aria-hidden="true"></i>Remove &amp; Refund
-                  </span>
-                } @else {
-                  <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-2.5 py-1 fs-11 fw-bold">
-                    <i  class="portal-icon ti ti-tag align-middle me-1" aria-hidden="true"></i>Best Price
-                  </span>
-                }
-                @if(selectedOrder.hasOutOfStockItems){
-                  <span class="badge bg-danger text-white fs-10 fw-bold">Stock Issue Flagged</span>
-                }
-              </div>
-            </div>
-          </div>
-          <button type="button" class="btn btn-sm btn-primary py-1.5 px-3 fs-11 fw-semibold d-inline-flex align-items-center cursor-pointer shadow-sm"
-                  (click)="openEditOrderModal(selectedOrder, editOrderModal)"
-                  style="background: #53174D; border-color: #53174D; gap: 8px;">
-            <i  class="portal-icon ti ti-edit fs-15 flex-shrink-0" style="margin-right: 4px;" aria-hidden="true"></i>
-            <span>Edit Items &amp; Substitutions</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Ordered Items Table -->
-      <div class="card border rounded-3 bg-white shadow-none overflow-hidden">
-        <div class="p-3 px-3 border-bottom d-flex justify-content-between align-items-center bg-white">
-          <h6 class="mb-0 fw-bold text-dark fs-12 font-jost">
-            Ordered Products ({{selectedOrder.items.length}})
-          </h6>
-          <span class="text-muted fs-11">PKR</span>
-        </div>
-
-        <div class="table-responsive">
-          <table class="order-items-table table table-clean align-middle mb-0">
-            <thead>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Product</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Total</th></tr></thead>
+          <tbody>
+            @for (item of order.items; track $index) {
               <tr>
-                <th class="ps-3" style="width: 50%;">Item</th>
-                <th class="text-end" style="width: 18%;">Unit Price</th>
-                <th class="text-center" style="width: 14%;">Qty</th>
-                <th class="text-end pe-3" style="width: 18%;">Total</th>
+                <td><div class="d-flex align-items-center gap-2"><app-cdn-image [basePath]="null" [fallbackUrl]="item.image" [alt]="item.name" [width]="44" [height]="44" /><span>{{ item.name }} @if (item.specialInstructions) { <small class="d-block text-muted">{{ item.specialInstructions }}</small> }</span></div></td>
+                <td class="text-end">{{ item.orderedQty }}</td>
+                <td class="text-end">Rs {{ item.finalPrice | number:'1.2-2' }}</td>
+                <td class="text-end">Rs {{ item.totalPrice | number:'1.2-2' }}</td>
               </tr>
-            </thead>
-            <tbody>
-              @for(item of selectedOrder.items; track item.itemId){
-                <tr [ngClass]="{'bg-danger-subtle bg-opacity-25': item.isOutOfStock, 'opacity-50 text-decoration-line-through': item.substitutionStatus === 'Removed'}">
-                  <td class="ps-3">
-                    <div class="d-flex align-items-center gap-3">
-                      <div class="rounded bg-light border p-1 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; overflow: hidden;">
-                        <img [src]="item.image" [alt]="item.name" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;">
-                      </div>
-                      <div>
-                        <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                          <p class="text-dark fw-bold mb-0 fs-12">{{item.name}}</p>
-                          @if(item.isOutOfStock){
-                            <span class="badge bg-danger text-white fs-10">Out of Stock</span>
-                          }
-                          @if(item.substitutionStatus === 'Substituted'){
-                            <span class="badge bg-success text-white fs-10">Substituted</span>
-                          }
-                          @if(item.substitutionStatus === 'Removed'){
-                            <span class="badge bg-secondary text-white fs-10">Removed</span>
-                          }
-                        </div>
-                        <small class="text-muted font-monospace fs-10">SKU: {{item.sku}}</small>
-                        <!-- Customer Substitution Choice Display directly with item in cartline -->
-                        @if(item.substitutionOption === 'specific_item' && item.specificReplacements && item.specificReplacements.length > 0){
-                          <div class="mt-1">
-                            <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2 fs-10 rounded-pill d-inline-flex align-items-center gap-1 cursor-pointer"
-                                    (click)="showCustomerChoicesAlert(item)"
-                                    title="Click to view customer preferred choices">
-                              <i  class="portal-icon ti ti-info-circle fs-12" aria-hidden="true"></i>
-                              <span>Customer Choice ({{ item.specificReplacements.length }})</span>
-                            </button>
-                          </div>
-                        } @else if(item.substitutionOption === 'best_match'){
-                          <div class="mt-0.5">
-                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fs-10">
-                              <i  class="portal-icon ti ti-tag align-middle me-0.5" aria-hidden="true"></i>
-                              Customer Choice: Best Price
-                            </span>
-                          </div>
-                        } @else if(item.substitutionOption === 'notify_me'){
-                          <div class="mt-0.5">
-                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle fs-10">
-                              <i  class="portal-icon ti ti-phone align-middle me-0.5" aria-hidden="true"></i>
-                              Customer Choice: Call Me
-                            </span>
-                          </div>
-                        }
-                        @if(item.originalItemName && item.substitutionStatus === 'Substituted'){
-                          <small class="text-muted d-block fs-10 fst-italic">Originally: {{item.originalItemName}}</small>
-                        }
-                      </div>
-                    </div>
-                  </td>
-                  <td class="text-end font-monospace text-muted fs-12">
-                    Rs {{item.finalPrice | number:'1.2-2'}}
-                  </td>
-                  <td class="text-center">
-                    <span class="badge bg-light text-dark border px-2 py-1 fs-11 fw-bold">
-                      {{item.deliveredQty}}
-                    </span>
-                  </td>
-                  <td class="text-end pe-3 font-monospace fw-bold text-dark fs-12">
-                    Rs {{item.totalPrice | number:'1.2-2'}}
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Financial Summary -->
-        <div class="p-3 bg-light bg-opacity-50 border-top">
-          <div class="d-flex justify-content-end">
-            <div class="order-totals">
-              <div class="d-flex justify-content-between text-muted fs-11 mb-1">
-                <span>Items Subtotal:</span>
-                <span class="font-monospace text-dark">Rs {{selectedOrder.subtotal | number:'1.2-2'}}</span>
-              </div>
-              <div class="d-flex justify-content-between text-muted fs-11 mb-1">
-                <span>Delivery Fee:</span>
-                <span class="font-monospace text-dark">Rs {{selectedOrder.deliveryFee | number:'1.2-2'}}</span>
-              </div>
-              @if(selectedOrder.packagingFee > 0){
-                <div class="d-flex justify-content-between text-muted fs-11 mb-1">
-                  <span>Packaging Fee:</span>
-                  <span class="font-monospace text-dark">Rs {{selectedOrder.packagingFee | number:'1.2-2'}}</span>
-                </div>
-              }
-              <hr class="my-2">
-              <div class="d-flex justify-content-between align-items-baseline">
-                <span class="fw-bold text-dark fs-13">Net Total:</span>
-                <h5 class="fw-bold text-primary mb-0 font-jost" style="color: #53174D !important;">Rs {{selectedOrder.totalAmount | number:'1.2-2'}}</h5>
-              </div>
-            </div>
-          </div>
-        </div>
+            }
+          </tbody>
+        </table>
       </div>
+      <dl class="text-end mb-0">
+        <dt>Subtotal</dt><dd>Rs {{ order.subtotal | number:'1.2-2' }}</dd>
+        @if (order.deliveryFee) { <dt>Delivery fee</dt><dd>Rs {{ order.deliveryFee | number:'1.2-2' }}</dd> }
+        @if (order.packagingFee) { <dt>Bag fee</dt><dd>Rs {{ order.packagingFee | number:'1.2-2' }}</dd> }
+        @if (order.discount) { <dt>Discount</dt><dd>Rs {{ order.discount | number:'1.2-2' }}</dd> }
+        <dt>Total</dt><dd class="fw-bold">Rs {{ order.totalAmount | number:'1.2-2' }}</dd>
+      </dl>
     </div>
-
-    <!-- Modal Footer -->
-    <div class="order-details-footer modal-footer border-top py-3 px-4 bg-light d-flex flex-wrap gap-3 justify-content-between align-items-center">
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <small class="text-muted fw-semibold fs-11 me-1">Update Status:</small>
-
-        @if(selectedOrder.status === 'Placed' || selectedOrder.status === 'Pending'){
-          <button type="button" (click)="updateStatus(selectedOrder, 'Accepted')" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm" style="background: #53174D; border-color: #53174D;">
-            <i  class="portal-icon ti ti-circle-check fs-15 flex-shrink-0" aria-hidden="true"></i>
-            <span>Accept Order</span>
-          </button>
+    <div class="modal-footer">
+      @if (order.status === 'Placed' && showOrderActions('Received')) {
+        <button type="button" class="btn btn-primary" [disabled]="savingOrder" (click)="updateStatus(order, 'Accepted')">Accept order</button>
+        <button type="button" class="btn btn-outline-danger" [disabled]="savingOrder" (click)="openCancelOrderModal(order, cancelReasonModal)">Cancel order</button>
+      } @else if (order.status === 'Accepted' && showOrderActions('Accepted')) {
+        <button type="button" class="btn btn-primary" [disabled]="savingOrder" (click)="openAssignRiderModal(order, assignRiderModal)">Assign rider</button>
+        @if (canEditOrder(order)) {
+          <button type="button" class="btn btn-outline-primary" [disabled]="savingOrder" (click)="openEditOrderModal(order, editOrderModal)">Edit items</button>
         }
-
-        @if(selectedOrder.status === 'Confirmed'){
-          <button type="button" (click)="updateStatus(selectedOrder, 'Picking')" class="btn btn-sm btn-info text-white fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm">
-            <i  class="portal-icon ti ti-shopping-cart fs-15 flex-shrink-0" aria-hidden="true"></i>
-            <span>Start Picking</span>
-          </button>
-        }
-
-        @if(selectedOrder.status === 'Picking'){
-          <button type="button" (click)="updateStatus(selectedOrder, 'Packed')" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm" style="background: #53174D; border-color: #53174D;">
-            <i  class="portal-icon ti ti-box fs-15 flex-shrink-0" aria-hidden="true"></i>
-            <span>Mark Packed &amp; Ready</span>
-          </button>
-        }
-
-        @if(selectedOrder.status === 'Packed' || selectedOrder.status === 'Accepted' || selectedOrder.status === 'Confirmed'){
-          <button type="button" (click)="openAssignRiderModal(selectedOrder, assignRiderModal)" class="btn btn-sm btn-primary fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm" style="background: #53174D; border-color: #53174D;">
-            <i  class="portal-icon ti ti-moped fs-15 flex-shrink-0" aria-hidden="true"></i>
-            <span>Assign Rider</span>
-          </button>
-        }
-
-        @if(selectedOrder.status === 'Rider assigned'){
-          <button type="button" (click)="updateStatus(selectedOrder, 'Out for delivery')" class="btn btn-sm btn-info text-white fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm">
-            <i  class="portal-icon ti ti-moped fs-15 flex-shrink-0" aria-hidden="true"></i>
-            <span>Out for Delivery</span>
-          </button>
-        }
-
-        @if(selectedOrder.status === 'Out for delivery' || selectedOrder.status === 'Dispatch'){
-          <button type="button" (click)="updateStatus(selectedOrder, 'Delivered')" class="btn btn-sm btn-success fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2 shadow-sm">
-            <i  class="portal-icon ti ti-circle-check fs-15 flex-shrink-0" aria-hidden="true"></i>
-            <span>Mark Delivered</span>
-          </button>
-        }
-
-        <button type="button" (click)="openEditOrderModal(selectedOrder, editOrderModal)" class="btn btn-sm btn-outline-primary fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2">
-          <i  class="portal-icon ti ti-edit fs-15 flex-shrink-0" aria-hidden="true"></i>
-          <span>Edit Items &amp; Substitutions</span>
-        </button>
-
-        @if(selectedOrder.status === 'Delivered' && selectedOrder.refundStatus !== 'Approved'){
-          <button type="button" (click)="openRefundDialog(selectedOrder, refundModal)" class="btn btn-sm btn-outline-warning fs-12 cursor-pointer px-3 py-1.5 d-inline-flex align-items-center gap-2">
-            <i  class="portal-icon ti ti-wallet fs-15 flex-shrink-0" aria-hidden="true"></i>
-            <span>Issue Refund</span>
-          </button>
-        }
-      </div>
-
-      <div class="d-flex align-items-center gap-2">
-        <button type="button" class="btn btn-sm btn-outline-secondary fs-12 cursor-pointer px-3 py-1.5" (click)="modal.close()">Close</button>
-      </div>
+      } @else if (order.status === 'Rider assigned' && showOrderActions('AssignedToRider')) {
+        <button type="button" class="btn btn-outline-primary" [disabled]="savingOrder" (click)="openAssignRiderModal(order, assignRiderModal)">Reassign rider</button>
+        <button type="button" class="btn btn-outline-danger" [disabled]="savingOrder" (click)="unassignRider(order)">Unassign rider</button>
+      }
+      <button type="button" class="btn btn-outline-secondary" (click)="modal.close()">Close</button>
     </div>
   }
 </ng-template>
@@ -862,91 +547,120 @@
       <!-- Filter & Search Controls -->
       <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <div class="filter-segmented-control">
-          <button type="button" class="segment-btn" 
+          <button type="button" class="segment-btn"
                   [class.active]="riderFilterTab === 'available'"
                   (click)="riderFilterTab = 'available'">
             <span>Online &amp; Available</span>
-            <span class="count-pill">{{getRiderCounts(targetOrderForAssignment).available}}</span>
+            <span class="count-pill">{{getRiderCounts().available}}</span>
           </button>
-          <button type="button" class="segment-btn" 
+          <button type="button" class="segment-btn"
                   [class.active]="riderFilterTab === 'all'"
                   (click)="riderFilterTab = 'all'">
-            <span>All Fleet</span>
-            <span class="count-pill">{{getRiderCounts(targetOrderForAssignment).all}}</span>
+            <span>All Riders</span>
+            <span class="count-pill">{{getRiderCounts().all}}</span>
           </button>
         </div>
 
         <div class="search-box-wrapper rider-search">
-          <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
-          <input type="text" [(ngModel)]="riderSearchTerm" class="form-control search-input shadow-none" placeholder="Search riders" aria-label="Search riders">
+          <i class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
+          <input type="text" [(ngModel)]="riderSearchTerm" class="form-control search-input shadow-none" placeholder="Search riders by name, phone or email" aria-label="Search riders">
         </div>
       </div>
 
+      @if (ridersLoadError) {
+        <div class="alert alert-warning d-flex align-items-center justify-content-between py-2 px-3 mb-3 fs-12" role="alert">
+          <span>{{ ridersLoadError }}</span>
+          <button type="button" class="btn btn-sm btn-link p-0 fs-12" (click)="loadRiders()">Retry</button>
+        </div>
+      }
+
       <!-- Riders List -->
       <div class="rider-list">
-        @for(rider of getFilteredBranchRiders(targetOrderForAssignment); track rider.id){
-          <div class="rider-card card border rounded-3 p-3 mb-0 bg-white shadow-none"
-               [ngClass]="{'border-success-subtle': rider.status === 'Active', 'opacity-75 bg-light': rider.status !== 'Active'}">
-            <div class="rider-row">
-              <!-- Rider Info -->
-              <div class="rider-info d-flex align-items-center gap-3">
-                <div class="position-relative flex-shrink-0">
-                  <div class="cat-metric-icon"
-                       [ngClass]="rider.status === 'Active' ? 'bg-success-subtle text-success border-success-subtle' : 'bg-light text-muted'"
-                       style="width: 40px; height: 40px; border-radius: 8px;">
-                    {{rider.name.charAt(0)}}
+        @if (ridersLoading) {
+          <div class="text-center py-4 text-muted bg-white rounded border" role="status">
+            <p class="fs-12 fw-medium mb-0">Loading riders…</p>
+          </div>
+        } @else if (!ridersLoadError) {
+          @for(rider of getFilteredRiders(); track rider.id){
+            <div class="rider-card card border rounded-3 p-3 mb-0 bg-white shadow-none"
+                 [ngClass]="{'border-success-subtle': isRiderOnline(rider), 'opacity-75 bg-light': !isRiderOnline(rider)}">
+              <div class="rider-row">
+                <!-- Rider Info -->
+                <div class="rider-info d-flex align-items-center gap-3">
+                  <div class="position-relative flex-shrink-0">
+                    <div class="cat-metric-icon"
+                         [ngClass]="isRiderOnline(rider) ? 'bg-success-subtle text-success border-success-subtle' : 'bg-light text-muted'"
+                         style="width: 40px; height: 40px; border-radius: 8px;">
+                      {{(rider.name || 'R').charAt(0).toUpperCase()}}
+                    </div>
+                    <span class="position-absolute bottom-0 end-0 p-1 border border-white rounded-circle"
+                          [ngClass]="isRiderOnline(rider) ? 'bg-success' : (!isRiderAccountActive(rider) ? 'bg-danger' : 'bg-secondary')"
+                          style="width: 10px; height: 10px;"
+                          [title]="isRiderOnline(rider) ? 'Online' : (!isRiderAccountActive(rider) ? 'Suspended' : 'Offline')"></span>
                   </div>
-                  <span class="position-absolute bottom-0 end-0 p-1 border border-white rounded-circle"
-                        [ngClass]="rider.status === 'Active' ? 'bg-success' : (rider.status === 'On Delivery' ? 'bg-warning' : 'bg-secondary')"
-                        style="width: 10px; height: 10px;"
-                        [title]="rider.status"></span>
+
+                  <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                      <h6 class="fw-bold text-dark mb-0 fs-13 font-jost">{{rider.name}}</h6>
+                      <span class="badge fs-10" [ngClass]="isRiderOnline(rider) ? 'bg-success-subtle text-success' : (!isRiderAccountActive(rider) ? 'bg-danger-subtle text-danger' : 'bg-secondary-subtle text-secondary')">
+                        {{ isRiderOnline(rider) ? 'Online' : (!isRiderAccountActive(rider) ? 'Suspended' : 'Offline') }}
+                      </span>
+                      @if(targetOrderForAssignment.assignedRider?.id === rider.id){
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-10">Assigned to Order</span>
+                      }
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3 mt-1 text-muted fs-11 flex-wrap">
+                      @if(rider.phoneNumber){
+                        <span><i class="portal-icon ti ti-phone me-1" aria-hidden="true"></i>{{rider.phoneNumber}}</span>
+                      }
+                      @if(rider.email){
+                        <span><i class="portal-icon ti ti-mail me-1" aria-hidden="true"></i>{{rider.email}}</span>
+                      }
+                    </div>
+                  </div>
                 </div>
 
+                <!-- Action -->
                 <div>
-                  <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <h6 class="fw-bold text-dark mb-0 fs-13 font-jost">{{rider.name}}</h6>
-                    <span class="badge fs-10" [ngClass]="rider.status === 'Active' ? 'bg-success-subtle text-success' : (rider.status === 'On Delivery' ? 'bg-warning-subtle text-warning-emphasis' : 'bg-secondary-subtle text-secondary')">
-                      {{rider.status === 'Active' ? 'Available' : rider.status }}
-                    </span>
-                    <span class="badge bg-light text-dark border fs-10">⭐ {{rider.riderDetails?.rating || 4.9}}</span>
-                  </div>
-
-                  <div class="d-flex align-items-center gap-3 mt-1 text-muted fs-11 flex-wrap">
-                    <span>{{rider.id}}</span>
-                    <span>🛵 {{rider.riderDetails?.vehicleType || 'Motorbike'}} &bull; <strong class="text-dark font-monospace">{{rider.riderDetails?.vehicleRegNo}}</strong></span>
-                    <span>{{rider.riderDetails?.totalDeliveries || 0}} drop-offs</span>
-                  </div>
+                  @if(targetOrderForAssignment.assignedRider?.id === rider.id){
+                    <button type="button" class="btn btn-sm btn-outline-primary py-1.5 px-3 fs-11 fw-semibold" disabled>Currently Assigned</button>
+                  } @else if(isRiderOnline(rider)){
+                    <button type="button"
+                            [disabled]="savingOrder"
+                            (click)="assignRider(targetOrderForAssignment, rider, modal)"
+                            class="rider-dispatch btn btn-sm btn-primary py-2 px-3 fw-semibold shadow-sm"
+                            style="background: #53174D; border-color: #53174D;">
+                      <span>{{ targetOrderForAssignment.assignedRider ? 'Reassign Rider' : 'Assign & Dispatch' }}</span>
+                    </button>
+                  } @else {
+                    <button type="button" class="btn btn-sm btn-light border py-1 px-3 text-muted fs-11" disabled>{{ !isRiderAccountActive(rider) ? 'Suspended' : 'Offline' }}</button>
+                  }
                 </div>
-              </div>
-
-              <!-- Action -->
-              <div>
-                @if(rider.status === 'Active'){
-                  <button type="button" 
-                          (click)="assignRider(targetOrderForAssignment, rider, modal)"
-                          class="rider-dispatch btn btn-sm btn-primary py-2 px-3 fw-semibold shadow-sm"
-                          style="background: #53174D; border-color: #53174D;">
-                    <span>Assign &amp; Dispatch</span>
-                  </button>
-                } @else {
-                  <button type="button" class="btn btn-sm btn-light border py-1 px-3 text-muted fs-11" disabled>Unavailable</button>
-                }
               </div>
             </div>
-          </div>
-        } @empty {
-          <div class="text-center py-4 text-muted bg-white rounded border">
-            <i  class="portal-icon ti ti-moped fs-32 text-muted opacity-50 mb-1" aria-hidden="true"></i>
-            <p class="fs-12 fw-semibold text-dark mb-1">No Riders Match Criteria</p>
-            <p class="fs-11 text-muted mb-2">Switch tab to "All Fleet" or clear search filter.</p>
-            <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2 fs-11" (click)="riderFilterTab = 'all'; riderSearchTerm = ''">Show All Riders</button>
-          </div>
+          } @empty {
+            <div class="text-center py-4 text-muted bg-white rounded border">
+              <i class="portal-icon ti ti-moped fs-32 text-muted opacity-50 mb-1" aria-hidden="true"></i>
+              <p class="fs-12 fw-semibold text-dark mb-1">No Riders Found</p>
+              <p class="fs-11 text-muted mb-2">
+                @if(riderFilterTab === 'available' && getRiderCounts().all > 0){
+                  No online riders match your criteria. Switch tab to "All Riders" to view offline riders.
+                } @else {
+                  No riders registered in the backend or matching your search.
+                }
+              </p>
+              @if(riderFilterTab === 'available' || riderSearchTerm){
+                <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2 fs-11" (click)="riderFilterTab = 'all'; riderSearchTerm = ''">Show All Riders</button>
+              }
+            </div>
+          }
         }
       </div>
     </div>
 
     <div class="modal-footer border-top py-3 px-4 bg-light d-flex justify-content-end">
-      <button type="button" class="btn btn-sm btn-outline-secondary fs-12 cursor-pointer px-3" (click)="modal.close()">Cancel</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary fs-12 cursor-pointer px-3" (click)="modal.close()">Close</button>
     </div>
   }
 </ng-template>
@@ -1265,226 +979,57 @@
 <!-- MODERATOR EDIT ORDER ITEMS & SUBSTITUTION MODAL                           -->
 <!-- ========================================================================= -->
 <ng-template #editOrderModal let-modal>
-  @if(selectedOrderForEdit){
-    <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-      <div class="d-flex align-items-center gap-2.5">
-        <div class="rounded-circle bg-primary-subtle text-primary p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
-          <i  class="portal-icon ti ti-edit fs-18" aria-hidden="true"></i>
-        </div>
-        <div>
-          <h5 class="modal-title fw-bold text-dark mb-0 fs-15 font-jost">
-            Edit Order Items &amp; Substitutions &bull; #{{selectedOrderForEdit.id}}
-          </h5>
-        </div>
+  <div class="modal-header">
+    <h2 class="modal-title h5">Edit order items</h2>
+    <button type="button" class="btn-close" aria-label="Close editor" (click)="modal.close()"></button>
+  </div>
+  <div class="modal-body">
+    <form class="mb-3" (ngSubmit)="findOrderProducts()">
+      <label for="order-product-search" class="form-label">Product barcode</label>
+      <div class="input-group">
+        <input id="order-product-search" name="catalogQuery" class="form-control" type="search" [(ngModel)]="catalogQuery" placeholder="Enter or scan a barcode" maxlength="64">
+        <button type="submit" class="btn btn-outline-primary" [disabled]="catalogLoading || !catalogQuery.trim()">Search</button>
       </div>
-      <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.close()"></button>
-    </div>
-
-    <div class="modal-body p-4 bg-white">
-      <!-- Add Products to Order (Clean Search Input) -->
-      <div class="mb-3 position-relative">
-        <div class="input-group">
-          <input type="text" [(ngModel)]="newProductSearchTerm"
-                 placeholder="Search products" aria-label="Search products"
-                 class="form-control fs-12 shadow-none py-2 px-3">
-          @if(newProductSearchTerm){
-            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="newProductSearchTerm = ''">Clear</button>
-          }
-        </div>
-
-        <!-- Product Results Dropdown -->
-        @if(newProductSearchTerm && searchCatalogProducts(newProductSearchTerm).length > 0){
-          <div class="position-absolute w-100 bg-white border rounded-2 shadow mt-1 p-1" style="z-index: 1060; max-height: 240px; overflow-y: auto;">
-            @for(prod of searchCatalogProducts(newProductSearchTerm); track prod.id){
-              <div class="d-flex align-items-center justify-content-between p-2 border-bottom rounded-1 gap-2 bg-white hover-bg-light">
-                <div class="d-flex align-items-center gap-2.5 min-w-0">
-                  <img [src]="prod.image" class="rounded border flex-shrink-0" style="width: 32px; height: 32px; object-fit: cover;">
-                  <div class="min-w-0">
-                    <div class="fs-12 fw-bold text-dark text-truncate">{{ prod.name }}</div>
-                    <small class="text-muted fs-10 font-monospace">SKU: {{ prod.sku }} &bull; Rs {{ prod.price | number:'1.2-2' }}</small>
-                  </div>
-                </div>
-                <button type="button" class="btn btn-xs btn-primary py-1 px-3 fs-11 fw-semibold d-inline-flex align-items-center gap-1 flex-shrink-0 cursor-pointer shadow-sm"
-                        style="background: #53174D; border-color: #53174D;"
-                        (click)="addNewProductToOrder(prod)">
-                  <span>+ Add</span>
-                </button>
-              </div>
-            }
-          </div>
-        } @else if(newProductSearchTerm && newProductSearchTerm.length >= 2){
-          <div class="position-absolute w-100 bg-white border rounded-2 shadow mt-1 p-2 text-center fs-11 text-muted" style="z-index: 1060;">
-            No products found matching "{{ newProductSearchTerm }}".
-          </div>
+    </form>
+    @if (catalogLoading) { <p role="status">Searching products…</p> }
+    @if (catalogSearched) { <p>Barcode searched <strong>{{ searchedBarcode }}</strong></p> }
+    @if (catalogSearched && !catalogResults.length) { <p>No in-stock products match this barcode.</p> }
+    @if (catalogResults.length) {
+      <ul class="list-group mb-3">
+        @for (product of catalogResults; track product.id) {
+          <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+            <span class="d-flex align-items-center gap-2"><app-cdn-image [basePath]="null" [fallbackUrl]="product.image || null" [alt]="product.title" [width]="40" [height]="40" />{{ product.title }} · Rs {{ product.price | number:'1.2-2' }}</span>
+            <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="savingOrder" (click)="addOrderProduct(product)">Add</button>
+          </li>
         }
-      </div>
-
-      <!-- Items List -->
-      <div class="border rounded-3 overflow-hidden mb-3">
-        <div class="table-responsive">
-          <table class="table table-clean align-middle mb-0 fs-12">
-            <thead class="bg-light border-bottom">
-              <tr>
-                <th class="ps-3 py-2.5" style="width: 50%;">Product &amp; SKU</th>
-                <th class="text-center py-2.5" style="width: 16%;">Qty</th>
-                <th class="text-end py-2.5" style="width: 15%;">Unit Price</th>
-                <th class="text-end py-2.5" style="width: 15%;">Total</th>
-                <th class="text-end pe-3 py-2.5" style="width: 4%;">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for(item of editableItems; track $index){
-                <tr [ngClass]="{'opacity-50 text-decoration-line-through': item.substitutionStatus === 'Removed'}">
-                  <!-- Product Info -->
-                  <td class="ps-3 py-2">
-                    <div class="d-flex align-items-center gap-2.5">
-                      <div class="rounded bg-light border p-1 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; overflow: hidden;">
-                        <img [src]="item.image" [alt]="item.name" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;">
-                      </div>
-                      <div class="min-w-0">
-                        <div class="text-dark fw-bold text-truncate" style="max-width: 320px;" [title]="item.name">
-                          {{item.name}}
-                        </div>
-                        <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                          <small class="text-muted font-monospace fs-10">SKU: {{item.sku}}</small>
-                          @if(item.substitutionStatus === 'Substituted'){
-                            <span class="badge bg-success text-white fs-10">
-                              Substituted (Was: {{ item.originalItemName }})
-                            </span>
-                          }
-                          @if(item.substitutionStatus === 'Removed'){
-                            <span class="badge bg-secondary text-white fs-10">
-                              Removed &amp; Refunded
-                            </span>
-                          }
-                        </div>
-                        <!-- Customer Substitution Choice Display via SweetAlert / compact badge -->
-                        @if(item.substitutionOption === 'specific_item' && item.specificReplacements && item.specificReplacements.length > 0){
-                          <div class="mt-1">
-                            <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2 fs-10 rounded-pill d-inline-flex align-items-center gap-1 cursor-pointer"
-                                    (click)="showCustomerChoicesAlert(item)"
-                                    title="Click to view and select customer preferred alternative">
-                              <i  class="portal-icon ti ti-info-circle fs-12" aria-hidden="true"></i>
-                              <span>Customer Choice ({{ item.specificReplacements.length }})</span>
-                            </button>
-                          </div>
-                        } @else if(item.substitutionOption === 'best_match'){
-                          <div class="mt-0.5">
-                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fs-10">
-                              <i  class="portal-icon ti ti-tag align-middle me-0.5" aria-hidden="true"></i>
-                              Customer Choice: Best Price
-                            </span>
-                          </div>
-                        } @else if(item.substitutionOption === 'notify_me'){
-                          <div class="mt-0.5">
-                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle fs-10">
-                              <i  class="portal-icon ti ti-phone align-middle me-0.5" aria-hidden="true"></i>
-                              Customer Choice: Call Me
-                            </span>
-                          </div>
-                        }
-                      </div>
-                    </div>
-                  </td>
-
-                  <!-- Quantity Controls -->
-                  <td class="text-center py-2">
-                    @if(item.substitutionStatus !== 'Removed'){
-                      <div class="d-inline-flex align-items-center border rounded-2 bg-white">
-                        <button type="button" class="btn btn-xs btn-link p-1 text-dark" (click)="adjustItemQty(item, -1)">
-                          <i  class="portal-icon ti ti-minus fs-12" aria-hidden="true"></i>
-                        </button>
-                        <span class="px-2 font-monospace fw-bold fs-11">{{item.deliveredQty}}</span>
-                        <button type="button" class="btn btn-xs btn-link p-1 text-dark" (click)="adjustItemQty(item, 1)">
-                          <i  class="portal-icon ti ti-plus fs-12" aria-hidden="true"></i>
-                        </button>
-                      </div>
-                    } @else {
-                      <span class="text-muted fs-11">0</span>
-                    }
-                  </td>
-
-                  <!-- Unit Price -->
-                  <td class="text-end py-2 font-monospace fs-12">
-                    Rs {{item.finalPrice | number:'1.2-2'}}
-                  </td>
-
-                  <!-- Total Price -->
-                  <td class="text-end py-2 font-monospace fw-bold text-dark fs-12">
-                    Rs {{item.totalPrice | number:'1.2-2'}}
-                  </td>
-
-                  <!-- Actions Dropdown / Remove / Restore -->
-                  <td class="text-end pe-3 py-2">
-                    @if(item.substitutionStatus === 'Removed'){
-                      <button type="button" class="btn btn-xs btn-outline-success py-0.5 px-2 fs-10 cursor-pointer"
-                              (click)="restoreOriginalItem(item)" title="Restore Item">
-                        Restore
-                      </button>
-                    } @else {
-                      <div class="d-inline-flex align-items-center gap-1">
-                        @if(item.substitutionStatus === 'Substituted'){
-                          <button type="button" class="btn btn-xs btn-link text-muted p-0 fs-11"
-                                  (click)="restoreOriginalItem(item)" title="Revert to Original">
-                            <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
-                          </button>
-                        }
-                        <button type="button" class="cat-action-btn text-danger" (click)="removeItemFromOrder(item)" title="Remove Item &amp; Refund">
-                          <i  class="portal-icon ti ti-trash fs-14" aria-hidden="true"></i>
-                        </button>
-                      </div>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Financial Recalculation Summary -->
-      <div class="p-3 bg-light rounded-3 border fs-12 d-flex align-items-center justify-content-between flex-wrap gap-2">
-        <div class="d-flex align-items-center gap-2">
-          <span class="text-muted fs-11">Items in order: <strong>{{ editableItems.length }}</strong></span>
-          @if(getTotalPriceDifference() !== 0){
-            @if(getTotalPriceDifference() < 0){
-              <span class="badge bg-success-subtle text-success border border-success-subtle fs-10">
-                Refund Due: Rs {{ (-getTotalPriceDifference()) | number:'1.2-2' }}
-              </span>
-            } @else {
-              <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle fs-10">
-                Extra Due: Rs {{ getTotalPriceDifference() | number:'1.2-2' }}
-              </span>
-            }
-          }
-        </div>
-        <div class="d-flex align-items-center gap-4">
-          <div>
-            <small class="text-muted d-block fs-10">Original Total</small>
-            <span class="text-muted text-decoration-line-through font-monospace fs-12">
-              Rs {{ getOriginalNetTotal() | number:'1.2-2' }}
-            </span>
-          </div>
-          <div>
-            <small class="text-muted d-block fs-10">Recalculated Total</small>
-            <span class="text-primary fw-bold font-monospace fs-15 font-jost">
-              Rs {{ getCalculatedNetTotal() | number:'1.2-2' }}
-            </span>
-          </div>
-        </div>
-      </div>
+      </ul>
+    }
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Product</th><th>Quantity</th><th class="text-end">Unit price</th><th class="text-end">Total</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+          @for (line of lineDraft; track line; let index = $index) {
+            <tr>
+              <td><div class="d-flex align-items-center gap-2"><app-cdn-image [basePath]="null" [fallbackUrl]="line.image || null" [alt]="line.name" [width]="44" [height]="44" /><span>{{ line.name }}</span></div></td>
+              <td><input class="form-control" style="width: 5rem" type="number" min="1" max="999" [(ngModel)]="line.quantity" [disabled]="savingOrder" [attr.aria-label]="'Quantity for ' + line.name"></td>
+              <td class="text-end">Rs {{ line.unitPrice | number:'1.2-2' }}</td>
+              <td class="text-end">Rs {{ line.unitPrice * line.quantity | number:'1.2-2' }}</td>
+              <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" [disabled]="savingOrder" (click)="lineDraft.splice(index, 1)">Remove</button></td>
+            </tr>
+          } @empty { <tr><td colspan="5">Add at least one item.</td></tr> }
+        </tbody>
+      </table>
     </div>
-
-    <div class="modal-footer border-top py-3 px-4 bg-light d-flex justify-content-between align-items-center">
-      <button type="button" class="btn-modal-cancel cursor-pointer" (click)="modal.close()">Discard Changes</button>
-      <button type="button" class="btn btn-sm btn-primary px-3.5 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5 shadow-sm cursor-pointer"
-              style="background: #53174D; border-color: #53174D;"
-              (click)="saveOrderItemsEdit()">
-        <i  class="portal-icon ti ti-circle-check fs-15" aria-hidden="true"></i>
-        <span>Save &amp; Update Order</span>
-      </button>
+    <div class="text-end">
+      <div>Subtotal · Rs {{ lineSubtotal | number:'1.2-2' }}</div>
+      @if (lineExtraCharges) { <div>Fees and tip · Rs {{ lineExtraCharges | number:'1.2-2' }}</div> }
+      <div class="fw-bold">Order total · Rs {{ lineTotal | number:'1.2-2' }}</div>
     </div>
-  }
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-secondary" [disabled]="savingOrder" (click)="modal.close()">Close</button>
+    <button type="button" class="btn btn-primary" [disabled]="savingOrder || !lineDraft.length" (click)="saveLiveOrderLines(modal)">Save items</button>
+  </div>
 </ng-template>
 
 <!-- ========================================================================= -->

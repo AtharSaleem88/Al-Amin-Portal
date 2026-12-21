@@ -1,5 +1,6 @@
 export type OrderLifecycleStatus =
   | 'Placed'
+  | 'Modified'
   | 'Confirmed'
   | 'Picking'
   | 'Packed'

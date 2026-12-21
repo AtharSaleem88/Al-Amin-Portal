@@ -62,16 +62,7 @@ export class OrderFeedbackComponent implements OnInit {
   moderatorNoteInput: string = '';
   storeReplyInput: string = '';
 
-  branches: { id: string; name: string }[] = [
-    { id: 'all', name: 'All Branches' },
-    { id: 'VAL-01', name: 'Rainbow Cash & Carry - Valencia' },
-    { id: 'SKP-01', name: 'Rainbow Cash & Carry - Sheikhupura' },
-    { id: 'CNR-01', name: 'Rainbow Cash & Carry - Canal Road' },
-    { id: 'CLF-01', name: 'Rainbow Superstore - Clifton' },
-    { id: 'GSH-01', name: 'Rainbow Superstore - Gulshan' },
-    { id: 'DHA-06', name: 'Rainbow Superstore - DHA Phase 6' },
-    { id: 'BHR-01', name: 'Rainbow Superstore - Bahria Town' },
-  ];
+  branches: { id: string; name: string }[] = [{ id: 'all', name: 'All branches' }];
 
   constructor(private modalService: NgbModal) {}
 
@@ -99,7 +90,7 @@ export class OrderFeedbackComponent implements OnInit {
 
   get currentBranchDisplayName(): string {
     if (this.isBranchLocked) {
-      return this.currentUser?.branchName || 'Rainbow Cash & Carry - Valencia';
+      return this.currentUser?.branchName || 'Al-Amin Hypermart';
     }
     const found = this.branches.find(b => b.id === this.selectedBranch);
     return found ? found.name : 'All Branches';

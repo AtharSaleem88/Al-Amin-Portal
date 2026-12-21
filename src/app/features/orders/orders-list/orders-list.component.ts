@@ -1,10 +1,16 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CdnImageComponent } from '@shared/media/cdn-image.component';
+import { ActivatedRoute } from '@angular/router';
+import { OrderCatalogProduct, OrderLineEdit, PortalOrdersApi } from '@data/orders/portal-orders.api';
+import { OrderApi, PortalRider, isRiderActive, isRiderAvailable } from '@data/orders/order.api';
+import { toConsoleOrder } from '@data/orders/order-console.adapter';
+import { OrderEventsService } from '@core/services/order-events.service';
 import { showFeedback } from '@shared/utils/save-alert';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject, DestroyRef, ViewChild, TemplateRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
-import { RAINBOW_ORDERS, RainbowOrder, RainbowOrderItem, SpecificReplacementChoice } from '../data';
-import { RAINBOW_STAFF_MEMBERS, BranchStaff } from '../../roles/role-list/data';
+import { NgbDropdownModule, NgbModal, NgbModalModule, NgbModalRef, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { RainbowOrder, RainbowOrderItem, SpecificReplacementChoice } from '../data';
 import { ProductList, ProductType } from '../../products/data';
 import Swal from 'sweetalert2';
 import { AuthenticationService } from '@core/auth/auth.service';
@@ -23,7 +29,7 @@ import {
 @Component({
   selector: 'app-orders-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, DecimalPipe, NgbDropdownModule, NgbPaginationModule, NgbModalModule, NgbTooltipModule, ThemedNativeSelectDirective],
+  imports: [CdnImageComponent, CommonModule, FormsModule, DecimalPipe, NgbDropdownModule, NgbPaginationModule, NgbModalModule, NgbTooltipModule, ThemedNativeSelectDirective],
   templateUrl: './orders-list.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   styles: [`
@@ -646,8 +652,31 @@ import {
   `]
 })
 export class OrdersListComponent implements OnInit {
+  private readonly destroy = inject(DestroyRef);
+  private readonly changes = inject(ChangeDetectorRef);
+  private readonly api = inject(PortalOrdersApi);
+  private readonly orderApi = inject(OrderApi);
+  private readonly route = inject(ActivatedRoute);
+  private readonly events = inject(OrderEventsService);
+  savingOrder = false;
+  private orderDetailsRef?: NgbModalRef;
+  lineDraft: (OrderLineEdit & { name: string; unitPrice: number; image?: string })[] = [];
+  lineOrderId = '';
+  catalogQuery = '';
+  catalogResults: OrderCatalogProduct[] = [];
+  catalogLoading = false;
+  catalogSearched = false;
+  searchedBarcode = '';
+  lineExtraCharges = 0;
+  get lineSubtotal(): number {
+    return this.lineDraft.reduce((total, line) => total + (Number(line.quantity) || 0) * line.unitPrice, 0);
+  }
+  get lineTotal(): number { return this.lineSubtotal + this.lineExtraCharges; }
+  @ViewChild('orderDetailsModal', {static:true}) orderDetailsTemplate!:TemplateRef<unknown>;
+  get totalMatching() { return this.workflowService.page()?.total || 0; }
+  loadOrders(){this.workflowService.loadPage({page:this.currentPage,pageSize:this.pageSize,search:this.searchTerm,status:this.selectedStatus==='all'?'':this.selectedStatus});}
   title = 'Customer Orders & Dispatch Console';
-  orders: RainbowOrder[] = RAINBOW_ORDERS;
+  orders: RainbowOrder[] = [];
 
   // Responsive row expand state (mobile child rows)
   expandedRowIds = new Set<string>();
@@ -688,6 +717,9 @@ export class OrdersListComponent implements OnInit {
   copyFeedback: boolean = false;
 
   // Rider Assignment State
+  riders: PortalRider[] = [];
+  ridersLoading: boolean = false;
+  ridersLoadError: string = '';
   targetOrderForAssignment: RainbowOrder | null = null;
   riderSearchTerm: string = '';
   riderFilterTab: 'available' | 'all' = 'available';
@@ -743,50 +775,33 @@ export class OrdersListComponent implements OnInit {
   customSubPrice: { [key: number]: number } = {};
 
   // Suggested substitutes dictionary for retail items
-  suggestedSubstitutes: { [key: string]: SpecificReplacementChoice[] } = {
-    'oil': [
-      { name: 'Sufi Banaspati & Cooking Oil (5 Litre Tin)', price: 2750, sku: 'SUF-OIL-5L', image: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=120&auto=format&fit=crop&q=80' },
-      { name: 'Mezan Canola Cooking Oil (5 Litre Tin)', price: 2820, sku: 'MZN-OIL-5L', image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=120&auto=format&fit=crop&q=80' },
-      { name: 'Habib Cooking Oil (5 Litre Tin)', price: 2890, sku: 'HBB-OIL-5L', image: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=120&auto=format&fit=crop&q=80' }
-    ],
-    'chicken': [
-      { name: 'Dawn Chicken Shashlik Skewers (500g)', price: 1020, sku: 'DWN-SHASH-500', image: 'https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?w=120&auto=format&fit=crop&q=80' },
-      { name: 'Menu Chicken Shashlik Skewers (515g)', price: 1050, sku: 'MNU-SHASH-515', image: 'https://images.unsplash.com/photo-1527477321005-4d45d724b8c4?w=120&auto=format&fit=crop&q=80' },
-      { name: 'Mon Salwa Seekh Kabab (500g)', price: 980, sku: 'MS-SKB-500', image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=120&auto=format&fit=crop&q=80' }
-    ],
-    'milk': [
-      { name: 'Nestle MilkPak Full Cream (1 Litre x 6)', price: 1720, sku: 'NES-MLK-1LX6', image: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=120&auto=format&fit=crop&q=80' },
-      { name: 'Tarang Tea Whitening Liquid (1 Litre x 6)', price: 1590, sku: 'TRG-TEA-1LX6', image: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=120&auto=format&fit=crop&q=80' },
-      { name: 'Nurpur Pure Milk (1 Litre x 6)', price: 1680, sku: 'NRP-MLK-1LX6', image: 'https://images.unsplash.com/photo-1528750997573-59b89d56f4f7?w=120&auto=format&fit=crop&q=80' }
-    ]
-  };
+  suggestedSubstitutes: { [key: string]: SpecificReplacementChoice[] } = {};
 
-  branches: { id: string; name: string }[] = [
-    { id: 'all', name: 'Consolidated (All Branches)' },
-    { id: 'VAL-01', name: 'Rainbow Cash & Carry - Valencia' },
-    { id: 'SKP-01', name: 'Rainbow Cash & Carry - Sheikhupura' },
-    { id: 'CNR-01', name: 'Rainbow Cash & Carry - Canal Road' },
-    { id: 'CLF-01', name: 'Rainbow Superstore - Clifton' },
-    { id: 'GSH-01', name: 'Rainbow Superstore - Gulshan' },
-    { id: 'NNZ-01', name: 'Rainbow Superstore - North Nazimabad' },
-    { id: 'DHA-06', name: 'Rainbow Superstore - DHA Phase 6' },
-    { id: 'BHR-01', name: 'Rainbow Superstore - Bahria Town' },
-    { id: 'FBA-01', name: 'Rainbow Superstore - FB Area' },
-    { id: 'HYD-01', name: 'Rainbow Superstore - Hyderi' },
-  ];
+  branches: { id: string; name: string }[] = [{id:'all',name:'Al-Amin Hypermart'}];
 
   constructor(private modalService: NgbModal) {}
 
   ngOnInit(): void {
+    this.loadOrders();
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy)).subscribe(params=>{
+      const id=params.get('order');if(id&&/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id))
+        this.api.detail(id).pipe(takeUntilDestroyed(this.destroy)).subscribe({next:order=>{this.openOrderModal(toConsoleOrder(order),this.orderDetailsTemplate);this.changes.markForCheck();},error:()=>showFeedback('Unable to load this order.','error')});
+    });
+    this.events.changed$.pipe(takeUntilDestroyed(this.destroy)).subscribe(()=>{
+      const selected=this.selectedOrder;if(!selected)return;
+      this.api.detail(selected.id).pipe(takeUntilDestroyed(this.destroy)).subscribe({next:order=>{this.selectedOrder=toConsoleOrder(order);this.changes.markForCheck();},error:()=>{}});
+    });
     this.applyRoleBranchScoping(this.authService.user);
 
-    this.authService.currentUser$.subscribe((user: any) => {
+    this.authService.currentUser$.pipe(takeUntilDestroyed(this.destroy)).subscribe((user: any) => {
       this.currentUser = user;
       this.applyRoleBranchScoping(user);
     });
 
-    this.workflowService.orders$.subscribe((updatedOrders) => {
+    this.workflowService.orders$.pipe(takeUntilDestroyed(this.destroy)).subscribe((updatedOrders) => {
       this.orders = updatedOrders;
+      this.currentPage=this.workflowService.page()?.page || this.currentPage;
+      this.changes.markForCheck();
       if (this.selectedOrder) {
         const refreshed = updatedOrders.find(o => o.id === this.selectedOrder!.id);
         if (refreshed) {
@@ -819,133 +834,55 @@ export class OrdersListComponent implements OnInit {
     return found ? found.name : 'Consolidated (All Branches)';
   }
 
-  get statusCounts() {
-    const baseOrders = this.isBranchLocked
-      ? this.orders.filter(o => o.branchCode === this.selectedBranch || o.branch.includes(this.selectedBranch))
-      : (this.selectedBranch === 'all' ? this.orders : this.orders.filter(o => o.branchCode === this.selectedBranch || o.branch.includes(this.selectedBranch)));
+  get statusCounts(){const p=this.workflowService.page();return {all:p?.totalOrders||0,received:p?.received||0,pending:p?.pending||0,modified:p?.modified||0,accepted:p?.accepted??p?.active??0,dispatch:p?.dispatched||0,delivered:p?.completed||0,rejected:p?.cancelled||0};}
 
-    return {
-      all: baseOrders.length,
-      pending: baseOrders.filter(o => o.status === 'Pending' || o.status === 'Placed' || o.status === 'Confirmed').length,
-      accepted: baseOrders.filter(o => o.status === 'Accepted' || o.status === 'Picking' || o.status === 'Packed').length,
-      dispatch: baseOrders.filter(o => o.status === 'Dispatch' || o.status === 'Rider assigned' || o.status === 'Out for delivery').length,
-      delivered: baseOrders.filter(o => o.status === 'Delivered').length,
-      rejected: baseOrders.filter(o => o.status === 'Rejected' || o.status === 'Cancelled' || o.status === 'Refunded').length,
-    };
-  }
+  get currentStartIndex(){return this.totalMatching?(this.currentPage-1)*this.pageSize+1:0;}
 
-  get currentStartIndex(): number {
-    return this.filteredOrders.length === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1;
-  }
+  get currentEndIndex(){return Math.min(this.currentPage*this.pageSize,this.totalMatching);}
 
-  get currentEndIndex(): number {
-    return Math.min(this.currentPage * this.pageSize, this.filteredOrders.length);
-  }
+  onPageSizeChange(size:any){this.pageSize=Number(size);this.currentPage=1;this.loadOrders();}
 
-  onPageSizeChange(newSize: any) {
-    this.pageSize = Number(newSize);
-    this.currentPage = 1;
-  }
+  onSearchChange(){this.currentPage=1;this.loadOrders();}
 
-  onSearchChange() {
-    this.currentPage = 1;
-  }
+  clearSearch(){this.searchTerm='';this.currentPage=1;this.loadOrders();}
 
-  clearSearch() {
-    this.searchTerm = '';
-    this.currentPage = 1;
-  }
+  get filteredOrders():RainbowOrder[]{return this.orders;}
 
-  get filteredOrders(): RainbowOrder[] {
-    return this.orders.filter(o => {
-      // Branch filter
-      if (this.selectedBranch !== 'all' && o.branchCode !== this.selectedBranch && !o.branch.includes(this.selectedBranch)) {
-        return false;
-      }
-      // Status filter
-      if (this.selectedStatus !== 'all') {
-        if (this.selectedStatus === 'Pending' && !(o.status === 'Pending' || o.status === 'Placed' || o.status === 'Confirmed')) return false;
-        else if (this.selectedStatus === 'Accepted' && !(o.status === 'Accepted' || o.status === 'Picking' || o.status === 'Packed')) return false;
-        else if (this.selectedStatus === 'Dispatch' && !(o.status === 'Dispatch' || o.status === 'Rider assigned' || o.status === 'Out for delivery')) return false;
-        else if (this.selectedStatus === 'Delivered' && o.status !== 'Delivered') return false;
-        else if (this.selectedStatus === 'Rejected' && !(o.status === 'Rejected' || o.status === 'Cancelled' || o.status === 'Refunded')) return false;
-        else if (this.selectedStatus !== 'Pending' && this.selectedStatus !== 'Accepted' && this.selectedStatus !== 'Dispatch' && this.selectedStatus !== 'Delivered' && this.selectedStatus !== 'Rejected' && o.status !== this.selectedStatus) return false;
-      }
-      // Payment Type filter
-      if (this.selectedPaymentType !== 'all' && o.paymentType !== this.selectedPaymentType) {
-        return false;
-      }
-      // Device Type filter
-      if (this.selectedDeviceType !== 'all' && !o.deviceType.toLowerCase().includes(this.selectedDeviceType.toLowerCase())) {
-        return false;
-      }
-      // Search term
-      if (this.searchTerm.trim()) {
-        const query = this.searchTerm.toLowerCase();
-        const matchesId = o.id.toLowerCase().includes(query);
-        const matchesCode = o.uniqueCode.toLowerCase().includes(query);
-        const matchesName = o.customer.name.toLowerCase().includes(query);
-        const matchesPhone = o.customer.phone.toLowerCase().includes(query);
-        const matchesAddress = o.customer.deliveryAddress.toLowerCase().includes(query);
-        const matchesBranch = o.branch.toLowerCase().includes(query);
-        const matchesRider = o.assignedRider?.name.toLowerCase().includes(query) || o.assignedRider?.vehicleRegNo.toLowerCase().includes(query);
-        const matchesTier = (o.priorityTier || '').toLowerCase().includes(query);
-        if (!matchesId && !matchesCode && !matchesName && !matchesPhone && !matchesAddress && !matchesBranch && !matchesRider && !matchesTier) {
-          return false;
-        }
-      }
-      return true;
-    });
-  }
+  get paginatedOrders():RainbowOrder[]{return this.orders;}
 
-  get paginatedOrders(): RainbowOrder[] {
-    const start = (this.currentPage - 1) * this.pageSize;
-    return this.filteredOrders.slice(start, start + this.pageSize);
-  }
+  setStatusTab(status:string){this.selectedStatus=status;this.currentPage=1;this.loadOrders();}
 
-  setStatusTab(status: string) {
-    this.selectedStatus = status;
-    this.currentPage = 1;
-  }
-
-  resetFilters() {
-    if (!this.isBranchLocked) {
-      this.selectedBranch = 'all';
-    }
-    this.selectedStatus = 'all';
-    this.selectedPaymentType = 'all';
-    this.selectedDeviceType = 'all';
-    this.selectedDatePreset = 'today';
-    this.searchTerm = '';
-    this.currentPage = 1;
-  }
+  resetFilters(){this.selectedBranch='all';this.selectedStatus='all';this.searchTerm='';this.currentPage=1;this.loadOrders();}
 
   openOrderModal(order: RainbowOrder, content: any) {
     this.selectedOrder = order;
     this.copyFeedback = false;
-    this.modalService.open(content, { size: 'xl', centered: true, scrollable: true });
+    const ref = this.modalService.open(content, { size: 'xl', centered: true, scrollable: true });
+    this.orderDetailsRef = ref;
+    void ref.result.then(() => this.clearOrderDetailsRef(ref), () => this.clearOrderDetailsRef(ref));
+    this.loadSelectedOrder(order.id);
   }
 
-  updateStatus(order: RainbowOrder, newStatus: any) {
-    this.workflowService.updateOrderStatus(order.id, newStatus, this.currentUser);
+  private clearOrderDetailsRef(ref: NgbModalRef): void {
+    if (this.orderDetailsRef === ref) this.orderDetailsRef = undefined;
   }
 
-  togglePaymentType(order: RainbowOrder) {
-    order.paymentType = order.paymentType === 'COD' ? 'CAOD' : 'COD';
-    order.paymentChannel = order.paymentType === 'COD' ? 'Cash on Delivery' : 'Card on Delivery';
+  showOrderActions(tab: 'Received' | 'Accepted' | 'AssignedToRider'): boolean {
+    return this.selectedStatus === tab || this.selectedStatus === 'Pending';
   }
+
+  updateStatus(order:RainbowOrder,status:any){
+  if(this.savingOrder)return;
+  if(!['Confirmed','Accepted'].includes(status)){showFeedback('This stage requires the corresponding backend fulfilment action.','info');return;}
+  this.savingOrder=true;this.orderApi.confirm(order.id).pipe(takeUntilDestroyed(this.destroy)).subscribe({next:()=>{this.savingOrder=false;if(this.selectedOrder?.id===order.id)this.orderDetailsRef?.close();this.refreshOrderStatus(order.id, 'Accepted');showFeedback('Order accepted.');},error:()=>{this.savingOrder=false;showFeedback('Unable to update this order. Check its current status and your permissions.','error');}});
+ }
+
+  togglePaymentType(order:RainbowOrder){showFeedback('This action is not available from the connected backend yet.','info');}
 
   // =========================================================================
   // PRIORITY OVERRIDE METHODS
   // =========================================================================
-  openPriorityModal(order: RainbowOrder, content: any) {
-    this.targetOrderForPriority = order;
-    this.selectedOverrideUrgency = order.urgency || (order.priorityTier === 'P1' || order.priorityTier === 'P2' ? 'Urgent' : (order.priorityTier === 'P4' ? 'Scheduled' : 'Standard'));
-    this.overrideReason = 'Customer requested expedited / priority dispatch';
-    this.overrideCustomNote = '';
-    this.overrideError = null;
-    this.activePriorityModalRef = this.modalService.open(content, { centered: true, size: 'md' });
-  }
+  openPriorityModal(order:RainbowOrder,content:any){showFeedback('This action is not available from the connected backend yet.','info');}
 
   confirmPriorityOverride() {
     if (!this.overrideReason || this.overrideReason.trim().length < 5) {
@@ -972,22 +909,7 @@ export class OrdersListComponent implements OnInit {
     return order.urgency === 'Urgent' || order.priorityTier === 'P1' || order.priorityTier === 'P2';
   }
 
-  togglePriority(order: RainbowOrder | null | undefined): void {
-    if (!order) return;
-    const isCurrentlyPriority = this.isOrderPriority(order);
-    const newUrgency: 'Urgent' | 'Standard' = isCurrentlyPriority ? 'Standard' : 'Urgent';
-    const reason = isCurrentlyPriority
-      ? 'Order queue priority reverted to Standard'
-      : 'Staff expedited order: Fast-track Priority set for the rider queue';
-
-    this.workflowService.overridePriority(order.id, newUrgency, reason, this.currentUser);
-    order.urgency = newUrgency;
-    order.priorityTier = isCurrentlyPriority ? 'P3' : 'P1';
-
-    showFeedback(isCurrentlyPriority
-      ? `Order #${order.id} set to Standard Queue.`
-      : `Order #${order.id} set to Priority (Fast-track for riders)!`);
-  }
+  togglePriority(order:RainbowOrder|null|undefined){showFeedback('This action is not available from the connected backend yet.','info');}
 
   // =========================================================================
   // FLAGGED EXCEPTION RESOLUTION METHODS
@@ -1020,6 +942,7 @@ export class OrdersListComponent implements OnInit {
   // DEDICATED ORDER CANCELLATION MODAL METHODS
   // =========================================================================
   openCancelOrderModal(order: RainbowOrder, content: any) {
+    if (order.status !== 'Placed' || !this.showOrderActions('Received')) return;
     this.targetOrderForCancel = order;
     this.cancelReasonNotes = '';
     this.cancelError = null;
@@ -1032,49 +955,104 @@ export class OrdersListComponent implements OnInit {
     this.activeCancelModalRef = this.modalService.open(content, { centered: true, size: 'md' });
   }
 
-  confirmOrderCancellation() {
-    if (!this.targetOrderForCancel) return;
-    if (!this.cancelReasonCategory) {
-      this.cancelError = 'Please select a cancellation category.';
-      return;
-    }
-
-    const res = this.workflowService.cancelOrderWithReason(
-      this.targetOrderForCancel.id,
-      this.cancelReasonCategory,
-      this.cancelReasonNotes,
-      this.cancelNotifyCustomer,
-      this.currentUser
-    );
-
-    if (!res.success) {
-      this.cancelError = res.message;
-      return;
-    }
-
-    showFeedback(res.message);
-    if (this.activeCancelModalRef) {
-      this.activeCancelModalRef.close();
-    }
-  }
+  confirmOrderCancellation(){
+  const order=this.targetOrderForCancel;if(!order||this.savingOrder)return;
+  const reason=[this.cancelReasonCategory,this.cancelReasonNotes].filter(Boolean).join(': ');
+  if(!reason.trim()){this.cancelError='Enter a reason.';return;}
+  this.savingOrder=true;this.api.cancel(order.id,reason).pipe(takeUntilDestroyed(this.destroy)).subscribe({next:()=>{this.savingOrder=false;this.activeCancelModalRef?.close();this.refreshOrderStatus(order.id, 'Cancelled');showFeedback('Order cancelled.');},error:()=>{this.savingOrder=false;this.cancelError='Unable to cancel this order. Check your permissions.';this.changes.markForCheck();}});
+ }
 
   // =========================================================================
   // MODERATOR EDIT ORDER ITEMS & SUBSTITUTION METHODS
   // =========================================================================
-  openEditOrderModal(order: RainbowOrder, content: any) {
-    this.selectedOrderForEdit = order;
-    this.editOrderNotes = order.substitutionNotes || '';
-    // Deep clone items so closing without saving discards changes
-    this.editableItems = (order.items || []).map(item => ({
-      ...item,
-      substitutionOption: item.substitutionOption,
-      specificReplacements: item.specificReplacements ? [...item.specificReplacements] : undefined,
-      originalItemName: item.originalItemName || item.name,
-      originalItemPrice: item.originalItemPrice || item.finalPrice
-    }));
-    this.customSubName = {};
-    this.customSubPrice = {};
-    this.activeEditModalRef = this.modalService.open(content, { centered: true, size: 'lg', scrollable: true });
+  canEditOrder(order: RainbowOrder): boolean {
+    return !order.paymentVerified && order.status === 'Accepted';
+  }
+
+  openEditOrderModal(order: RainbowOrder, content: TemplateRef<unknown>): void {
+    if (this.savingOrder || !this.canEditOrder(order)) return;
+    this.savingOrder = true;
+    this.api.detail(order.id).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: detail => {
+        this.savingOrder = false;
+        this.changes.markForCheck();
+        if (!this.canEditOrder(toConsoleOrder(detail))) {
+          showFeedback('This order is no longer available to edit.', 'warning');
+          return;
+        }
+        this.lineOrderId = detail.id;
+        this.lineDraft = detail.items.map(item => ({
+          lineId: item.id, productId: item.productId, name: item.name, quantity: item.quantity, unitPrice: item.unitPrice, image:item.image,
+        }));
+        this.catalogQuery = '';
+        this.searchedBarcode = '';
+        this.lineExtraCharges = (detail.deliveryFee ?? 0) + (detail.bagFee ?? 0) + (detail.tipAmount ?? 0);
+        this.catalogResults = [];
+        this.catalogLoading = false;
+        this.catalogSearched = false;
+        this.modalService.open(content, { size: 'lg', centered: true, scrollable: true });
+      },
+      error: () => {
+        this.savingOrder = false;
+        this.changes.markForCheck();
+        showFeedback('Unable to load the order items.', 'error');
+      },
+    });
+  }
+
+  findOrderProducts(): void {
+    const query = this.catalogQuery.trim();
+    if (!query || this.catalogLoading) return;
+    this.searchedBarcode = query;
+    this.catalogLoading = true;
+    this.catalogSearched = false;
+    this.catalogResults = [];
+    this.api.searchCatalog(query).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: result => {
+        this.catalogResults = result.data;
+        this.catalogSearched = true;
+        this.catalogLoading = false;
+        this.changes.markForCheck();
+      },
+      error: () => {
+        this.catalogLoading = false;
+        this.changes.markForCheck();
+        showFeedback('Unable to search the product catalog.', 'error');
+      },
+    });
+  }
+
+  addOrderProduct(product: OrderCatalogProduct): void {
+    const line = this.lineDraft.find(item => item.productId === product.id);
+    if (line) {
+      line.quantity = Math.min(999, line.quantity + 1);
+      return;
+    }
+    this.lineDraft.push({ lineId: null, productId: product.id, name: product.title, quantity: 1, unitPrice: product.price, image:product.image });
+  }
+
+  saveLiveOrderLines(modal: { close(): void }): void {
+    if (this.savingOrder || !this.lineDraft.length ||
+        this.lineDraft.some(line => !Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 999)) {
+      if (!this.savingOrder) showFeedback('Keep at least one item and enter valid quantities.', 'warning');
+      return;
+    }
+    const id = this.lineOrderId;
+    const lines = this.lineDraft.map(({ lineId, productId, quantity }) => ({ lineId, productId, quantity }));
+    this.savingOrder = true;
+    this.api.editLines(id, lines).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: () => {
+        this.savingOrder = false;
+        modal.close();
+        this.refreshOrderStatus(id, 'Accepted');
+        showFeedback('Order items updated.');
+      },
+      error: response => {
+        this.savingOrder = false;
+        this.changes.markForCheck();
+        showFeedback(response.error?.message || 'Unable to update the order items.', 'error');
+      },
+    });
   }
 
   applySpecificReplacement(item: RainbowOrderItem, choice: SpecificReplacementChoice) {
@@ -1337,23 +1315,9 @@ export class OrdersListComponent implements OnInit {
   // =========================================================================
   // REFUND & CANCELLATION APPROVAL METHODS
   // =========================================================================
-  openRefundDialog(order: RainbowOrder, content: any) {
-    this.targetOrderForRefund = order;
-    this.refundAmount = order.totalAmount;
-    this.refundReason = '';
-    this.refundActionType = 'Refund';
-    this.refundError = null;
-    this.activeRefundModalRef = this.modalService.open(content, { centered: true, size: 'md' });
-  }
+  openRefundDialog(order:RainbowOrder,content:any){showFeedback('This action is not available from the connected backend yet.','info');}
 
-  openCancelDialog(order: RainbowOrder, content: any) {
-    this.targetOrderForRefund = order;
-    this.refundAmount = order.totalAmount;
-    this.refundReason = '';
-    this.refundActionType = 'Cancel';
-    this.refundError = null;
-    this.activeRefundModalRef = this.modalService.open(content, { centered: true, size: 'md' });
-  }
+  openCancelDialog(order:RainbowOrder,content:any){showFeedback('This action is not available from the connected backend yet.','info');}
 
   confirmRefundOrCancel() {
     if (!this.targetOrderForRefund) return;
@@ -1405,7 +1369,7 @@ export class OrdersListComponent implements OnInit {
   copyOrderData(order: RainbowOrder) {
     const itemsSummary = order.items.map((it, idx) => `${idx + 1}. ${it.name} x${it.orderedQty} (Rs. ${it.totalPrice})`).join('\n');
     const riderText = order.assignedRider 
-      ? `\nAssigned Rider: ${order.assignedRider.name} (${order.assignedRider.vehicleRegNo}) - ${order.assignedRider.phone}`
+      ? `\nAssigned Rider: ${order.assignedRider.name}${order.assignedRider.phone ? ' - ' + order.assignedRider.phone : ''}`
       : '\nAssigned Rider: Not Assigned';
 
     const textToCopy = `=== AL-AMIN PORTAL ORDER ===\nOrder ID: #${order.id} (${order.uniqueCode})\nCustomer: ${order.customer.name}\nPhone: ${order.customer.phone}\nAddress: ${order.customer.deliveryAddress}\nBranch: ${order.branch}\nStatus: ${order.status}${riderText}\nPayment: ${order.paymentType} (${order.paymentChannel})\n\nITEMS:\n${itemsSummary}\n\nTotal Amount: Rs. ${order.totalAmount}`;
@@ -1429,7 +1393,7 @@ export class OrdersListComponent implements OnInit {
         o.customer.name,
         o.customer.phone,
         `"${o.customer.deliveryAddress.replace(/"/g, '""')}"`,
-        o.assignedRider ? `"${o.assignedRider.name} (${o.assignedRider.vehicleRegNo})"` : 'Unassigned',
+        o.assignedRider ? `"${o.assignedRider.name}${o.assignedRider.phone ? ' (' + o.assignedRider.phone + ')' : ''}"` : 'Unassigned',
         o.paymentType,
         o.deviceType,
         o.status,
@@ -1477,40 +1441,64 @@ export class OrdersListComponent implements OnInit {
   }
 
   // =========================================================================
-  // RIDER ASSIGNMENT FEATURES
+  // RIDER ASSIGNMENT FEATURES (BACKEND INTEGRATED)
   // =========================================================================
 
-  openAssignRiderModal(order: RainbowOrder, modalContent: any) {
-    this.targetOrderForAssignment = order;
-    this.riderSearchTerm = '';
-    this.riderFilterTab = 'available';
-    this.activeAssignModalRef = this.modalService.open(modalContent, {
-      size: 'lg',
-      centered: true,
-      backdrop: 'static',
+  isRiderAccountActive(rider: PortalRider): boolean {
+    return isRiderActive(rider);
+  }
+
+  isRiderOnline(rider: PortalRider): boolean {
+    return isRiderAvailable(rider);
+  }
+
+  loadRiders(showOfflineIfNone = false): void {
+    if (this.ridersLoading) return;
+    this.riders = [];
+    this.ridersLoading = true;
+    this.ridersLoadError = '';
+    this.orderApi.riders().pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: riders => {
+        this.ridersLoading = false;
+        this.riders = riders ?? [];
+        if (showOfflineIfNone && this.riders.length && !this.riders.some(isRiderAvailable)) {
+          this.riderFilterTab = 'all';
+        }
+        this.changes.markForCheck();
+      },
+      error: () => {
+        this.ridersLoading = false;
+        this.ridersLoadError = 'Unable to load riders from backend. Please retry.';
+        this.changes.markForCheck();
+      }
     });
   }
 
-  getBranchRiders(order: RainbowOrder | null): BranchStaff[] {
-    if (!order) return [];
-    return RAINBOW_STAFF_MEMBERS.filter(staff => staff.role === 'Rider');
+  openAssignRiderModal(order: RainbowOrder, content: any): void {
+    if (!order) return;
+    if (order.status !== 'Accepted' && order.status !== 'Rider assigned') {
+      showFeedback('Accept the order before assigning a rider.', 'info');
+      return;
+    }
+    this.targetOrderForAssignment = order;
+    this.riderSearchTerm = '';
+    this.riderFilterTab = 'available';
+    this.loadRiders(true);
+    this.activeAssignModalRef = this.modalService.open(content, { size: 'lg', centered: true, scrollable: true });
   }
 
-  getFilteredBranchRiders(order: RainbowOrder | null): BranchStaff[] {
-    const allRiders = this.getBranchRiders(order);
-    return allRiders.filter(r => {
-      // Online/Available filter
-      if (this.riderFilterTab === 'available' && r.status !== 'Active') {
+  getFilteredRiders(): PortalRider[] {
+    return this.riders.filter(r => {
+      if (this.riderFilterTab === 'available' && !this.isRiderOnline(r)) {
         return false;
       }
-      // Search filter
       if (this.riderSearchTerm.trim()) {
-        const q = this.riderSearchTerm.toLowerCase();
-        const matchesName = r.name.toLowerCase().includes(q);
-        const matchesId = r.id.toLowerCase().includes(q);
-        const matchesPhone = r.phone.toLowerCase().includes(q);
-        const matchesReg = r.riderDetails?.vehicleRegNo.toLowerCase().includes(q) || false;
-        if (!matchesName && !matchesId && !matchesPhone && !matchesReg) {
+        const q = this.riderSearchTerm.trim().toLowerCase();
+        const matchesName = (r.name || '').toLowerCase().includes(q);
+        const matchesPhone = (r.phoneNumber || '').toLowerCase().includes(q);
+        const matchesEmail = (r.email || '').toLowerCase().includes(q);
+        const matchesId = (r.id || '').toLowerCase().includes(q);
+        if (!matchesName && !matchesPhone && !matchesEmail && !matchesId) {
           return false;
         }
       }
@@ -1518,47 +1506,90 @@ export class OrdersListComponent implements OnInit {
     });
   }
 
-  getRiderCounts(order: RainbowOrder | null) {
-    const all = this.getBranchRiders(order);
+  getRiderCounts() {
     return {
-      all: all.length,
-      available: all.filter(r => r.status === 'Active').length,
-      onDelivery: all.filter(r => r.status === 'On Delivery').length,
-      offDuty: all.filter(r => r.status === 'Off Duty').length,
+      all: this.riders.length,
+      available: this.riders.filter(r => this.isRiderOnline(r)).length,
+      offline: this.riders.filter(r => !this.isRiderOnline(r)).length,
     };
   }
 
-  assignRider(order: RainbowOrder, rider: BranchStaff, modal?: any) {
-    if (this.currentUser?.role !== 'Admin' && this.currentUser?.role !== 'Staff') return;
-    if (!order.assignedRider && !['Accepted', 'Confirmed', 'Packed'].includes(order.status)) return;
-    if (!this.workflowService.assignRider(order.id, rider, this.currentUser)) return;
-
-    rider.status = 'On Delivery';
-    if (rider.riderDetails) {
-      rider.riderDetails.currentOrderId = order.id;
+  assignRider(order: RainbowOrder, rider: PortalRider, modal?: any): void {
+    if (this.savingOrder) return;
+    if (!this.isRiderOnline(rider)) {
+      showFeedback('Only online and active riders can be assigned.', 'warning');
+      return;
+    }
+    if (order.assignedRider?.id === rider.id) {
+      (modal ?? this.activeAssignModalRef)?.close();
+      return;
+    }
+    if (order.status !== 'Accepted' && order.status !== 'Rider assigned') {
+      showFeedback('Only accepted or rider-assigned orders can be dispatched.', 'warning');
+      return;
     }
 
-    if (modal) {
-      modal.close();
-    } else if (this.activeAssignModalRef) {
-      this.activeAssignModalRef.close();
-    }
+    this.savingOrder = true;
+    const request$ = this.orderApi.assignRider(order.id, rider.id);
 
-    showFeedback(`Rider ${rider.name} assigned to Order #${order.id}.`);
+    request$.pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: () => {
+        this.savingOrder = false;
+        (modal ?? this.activeAssignModalRef)?.close();
+        this.refreshOrderStatus(order.id, 'AssignedToRider');
+        showFeedback(`Rider ${rider.name} assigned to Order #${order.orderNo || order.id}.`);
+      },
+      error: err => {
+        this.savingOrder = false;
+        const msg = err?.error?.message || err?.error?.title || 'Unable to assign rider. Check order status and rider availability.';
+        showFeedback(msg, 'error');
+        this.changes.markForCheck();
+      }
+    });
   }
 
-  unassignRider(order: RainbowOrder) {
-    if (order.assignedRider) {
-      const riderStaff = RAINBOW_STAFF_MEMBERS.find(s => s.id === order.assignedRider?.id);
-      if (riderStaff) {
-        riderStaff.status = 'Active';
-        if (riderStaff.riderDetails) {
-          riderStaff.riderDetails.currentOrderId = undefined;
-        }
+  unassignRider(order: RainbowOrder): void {
+    if (!order.assignedRider || this.savingOrder) return;
+    this.savingOrder = true;
+    this.orderApi.unassignRider(order.id).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: () => {
+        this.savingOrder = false;
+        this.refreshOrderStatus(order.id, 'Accepted');
+        showFeedback(`Rider unassigned from Order #${order.orderNo || order.id}. Status restored to Accepted.`);
+      },
+      error: err => {
+        this.savingOrder = false;
+        const msg = err?.error?.message || err?.error?.title || 'Unable to unassign rider.';
+        showFeedback(msg, 'error');
+        this.changes.markForCheck();
       }
-      order.assignedRider = undefined;
-      order.status = 'Accepted';
-      showFeedback(`Rider unassigned from Order #${order.id}. Status restored to Accepted.`);
+    });
+  }
+
+  private refreshOrderStatus(orderId: string, tab: 'Accepted' | 'AssignedToRider' | 'Cancelled'): void {
+    const order = this.selectedOrder?.id === orderId ? this.selectedOrder : this.orders.find(row => row.id === orderId);
+    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Karachi' });
+    const orderDay = order?.orderDate?.slice(0, 10);
+    const destination = tab !== 'Cancelled' && orderDay && orderDay < today ? 'Pending' : tab;
+    if (this.selectedStatus === destination && this.currentPage === 1) {
+      this.workflowService.refresh();
+    } else {
+      this.setStatusTab(destination);
+    }
+    this.loadSelectedOrder(orderId);
+  }
+
+  private loadSelectedOrder(orderId: string): void {
+    if (this.selectedOrder?.id === orderId) {
+      this.api.detail(orderId).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+        next: detail => {
+          if (this.selectedOrder?.id === orderId) {
+            this.selectedOrder = toConsoleOrder(detail);
+            this.changes.markForCheck();
+          }
+        },
+        error: () => {}
+      });
     }
   }
 
@@ -1566,7 +1597,7 @@ export class OrdersListComponent implements OnInit {
     if (!order.assignedRider) return '';
     const phone = order.assignedRider.phone.replace(/[^0-9]/g, '');
     const cleanPhone = phone.startsWith('0') ? '92' + phone.substring(1) : phone;
-    const msg = `Salam ${order.assignedRider.name},\nNew Order #${order.id} (${order.uniqueCode}) assigned for dispatch from ${order.branch}.\nCustomer: ${order.customer.name} (${order.customer.phone})\nAddress: ${order.customer.deliveryAddress}\nPayment: ${order.paymentType} - Total: Rs ${order.totalAmount}\nPlease deliver ASAP. Safe driving!`;
+    const msg = `Salam ${order.assignedRider.name},\nOrder #${order.orderNo || order.id} assigned for dispatch from ${order.branch}.\nCustomer: ${order.customer.name} (${order.customer.phone})\nAddress: ${order.customer.deliveryAddress}\nPayment: ${order.paymentType} - Total: Rs ${order.totalAmount}\nPlease deliver ASAP. Safe driving!`;
     return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
   }
 

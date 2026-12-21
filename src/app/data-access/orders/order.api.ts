@@ -16,10 +16,31 @@ export interface OrderSummary {
   orderLines: { id: string; productId: string; quantity: number | null; product: { name: string } | null }[];
 }
 
+export interface PortalRider {
+  id: string;
+  userId?: string | null;
+  name: string;
+  phoneNumber: string;
+  email?: string | null;
+  isOnline: boolean;
+  isActive?: boolean;
+  user?: { isActivated?: boolean } | null;
+}
+
+export function isRiderActive(rider: PortalRider): boolean {
+  return rider.isActive ?? rider.user?.isActivated ?? true;
+}
+
+export function isRiderAvailable(rider: PortalRider): boolean {
+  return Boolean(rider.isOnline) && isRiderActive(rider);
+}
+
 @Injectable({ providedIn: 'root' })
 export class OrderApi {
   private readonly http = inject(HttpClient);
-  private readonly endpoint = inject(APP_CONFIG).apiBaseUrl + '/Order';
+  private readonly apiBaseUrl = inject(APP_CONFIG).apiBaseUrl;
+  private readonly endpoint = this.apiBaseUrl + '/Order';
+  private readonly riderEndpoint = this.apiBaseUrl + '/Rider';
 
   byOrderNumber(orderNo: string) {
     return this.http.get<OrderSummary>(this.endpoint + '/OrderNo/' + encodeURIComponent(orderNo));
@@ -27,5 +48,22 @@ export class OrderApi {
 
   confirm(id: string) {
     return this.http.put<OrderSummary>(this.endpoint + '/confirmOrder/' + encodeURIComponent(id), null);
+  }
+
+  riders() {
+    return this.http.get<PortalRider[]>(this.riderEndpoint + '/GetAllRiders');
+  }
+
+  assignRider(orderId: string, riderId: string) {
+    return this.http.get<{ message: string }>(
+      `${this.endpoint}/AssignOrderToRider/${encodeURIComponent(orderId)}/${encodeURIComponent(riderId)}`
+    );
+  }
+
+  unassignRider(orderId: string) {
+    return this.http.patch<OrderSummary>(
+      `${this.endpoint}/UnassignRider/${encodeURIComponent(orderId)}`,
+      null
+    );
   }
 }

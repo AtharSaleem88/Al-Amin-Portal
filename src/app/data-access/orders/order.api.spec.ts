@@ -23,6 +23,25 @@ describe('OrderApi', () => {
     const confirm = http.expectOne('/api/Order/confirmOrder/order-id');
     expect(confirm.request.method).toBe('PUT');
     confirm.flush({ id: 'order-id', orderStatus: OrderStatus.Accepted });
+
+    api.riders().subscribe(riders => {
+      expect(riders.length).toBe(1);
+      expect(riders[0].name).toBe('Burhan');
+    });
+    const ridersReq = http.expectOne('/api/Rider/GetAllRiders');
+    expect(ridersReq.request.method).toBe('GET');
+    ridersReq.flush([{ id: 'rider-1', name: 'Burhan', phoneNumber: '03147439735', email: 'burhanamjad944@gmail.com', isOnline: true }]);
+
+    api.assignRider('order-id', 'rider-1').subscribe(res => expect(res.message).toBe('Order assigned successfully'));
+    const assignReq = http.expectOne('/api/Order/AssignOrderToRider/order-id/rider-1');
+    expect(assignReq.request.method).toBe('GET');
+    assignReq.flush({ message: 'Order assigned successfully' });
+
+    api.unassignRider('order-id').subscribe(order => expect(order.orderStatus).toBe(OrderStatus.Accepted));
+    const unassignReq = http.expectOne('/api/Order/UnassignRider/order-id');
+    expect(unassignReq.request.method).toBe('PATCH');
+    unassignReq.flush({ id: 'order-id', orderStatus: OrderStatus.Accepted });
+
     http.verify();
   });
 });

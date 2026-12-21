@@ -1,7 +1,10 @@
-import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { RAINBOW_ORDERS, RainbowOrder, RainbowOrderItem, AssignedRider } from '@/app/features/orders/data';
-import { BranchStaff } from '@/app/features/roles/role-list/data';
+import { Injectable, inject, signal } from '@angular/core';
+import { BehaviorSubject, Observable, Subject, combineLatest, merge, of, switchMap, catchError, timeout, distinctUntilChanged } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { PortalOrdersApi, PortalOrderPage, PortalOrderQuery } from '@data/orders/portal-orders.api';
+import { toConsoleOrder } from '@data/orders/order-console.adapter';
+import { OrderEventsService } from './order-events.service';
+import { RAINBOW_ORDERS, RainbowOrder, RainbowOrderItem } from '@/app/features/orders/data';
 import {
   OrderLifecycleStatus,
   OrderPriorityDetails,
@@ -21,6 +24,15 @@ export class OrdersWorkflowService {
   private auditService = inject(AuditService);
   private timeLogService = inject(TimeLogService);
   private authService = inject(AuthenticationService);
+  private readonly api = inject(PortalOrdersApi);
+  private readonly events = inject(OrderEventsService);
+  private readonly query = new BehaviorSubject<PortalOrderQuery>({page:1,pageSize:10,search:'',status:''});
+  private readonly reload = new Subject<void>();
+  readonly loading = signal(false);
+  readonly loadError = signal('');
+  readonly page = signal<PortalOrderPage | null>(null);
+  loadPage(query: PortalOrderQuery): void { this.query.next(query); }
+  refresh(): void { this.reload.next(); }
 
   private readonly STORAGE_KEY = '_RAINBOW_ORDERS_STORE_';
 
@@ -29,6 +41,16 @@ export class OrdersWorkflowService {
 
   constructor() {
     this.initOrders();
+    combineLatest([this.authService.currentUser$,this.query.pipe(distinctUntilChanged((a,b)=>JSON.stringify(a)===JSON.stringify(b)))]).pipe(switchMap(([user,query])=>{
+      if(!user){this.ordersSubject.next([]);this.page.set(null);return of(null);}
+      this.loading.set(true);
+      return merge(of(null),this.events.changed$,this.reload).pipe(switchMap(()=>this.api.list(query).pipe(
+        timeout(15000),catchError(()=>{this.loadError.set('Unable to load orders. Please retry.');return of(null);})
+      )));
+    }),takeUntilDestroyed()).subscribe(page=>{
+      this.loading.set(false);
+      if(page){this.page.set(page);this.loadError.set('');this.ordersSubject.next(page.items.map(toConsoleOrder));}
+    });
   }
 
   get orders(): RainbowOrder[] {
@@ -36,109 +58,9 @@ export class OrdersWorkflowService {
   }
 
   private initOrders(): void {
-    let sourceOrders: RainbowOrder[] = RAINBOW_ORDERS;
-    const saved = localStorage.getItem(this.STORAGE_KEY);
-    if (saved) {
-      try {
-        const parsed: RainbowOrder[] = JSON.parse(saved);
-        sourceOrders = parsed.map(p => {
-          const base = RAINBOW_ORDERS.find(b => b.id === p.id);
-          const baseItems = base?.items || [];
-          return {
-            ...base,
-            ...p,
-            substitutionPreference: p.substitutionPreference || base?.substitutionPreference,
-            hasOutOfStockItems: p.hasOutOfStockItems !== undefined ? p.hasOutOfStockItems : base?.hasOutOfStockItems,
-            dispatcherQueueStatus: p.dispatcherQueueStatus || base?.dispatcherQueueStatus || (p.status === 'Dispatch' ? 'Dispatched' : (p.status === 'Packed' ? 'Ready to Pick' : (p.status === 'Confirmed' ? 'In Dispatcher Queue' : 'Pending Verification'))),
-            assignedDispatcher: p.assignedDispatcher || base?.assignedDispatcher,
-            verifiedAt: p.verifiedAt || base?.verifiedAt,
-            queueEntryTime: p.queueEntryTime || base?.queueEntryTime,
-            timeInQueueMinutes: p.timeInQueueMinutes !== undefined ? p.timeInQueueMinutes : (base?.timeInQueueMinutes ?? 5),
-            items: (p.items && p.items.length > 0 ? p.items : baseItems).map(it => {
-              const matchedBaseItem = baseItems.find(bi => bi.itemId === it.itemId || bi.sku === it.sku);
-              return {
-                ...matchedBaseItem,
-                ...it,
-                substitutionOption: it.substitutionOption || matchedBaseItem?.substitutionOption,
-                specificReplacements: it.specificReplacements || matchedBaseItem?.specificReplacements,
-                originalItemName: it.originalItemName || matchedBaseItem?.originalItemName || it.name,
-              };
-            })
-          };
-        });
-      } catch {
-        sourceOrders = RAINBOW_ORDERS;
-      }
-    }
-
-    // Enrich orders with dynamic priority scores, tiers, and exception scenarios
-    const enriched = sourceOrders.map((order, index) => {
-      const priority = this.configService.computePriority(order);
-
-      // Seed realistic exceptions across orders to test moderator queue
-      let exception: OrderException | undefined = undefined;
-      let hasException = false;
-
-      if (order.id === '32440286') {
-        hasException = true;
-        exception = {
-          id: 'EXP-101',
-          type: 'item_out_of_stock',
-          title: 'Stock Depletion: Dalda Cooking Oil 5L',
-          details: 'Item out of stock during picking. Customer requested: Call Me for replacement (+92 310 4442625).',
-          severity: 'high',
-          flaggedAt: '14/10/2026 19:10:00',
-          status: 'Pending Review'
-        };
-      } else if (order.id === '32440180') {
-        hasException = true;
-        exception = {
-          id: 'EXP-102',
-          type: 'item_out_of_stock',
-          title: "Stock Depletion: K&N's Shashlik",
-          details: 'Item not found on freezer shelf. Customer preference: Substitute with best alternative.',
-          severity: 'high',
-          flaggedAt: '14/10/2026 19:12:10',
-          status: 'Pending Review'
-        };
-      } else if (order.id === '32440047') {
-        hasException = true;
-        exception = {
-          id: 'EXP-103',
-          type: 'no_rider_accepted',
-          title: 'Rider Offer Timeout (Round 2)',
-          details: 'No nearby rider accepted offer in 3 km radius. Ready for pickup over 4 minutes in staging bay.',
-          severity: 'critical',
-          flaggedAt: '14/10/2026 19:14:45',
-          status: 'Pending Review'
-        };
-      } else if (order.id === '32439922') {
-        hasException = true;
-        exception = {
-          id: 'EXP-104',
-          type: 'eta_slip',
-          title: 'Delivery ETA Breach (+14 mins)',
-          details: 'Promised slot was 18:30. Traffic closure on Ring Road delayed rider delivery.',
-          severity: 'medium',
-          flaggedAt: '14/10/2026 19:16:10',
-          status: 'Pending Review'
-        };
-      }
-
-      return {
-        ...order,
-        priorityScore: priority.score,
-        urgency: priority.urgency,
-        priorityTier: priority.tier,
-        priorityDetails: priority,
-        hasException,
-        exception,
-        queueAgeMins: order.queueAgeMins ?? (index * 3 + 2),
-        deliverySlotWindow: order.deliverySlotWindow || (order.deliveryTimeType === 'ASAP' ? 'ASAP (within 35m)' : '08:00 PM - 09:00 PM')
-      };
-    });
-
-    this.ordersSubject.next(enriched);
+    // Historical browser samples are not an order database. Live orders use PortalOrdersApi.
+    try { localStorage.removeItem(this.STORAGE_KEY); } catch { /* Optional browser storage. */ }
+    this.ordersSubject.next([]);
   }
 
   /**
@@ -252,66 +174,6 @@ export class OrdersWorkflowService {
       newValue: targetBranchName,
       reason,
       details: `Order #${order.id} rerouted from ${oldBranch} to ${targetBranchName}.`
-    });
-
-    return true;
-  }
-
-  /**
-   * Assign or Reassign Delivery Rider
-   */
-  assignRider(orderId: string, rider: BranchStaff, actor: any): boolean {
-    const currentOrders = [...this.ordersSubject.value];
-    const order = currentOrders.find(o => o.id === orderId);
-    if (!order) return false;
-
-    const oldRiderName = order.assignedRider?.name || 'Unassigned';
-
-    const assignedRider: AssignedRider = {
-      id: rider.id,
-      name: rider.name,
-      phone: rider.phone,
-      avatar: rider.avatar,
-      vehicleType: rider.riderDetails?.vehicleType || 'Motorbike',
-      vehicleRegNo: rider.riderDetails?.vehicleRegNo || 'LEA-2024-9988',
-      rating: rider.riderDetails?.rating || 4.8,
-      assignedAt: new Date().toLocaleTimeString(),
-      deliveryStatus: 'Assigned'
-    };
-
-    order.assignedRider = assignedRider;
-    if (order.status === 'Accepted' || order.status === 'Confirmed' || order.status === 'Packed') {
-      order.status = 'Rider assigned';
-    }
-
-    this.ordersSubject.next(currentOrders);
-    this.saveOrders(currentOrders);
-
-    // Record authoritative time logs
-    this.timeLogService.recordEvent({
-      orderId: order.id,
-      orderCode: order.uniqueCode,
-      riderId: rider.id,
-      riderName: `${rider.name} (Rider)`,
-      branchCode: order.branchCode,
-      branchName: order.branch,
-      eventType: 'offer_accepted',
-      source: 'manual',
-      notes: `Rider ${rider.name} assigned by ${actor?.name || 'Staff'}`
-    });
-
-    this.auditService.logAction({
-      actorId: actor?.id?.toString() || 'MOD-01',
-      actorName: actor?.name || 'Staff',
-      actorRole: actor?.role || 'Staff',
-      branchCode: order.branchCode,
-      action: 'Rider Assignment',
-      entityType: 'Rider',
-      entityId: order.id,
-      oldValue: oldRiderName,
-      newValue: `${rider.name} (${assignedRider.vehicleRegNo})`,
-      reason: 'Assigned by Operations Console',
-      details: `Rider assigned to Order #${order.id}`
     });
 
     return true;

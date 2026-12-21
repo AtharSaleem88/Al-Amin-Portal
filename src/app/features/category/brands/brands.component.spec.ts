@@ -67,6 +67,9 @@ describe('BrandsComponent', () => {
     expect(component.paginatedBrands[0].categoryMappings[0].categoryName).toBe('Dairy, Bread & Eggs');
     expect(component.paginatedBrands[0].categoryMappings[0].subCategoryNames).toEqual(['Fresh Milk']);
     expect(component.total).toBe(1);
+    fixture.detectChanges();
+    const logo = fixture.nativeElement.querySelector('.brand-logo-box img') as HTMLImageElement;
+    expect(logo.getAttribute('src')).toBe('assets/brand-logos/olpers.png');
   });
 
   it('should filter by category and save a brand via backend API', () => {
