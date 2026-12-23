@@ -1,3 +1,4 @@
+import { PortalTooltipModule } from '@shared/ui/portal-tooltip.module';
 import { showFeedback } from '@shared/utils/save-alert';
 import { showSaveSuccess, showSaveValidation } from '@shared/utils/save-alert';
 import { confirmAction } from '@shared/utils/confirmation';
@@ -6,8 +7,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { NgbModal, NgbModalRef, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalRef, NgbModalModule, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
 import { Subscription, finalize, of, switchMap, timer } from 'rxjs';
+import { loaderMode } from '@core/http/loader-mode';
 import {
   AdminBrandCategoryOption,
   AdminBrandDepartmentOption,
@@ -22,24 +24,6 @@ import { Brand, BrandCategoryMapping } from '../data';
 import { extractCategoryApiError } from '../category-admin.mapper';
 import { BrandMetricsComponent } from './components/brand-metrics/brand-metrics.component';
 import { ThemedSelectComponent, ThemedSelectOption } from '../../products/themed-select/themed-select.component';
-
-const suppliedBrandLogos = new Map<string, {file: string; background: string}>([
-  ["NESTLE", { file: 'nestle.webp', background: '#fff' }],
-  ["NEXT", { file: 'cola-next.png', background: '#cb0703' }],
-  ["COCA COLA", { file: 'coca-cola.jpg', background: '#f80505' }],
-  ["KNORR", { file: 'knorr.jpg', background: '#05752b' }],
-  ["K&NS", { file: 'k-and-ns.jpg', background: '#e31d26' }],
-  ["BAKE PARLOR", { file: 'bake-parlor.jpg', background: '#fc290c' }],
-  ["TAPAL", { file: 'tapal.jpg', background: '#f2191d' }],
-  ["ROCKET", { file: 'rocket.jpg', background: '#fff' }],
-  ["OLPERS", { file: 'olpers.png', background: '#b30f15' }],
-  ["PEEK FREANS", { file: 'peek-freans.png', background: '#ed1b24' }],
-  ["LAYS", { file: 'lays.png', background: '#ffe500' }],
-  ["SHANGRILA", { file: 'shangrila.jpg', background: '#d8181c' }],
-  ["NATIONAL", { file: 'national.jpg', background: '#cd0b20' }],
-  ["DALDA", { file: 'dalda.jpg', background: '#fff' }],
-  ["SUFI", { file: 'sufi.jpg', background: '#f1bc17' }],
-]);
 
 function toBrandViewModel(row: AdminBrandRow): Brand {
   const slug = row.name
@@ -84,7 +68,7 @@ function toBrandViewModel(row: AdminBrandRow): Brand {
     RouterLink,
     NgbModalModule,
     NgbPaginationModule,
-    NgbTooltipModule,
+    PortalTooltipModule,
     ThemedSelectComponent,
     BrandMetricsComponent
   ],
@@ -93,10 +77,7 @@ function toBrandViewModel(row: AdminBrandRow): Brand {
   styleUrl: './brands.component.scss',
 })
 export class BrandsComponent implements OnInit {
-  pageSizeOptions: ThemedSelectOption[] = [10, 20, 50].map(size => ({ value: size, label: `${size} / pg` }));
-  sortOptions: ThemedSelectOption[] = [
-    { value: 'name_asc', label: 'Name: A to Z' },
-  ];
+  pageSizeOptions: ThemedSelectOption[] = [25, 50, 100].map(size => ({ value: size, label: `${size} / page` }));
   statusOptions: ThemedSelectOption[] = [
     { value: 'Active', label: 'Active' }, { value: 'Inactive', label: 'Inactive' },
   ];
@@ -105,6 +86,14 @@ export class BrandsComponent implements OnInit {
   }
   get categoryFilterOptions(): ThemedSelectOption[] {
     return [{ value: 'all', label: 'All Categories' }, ...this.categoryOptions];
+  }
+  get subCategoryFilterOptions(): ThemedSelectOption[] {
+    return [
+      { value: 'all', label: 'All Sub Categories' },
+      ...this.departments
+        .filter(d => this.selectedCategoryFilter === 'all' || d.categoryId === this.selectedCategoryFilter)
+        .map(d => ({ value: d.id, label: d.name })),
+    ];
   }
   title = 'Supermarket Brands & Labels';
   private readonly modalService = inject(NgbModal);
@@ -144,15 +133,14 @@ export class BrandsComponent implements OnInit {
 
   searchTerm: string = '';
   selectedCategoryFilter: string = 'all';
-  statusFilter: AdminBrandStatusFilter = 'all';
-  sortBy: AdminBrandSort = 'name_asc';
+  selectedSubCategoryFilter: string = 'all';
+  readonly statusFilter: AdminBrandStatusFilter = 'all';
+  readonly sortBy: AdminBrandSort = 'name_asc';
 
   // Pagination
   currentPage: number = 1;
-  pageSize: number = 10;
+  pageSize: number = 25;
 
-  // Selection
-  selectedIds: Set<string> = new Set<string>();
 
   // Toast
 
@@ -208,16 +196,6 @@ export class BrandsComponent implements OnInit {
     return Math.ceil(this.total / this.pageSize) || 1;
   }
 
-  get isAllSelected(): boolean {
-    const visible = this.paginatedBrands;
-    if (visible.length === 0) return false;
-    return visible.every(b => this.selectedIds.has(b.id));
-  }
-
-  get selectedCount(): number {
-    return this.selectedIds.size;
-  }
-
   loadBrands(page: number, delay = 0): void {
     this.listRequest?.unsubscribe();
     this.currentPage = page;
@@ -226,6 +204,7 @@ export class BrandsComponent implements OnInit {
 
     const query = {
       categoryId: this.selectedCategoryFilter !== 'all' ? this.selectedCategoryFilter : null,
+      departmentId: this.selectedSubCategoryFilter !== 'all' ? this.selectedSubCategoryFilter : null,
       search: this.searchTerm.trim(),
       status: this.statusFilter,
       sort: this.sortBy,
@@ -234,7 +213,7 @@ export class BrandsComponent implements OnInit {
     };
 
     this.listRequest = (delay > 0 ? timer(delay) : of(0)).pipe(
-      switchMap(() => this.brandApi.listAdmin(query)),
+      switchMap(() => this.brandApi.listAdmin(query).pipe(loaderMode(delay ? 'corner' : 'screen'))),
       takeUntilDestroyed(this.destroyRef),
       finalize(() => { this.loading = false; }),
     ).subscribe({
@@ -263,12 +242,14 @@ export class BrandsComponent implements OnInit {
   }
 
   // Filter & Search Controls
-  setStatusFilter(status: AdminBrandStatusFilter) {
-    this.statusFilter = status;
+  onCategoryFilterChange() {
+    if (!this.subCategoryFilterOptions.some(option => option.value === this.selectedSubCategoryFilter)) {
+      this.selectedSubCategoryFilter = 'all';
+    }
     this.loadBrands(1);
   }
 
-  onCategoryFilterChange() {
+  onSubCategoryFilterChange() {
     this.loadBrands(1);
   }
 
@@ -283,13 +264,8 @@ export class BrandsComponent implements OnInit {
 
   resetFilters() {
     this.searchTerm = '';
-    this.statusFilter = 'all';
     this.selectedCategoryFilter = 'all';
-    this.sortBy = 'name_asc';
-    this.loadBrands(1);
-  }
-
-  onSortChange() {
+    this.selectedSubCategoryFilter = 'all';
     this.loadBrands(1);
   }
 
@@ -300,33 +276,6 @@ export class BrandsComponent implements OnInit {
   onPageSizeChange(size: number) {
     this.pageSize = Number(size);
     this.loadBrands(1);
-  }
-
-  // Selection
-  toggleSelectAll(event: Event) {
-    const checked = (event.target as HTMLInputElement).checked;
-    const visible = this.paginatedBrands;
-    if (checked) {
-      visible.forEach(b => this.selectedIds.add(b.id));
-    } else {
-      visible.forEach(b => this.selectedIds.delete(b.id));
-    }
-  }
-
-  toggleSelect(id: string) {
-    if (this.selectedIds.has(id)) {
-      this.selectedIds.delete(id);
-    } else {
-      this.selectedIds.add(id);
-    }
-  }
-
-  isSelected(id: string): boolean {
-    return this.selectedIds.has(id);
-  }
-
-  clearSelection() {
-    this.selectedIds.clear();
   }
 
   toggleStatus(b: Brand, event?: Event) {
@@ -367,7 +316,6 @@ export class BrandsComponent implements OnInit {
       finalize(() => { this.busy = false; }),
     ).subscribe({
       next: () => {
-        this.selectedIds.delete(b.id);
         this.triggerToast(`"${b.name}" removed successfully`);
         this.loadBrands(this.currentPage);
       },
@@ -480,6 +428,7 @@ export class BrandsComponent implements OnInit {
 
     this.brandApi.exportAdmin({
       categoryId: this.selectedCategoryFilter !== 'all' ? this.selectedCategoryFilter : null,
+      departmentId: this.selectedSubCategoryFilter !== 'all' ? this.selectedSubCategoryFilter : null,
       search: this.searchTerm.trim(),
       status: this.statusFilter,
       sort: this.sortBy,
@@ -517,14 +466,6 @@ export class BrandsComponent implements OnInit {
 
   triggerToast(msg: string, type: 'success' | 'info' | 'warning' | 'error' = 'success'): void {
     showFeedback(msg, type);
-  }
-
-  brandArtwork(brand: Pick<Brand, 'name' | 'logo'>): { src: string; background: string } | null {
-    if (brand.logo?.trim()) return { src: brand.logo.trim(), background: '#fff' };
-    const name = brand.name.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase()
-      .replace(/['’]/g, '').replace(/[-\s]+/g, ' ').trim();
-    const artwork = suppliedBrandLogos.get(name);
-    return artwork ? { src: 'assets/brand-logos/' + artwork.file, background: artwork.background } : null;
   }
 
   onImageError(event: Event): void {

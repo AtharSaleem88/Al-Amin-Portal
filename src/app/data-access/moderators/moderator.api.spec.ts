@@ -15,7 +15,7 @@ describe('ModeratorApi', () => {
     });
     const api = TestBed.inject(ModeratorApi);
     const http = TestBed.inject(HttpTestingController);
-    const url = '/api/admin/moderators/staff-id/permissions/fulfillment.read';
+    const url = '/api/staff/staff-id/permissions/fulfillment.read';
     api.grant('staff-id', 'fulfillment.read').subscribe();
     const grant = http.expectOne(url);
     expect(grant.request.method).toBe('PUT');

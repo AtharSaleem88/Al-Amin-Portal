@@ -51,7 +51,7 @@ export interface SaveAdminDepartment {
 @Injectable({ providedIn: 'root' })
 export class DepartmentApi {
   private readonly http = inject(HttpClient);
-  private readonly adminUrl = inject(APP_CONFIG).apiBaseUrl + '/Department/Admin';
+  private readonly adminUrl = inject(APP_CONFIG).apiBaseUrl + '/departments';
 
   listAdmin(query: {
     categoryId?: string | null;
@@ -88,11 +88,11 @@ export class DepartmentApi {
   }
 
   updateStatusAdmin(id: string, isActive: boolean) {
-    return this.http.patch<AdminDepartmentRow>(this.adminUrl + '/' + encodeURIComponent(id) + '/Status', { isActive });
+    return this.http.patch<AdminDepartmentRow>(this.adminUrl + '/' + encodeURIComponent(id) + '/status', { isActive });
   }
 
   bulkUpdateStatusAdmin(ids: string[], isActive: boolean) {
-    return this.http.patch<{ updatedCount: number }>(this.adminUrl + '/BulkStatus', { ids, isActive });
+    return this.http.patch<{ updatedCount: number }>(this.adminUrl + '/bulk-status', { ids, isActive });
   }
 
   deleteAdmin(id: string) {

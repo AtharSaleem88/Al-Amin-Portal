@@ -1,3 +1,4 @@
+import { PortalTooltipModule } from '@shared/ui/portal-tooltip.module';
 import { showFeedback } from '@shared/utils/save-alert';
 import { confirmAction } from '@shared/utils/confirmation';
 import { showSaveValidation } from '@shared/utils/save-alert';
@@ -8,8 +9,9 @@ import { AuthenticationService } from '@core/auth/auth.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { NgbDropdownModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDropdownModule, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
 import { Subscription, finalize, map, of, switchMap, timer } from 'rxjs';
+import { loaderMode } from '@core/http/loader-mode';
 import {
   AdminProductBrandOption,
   AdminProductCategoryOption,
@@ -53,7 +55,7 @@ function toProductViewModel(row: AdminProductRow): ProductType {
     FormsModule,
     NgbPaginationModule,
     NgbDropdownModule,
-    NgbTooltipModule,
+    PortalTooltipModule,
     RouterLink,
     ProductMetricsComponent,
     ThemedSelectComponent,
@@ -76,10 +78,10 @@ export class ProductListComponent implements OnInit {
       '(min-width: 992px)',
       '(min-width: 1400px)',
     ]).pipe(map(({ breakpoints }) => {
-      if (breakpoints['(min-width: 1400px)']) return 8;
-      if (breakpoints['(min-width: 992px)']) return 6;
-      if (breakpoints['(min-width: 768px)']) return 4;
-      return 3;
+      if (breakpoints['(min-width: 1400px)']) return 7;
+      if (breakpoints['(min-width: 992px)']) return 5;
+      if (breakpoints['(min-width: 768px)']) return 3;
+      return 2;
     })),
     { requireSync: true },
   );
@@ -107,16 +109,14 @@ export class ProductListComponent implements OnInit {
   selectedCategory = 'all';
   selectedSubCategory = 'all';
   selectedBrand = 'all';
-  stockFilter: AdminProductStockFilter = 'all';
+  readonly stockFilter: AdminProductStockFilter = 'all';
   searchTerm = '';
-  sortBy: AdminProductSort = 'stock_desc';
+  readonly sortBy: AdminProductSort = 'stock_desc';
 
   // Pagination
   currentPage = 1;
-  pageSize = 10;
+  pageSize = 25;
 
-  // Selection
-  selectedIds: Set<string> = new Set<string>();
 
   // Responsive row expand state (mobile child rows)
   expandedRowIds = new Set<string>();
@@ -206,56 +206,12 @@ export class ProductListComponent implements OnInit {
     ];
   }
 
-  sortOptions: ThemedSelectOption[] = [
-    { value: 'stock_desc', label: 'Stock: High to Low' },
-    { value: 'stock_asc', label: 'Stock: Low to High' },
-    { value: 'price_desc', label: 'Price: High to Low' },
-    { value: 'price_asc', label: 'Price: Low to High' },
-    { value: 'name_asc', label: 'Name: A to Z' },
-  ];
-
   get filteredProducts(): ProductType[] {
     return this.paginatedProducts;
   }
 
   get currentEndIndex(): number {
     return Math.min(this.currentPage * this.pageSize, this.total);
-  }
-
-  // Selection
-  get isAllSelected(): boolean {
-    const visible = this.paginatedProducts;
-    if (visible.length === 0) return false;
-    return visible.every(p => this.selectedIds.has(p.id));
-  }
-
-  get selectedCount(): number {
-    return this.selectedIds.size;
-  }
-
-  isSelected(id: string): boolean {
-    return this.selectedIds.has(id);
-  }
-
-  toggleSelect(id: string): void {
-    if (this.selectedIds.has(id)) {
-      this.selectedIds.delete(id);
-    } else {
-      this.selectedIds.add(id);
-    }
-  }
-
-  toggleSelectAll(event: Event): void {
-    const checked = (event.target as HTMLInputElement).checked;
-    if (checked) {
-      this.paginatedProducts.forEach(p => this.selectedIds.add(p.id));
-    } else {
-      this.paginatedProducts.forEach(p => this.selectedIds.delete(p.id));
-    }
-  }
-
-  clearSelection(): void {
-    this.selectedIds.clear();
   }
 
   loadProducts(page: number, delay = 0): void {
@@ -276,7 +232,7 @@ export class ProductListComponent implements OnInit {
     };
 
     this.listRequest = (delay > 0 ? timer(delay) : of(0)).pipe(
-      switchMap(() => this.productApi.listAdmin(query)),
+      switchMap(() => this.productApi.listAdmin(query).pipe(loaderMode(delay ? 'corner' : 'screen'))),
       takeUntilDestroyed(this.destroyRef),
       finalize(() => { this.loading = false; }),
     ).subscribe({
@@ -306,11 +262,6 @@ export class ProductListComponent implements OnInit {
   }
 
   // Filter & Page controls
-  setStockFilter(tab: AdminProductStockFilter): void {
-    this.stockFilter = tab;
-    this.loadProducts(1);
-  }
-
   onSearchChange(): void {
     this.loadProducts(1, 300);
   }
@@ -335,10 +286,6 @@ export class ProductListComponent implements OnInit {
     this.loadProducts(1);
   }
 
-  onSortChange(): void {
-    this.loadProducts(1);
-  }
-
   onPageChange(page: number): void {
     this.loadProducts(page);
   }
@@ -353,8 +300,6 @@ export class ProductListComponent implements OnInit {
     this.selectedCategory = 'all';
     this.selectedSubCategory = 'all';
     this.selectedBrand = 'all';
-    this.stockFilter = 'all';
-    this.sortBy = 'stock_desc';
     this.loadProducts(1);
   }
 
@@ -371,37 +316,11 @@ export class ProductListComponent implements OnInit {
       finalize(() => { this.busy = false; }),
     ).subscribe({
       next: () => {
-        this.selectedIds.delete(product.id);
         this.triggerToast(`"${product.name}" removed from catalog`, 'warning');
         this.loadProducts(this.currentPage);
       },
       error: err => {
         void showSaveValidation(extractProductApiError(err, 'Could not delete product.'));
-      },
-    });
-  }
-
-  async bulkDelete(): Promise<void> {
-    const ids = Array.from(this.selectedIds);
-    if (this.busy || ids.length === 0) return;
-
-    if (!await confirmAction(`Are you sure you want to delete ${ids.length} selected product(s)?`) ||
-        this.destroyRef.destroyed || this.busy) {
-      return;
-    }
-
-    this.busy = true;
-    this.productApi.bulkDeleteAdmin(ids).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => { this.busy = false; }),
-    ).subscribe({
-      next: ({ deletedCount }) => {
-        this.triggerToast(`${deletedCount} products deleted successfully`, 'warning');
-        this.clearSelection();
-        this.loadProducts(this.currentPage);
-      },
-      error: err => {
-        void showSaveValidation(extractProductApiError(err, 'Could not delete selected products.'));
       },
     });
   }

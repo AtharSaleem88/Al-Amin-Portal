@@ -35,7 +35,7 @@ export interface CustomerDirectory {
 @Injectable({ providedIn: 'root' })
 export class CustomerApi {
   private readonly http = inject(HttpClient);
-  private readonly url = inject(APP_CONFIG).apiBaseUrl + '/Customer/Directory';
+  private readonly url = inject(APP_CONFIG).apiBaseUrl + '/customers';
 
   directory(query: CustomerDirectoryQuery) {
     return this.http.get<CustomerDirectory>(this.url, { params: { ...query } });

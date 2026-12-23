@@ -1,5 +1,5 @@
-@if(workflowService.loadError()){<div class="alert alert-warning" role="alert">{{workflowService.loadError()}} <button type="button" class="btn btn-link btn-sm" (click)="workflowService.refresh()">Retry</button></div>}
-@if(workflowService.loading() && !orders.length){<p role="status">Loading orders…</p>}
+@if(workflowService.loadError()){<div class="alert alert-warning" role="alert">{{workflowService.loadError()}} <button type="button" class="btn btn-link btn-sm" (click)="workflowService.retry()">Retry</button></div>}
+@if(workflowService.loading() && !orders.length){<p class="loading-text" role="status">Loading orders…</p>}
 <!-- ========================================================
      Executive Page Header & Actions
      ======================================================== -->
@@ -121,8 +121,8 @@
       </div>
 
       <!-- Search Box with Clear Button & Page Size -->
-      <div class="d-flex align-items-center gap-2 ms-auto flex-wrap flex-sm-nowrap">
-        <div class="search-box-wrapper flex-grow-1">
+      <div class="portal-list-toolbar w-100">
+        <div class="search-box-wrapper">
           <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
           <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
                  class="form-control search-input shadow-none"
@@ -136,9 +136,9 @@
 
         <!-- Page Size Selector Above -->
         <select appThemedDropdown [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)" class="form-select page-select-input shadow-none">
-          <option [ngValue]="10">10 / page</option>
-          <option [ngValue]="20">20 / page</option>
+          <option [ngValue]="25">25 / page</option>
           <option [ngValue]="50">50 / page</option>
+          <option [ngValue]="100">100 / page</option>
         </select>
       </div>
     </div>
@@ -172,7 +172,7 @@
           <th style="min-width: 160px;">Customer Details</th>
           <th class="d-none d-lg-table-cell" style="min-width: 130px;">Date &amp; Time</th>
           <th class="d-none d-lg-table-cell text-center" style="width: 110px;">Status</th>
-          <th class="d-none d-lg-table-cell text-end" style="width: 110px;">Net Total</th>
+          <th class="d-none d-lg-table-cell text-end" style="width: 160px;">Net Total</th>
           <th class="d-none d-lg-table-cell text-end" style="width: 100px;">Actions</th>
         </tr>
       </thead>
@@ -262,21 +262,23 @@
             </td>
 
             <!-- Col 7: AMOUNT (Desktop) -->
-            <td class="text-end d-none d-lg-table-cell">
+            <td class="text-end text-nowrap d-none d-lg-table-cell">
               <span class="fw-bold text-dark fs-13 font-monospace font-jost">Rs {{item.totalAmount | number:'1.2-2'}}</span>
+              @if (item.deliveryFee) { <small class="text-muted fs-11 d-block">Delivery fee Rs {{ item.deliveryFee | number:'1.2-2' }}</small> }
+              @if (item.discount) { <small class="text-success fs-11 d-block">Discount − Rs {{ item.discount | number:'1.2-2' }}</small> }
             </td>
 
             <!-- Col 8: ACTIONS (Desktop: Compact & Clean) -->
             <td class="text-end d-none d-lg-table-cell">
               <div class="d-flex gap-1.5 justify-content-end align-items-center">
                 <!-- Details Button (Opens full modal with all operational workflows) -->
-                <button type="button" class="cat-action-btn text-primary border-primary-subtle bg-primary-subtle" (click)="openOrderModal(item, orderDetailsModal)" ngbTooltip="View Order Details &amp; Actions">
+                <button type="button" class="cat-action-btn text-primary border-primary-subtle bg-primary-subtle" (click)="openOrderModal(item, orderDetailsModal)" ngbTooltip="View order details">
                   <i  class="portal-icon ti ti-eye fs-15" aria-hidden="true"></i>
                 </button>
-                <!-- Cancel Order Button (Opens reason popup) -->
-                @if(item.status === 'Placed' && showOrderActions('Received')){
-                  <button type="button" class="cat-action-btn text-danger border-danger-subtle bg-danger-subtle" (click)="openCancelOrderModal(item, cancelReasonModal)" ngbTooltip="Cancel Order">
-                    <i  class="portal-icon ti ti-circle-x fs-15" aria-hidden="true"></i>
+                @if (canEditOrder(item)) {
+                  <button type="button" class="cat-action-btn" [disabled]="loadingEditor || isChanging(item)"
+                          (click)="openEditOrderModal(item, editOrderModal)" aria-label="Edit order items" ngbTooltip="Edit order items">
+                    <i class="portal-icon ti ti-pencil fs-15" aria-hidden="true"></i>
                   </button>
                 }
               </div>
@@ -340,6 +342,8 @@
                         <th class="dtr-child-title">Net Total</th>
                         <td class="dtr-child-data">
                           <span class="fw-bold text-dark fs-13 font-monospace font-jost">Rs {{item.totalAmount | number:'1.2-2'}}</span>
+                          @if (item.deliveryFee) { <small class="text-muted fs-11 d-block">Delivery fee Rs {{ item.deliveryFee | number:'1.2-2' }}</small> }
+                          @if (item.discount) { <small class="text-success fs-11 d-block">Discount − Rs {{ item.discount | number:'1.2-2' }}</small> }
                         </td>
                       </tr>
                       @if(item.substitutionPreference || item.hasOutOfStockItems){
@@ -390,12 +394,9 @@
                               <i  class="portal-icon ti ti-eye fs-14" aria-hidden="true"></i>
                               <span>Details</span>
                             </button>
-                            @if(item.status === 'Placed' && showOrderActions('Received')){
-                              <button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 py-1 px-3 fs-12 cursor-pointer"
-                                      (click)="openCancelOrderModal(item, cancelReasonModal)">
-                                <i  class="portal-icon ti ti-circle-x fs-14" aria-hidden="true"></i>
-                                <span>Cancel Order</span>
-                              </button>
+                            @if (canEditOrder(item)) {
+                              <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="loadingEditor || isChanging(item)"
+                                      (click)="openEditOrderModal(item, editOrderModal)">Edit items</button>
                             }
                           </div>
                         </td>
@@ -445,38 +446,47 @@
 <!-- ========================================================================= -->
 <ng-template #orderDetailsModal let-modal>
   @if (selectedOrder; as order) {
-    <div class="modal-header">
+    <div class="modal-header px-3 px-md-4">
       <div>
         <h2 class="modal-title h5 mb-1">Order #{{ order.orderNo }}</h2>
         <span class="badge" [ngClass]="getStatusBadgeClass(order.status)">{{ order.status }}</span>
       </div>
       <button type="button" class="btn-close" aria-label="Close order details" (click)="modal.close()"></button>
     </div>
-    <div class="modal-body">
+    <div class="modal-body px-3 px-md-4">
       <div class="row g-3 mb-4">
         <div class="col-md-6">
+          <section class="order-view-panel">
           <h3 class="h6">Customer and delivery</h3>
-          <div>{{ order.customer.name }}</div>
-          @if (order.customer.phone) { <div>{{ order.customer.phone }}</div> }
-          @if (order.customer.email) { <div>{{ order.customer.email }}</div> }
-          <div>{{ order.customer.deliveryAddress }}</div>
-          @if (order.assignedRider) { <div class="mt-2"><strong>Rider</strong> {{ order.assignedRider.name }}</div> }
+          <dl class="order-detail-fields">
+            <dt>Customer</dt><dd>{{ order.customer.name }}</dd>
+            @if (order.customer.phone) { <dt>Phone</dt><dd>{{ order.customer.phone }}</dd> }
+            @if (order.customer.email) { <dt>Email</dt><dd>{{ order.customer.email }}</dd> }
+            <dt>Address</dt><dd>{{ order.customer.deliveryAddress || '—' }}</dd>
+            @if (order.assignedRider) { <dt>Rider</dt><dd>{{ order.assignedRider.name }}</dd> }
+          </dl>
+          </section>
         </div>
         <div class="col-md-6">
+          <section class="order-view-panel">
           <h3 class="h6">Order and payment</h3>
-          <div>{{ order.date }} {{ order.time }}</div>
-          <div>{{ order.paymentType }} · {{ order.paymentVerified ? 'Paid' : 'Unpaid' }}</div>
-          @if (order.substitutionNotes) { <div>{{ order.substitutionNotes }}</div> }
-          @if (order.cancellationReason) { <div>{{ order.cancellationReason }}</div> }
+          <dl class="order-detail-fields">
+            <dt>Placed at</dt><dd>{{ order.date }} {{ order.time }}</dd>
+            <dt>Payment method</dt><dd>{{ order.paymentType }}</dd>
+            <dt>Payment status</dt><dd>{{ order.paymentVerified ? 'Paid' : 'Unpaid' }}</dd>
+            @if (order.substitutionNotes) { <dt>Order note</dt><dd>{{ order.substitutionNotes }}</dd> }
+            @if (order.cancellationReason) { <dt>Cancellation reason</dt><dd>{{ order.cancellationReason }}</dd> }
+          </dl>
+          </section>
         </div>
       </div>
       <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table table-clean align-middle">
           <thead><tr><th>Product</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Total</th></tr></thead>
           <tbody>
             @for (item of order.items; track $index) {
               <tr>
-                <td><div class="d-flex align-items-center gap-2"><app-cdn-image [basePath]="null" [fallbackUrl]="item.image" [alt]="item.name" [width]="44" [height]="44" /><span>{{ item.name }} @if (item.specialInstructions) { <small class="d-block text-muted">{{ item.specialInstructions }}</small> }</span></div></td>
+                <td><div class="d-flex align-items-center gap-2"><app-cdn-image class="compact-thumbnail flex-shrink-0" [basePath]="null" [fallbackUrl]="item.image" [alt]="item.name" [width]="44" [height]="44" /><span>{{ item.name }} @if (item.specialInstructions) { <small class="d-block text-muted">{{ item.specialInstructions }}</small> }</span></div></td>
                 <td class="text-end">{{ item.orderedQty }}</td>
                 <td class="text-end">Rs {{ item.finalPrice | number:'1.2-2' }}</td>
                 <td class="text-end">Rs {{ item.totalPrice | number:'1.2-2' }}</td>
@@ -485,26 +495,23 @@
           </tbody>
         </table>
       </div>
-      <dl class="text-end mb-0">
+      <dl class="order-detail-fields order-view-totals">
         <dt>Subtotal</dt><dd>Rs {{ order.subtotal | number:'1.2-2' }}</dd>
         @if (order.deliveryFee) { <dt>Delivery fee</dt><dd>Rs {{ order.deliveryFee | number:'1.2-2' }}</dd> }
         @if (order.packagingFee) { <dt>Bag fee</dt><dd>Rs {{ order.packagingFee | number:'1.2-2' }}</dd> }
-        @if (order.discount) { <dt>Discount</dt><dd>Rs {{ order.discount | number:'1.2-2' }}</dd> }
+        @if (order.discount) { <dt>Discount</dt><dd>− Rs {{ order.discount | number:'1.2-2' }}</dd> }
         <dt>Total</dt><dd class="fw-bold">Rs {{ order.totalAmount | number:'1.2-2' }}</dd>
       </dl>
     </div>
     <div class="modal-footer">
       @if (order.status === 'Placed' && showOrderActions('Received')) {
-        <button type="button" class="btn btn-primary" [disabled]="savingOrder" (click)="updateStatus(order, 'Accepted')">Accept order</button>
-        <button type="button" class="btn btn-outline-danger" [disabled]="savingOrder" (click)="openCancelOrderModal(order, cancelReasonModal)">Cancel order</button>
+        <button type="button" class="btn btn-primary" [disabled]="isChanging(order)" (click)="updateStatus(order, 'Accepted')">Accept order</button>
+        <button type="button" class="btn btn-outline-danger" [disabled]="isChanging(order)" (click)="openCancelOrderModal(order, cancelReasonModal)">Cancel order</button>
       } @else if (order.status === 'Accepted' && showOrderActions('Accepted')) {
-        <button type="button" class="btn btn-primary" [disabled]="savingOrder" (click)="openAssignRiderModal(order, assignRiderModal)">Assign rider</button>
-        @if (canEditOrder(order)) {
-          <button type="button" class="btn btn-outline-primary" [disabled]="savingOrder" (click)="openEditOrderModal(order, editOrderModal)">Edit items</button>
-        }
+        <button type="button" class="btn btn-primary" [disabled]="isChanging(order)" (click)="openAssignRiderModal(order, assignRiderModal)">Assign rider</button>
       } @else if (order.status === 'Rider assigned' && showOrderActions('AssignedToRider')) {
-        <button type="button" class="btn btn-outline-primary" [disabled]="savingOrder" (click)="openAssignRiderModal(order, assignRiderModal)">Reassign rider</button>
-        <button type="button" class="btn btn-outline-danger" [disabled]="savingOrder" (click)="unassignRider(order)">Unassign rider</button>
+        <button type="button" class="btn btn-primary" [disabled]="isChanging(order)" (click)="openCompleteOrderModal(order, completeOrderModal)">Complete order</button>
+        <button type="button" class="btn btn-outline-primary" [disabled]="isChanging(order)" (click)="openAssignRiderModal(order, assignRiderModal)">Reassign rider</button>
       }
       <button type="button" class="btn btn-outline-secondary" (click)="modal.close()">Close</button>
     </div>
@@ -515,152 +522,117 @@
 <!-- ASSIGN RIDER MODAL                                                        -->
 <!-- ========================================================================= -->
 <ng-template #assignRiderModal let-modal>
-  @if(targetOrderForAssignment){
-    <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-      <h5 class="modal-title fw-bold text-dark mb-0 fs-16 font-jost">
-        Assign Rider
-      </h5>
-      <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.close()"></button>
+  @if (targetOrderForAssignment; as order) {
+    <div class="modal-header px-3 px-md-4">
+      <div>
+        <h2 class="modal-title h5 mb-1">{{ order.assignedRider ? 'Reassign rider' : 'Assign rider' }} · Order #{{ order.orderNo }}</h2>
+        <span class="badge" [ngClass]="getStatusBadgeClass(order.status)">{{ order.status }}</span>
+      </div>
+      <button type="button" class="btn-close" aria-label="Close rider assignment" (click)="modal.close()"></button>
     </div>
 
-    <div class="modal-body p-4 bg-light-subtle">
-      <!-- Order Brief -->
-      <div class="card border rounded-3 p-3 mb-3 bg-white shadow-none">
-        <div class="row g-3 align-items-center text-muted fs-11">
-          <div class="col-sm-5">
-            <span class="text-uppercase fs-10 fw-bold text-muted d-block">Delivery Address</span>
-            <span class="text-dark fw-medium d-block text-break" [title]="targetOrderForAssignment.customer.deliveryAddress">
-              {{targetOrderForAssignment.customer.deliveryAddress}}
-            </span>
-          </div>
-          <div class="col-sm-4">
-            <span class="text-uppercase fs-10 fw-bold text-muted d-block">Payment &amp; Amount</span>
-            <span class="text-dark fw-bold font-monospace">Rs {{targetOrderForAssignment.totalAmount | number:'1.2-2'}} ({{targetOrderForAssignment.paymentType}})</span>
-          </div>
-          <div class="col-sm-3 text-sm-end">
-            <span class="badge bg-info-subtle text-info border fs-10 me-1">{{targetOrderForAssignment.deliveryTimeType}}</span>
-            <span class="badge fs-10" [ngClass]="getStatusBadgeClass(targetOrderForAssignment.status)">{{targetOrderForAssignment.status}}</span>
-          </div>
+    <div class="modal-body px-3 px-md-4">
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <section class="order-view-panel">
+            <h3 class="h6">Deliver to</h3>
+            <dl class="order-detail-fields">
+              <dt>Customer</dt><dd>{{ order.customer.name }}</dd>
+              @if (order.customer.phone) { <dt>Phone</dt><dd>{{ order.customer.phone }}</dd> }
+              <dt>Address</dt><dd>{{ order.customer.deliveryAddress || '—' }}</dd>
+            </dl>
+          </section>
+        </div>
+        <div class="col-md-6">
+          <section class="order-view-panel">
+            <h3 class="h6">Payment</h3>
+            <dl class="order-detail-fields">
+              <dt>Payment method</dt><dd>{{ order.paymentType }}</dd>
+              <dt>Payment status</dt><dd>{{ order.paymentVerified ? 'Paid' : 'Unpaid' }}</dd>
+              @if (order.deliveryFee) { <dt>Delivery fee</dt><dd>Rs {{ order.deliveryFee | number:'1.2-2' }}</dd> }
+              @if (order.discount) { <dt>Discount</dt><dd>− Rs {{ order.discount | number:'1.2-2' }}</dd> }
+              <dt>Total</dt><dd class="fw-bold">Rs {{ order.totalAmount | number:'1.2-2' }}</dd>
+            </dl>
+          </section>
         </div>
       </div>
 
-      <!-- Filter & Search Controls -->
       <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <div class="filter-segmented-control">
-          <button type="button" class="segment-btn"
-                  [class.active]="riderFilterTab === 'available'"
-                  (click)="riderFilterTab = 'available'">
-            <span>Online &amp; Available</span>
-            <span class="count-pill">{{getRiderCounts().available}}</span>
+          <button type="button" class="segment-btn" [class.active]="riderFilterTab === 'available'" (click)="riderFilterTab = 'available'">
+            <span>Online</span>
+            <span class="count-pill">{{ getRiderCounts().available }}</span>
           </button>
-          <button type="button" class="segment-btn"
-                  [class.active]="riderFilterTab === 'all'"
-                  (click)="riderFilterTab = 'all'">
-            <span>All Riders</span>
-            <span class="count-pill">{{getRiderCounts().all}}</span>
+          <button type="button" class="segment-btn" [class.active]="riderFilterTab === 'all'" (click)="riderFilterTab = 'all'">
+            <span>All riders</span>
+            <span class="count-pill">{{ getRiderCounts().all }}</span>
           </button>
         </div>
-
         <div class="search-box-wrapper rider-search">
           <i class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
-          <input type="text" [(ngModel)]="riderSearchTerm" class="form-control search-input shadow-none" placeholder="Search riders by name, phone or email" aria-label="Search riders">
+          <input type="text" [(ngModel)]="riderSearchTerm" class="form-control search-input shadow-none" placeholder="Search riders" aria-label="Search riders by name, phone or email">
         </div>
       </div>
 
       @if (ridersLoadError) {
-        <div class="alert alert-warning d-flex align-items-center justify-content-between py-2 px-3 mb-3 fs-12" role="alert">
+        <div class="alert alert-warning d-flex align-items-center justify-content-between" role="alert">
           <span>{{ ridersLoadError }}</span>
-          <button type="button" class="btn btn-sm btn-link p-0 fs-12" (click)="loadRiders()">Retry</button>
+          <button type="button" class="btn btn-sm btn-outline-primary" (click)="loadRiders()">Retry</button>
+        </div>
+      } @else if (ridersLoading) {
+        <p class="loading-text text-center text-muted py-4 mb-0" role="status">Loading riders…</p>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-clean align-middle mb-0">
+            <thead><tr><th>Rider</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+            <tbody>
+              @for (rider of getFilteredRiders(); track rider.id) {
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="rider-initial" aria-hidden="true">{{ (rider.name || 'R').charAt(0).toUpperCase() }}</span>
+                      <div class="rider-contact">
+                        <span class="fw-semibold text-dark">{{ rider.name }}</span>
+                        @if (rider.phoneNumber) { <small class="d-block text-muted">{{ rider.phoneNumber }}</small> }
+                        @if (rider.email) { <small class="d-block text-muted">{{ rider.email }}</small> }
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge" [ngClass]="isRiderOnline(rider) ? 'bg-success-subtle text-success' : (!isRiderAccountActive(rider) ? 'bg-danger-subtle text-danger' : 'bg-secondary-subtle text-secondary')">
+                      {{ isRiderOnline(rider) ? 'Online' : (!isRiderAccountActive(rider) ? 'Suspended' : 'Offline') }}
+                    </span>
+                  </td>
+                  <td class="text-end text-nowrap">
+                    @if (order.assignedRider?.id === rider.id) {
+                      <span class="badge bg-primary-subtle text-primary">Current rider</span>
+                    } @else if (isRiderOnline(rider)) {
+                      <button type="button" class="btn btn-sm btn-primary" [disabled]="isChanging(order)"
+                              [attr.aria-label]="(order.assignedRider ? 'Reassign to ' : 'Assign ') + rider.name"
+                              (click)="assignRider(order, rider, modal)">{{ order.assignedRider ? 'Reassign' : 'Assign' }}</button>
+                    } @else {
+                      <span class="text-muted">Unavailable</span>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3" class="text-center py-4">
+                    <p class="mb-2">{{ riderFilterTab === 'available' && getRiderCounts().all ? 'No online riders found.' : 'No riders found.' }}</p>
+                    @if (getRiderCounts().all && (riderFilterTab === 'available' || riderSearchTerm)) {
+                      <button type="button" class="btn btn-sm btn-outline-primary" (click)="riderFilterTab = 'all'; riderSearchTerm = ''">Show all riders</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
         </div>
       }
-
-      <!-- Riders List -->
-      <div class="rider-list">
-        @if (ridersLoading) {
-          <div class="text-center py-4 text-muted bg-white rounded border" role="status">
-            <p class="fs-12 fw-medium mb-0">Loading riders…</p>
-          </div>
-        } @else if (!ridersLoadError) {
-          @for(rider of getFilteredRiders(); track rider.id){
-            <div class="rider-card card border rounded-3 p-3 mb-0 bg-white shadow-none"
-                 [ngClass]="{'border-success-subtle': isRiderOnline(rider), 'opacity-75 bg-light': !isRiderOnline(rider)}">
-              <div class="rider-row">
-                <!-- Rider Info -->
-                <div class="rider-info d-flex align-items-center gap-3">
-                  <div class="position-relative flex-shrink-0">
-                    <div class="cat-metric-icon"
-                         [ngClass]="isRiderOnline(rider) ? 'bg-success-subtle text-success border-success-subtle' : 'bg-light text-muted'"
-                         style="width: 40px; height: 40px; border-radius: 8px;">
-                      {{(rider.name || 'R').charAt(0).toUpperCase()}}
-                    </div>
-                    <span class="position-absolute bottom-0 end-0 p-1 border border-white rounded-circle"
-                          [ngClass]="isRiderOnline(rider) ? 'bg-success' : (!isRiderAccountActive(rider) ? 'bg-danger' : 'bg-secondary')"
-                          style="width: 10px; height: 10px;"
-                          [title]="isRiderOnline(rider) ? 'Online' : (!isRiderAccountActive(rider) ? 'Suspended' : 'Offline')"></span>
-                  </div>
-
-                  <div>
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                      <h6 class="fw-bold text-dark mb-0 fs-13 font-jost">{{rider.name}}</h6>
-                      <span class="badge fs-10" [ngClass]="isRiderOnline(rider) ? 'bg-success-subtle text-success' : (!isRiderAccountActive(rider) ? 'bg-danger-subtle text-danger' : 'bg-secondary-subtle text-secondary')">
-                        {{ isRiderOnline(rider) ? 'Online' : (!isRiderAccountActive(rider) ? 'Suspended' : 'Offline') }}
-                      </span>
-                      @if(targetOrderForAssignment.assignedRider?.id === rider.id){
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-10">Assigned to Order</span>
-                      }
-                    </div>
-
-                    <div class="d-flex align-items-center gap-3 mt-1 text-muted fs-11 flex-wrap">
-                      @if(rider.phoneNumber){
-                        <span><i class="portal-icon ti ti-phone me-1" aria-hidden="true"></i>{{rider.phoneNumber}}</span>
-                      }
-                      @if(rider.email){
-                        <span><i class="portal-icon ti ti-mail me-1" aria-hidden="true"></i>{{rider.email}}</span>
-                      }
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Action -->
-                <div>
-                  @if(targetOrderForAssignment.assignedRider?.id === rider.id){
-                    <button type="button" class="btn btn-sm btn-outline-primary py-1.5 px-3 fs-11 fw-semibold" disabled>Currently Assigned</button>
-                  } @else if(isRiderOnline(rider)){
-                    <button type="button"
-                            [disabled]="savingOrder"
-                            (click)="assignRider(targetOrderForAssignment, rider, modal)"
-                            class="rider-dispatch btn btn-sm btn-primary py-2 px-3 fw-semibold shadow-sm"
-                            style="background: #53174D; border-color: #53174D;">
-                      <span>{{ targetOrderForAssignment.assignedRider ? 'Reassign Rider' : 'Assign & Dispatch' }}</span>
-                    </button>
-                  } @else {
-                    <button type="button" class="btn btn-sm btn-light border py-1 px-3 text-muted fs-11" disabled>{{ !isRiderAccountActive(rider) ? 'Suspended' : 'Offline' }}</button>
-                  }
-                </div>
-              </div>
-            </div>
-          } @empty {
-            <div class="text-center py-4 text-muted bg-white rounded border">
-              <i class="portal-icon ti ti-moped fs-32 text-muted opacity-50 mb-1" aria-hidden="true"></i>
-              <p class="fs-12 fw-semibold text-dark mb-1">No Riders Found</p>
-              <p class="fs-11 text-muted mb-2">
-                @if(riderFilterTab === 'available' && getRiderCounts().all > 0){
-                  No online riders match your criteria. Switch tab to "All Riders" to view offline riders.
-                } @else {
-                  No riders registered in the backend or matching your search.
-                }
-              </p>
-              @if(riderFilterTab === 'available' || riderSearchTerm){
-                <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2 fs-11" (click)="riderFilterTab = 'all'; riderSearchTerm = ''">Show All Riders</button>
-              }
-            </div>
-          }
-        }
-      </div>
     </div>
 
-    <div class="modal-footer border-top py-3 px-4 bg-light d-flex justify-content-end">
-      <button type="button" class="btn btn-sm btn-outline-secondary fs-12 cursor-pointer px-3" (click)="modal.close()">Close</button>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-secondary" (click)="modal.close()">Close</button>
     </div>
   }
 </ng-template>
@@ -887,90 +859,48 @@
 <!-- ========================================================================= -->
 <!-- DEDICATED ORDER CANCELLATION MODAL WITH MANDATORY REASON                  -->
 <!-- ========================================================================= -->
-<ng-template #cancelReasonModal let-modal>
-  @if(targetOrderForCancel){
-    <div class="modal-header border-bottom py-3 px-4 bg-white d-flex align-items-center justify-content-between">
-      <div class="d-flex align-items-center gap-2.5">
-        <div class="rounded-circle bg-danger-subtle text-danger p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
-          <i  class="portal-icon ti ti-circle-x fs-18" aria-hidden="true"></i>
-        </div>
-        <div>
-          <h5 class="modal-title fw-bold text-dark mb-0 fs-15 font-jost">
-            Cancel Order #{{targetOrderForCancel.id}}
-          </h5>
-        </div>
-      </div>
-      <button type="button" class="btn-close cursor-pointer" aria-label="Close" (click)="modal.close()"></button>
+<ng-template #completeOrderModal let-modal>
+  @if (targetOrderForCompletion; as order) {
+    <div class="modal-header">
+      <h2 class="modal-title h5 mb-0">Complete order #{{ order.orderNo }}?</h2>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.close()"></button>
     </div>
+    <div class="modal-body">
+      <p class="mb-0">The order will be marked delivered and paid, with Rs {{ order.totalAmount | number:'1.2-2' }} in cash recorded for {{ order.assignedRider?.name || 'its rider' }}. This cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-secondary" (click)="modal.close()">Not yet</button>
+      <button type="button" class="btn btn-primary" (click)="confirmOrderCompletion(modal)">Complete order</button>
+    </div>
+  }
+</ng-template>
 
-    <div class="modal-body p-4 bg-white">
-      @if (cancelError) {
-        <div class="alert alert-danger py-2 px-3 fs-12 mb-3 d-flex align-items-center gap-2 rounded-2">
-          <i  class="portal-icon ti ti-alert-circle fs-16" aria-hidden="true"></i>
-          <span>{{ cancelError }}</span>
-        </div>
-      }
-
-      <!-- Order Overview Info -->
-      <div class="p-3 bg-light rounded-3 mb-3 border fs-12">
-        <div class="row g-2">
-          <div class="col-sm-6">
-            <span class="text-muted d-block fs-11">Customer:</span>
-            <strong class="text-dark">{{ targetOrderForCancel.customer.name }}</strong>
-            <small class="text-muted d-block">{{ targetOrderForCancel.customer.phone }}</small>
-          </div>
-          <div class="col-sm-6 text-sm-end">
-            <span class="text-muted d-block fs-11">Net Total:</span>
-            <strong class="text-primary font-monospace fs-14 font-jost">Rs {{ targetOrderForCancel.totalAmount | number:'1.2-2' }}</strong>
-          </div>
-        </div>
-
-        @if(targetOrderForCancel.hasOutOfStockItems){
-          <div class="alert alert-warning py-1.5 px-2.5 fs-11 mb-0 mt-2 rounded-2 d-flex align-items-center gap-2">
-            <i  class="portal-icon ti ti-alert-triangle fs-14 text-warning flex-shrink-0" aria-hidden="true"></i>
-            <div>This order contains items marked out of stock. Customer preference: <strong>{{ targetOrderForCancel.substitutionPreference || 'Call Me' }}</strong>.</div>
-          </div>
-        }
-      </div>
-
-      <!-- Cancellation Category -->
+<ng-template #cancelReasonModal let-modal>
+  @if (targetOrderForCancel; as order) {
+    <div class="modal-header">
+      <h2 class="modal-title h5 mb-0">Order #{{ order.orderNo }}</h2>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.close()"></button>
+    </div>
+    <div class="modal-body">
+      @if (cancelError) { <p class="alert alert-danger" role="alert">{{ cancelError }}</p> }
       <div class="mb-3">
-        <label class="form-label fs-12 fw-bold text-dark">
-          Cancellation Category <span class="text-danger">*</span>
-        </label>
-        <select appThemedDropdown [(ngModel)]="cancelReasonCategory" class="form-select form-select-sm shadow-none">
-          @for(cat of cancellationCategories; track cat){
-            <option [value]="cat">{{ cat }}</option>
+        <label for="cancel-order-reason" class="form-label fw-semibold">Cancellation reason</label>
+        <select id="cancel-order-reason" appThemedDropdown [(ngModel)]="cancelReasonCategory"
+                class="form-select">
+          @for (reason of cancellationCategories; track reason) {
+            <option [value]="reason">{{ reason }}</option>
           }
         </select>
       </div>
-
-      <!-- Operational Notes -->
-      <div class="mb-3">
-        <label class="form-label fs-12 fw-bold text-dark">
-          Operational Notes &amp; Actions Taken:
-        </label>
-        <textarea [(ngModel)]="cancelReasonNotes" rows="3" class="form-control form-control-sleek"
-                  placeholder="e.g. Spoke to customer via phone; customer declined alternate brand. Or delivery location is 8km outside service zone..."></textarea>
-        <small class="text-muted fs-11">These notes will be logged in the permanent audit trail.</small>
-      </div>
-
-      <!-- Notify Customer Checkbox -->
-      <div class="form-check fs-12">
-        <input class="form-check-input cursor-pointer" type="checkbox" id="cancelNotifyCust" [(ngModel)]="cancelNotifyCustomer">
-        <label class="form-check-label cursor-pointer text-dark" for="cancelNotifyCust">
-          Notify customer via In-App notification of order cancellation
-        </label>
+      <div>
+        <label for="cancel-order-notes" class="form-label fw-semibold">Cancellation notes</label>
+        <textarea id="cancel-order-notes" [(ngModel)]="cancelReasonNotes" rows="3"
+                  class="form-control"></textarea>
       </div>
     </div>
-
-    <div class="modal-footer border-top py-3 px-4 bg-light d-flex justify-content-between align-items-center">
-      <button type="button" class="btn-modal-cancel" (click)="modal.close()">Keep Order</button>
-      <button type="button" class="btn btn-sm btn-danger px-3.5 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5 shadow-sm"
-              (click)="confirmOrderCancellation()">
-        <i  class="portal-icon ti ti-circle-x fs-15" aria-hidden="true"></i>
-        <span>Confirm Cancellation</span>
-      </button>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-secondary" (click)="modal.close()">Keep Order</button>
+      <button type="button" class="btn btn-primary" (click)="confirmOrderCancellation()">Confirm Cancellation</button>
     </div>
   }
 </ng-template>
@@ -980,26 +910,36 @@
 <!-- ========================================================================= -->
 <ng-template #editOrderModal let-modal>
   <div class="modal-header">
-    <h2 class="modal-title h5">Edit order items</h2>
+    <h2 class="modal-title h5">Edit order @if (lineOrderNo) { #{{ lineOrderNo }} }</h2>
     <button type="button" class="btn-close" aria-label="Close editor" (click)="modal.close()"></button>
   </div>
   <div class="modal-body">
+    @if (lineError) { <p class="alert alert-danger" role="alert"><strong>Your changes were not saved.</strong> {{ lineError }}</p> }
     <form class="mb-3" (ngSubmit)="findOrderProducts()">
       <label for="order-product-search" class="form-label">Product barcode</label>
-      <div class="input-group">
-        <input id="order-product-search" name="catalogQuery" class="form-control" type="search" [(ngModel)]="catalogQuery" placeholder="Enter or scan a barcode" maxlength="64">
-        <button type="submit" class="btn btn-outline-primary" [disabled]="catalogLoading || !catalogQuery.trim()">Search</button>
-      </div>
+      <input id="order-product-search" name="catalogQuery" class="form-control" type="search" autocomplete="off" [(ngModel)]="catalogQuery" (ngModelChange)="findOrderProducts(300)" placeholder="Enter or scan a barcode" maxlength="64">
     </form>
+    <div role="status">
+      @if (lastAddedLine; as added) {
+        <p class="alert alert-success py-2">
+          @if (lastAdded?.again) { <strong>{{ added.name }}</strong> was already in this order. Its quantity is now {{ added.quantity }}. }
+          @else { <strong>{{ added.name }}</strong> added to this order. Quantity: {{ added.quantity }}. }
+        </p>
+      }
+    </div>
     @if (catalogLoading) { <p role="status">Searching products…</p> }
+    @if (catalogError) { <p class="text-danger" role="alert">{{ catalogError }}</p> }
     @if (catalogSearched) { <p>Barcode searched <strong>{{ searchedBarcode }}</strong></p> }
     @if (catalogSearched && !catalogResults.length) { <p>No in-stock products match this barcode.</p> }
     @if (catalogResults.length) {
       <ul class="list-group mb-3">
         @for (product of catalogResults; track product.id) {
           <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
-            <span class="d-flex align-items-center gap-2"><app-cdn-image [basePath]="null" [fallbackUrl]="product.image || null" [alt]="product.title" [width]="40" [height]="40" />{{ product.title }} · Rs {{ product.price | number:'1.2-2' }}</span>
-            <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="savingOrder" (click)="addOrderProduct(product)">Add</button>
+            <span class="d-flex align-items-center gap-2"><app-cdn-image class="compact-thumbnail flex-shrink-0" [basePath]="null" [fallbackUrl]="product.image || null" [alt]="product.title" [width]="40" [height]="40" />{{ product.title }} · Rs {{ product.price | number:'1.2-2' }}</span>
+            <span class="d-flex align-items-center gap-2 flex-shrink-0">
+              @if (orderQuantity(product.id); as quantity) { <span class="badge bg-success">{{ quantity }} in order</span> }
+              <button type="button" class="btn btn-sm btn-outline-primary" [attr.aria-label]="'Add ' + product.title" (click)="addOrderProduct(product)">Add</button>
+            </span>
           </li>
         }
       </ul>
@@ -1009,26 +949,30 @@
         <thead><tr><th>Product</th><th>Quantity</th><th class="text-end">Unit price</th><th class="text-end">Total</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
         <tbody>
           @for (line of lineDraft; track line; let index = $index) {
-            <tr>
-              <td><div class="d-flex align-items-center gap-2"><app-cdn-image [basePath]="null" [fallbackUrl]="line.image || null" [alt]="line.name" [width]="44" [height]="44" /><span>{{ line.name }}</span></div></td>
-              <td><input class="form-control" style="width: 5rem" type="number" min="1" max="999" [(ngModel)]="line.quantity" [disabled]="savingOrder" [attr.aria-label]="'Quantity for ' + line.name"></td>
+            <tr [class.table-success]="line === lastAddedLine">
+              <td><div class="d-flex align-items-center gap-2"><app-cdn-image class="compact-thumbnail flex-shrink-0" [basePath]="null" [fallbackUrl]="line.image || null" [alt]="line.name" [width]="44" [height]="44" /><span>{{ line.name }}</span></div></td>
+              <td><input class="form-control" style="width: 5rem" type="number" min="1" max="999" [(ngModel)]="line.quantity" [attr.aria-label]="'Quantity for ' + line.name"></td>
               <td class="text-end">Rs {{ line.unitPrice | number:'1.2-2' }}</td>
               <td class="text-end">Rs {{ line.unitPrice * line.quantity | number:'1.2-2' }}</td>
-              <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" [disabled]="savingOrder" (click)="lineDraft.splice(index, 1)">Remove</button></td>
+              <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" (click)="lineDraft.splice(index, 1)">Remove</button></td>
             </tr>
           } @empty { <tr><td colspan="5">Add at least one item.</td></tr> }
         </tbody>
       </table>
     </div>
-    <div class="text-end">
-      <div>Subtotal · Rs {{ lineSubtotal | number:'1.2-2' }}</div>
-      @if (lineExtraCharges) { <div>Fees and tip · Rs {{ lineExtraCharges | number:'1.2-2' }}</div> }
-      <div class="fw-bold">Order total · Rs {{ lineTotal | number:'1.2-2' }}</div>
-    </div>
+    <dl class="order-detail-fields order-view-totals">
+      <dt>Subtotal</dt><dd>Rs {{ lineSubtotal | number:'1.2-2' }}</dd>
+      <dt>Delivery fee</dt><dd>Rs {{ lineCharges.delivery | number:'1.2-2' }}</dd>
+      @if (lineCharges.bag) { <dt>Bag fee</dt><dd>Rs {{ lineCharges.bag | number:'1.2-2' }}</dd> }
+      @if (lineCharges.tip) { <dt>Tip</dt><dd>Rs {{ lineCharges.tip | number:'1.2-2' }}</dd> }
+      @if (lineCharges.tax) { <dt>Tax</dt><dd>Rs {{ lineCharges.tax | number:'1.2-2' }}</dd> }
+      <dt>Discount</dt><dd>{{ lineCharges.discount ? '− ' : '' }}Rs {{ lineCharges.discount | number:'1.2-2' }}</dd>
+      <dt>Total</dt><dd class="fw-bold">Rs {{ lineTotal | number:'1.2-2' }}</dd>
+    </dl>
   </div>
   <div class="modal-footer">
-    <button type="button" class="btn btn-outline-secondary" [disabled]="savingOrder" (click)="modal.close()">Close</button>
-    <button type="button" class="btn btn-primary" [disabled]="savingOrder || !lineDraft.length" (click)="saveLiveOrderLines(modal)">Save items</button>
+    <button type="button" class="btn btn-outline-secondary" (click)="modal.close()">Close</button>
+    <button type="button" class="btn btn-primary" [disabled]="!lineDraft.length" (click)="saveLiveOrderLines(modal)">Save & Accept</button>
   </div>
 </ng-template>
 

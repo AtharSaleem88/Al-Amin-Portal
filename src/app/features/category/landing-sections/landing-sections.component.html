@@ -1,7 +1,7 @@
 <div class="landing-sections-page">
   @if (!loaded) {
     @if (loading) {
-      <p role="status">Loading sections…</p>
+      <p class="loading-text" role="status">Loading sections…</p>
     } @else {
       <button type="button" class="btn btn-outline-primary" (click)="load()">Try again</button>
     }
@@ -25,12 +25,12 @@
               <span class="order-number">{{ index + 1 }}</span>
             </div>
             <div class="source-fields">
-              <select class="form-select" [ngModel]="section.categoryId" (ngModelChange)="changeCategory(section, $event)"
+              <select class="form-select" [ngModel]="section.categoryId" (ngModelChange)="changeRowCategory(section, $event)"
                 [disabled]="saving" [attr.aria-label]="'Category for section ' + (index + 1)">
                 @if (!hasCategory(section.categoryId)) { <option [value]="section.categoryId">Unavailable category</option> }
                 @for (category of categories; track category.id) { <option [value]="category.id">{{ category.name }}</option> }
               </select>
-              <select class="form-select" [(ngModel)]="section.subcategoryId" [disabled]="saving || !hasCategory(section.categoryId)"
+              <select class="form-select" [ngModel]="section.subcategoryId" (ngModelChange)="changeRowSubcategory(section, $event)" [disabled]="saving || !hasCategory(section.categoryId)"
                 [attr.aria-label]="'Subcategory for section ' + (index + 1)">
                 <option [ngValue]="null">Entire category</option>
                 @if (section.subcategoryId && !hasSubcategory(section)) {
@@ -51,6 +51,9 @@
               <button type="button" class="remove-button" (click)="removeSection(section.id)" [disabled]="saving"
                 [attr.aria-label]="'Remove section ' + (index + 1)"><i class="portal-icon ti ti-trash" aria-hidden="true"></i></button>
             </div>
+            <app-section-products class="section-products" [categoryId]="section.categoryId" [subcategoryId]="section.subcategoryId"
+              [products]="section.products" [disabled]="saving || !hasCategory(section.categoryId)" [label]="'section ' + (index + 1)"
+              (productsChange)="setProducts(section, $event)" />
           </div>
         } @empty {
           <p class="empty-state mb-0">No product sections yet.</p>

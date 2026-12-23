@@ -31,34 +31,7 @@
      Main Coupons Console Card
      ======================================================== -->
 <div class="cat-main-card overflow-hidden mb-4">
-  
-  <!-- Header Toolbar: 2-Row Unified Layout -->
-  <div class="p-3 border-bottom bg-white">
-    <!-- Top Row: Status Tabs + Search Box -->
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-      
-      <!-- Left: Status Filter Segmented Control -->
-      <div class="filter-segmented-control">
-        <button type="button" class="segment-btn" [class.active]="selectedStatus === 'all'" (click)="setStatusTab('all')">
-          <span>All Coupons</span>
-          <span class="count-pill">{{ counts.all }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="selectedStatus === 'Active'" (click)="setStatusTab('Active')">
-          <span>Active</span>
-          <span class="count-pill">{{ counts.active }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="selectedStatus === 'Scheduled'" (click)="setStatusTab('Scheduled')">
-          <span>Scheduled</span>
-          <span class="count-pill">{{ counts.scheduled }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="selectedStatus === 'Expired'" (click)="setStatusTab('Expired')">
-          <span>Expired</span>
-          <span class="count-pill">{{ counts.expired }}</span>
-        </button>
-      </div>
-
-      <!-- Right: Search Box with Clear Button & Page Size -->
-      <div class="d-flex align-items-center gap-2 ms-auto" style="gap: 12px;">
+  <div class="portal-list-toolbar p-3 border-bottom bg-white">
         <div class="search-box-wrapper">
           <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
           <input type="text" [(ngModel)]="searchTerm" maxlength="150" (ngModelChange)="onSearchChange()"
@@ -71,48 +44,38 @@
           }
         </div>
 
-        <select appThemedDropdown [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)" class="form-select page-select-input shadow-none">
-          <option [ngValue]="8">8 / page</option>
-          <option [ngValue]="16">16 / page</option>
-          <option [ngValue]="32">32 / page</option>
-        </select>
-      </div>
-
-    </div>
-
-    <!-- Secondary Filter Strip: Discount Type, Customer Segment & Reset -->
-    <div class="filter-bar-strip d-flex flex-wrap align-items-center gap-3 mt-3 rounded-2">
       
       <!-- Discount Type Filter -->
       <div class="filter-control-wrap">
-        <span class="filter-title">Discount:</span>
-        <select appThemedDropdown [(ngModel)]="selectedDiscountType" (ngModelChange)="onPageChange(1)" class="form-select filter-dropdown shadow-none" style="min-width: 170px;">
+        <select appThemedDropdown aria-label="Discount type filter" [(ngModel)]="selectedDiscountType" (ngModelChange)="onPageChange(1)" class="form-select filter-dropdown shadow-none" style="min-width: 170px;">
           <option value="all">All Discount Types</option>
           <option value="percentage">Percentage</option>
           <option value="fixed_amount">Fixed Amount</option>
           <option value="free_delivery">Free Delivery</option>
+          <option value="free_bag">Free Bag</option>
         </select>
       </div>
 
       <!-- Customer Segment Filter -->
       <div class="filter-control-wrap">
-        <span class="filter-title">Customer:</span>
-        <select appThemedDropdown [(ngModel)]="selectedSegment" (ngModelChange)="onPageChange(1)" class="form-select filter-dropdown shadow-none" style="min-width: 170px;">
+        <select appThemedDropdown aria-label="Customer type filter" [(ngModel)]="selectedSegment" (ngModelChange)="onPageChange(1)" class="form-select filter-dropdown shadow-none" style="min-width: 170px;">
           <option value="all">All Customer Types</option>
           <option value="All Customers">All Shoppers</option>
           <option value="New Customers (First Order)">New Customers</option>
           <option value="Repeat Customers (3+ Orders)">Repeat VIP</option>
         </select>
       </div>
-
+        <select appThemedDropdown aria-label="Rows per page" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)" class="form-select page-select-input shadow-none">
+          <option [ngValue]="25">25 / page</option>
+          <option [ngValue]="50">50 / page</option>
+          <option [ngValue]="100">100 / page</option>
+        </select>
       <!-- Reset Action Button -->
-      <button type="button" class="btn btn-sm btn-light border text-muted fs-12 ms-auto d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer"
+      <button type="button" class="btn btn-sm btn-light border text-muted fs-12 d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer"
               (click)="resetFilters()">
         <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
         <span>Reset Filters</span>
       </button>
-
-    </div>
   </div>
 
   <!-- Coupons Table -->
@@ -124,7 +87,7 @@
           <th style="min-width: 160px;">Coupon Code</th>
           <th style="min-width: 160px;">Offer & Min Spend</th>
           <th class="d-none d-lg-table-cell" style="width: 150px;">Target Customers</th>
-          <th class="d-none d-lg-table-cell" style="min-width: 160px;">Usage & Limits</th>
+          <th class="d-none d-lg-table-cell" style="min-width: 160px;">Usage Limit</th>
           <th class="d-none d-lg-table-cell" style="width: 110px;">Status</th>
           <th class="d-none d-lg-table-cell text-end" style="width: 100px;">Actions</th>
         </tr>
@@ -173,6 +136,11 @@
                     }
                   } @else if (coupon.discountType === 'fixed_amount') {
                     <span class="text-success">Rs. {{ coupon.discountValue | number }} OFF</span>
+                  } @else if (coupon.discountType === 'free_bag') {
+                    <span class="text-info d-inline-flex align-items-center gap-1">
+                      <i class="portal-icon ti ti-shopping-bag fs-13" aria-hidden="true"></i>
+                      Free Bag
+                    </span>
                   } @else {
                     <span class="text-info d-inline-flex align-items-center gap-1">
                       <i  class="portal-icon ti ti-truck-delivery fs-13" aria-hidden="true"></i>
@@ -212,17 +180,7 @@
             <!-- 5. Usage & Limits -->
             <td class="d-none d-lg-table-cell">
               <div>
-                <div class="d-flex justify-content-between fs-11 mb-1">
-                  <span class="text-dark fw-semibold">{{ coupon.usageCount | number }} / {{ (coupon.usageLimitTotal | number) ?? 'Unlimited' }}</span>
-                  <span class="text-muted">{{ coupon.usageLimitTotal == null ? '—' : getUsagePercent(coupon.usageCount, coupon.usageLimitTotal) + '%' }}</span>
-                </div>
-                <div class="progress" style="height: 5px; border-radius: 4px;">
-                  <div class="progress-bar" 
-                       role="progressbar" 
-                       style="background-color: #53174D;"
-                       [style.width.%]="getUsagePercent(coupon.usageCount, coupon.usageLimitTotal)">
-                  </div>
-                </div>
+                <span class="text-dark fw-semibold fs-12">{{ (coupon.usageLimitTotal | number) ?? 'Unlimited' }}</span>
                 <small class="text-muted fs-10 d-block mt-1">
                   Saved: {{ coupon.totalSavingsAwarded == null ? '—' : 'Rs. ' + (coupon.totalSavingsAwarded | number) }}
                 </small>
@@ -301,19 +259,9 @@
                         </td>
                       </tr>
                       <tr>
-                        <th class="dtr-child-title">Usage & Limits</th>
+                        <th class="dtr-child-title">Usage Limit</th>
                         <td class="dtr-child-data">
-                          <div class="d-flex justify-content-between fs-11 mb-1" style="max-width: 220px;">
-                            <span class="text-dark fw-semibold">{{ coupon.usageCount | number }} / {{ (coupon.usageLimitTotal | number) ?? 'Unlimited' }}</span>
-                            <span class="text-muted">{{ coupon.usageLimitTotal == null ? '—' : getUsagePercent(coupon.usageCount, coupon.usageLimitTotal) + '%' }}</span>
-                          </div>
-                          <div class="progress" style="height: 5px; border-radius: 4px; max-width: 220px;">
-                            <div class="progress-bar" 
-                                 role="progressbar" 
-                                 style="background-color: #53174D;"
-                                 [style.width.%]="getUsagePercent(coupon.usageCount, coupon.usageLimitTotal)">
-                            </div>
-                          </div>
+                          <span class="text-dark fw-semibold fs-12">{{ (coupon.usageLimitTotal | number) ?? 'Unlimited' }}</span>
                           <small class="text-muted fs-10 d-block mt-1">
                             Saved: {{ coupon.totalSavingsAwarded == null ? '—' : 'Rs. ' + (coupon.totalSavingsAwarded | number) }}
                           </small>
@@ -365,7 +313,7 @@
                 <div class="rounded-circle p-3 bg-light text-muted mb-2">
                   <i  class="portal-icon ti ti-ticket fs-32" aria-hidden="true"></i>
                 </div>
-                <h6 class="fw-bold text-dark mb-1">{{ loading ? 'Loading coupons…' : loadError ? 'Coupons unavailable' : 'No Coupons Found' }}</h6>
+                <h6 class="fw-bold text-dark mb-1" [class.loading-text]="loading">{{ loading ? 'Loading coupons…' : loadError ? 'Coupons unavailable' : 'No Coupons Found' }}</h6>
                 <button type="button" class="btn btn-sm btn-outline-primary fs-12 cursor-pointer" (click)="resetFilters()">
                   Reset All Filters
                 </button>
@@ -438,12 +386,13 @@
             <option value="percentage">Percentage Discount</option>
             <option value="fixed_amount">Fixed Amount Discount</option>
             <option value="free_delivery">Free Delivery</option>
+            <option value="free_bag">Free Bag</option>
           </select>
         </div>
         <div class="col-md-4">
           <label class="form-label fs-11 text-muted mb-1">Discount Value</label>
           <div class="input-group input-group-sm">
-            <input type="number" [(ngModel)]="formCoupon.discountValue" [disabled]="formCoupon.discountType === 'free_delivery'" class="form-control form-control-sleek font-jost fw-bold" placeholder="e.g. 15">
+            <input type="number" [(ngModel)]="formCoupon.discountValue" [disabled]="formCoupon.discountType === 'free_delivery' || formCoupon.discountType === 'free_bag'" class="form-control form-control-sleek font-jost fw-bold" placeholder="e.g. 15">
             <span class="input-group-text bg-light text-muted fw-semibold">
               {{ formCoupon.discountType === 'percentage' ? '%' : 'PKR' }}
             </span>
@@ -480,7 +429,7 @@
         </select>
       </div>
       <div class="col-md-4">
-        <label class="form-label fs-11 text-muted mb-1">Total Redemptions Pool</label>
+        <label class="form-label fs-11 text-muted mb-1">Total Usage Limit</label>
         <input type="number" [(ngModel)]="formCoupon.usageLimitTotal" class="form-control form-control-sm form-control-sleek font-jost" placeholder="Unlimited">
       </div>
       <div class="col-md-4">

@@ -1,16 +1,17 @@
+import { PortalTooltipModule } from '@shared/ui/portal-tooltip.module';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuditLog, OperationsApi, downloadOperationsFile } from '@data/operations/operations.api';
 import { operationsQuery } from '../operations-query';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
 import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';
 
 @Component({
   selector: 'app-audit-logs',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgbPaginationModule, NgbTooltipModule, ThemedNativeSelectDirective],
+  imports: [CommonModule, FormsModule, NgbPaginationModule, PortalTooltipModule, ThemedNativeSelectDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './audit-logs.component.html',
   styles: [`
@@ -97,7 +98,7 @@ export class AuditLogsComponent implements OnInit {
   total = 0;
   selectedEntityType = 'all';
   searchTerm = '';
-  pageSize = 10;
+  pageSize = 25;
   currentPage = 1;
   loading = false;
   error = '';

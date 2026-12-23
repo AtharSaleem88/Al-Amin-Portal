@@ -68,11 +68,11 @@
           }
         </div>
 
-        <select appThemedDropdown [ngModel]="pageSize" (ngModelChange)="pageSize = $event; currentPage = 1"
+        <select appThemedDropdown aria-label="Rows per page" [ngModel]="pageSize" (ngModelChange)="pageSize = $event; currentPage = 1"
                 class="form-select page-select-input shadow-none" title="Rows per page">
-          <option [ngValue]="8">8 / page</option>
-          <option [ngValue]="16">16 / page</option>
-          <option [ngValue]="24">24 / page</option>
+          <option [ngValue]="25">25 / page</option>
+          <option [ngValue]="50">50 / page</option>
+          <option [ngValue]="100">100 / page</option>
         </select>
       </div>
     </div>
@@ -83,8 +83,7 @@
     <div class="d-flex flex-wrap align-items-center gap-3">
       <!-- Rating Filter -->
       <div class="filter-control-wrap">
-        <span class="filter-title">Star Rating:</span>
-        <select appThemedDropdown [(ngModel)]="selectedRating" class="filter-dropdown" (change)="currentPage = 1">
+        <select appThemedDropdown aria-label="Star rating filter" [(ngModel)]="selectedRating" class="filter-dropdown" (change)="currentPage = 1">
           <option value="all">All Star Ratings</option>
           <option value="5">★★★★★ (5 Stars)</option>
           <option value="4">★★★★☆ (4 Stars)</option>

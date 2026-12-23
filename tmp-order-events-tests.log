@@ -1,0 +1,19 @@
+
+> al-amin-portal@0.0.0 test
+> ng test --watch=false --browsers=ChromeHeadless --include=src/app/core/services/order-notifications.service.spec.ts --include=src/app/core/services/order-events.service.spec.ts --include=src/app/features/orders/orders-list/orders-list-live.spec.ts
+
+- Generating browser application bundles (phase: setup)...
+√ Browser application bundle generation complete.
+18 12 2026 18:02:07.124:INFO [karma-server]: Karma v6.4.4 server started at http://localhost:9876/
+18 12 2026 18:02:07.127:INFO [launcher]: Launching browsers ChromeHeadless with concurrency unlimited
+18 12 2026 18:02:07.138:INFO [launcher]: Starting browser ChromeHeadless
+18 12 2026 18:02:08.015:INFO [Chrome Headless 159.0.0.0 (Windows 10)]: Connected on socket artsgSSpEgAP6ZoGAAAB with id 28530816
+Chrome Headless 159.0.0.0 (Windows 10): Executed 0 of 5[32m SUCCESS[39m (0 secs / 0 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 1 of 5[32m SUCCESS[39m (0 secs / 0.568 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 2 of 5[32m SUCCESS[39m (0 secs / 0.576 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 3 of 5[32m SUCCESS[39m (0 secs / 0.583 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 4 of 5[32m SUCCESS[39m (0 secs / 0.588 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 5 of 5[32m SUCCESS[39m (0 secs / 0.595 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 5 of 5[32m SUCCESS[39m (1.858 secs / 0.595 secs)
+[32mTOTAL: 5 SUCCESS[39m
+√ Browser application bundle generation complete.

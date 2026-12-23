@@ -11,7 +11,7 @@ export type SendNotificationRequest = { title: string; message: string } & (
 @Injectable({ providedIn: 'root' })
 export class NotificationApi {
   private readonly http = inject(HttpClient);
-  private readonly url = inject(APP_CONFIG).apiBaseUrl + '/Notification/SendAppNotification';
+  private readonly url = inject(APP_CONFIG).apiBaseUrl + '/notifications';
 
   send(message: SendNotificationRequest) {
     return this.http.post<{ message: string }>(this.url, message);

@@ -16,7 +16,6 @@ export class CouponMetricsComponent {
     scheduled: number;
     expired: number;
     paused: number;
-    totalRedemptions: number | null;
     totalSavings: number | null;
   } = {
     all: 0,
@@ -24,7 +23,6 @@ export class CouponMetricsComponent {
     scheduled: 0,
     expired: 0,
     paused: 0,
-    totalRedemptions: 0,
     totalSavings: 0,
   };
 }

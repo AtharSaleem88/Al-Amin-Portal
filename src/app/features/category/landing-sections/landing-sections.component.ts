@@ -4,18 +4,22 @@ import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import Swal from 'sweetalert2';
-import { LandingPageApi, LandingPageCategory, LandingPageSection, LandingPageSubcategory } from '@data/categories/landing-page.api';
+import { LandingPageApi, LandingPageCategory, LandingPageProduct, LandingPageSection, LandingPageSubcategory } from '@data/categories/landing-page.api';
 import { confirmAction } from '@shared/utils/confirmation';
 import { showSaveSuccess, showSaveValidation } from '@shared/utils/save-alert';
 import { extractCategoryApiError } from '../category-admin.mapper';
+import { SectionProductsComponent } from './section-products.component';
 
-interface SectionRow extends LandingPageSection {
+type SectionSource = Omit<LandingPageSection, 'productIds'>;
+
+interface SectionRow extends SectionSource {
   id: number;
+  products: LandingPageProduct[];
 }
 
 @Component({
   selector: 'app-landing-sections',
-  imports: [FormsModule, DragDropModule],
+  imports: [FormsModule, DragDropModule, SectionProductsComponent],
   templateUrl: './landing-sections.component.html',
   styleUrl: './landing-sections.component.scss',
 })
@@ -23,13 +27,14 @@ export class LandingSectionsComponent implements OnInit {
   private readonly api = inject(LandingPageApi);
   private readonly destroy = inject(DestroyRef);
   private readonly children = new Map<string, LandingPageSubcategory[]>();
+  private readonly known = new Map<string, LandingPageProduct>();
   private saved: SectionRow[] = [];
   private nextId = 1;
 
   readonly maxSections = 8;
   categories: LandingPageCategory[] = [];
   sections: SectionRow[] = [];
-  draft: LandingPageSection = { title: '', categoryId: '', subcategoryId: null };
+  draft: SectionSource = { title: '', categoryId: '', subcategoryId: null };
   loading = false;
   loaded = false;
   saving = false;
@@ -57,6 +62,7 @@ export class LandingSectionsComponent implements OnInit {
           siblings.push(subcategory);
           this.children.set(subcategory.categoryId, siblings);
         }
+        for (const product of layout.products ?? []) this.known.set(product.id, product);
         this.setSaved(layout.sections);
         this.loaded = true;
         this.notify(layout.sections.length ? 'Landing page sections loaded.' : 'No sections saved yet.', 'info');
@@ -73,13 +79,28 @@ export class LandingSectionsComponent implements OnInit {
     return this.categories.some(category => category.id === categoryId);
   }
 
-  hasSubcategory(section: LandingPageSection): boolean {
+  hasSubcategory(section: SectionSource): boolean {
     return this.subcategories(section.categoryId).some(category => category.id === section.subcategoryId);
   }
 
-  changeCategory(section: LandingPageSection, categoryId: string): void {
+  changeCategory(section: SectionSource, categoryId: string): void {
     section.categoryId = categoryId;
     section.subcategoryId = null;
+  }
+
+  changeRowCategory(section: SectionRow, categoryId: string): void {
+    this.changeCategory(section, categoryId);
+    this.keepBelonging(section);
+  }
+
+  changeRowSubcategory(section: SectionRow, subcategoryId: string | null): void {
+    section.subcategoryId = subcategoryId;
+    this.keepBelonging(section);
+  }
+
+  setProducts(section: SectionRow, products: LandingPageProduct[]): void {
+    section.products = products;
+    for (const product of products) this.known.set(product.id, product);
   }
 
   addSection(): void {
@@ -93,7 +114,7 @@ export class LandingSectionsComponent implements OnInit {
       void showSaveValidation(error);
       return;
     }
-    this.sections = [...this.sections, { ...this.draft, title: this.draft.title.trim(), id: this.nextId++ }];
+    this.sections = [...this.sections, { ...this.draft, title: this.draft.title.trim(), id: this.nextId++, products: [] }];
     this.draft = { title: '', categoryId: '', subcategoryId: null };
     const full = this.sections.length === this.maxSections;
     this.notify(full ? 'Section added. The eight-section limit is reached.' : 'Section added. Save to publish.', full ? 'warning' : 'success');
@@ -152,7 +173,15 @@ export class LandingSectionsComponent implements OnInit {
     });
   }
 
-  private validationMessage(section: LandingPageSection): string | null {
+  private keepBelonging(section: SectionRow): void {
+    const kept = section.products.filter(product => product.categoryId === section.categoryId &&
+      (!section.subcategoryId || product.subcategoryId === section.subcategoryId));
+    const removed = section.products.length - kept.length;
+    section.products = kept;
+    if (removed) this.notify(`${removed} chosen product${removed === 1 ? '' : 's'} removed because the section source changed.`, 'info');
+  }
+
+  private validationMessage(section: SectionSource): string | null {
     const title = section.title.trim();
     if (!title) return 'Enter a section title.';
     if (title.length > 80) return 'Use 80 characters or fewer for the section title.';
@@ -180,11 +209,17 @@ export class LandingSectionsComponent implements OnInit {
   }
 
   private setSaved(sections: LandingPageSection[]): void {
-    this.sections = sections.map(section => ({ ...section, id: this.nextId++ }));
+    this.sections = sections.map(({ productIds, ...section }) => ({
+      ...section,
+      id: this.nextId++,
+      products: (productIds ?? []).map(id => this.known.get(id)).filter(product => product !== undefined),
+    }));
     this.saved = this.sections.map(section => ({ ...section }));
   }
 
   private payload(rows: SectionRow[]): LandingPageSection[] {
-    return rows.map(({ title, categoryId, subcategoryId }) => ({ title: title.trim(), categoryId, subcategoryId }));
+    return rows.map(({ title, categoryId, subcategoryId, products }) => ({
+      title: title.trim(), categoryId, subcategoryId, productIds: products.map(product => product.id),
+    }));
   }
 }

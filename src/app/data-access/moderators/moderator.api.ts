@@ -24,6 +24,6 @@ export class ModeratorApi {
   }
 
   private endpoint(staffId: string): string {
-    return this.baseUrl + '/admin/moderators/' + encodeURIComponent(staffId) + '/permissions';
+    return this.baseUrl + '/staff/' + encodeURIComponent(staffId) + '/permissions';
   }
 }

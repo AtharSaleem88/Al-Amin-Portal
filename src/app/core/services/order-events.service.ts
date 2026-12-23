@@ -23,7 +23,7 @@ export class OrderEventsService {
       const controller = new AbortController();
       const run = async () => {
         try {
-          const response = await fetch(this.config.apiBaseUrl + '/OrderEvents', {
+          const response = await fetch(this.config.apiBaseUrl + '/orders/events', {
             headers: { Authorization: 'Bearer ' + this.auth.session, Accept: 'text/event-stream' },
             credentials: 'omit', cache: 'no-store', signal: controller.signal,
           });

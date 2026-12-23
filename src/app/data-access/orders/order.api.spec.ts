@@ -16,11 +16,11 @@ describe('OrderApi', () => {
     const api = TestBed.inject(OrderApi);
     const http = TestBed.inject(HttpTestingController);
     api.byOrderNumber('ORD #42').subscribe(order => expect(order.orderStatus).toBe(OrderStatus.Received));
-    const lookup = http.expectOne('/api/Order/OrderNo/ORD%20%2342');
+    const lookup = http.expectOne('/api/orders/by-number/ORD%20%2342');
     expect(lookup.request.method).toBe('GET');
     lookup.flush({ id: 'order-id', orderStatus: OrderStatus.Received });
     api.confirm('order-id').subscribe(order => expect(order.orderStatus).toBe(OrderStatus.Accepted));
-    const confirm = http.expectOne('/api/Order/confirmOrder/order-id');
+    const confirm = http.expectOne('/api/orders/order-id/confirm');
     expect(confirm.request.method).toBe('PUT');
     confirm.flush({ id: 'order-id', orderStatus: OrderStatus.Accepted });
 
@@ -28,19 +28,19 @@ describe('OrderApi', () => {
       expect(riders.length).toBe(1);
       expect(riders[0].name).toBe('Burhan');
     });
-    const ridersReq = http.expectOne('/api/Rider/GetAllRiders');
+    const ridersReq = http.expectOne('/api/riders');
     expect(ridersReq.request.method).toBe('GET');
     ridersReq.flush([{ id: 'rider-1', name: 'Burhan', phoneNumber: '03147439735', email: 'burhanamjad944@gmail.com', isOnline: true }]);
 
     api.assignRider('order-id', 'rider-1').subscribe(res => expect(res.message).toBe('Order assigned successfully'));
-    const assignReq = http.expectOne('/api/Order/AssignOrderToRider/order-id/rider-1');
-    expect(assignReq.request.method).toBe('GET');
+    const assignReq = http.expectOne('/api/orders/order-id/rider/rider-1');
+    expect(assignReq.request.method).toBe('PUT');
     assignReq.flush({ message: 'Order assigned successfully' });
 
-    api.unassignRider('order-id').subscribe(order => expect(order.orderStatus).toBe(OrderStatus.Accepted));
-    const unassignReq = http.expectOne('/api/Order/UnassignRider/order-id');
-    expect(unassignReq.request.method).toBe('PATCH');
-    unassignReq.flush({ id: 'order-id', orderStatus: OrderStatus.Accepted });
+    api.complete('order-id').subscribe();
+    const completeReq = http.expectOne('/api/orders/order-id/complete');
+    expect(completeReq.request.method).toBe('POST');
+    completeReq.flush({ orderId: 'order-id' });
 
     http.verify();
   });

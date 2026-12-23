@@ -1,8 +1,9 @@
+import { PortalTooltipModule } from '@shared/ui/portal-tooltip.module';
 import { showFeedback } from '@shared/utils/save-alert';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
 import { RAINBOW_RETURNS, RainbowOrderReturn } from '../data';
 import { AuthenticationService } from '@core/auth/auth.service';
 import { ReturnMetricsComponent } from './components/return-metrics/return-metrics.component';
@@ -18,7 +19,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
     NgbDropdownModule,
     NgbPaginationModule,
     NgbModalModule,
-    NgbTooltipModule,
+    PortalTooltipModule,
     ReturnMetricsComponent,
     ThemedNativeSelectDirective
   ],
@@ -56,7 +57,7 @@ export class OrderReturnsComponent implements OnInit {
   searchTerm: string = '';
 
   // Pagination
-  pageSize: number = 8;
+  pageSize: number = 25;
   currentPage: number = 1;
 
   // Active Selected Return for Review Modal

@@ -41,7 +41,7 @@
                     <span class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:34px;height:34px;"><i class="ti ti-shopping-bag" aria-hidden="true"></i></span>
                     <div class="flex-grow-1" style="min-width:0;">
                       <p class="mb-1 fw-semibold">{{ notify.orderNo ? 'New order #' + notify.orderNo : 'New order received' }}</p>
-                      <p class="mb-1 small">{{notify.total | currency:'PKR':'Rs. ':'1.0-0'}} · {{notify.status}}</p>
+                      <p class="mb-1 small">{{notify.total | currency:'PKR':'Rs. ':'1.0-0'}}</p>
                       <time class="small">{{notify.placedAt | date:'MMM d, h:mm a'}}</time>
                     </div>
                     @if (notifications.isUnread(notify.id)) { <span class="rounded-circle bg-primary mt-2" style="width:7px;height:7px;" aria-label="Unread"></span> }
@@ -59,64 +59,61 @@
         </div>
 
         
-        <div ngbDropdown class="dropdown topbar-item">
-          <a ngbDropdownToggle type="button" class="topbar-button arrow-none d-flex align-items-center gap-2" id="page-header-user-dropdown">
-            <span class="d-flex align-items-center">
-              <img class="rounded-circle border border-2" 
-                   [ngClass]="currentUser?.role === 'Staff' ? 'border-warning' : 'border-primary'"
-                   width="34" height="34" [src]="currentUser?.avatar || 'assets/images/users/avatar-1.jpg'" alt="avatar">
-            </span>
+        <div ngbDropdown container="body" placement="bottom-end" class="dropdown topbar-item">
+          <button ngbDropdownToggle type="button" class="topbar-button arrow-none d-flex align-items-center gap-2"
+                  id="page-header-user-dropdown" [attr.aria-label]="'Account menu for ' + profileName">
+            <span class="profile-initials" aria-hidden="true">{{ profileInitials }}</span>
             <div class="d-none d-lg-flex flex-column text-start" style="line-height: 1.2;">
-              <span class="fs-13 fw-bold text-dark">{{ currentUser?.name || currentUser?.username || 'Al-Amin Admin' }}</span>
+              <span class="fs-13 fw-bold text-dark">{{ profileName }}</span>
               <span class="badge py-1 px-2 text-uppercase align-self-start" style="font-size: 10px;"
                     [ngClass]="currentUser?.role === 'Staff' ? 'bg-warning text-dark' : 'bg-primary text-white'">
                 {{ currentUser?.role || 'Admin' }}
               </span>
             </div>
-          </a>
-          <div ngbDropdownMenu class="dropdown-menu dropdown-menu-end shadow-lg border-0" style="min-width: 260px;">
-            <div class="p-3 border-bottom bg-light bg-opacity-50">
-              <div class="d-flex align-items-center justify-content-between mb-1">
-                <h6 class="m-0 fw-bold text-dark">{{ currentUser?.name || 'Al-Amin Admin' }}</h6>
+          </button>
+          <div ngbDropdownMenu aria-labelledby="page-header-user-dropdown" class="dropdown-menu dropdown-menu-end shadow-lg border-0 profile-menu">
+            <div class="profile-menu-header p-3 border-bottom bg-light bg-opacity-50" [class.d-lg-none]="!currentUser?.email">
+              <!-- The top bar already shows the name and role from the lg breakpoint up. -->
+              <div class="profile-menu-identity d-flex d-lg-none align-items-center justify-content-between mb-1">
+                <h6 class="m-0 fw-bold text-dark">{{ profileName }}</h6>
                 <span class="badge" [ngClass]="currentUser?.role === 'Staff' ? 'bg-warning text-dark' : 'bg-primary text-white'">
                   {{ currentUser?.role || 'Admin' }}
                 </span>
               </div>
               <small class="text-muted text-truncate d-block">{{ currentUser?.email }}</small>
-              <small class="text-primary fw-medium d-block mt-1">{{ currentUser?.role }}</small>
             </div>
             
             @if(currentUser?.role === 'Admin' || currentUser?.role === 'Staff'){
-            <a class="dropdown-item py-2" routerLink="/index">
+            <a ngbDropdownItem class="py-2" routerLink="/index">
               <i class="bx bx-tachometer text-muted fs-18 align-middle me-2"></i><span class="align-middle">Dashboard & Operations</span>
             </a>
             }
-            <a class="dropdown-item py-2" routerLink="/orders/list">
+            <a ngbDropdownItem class="py-2" routerLink="/orders/list">
               <i class="bx bx-cart text-muted fs-18 align-middle me-2"></i><span class="align-middle">Orders Control</span>
             </a>
             @if(currentUser?.role === 'Admin'){
-            <a class="dropdown-item py-2" routerLink="/product/list">
+            <a ngbDropdownItem class="py-2" routerLink="/product/list">
               <i class="bx bx-package text-muted fs-18 align-middle me-2"></i><span class="align-middle">Manage Products</span>
-            </a>            <a class="dropdown-item py-2" routerLink="/role/permissions">
+            </a>            <a ngbDropdownItem class="py-2" routerLink="/role/permissions">
               <i class="bx bx-shield-quarter text-muted fs-18 align-middle me-2"></i><span class="align-middle">Roles & Permissions</span>
             </a>
             }
             @if(currentUser?.role === 'Admin' || currentUser?.role === 'Staff'){
-            <a class="dropdown-item py-2" routerLink="/role/audit-logs">
+            <a ngbDropdownItem class="py-2" routerLink="/role/audit-logs">
               <i class="bx bx-history text-muted fs-18 align-middle me-2"></i><span class="align-middle">Operational Audit Trail</span>
             </a>
             }
             @if(currentUser?.role === 'Admin'){
-            <a class="dropdown-item py-2" routerLink="/role/list">
+            <a ngbDropdownItem class="py-2" routerLink="/role/list">
               <i class="bx bx-user-pin text-muted fs-18 align-middle me-2"></i><span class="align-middle">Branch Staff & Riders</span>
             </a>
             }
 
             <div class="dropdown-divider my-1"></div>
 
-            <a class="dropdown-item text-danger py-2" role="button" (click)="logout()">
+            <button ngbDropdownItem type="button" class="text-danger py-2" (click)="logout()">
               <i class="bx bx-log-out fs-18 align-middle me-2"></i><span class="align-middle fw-semibold">Sign Out</span>
-            </a>
+            </button>
           </div>
         </div>
       </div>

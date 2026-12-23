@@ -250,8 +250,7 @@
     <div class="d-flex flex-wrap align-items-center gap-3">
       <!-- Balance Range Filter -->
       <div class="filter-control-wrap">
-        <span class="filter-title">Balance:</span>
-        <select appThemedDropdown class="filter-dropdown" [(ngModel)]="selectedBalanceRange" (change)="currentPage = 1">
+        <select appThemedDropdown aria-label="Balance filter" class="filter-dropdown" [(ngModel)]="selectedBalanceRange" (change)="currentPage = 1">
           <option value="all">All Balances</option>
           <option value="positive">Has Balance (&gt; Rs. 0)</option>
           <option value="high">High Balance (&gt; Rs. 3,000)</option>
@@ -453,6 +452,12 @@
       <span class="fw-semibold text-dark">{{ currentEndIndex }}</span> of
       <span class="fw-semibold text-dark">{{ filteredWallets.length }}</span>
     </div>
+    <select class="form-select w-auto" aria-label="Rows per page" #rowsPerPage [value]="pageSize"
+            (change)="pageSize = +rowsPerPage.value; currentPage = 1">
+      <option value="25">25 / page</option>
+      <option value="50">50 / page</option>
+      <option value="100">100 / page</option>
+    </select>
     @if (filteredWallets.length > pageSize) {
       <ngb-pagination [collectionSize]="filteredWallets.length" [(page)]="currentPage" [pageSize]="pageSize" [maxSize]="3" [rotate]="true" [boundaryLinks]="false" class="pagination-sm mb-0 cursor-pointer">
       </ngb-pagination>

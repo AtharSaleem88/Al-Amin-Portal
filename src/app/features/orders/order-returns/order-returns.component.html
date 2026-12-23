@@ -68,11 +68,11 @@
           }
         </div>
 
-        <select appThemedDropdown [ngModel]="pageSize" (ngModelChange)="pageSize = $event; currentPage = 1"
+        <select appThemedDropdown aria-label="Rows per page" [ngModel]="pageSize" (ngModelChange)="pageSize = $event; currentPage = 1"
                 class="form-select page-select-input shadow-none" title="Rows per page">
-          <option [ngValue]="8">8 / page</option>
-          <option [ngValue]="16">16 / page</option>
-          <option [ngValue]="24">24 / page</option>
+          <option [ngValue]="25">25 / page</option>
+          <option [ngValue]="50">50 / page</option>
+          <option [ngValue]="100">100 / page</option>
         </select>
       </div>
     </div>
@@ -83,19 +83,17 @@
     <div class="d-flex flex-wrap align-items-center gap-3">
       <!-- Reason Filter -->
       <div class="filter-control-wrap">
-        <span class="filter-title">Return Reason:</span>
-        <select appThemedDropdown [(ngModel)]="selectedReason" class="filter-dropdown" (change)="currentPage = 1">
+        <select appThemedDropdown aria-label="Return reason filter" [(ngModel)]="selectedReason" class="filter-dropdown" (change)="currentPage = 1">
           @for (r of reasons; track r) {
-            <option [value]="r">{{ r }}</option>
+            <option [value]="r === 'All Reasons' ? 'all' : r">{{ r === 'All Reasons' ? 'All Return Reasons' : r }}</option>
           }
         </select>
       </div>
 
       <!-- Refund Channel Filter -->
       <div class="filter-control-wrap">
-        <span class="filter-title">Refund Destination:</span>
-        <select appThemedDropdown [(ngModel)]="selectedRefundChannel" class="filter-dropdown" (change)="currentPage = 1">
-          <option value="all">All Channels</option>
+        <select appThemedDropdown aria-label="Refund destination filter" [(ngModel)]="selectedRefundChannel" class="filter-dropdown" (change)="currentPage = 1">
+          <option value="all">All Refund Destinations</option>
           <option value="Rainbow Wallet">Rainbow Wallet</option>
           <option value="Original Payment (Cash/COD)">Original Payment</option>
           <option value="Bank Account">Bank Account</option>

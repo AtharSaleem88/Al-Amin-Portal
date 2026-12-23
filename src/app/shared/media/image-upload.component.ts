@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject, exhaustMap, filter, finalize, switchMap, take, takeUntil, timeout, timer } from 'rxjs';
+import { loaderMode } from '@core/http/loader-mode';
 import { MediaApi, MediaOwnerType, MediaUploadStatus } from '@data/media/media.api';
 import { CategoryApi } from '@data/categories/category.api';
 import { ImageGalleryApi } from '@data/media/image-gallery.api';
@@ -86,6 +87,7 @@ export class ImageUploadComponent {
     this.busy.set(true);
     this.message.set('Saving image URL…');
     this.categories.setImageUrl(this.ownerId(), field.value.trim()).pipe(
+      loaderMode('none'),
       takeUntil(this.cancelUpload),
       takeUntilDestroyed(this.destroy),
       finalize(() => this.busy.set(false)),
@@ -105,6 +107,7 @@ export class ImageUploadComponent {
       this.message.set('Saving image to the CDN…');
       const upload = barcode ? this.gallery.replaceProduct(barcode, file) : this.categories.replaceImage(this.ownerId(), file);
       upload.pipe(
+        loaderMode('none'),
         takeUntil(this.cancelUpload),
         takeUntilDestroyed(this.destroy),
         finalize(() => this.busy.set(false)),
@@ -119,13 +122,14 @@ export class ImageUploadComponent {
       ownerId: this.ownerId(), ownerType: this.ownerType(),
       contentType: file.type, size: file.size, altText: null, replacePrimary,
     }).pipe(
+      loaderMode('none'),
       switchMap(ticket => this.put(ticket.uploadUrl, ticket.contentType, file).pipe(
-        switchMap(() => this.api.confirm(ticket.uploadId)),
+        switchMap(() => this.api.confirm(ticket.uploadId).pipe(loaderMode('none'))),
         switchMap(() => {
           this.progress.set(null);
           this.message.set('Processing image…');
           return timer(0, 2200).pipe(
-            exhaustMap(() => this.api.status(ticket.uploadId)),
+            exhaustMap(() => this.api.status(ticket.uploadId).pipe(loaderMode('none'))),
             filter(result => result.status === MediaUploadStatus.Completed || result.status === MediaUploadStatus.Failed),
             take(1),
             timeout({ first: 120_000 }),
@@ -153,7 +157,9 @@ export class ImageUploadComponent {
       case 401: return 'Sign in to the configured API and try again.';
       case 403: return 'Your account cannot edit category images.';
       case 404:
-      case 405: return 'The category or image endpoint was not found. Check the API URL and deployment.';
+      case 405: return this.barcode() && error.status === 404
+        ? 'There is no image to replace for this barcode in the CDN Product folder.'
+        : 'The category or image endpoint was not found. Check the API URL and deployment.';
       case 413: return 'The API rejected the file size. Choose an image up to 10 MiB or check the IIS request limit.';
       default: return error.error?.title || 'Could not save the category image.';
     }

@@ -35,21 +35,20 @@ export interface ThemedSelectOption {
   `,
   styles: [`
     :host { display: block; min-width: 0; width: 100%; }
-    :host(.themed-page-size) { flex: 0 0 105px; width: 105px; }
+    :host(.themed-page-size) { flex: 0 0 auto; width: max-content; }
     :host(.themed-filter) { flex: 1 1 180px; min-width: 180px; }
     :host(.section-category-select) .themed-select-trigger { min-height: 42px; }
     .themed-select { width: 100%; }
     .themed-select-trigger {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      width: 100%; min-height: 36px; padding: 7px 11px 7px 13px;
+      width: 100%; min-height: 36px; padding: 7px 10px 7px 12px;
       border: 1px solid #DAD0E6; border-radius: 8px; background: #fff;
       color: #571C51; font-size: 12px; font-weight: 600; text-align: left;
       transition: border-color .15s ease, box-shadow .15s ease;
     }
     .themed-select-trigger::after { display: none; }
-    .themed-select-trigger:hover, .themed-select-trigger:focus-visible, .themed-select-trigger.show {
-      border-color: #53174D; box-shadow: 0 0 0 3px rgba(83, 23, 77, .09); outline: 0;
-    }
+    .themed-select-trigger:hover, .themed-select-trigger.show { border-color: var(--rh-control-border-hover); }
+    .themed-select-trigger:focus-visible { border-color: var(--rh-primary); box-shadow: 0 0 0 3px rgba(83, 23, 77, .16); outline: 0; }
     .themed-select-trigger:disabled { opacity: .6; cursor: not-allowed; }
     .themed-select-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .themed-select-trigger :is(iconify-icon, .portal-icon) { flex-shrink: 0; color: #836999; font-size: 14px; transition: transform .15s ease; }
@@ -66,8 +65,8 @@ export interface ThemedSelectOption {
       background: transparent; color: #654A73; font-size: 12px; font-weight: 500;
       white-space: normal; text-align: left;
     }
-    .themed-select-option:hover, .themed-select-option:focus-visible { background: #F6F3F9; color: #53174D; outline: 0; }
     .themed-select-option.selected { background: #F3EFF7; color: #53174D; font-weight: 700; }
+    .themed-select-option:is(:hover, :focus-visible) { background: var(--rh-secondary); color: var(--rh-deep-plum); outline: 0; }
     .themed-select-option :is(iconify-icon, .portal-icon) { flex-shrink: 0; font-size: 15px; }
   `],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ThemedSelectComponent), multi: true }],

@@ -35,23 +35,23 @@ describe('CustomerList', () => {
       totalOrders: 2, totalSpent: 100, firstOrderDate: null, lastOrderDate: null,
       deliveryAddress: 'Sample address', recentOrders: [],
     };
-    const initial = http.expectOne(request => request.url === '/api/Customer/Directory' &&
-      request.params.get('segment') === 'all' && request.params.get('pageSize') === '8');
-    initial.flush({ data: [customer], total: 30, page: 1, pageSize: 8 });
+    const initial = http.expectOne(request => request.url === '/api/customers' &&
+      request.params.get('segment') === 'all' && request.params.get('pageSize') === '25');
+    initial.flush({ data: [customer], total: 30, page: 1, pageSize: 25 });
     component.toggleRowExpansion(customer.id);
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Sample address');
 
     component.setSegmentFilter('Repeat Buyers');
     const segment = http.expectOne(request => request.params.get('segment') === 'Repeat Buyers' &&
-      request.params.get('pageSize') === '8');
-    segment.flush({ data: [customer], total: 12, page: 1, pageSize: 8 });
+      request.params.get('pageSize') === '25');
+    segment.flush({ data: [customer], total: 35, page: 1, pageSize: 25 });
 
     component.changePage(2);
     const nextPage = http.expectOne(request => request.params.get('segment') === 'Repeat Buyers' &&
       request.params.get('page') === '2');
-    nextPage.flush({ data: [customer], total: 12, page: 2, pageSize: 8 });
-    expect(component.total).toBe(12);
+    nextPage.flush({ data: [customer], total: 35, page: 2, pageSize: 25 });
+    expect(component.total).toBe(35);
     expect(component.expandedRowMap[customer.id]).toBeUndefined();
   });
 });

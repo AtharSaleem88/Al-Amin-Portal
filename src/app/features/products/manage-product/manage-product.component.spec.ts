@@ -35,7 +35,7 @@ describe('ManageProductComponent', () => {
   });
 
   it('previews a selected file and saves the returned barcode image URL', () => {
-    httpMock.expectOne('/api/Product/Admin/Lookups').flush({ categories: [], departments: [], brands: [] });
+    httpMock.expectOne('/api/products/lookups').flush({ categories: [], departments: [], brands: [] });
     component.product.name = 'Milk';
     component.product.barcode = '000035';
     component.product.sellingPrice = 100;
@@ -43,22 +43,25 @@ describe('ManageProductComponent', () => {
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
+    const buttons = Array.from(root.querySelectorAll('button'));
+    expect(buttons.filter(button => button.textContent?.includes('Product Photo')).length).toBe(1);
+    expect(buttons.filter(button => button.textContent?.includes('Save & Publish Product')).length).toBe(1);
     expect(root.querySelector('app-catalog-image-preview img')?.getAttribute('src')).toBe(component.filePreview);
     expect(component.product.image).toBe('');
 
     component.saveProduct();
-    httpMock.expectOne('/api/Product/Admin').flush({ id: 'p1', productCode: '000035', name: 'Milk' });
+    httpMock.expectOne('/api/products').flush({ id: 'p1', productCode: '000035', name: 'Milk' });
     const upload = httpMock.expectOne('/api/image-gallery/products/000035/image');
     expect(upload.request.body.get('file').name).toBe('milk.jpeg');
     const cdnImageUrl = 'https://images.al-aminhypermart.com/Product/000035.jpeg?v=1';
     upload.flush({ cdnImageUrl });
-    const update = httpMock.expectOne('/api/Product/Admin/p1');
+    const update = httpMock.expectOne('/api/products/p1');
     expect(update.request.body.image).toBe(cdnImageUrl);
     update.flush({ id: 'p1' });
   });
 
   it('loads lookups and creates a product via backend API', () => {
-    const lookupsReq = httpMock.expectOne('/api/Product/Admin/Lookups');
+    const lookupsReq = httpMock.expectOne('/api/products/lookups');
     expect(lookupsReq.request.method).toBe('GET');
     lookupsReq.flush({
       categories: [{ id: sampleCategoryId, name: 'Dairy, Bread & Eggs' }],
@@ -76,7 +79,7 @@ describe('ManageProductComponent', () => {
     component.product.description = 'Full cream milk';
     component.saveProduct();
 
-    const postReq = httpMock.expectOne('/api/Product/Admin');
+    const postReq = httpMock.expectOne('/api/products');
     expect(postReq.request.method).toBe('POST');
     expect(postReq.request.body).toEqual({
       name: "Olper's Milk 1L",

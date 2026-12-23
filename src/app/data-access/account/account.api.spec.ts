@@ -16,7 +16,7 @@ describe('AccountApi', () => {
     const http = TestBed.inject(HttpTestingController);
     const body = { email: 'staff@example.test', password: null, rememberMe: false };
     TestBed.inject(AccountApi).signIn(body).subscribe();
-    const request = http.expectOne('/test/api/Account/Login');
+    const request = http.expectOne('/test/api/auth/login');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual(body);
     request.flush({});

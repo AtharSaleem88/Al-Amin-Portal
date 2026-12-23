@@ -9,6 +9,7 @@ import {
   type Event,
 } from '@angular/router'
 import { TitleService } from '@core/services/title.service'
+import { RequestLoaderComponent } from '@shared/ui/request-loader/request-loader.component'
 import {
   NgProgressbar,
   NgProgressRef,
@@ -17,7 +18,7 @@ import {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet,NgProgressbar],
+  imports: [RouterOutlet,NgProgressbar,RequestLoaderComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })

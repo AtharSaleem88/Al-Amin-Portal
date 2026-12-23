@@ -46,10 +46,6 @@
           }
         }
 
-        .header-desc {
-          font-size: 11.5px;
-          color: #836999;
-        }
       }
 
       .card-body-sleek {
@@ -185,24 +181,6 @@
         object-fit: cover;
       }
 
-      .image-hover-actions {
-        position: absolute;
-        inset: 0;
-        background: rgba(41, 14, 40, 0.65);
-        backdrop-filter: blur(2px);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        opacity: 0;
-        transition: opacity 0.2s ease;
-      }
-
-      &:hover .image-hover-actions {
-        opacity: 1;
-      }
-
       .no-image-placeholder {
         display: flex;
         flex-direction: column;
@@ -224,27 +202,7 @@
       }
     }
 
-    .image-dropzone-box {
-      border: 1.5px dashed #DAD0E6;
-      border-radius: 10px;
-      background: #FBFAFC;
-      transition: all 0.2s ease;
-
-      &:hover, &.dragover {
-        border-color: #53174D;
-        background: #F6F3F9;
-      }
-
-      .dropzone-icon-circle {
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        background: #F7F5F9;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-    }
+    .product-media-wrapper.dragover { outline: 2px dashed #53174D; }
 
     .url-input-section {
       border-top: 1px dashed #EBE5F1;

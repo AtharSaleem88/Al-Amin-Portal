@@ -4,7 +4,7 @@ import { portalSmokeProviders } from '../../../../testing/portal-smoke-providers
 import { PushNotificationsComponent } from './push-notifications.component';
 
 describe('Push Notifications API integration', () => {
-  const url = '/api/Notification/Admin';
+  const url = '/api/push-campaigns';
   let http: HttpTestingController;
 
   beforeEach(() => {
@@ -77,17 +77,17 @@ describe('Push Notifications API integration', () => {
     const component = fixture.componentInstance;
     component.setAudience('individual');
     tick();
-    http.expectOne(r => r.url === `${url}/Recipients` && r.params.get('search') === '')
+    http.expectOne(r => r.url === `${url}/recipients` && r.params.get('search') === '')
       .flush({ data: [] });
 
     component.searchRecipients('0332');
     tick(250);
-    http.expectOne(r => r.url === `${url}/Recipients` && r.params.get('search') === '0332')
+    http.expectOne(r => r.url === `${url}/recipients` && r.params.get('search') === '0332')
       .flush({ data: [{ id: 'cust-1', name: 'Zain', phone: '03325845455', email: 'zain@example.com' }] });
 
     expect(component.customerDropdownOpen).toBeTrue();
     component.selectCustomer(component.filteredCustomersList[0]);
-    http.expectOne(r => r.url === `${url}/Estimate`).flush({ count: 2 });
+    http.expectOne(r => r.url === `${url}/estimate`).flush({ count: 2 });
 
     expect(component.formTargetCustomerId).toBe('cust-1');
     expect(component.formCustomerSearch).toBe('Zain · 03325845455');

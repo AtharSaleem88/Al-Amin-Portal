@@ -2,33 +2,10 @@
      Executive Page Header & Actions
      ======================================================== -->
 <div class="d-flex flex-wrap align-items-center justify-content-start gap-2 mb-3">
-  <div class="d-flex align-items-center gap-2 flex-wrap">
-    <!-- Secondary View Mode Switcher -->
-    <div class="filter-segmented-control">
-      <button type="button" class="segment-btn" [class.active]="selectedEntityType === 'all'" (click)="selectedEntityType = 'all'; load(1)">
-        <i  class="portal-icon ti ti-history fs-14" aria-hidden="true"></i>
-        <span>All Events</span>
-      </button>
-      <button type="button" class="segment-btn" [class.active]="selectedEntityType === 'Priority'" (click)="selectedEntityType = 'Priority'; load(1)">
-        <i  class="portal-icon ti ti-bolt fs-14" aria-hidden="true"></i>
-        <span>Overrides</span>
-      </button>
-      <button type="button" class="segment-btn" [class.active]="selectedEntityType === 'Refund'" (click)="selectedEntityType = 'Refund'; load(1)">
-        <i  class="portal-icon ti ti-wallet fs-14" aria-hidden="true"></i>
-        <span>Refunds</span>
-      </button>
-    </div>
-
-    <!-- Actions -->
-    <button type="button" (click)="reloadLogs()" class="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Reload Audit Logs">
-      <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
-      <span>Reload</span>
-    </button>
-  </div>
-</div>
-
-<!-- Action Buttons Row (Row 2, Left-Aligned) -->
-<div class="d-flex align-items-center gap-2 flex-wrap mb-3">
+  <button type="button" (click)="reloadLogs()" class="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Reload Audit Logs">
+    <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
+    <span>Reload</span>
+  </button>
   <button type="button" (click)="exportAuditCsv()" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12" title="Export CSV">
     <i  class="portal-icon ti ti-file-download fs-14" aria-hidden="true"></i>
     <span>Export CSV</span>
@@ -39,8 +16,7 @@
   <!-- Search & Filter Toolbar -->
   <div class="p-3 border-bottom bg-white d-flex flex-wrap align-items-center justify-content-between gap-3">
     <div class="d-flex align-items-center gap-2 flex-wrap">
-      <span class="fs-12 fw-semibold text-muted text-uppercase">Filter Entity:</span>
-      <select appThemedDropdown [(ngModel)]="selectedEntityType" (ngModelChange)="load(1)" class="form-select form-select-sm shadow-none" style="width: 170px;">
+      <select appThemedDropdown aria-label="Audit event filter" [(ngModel)]="selectedEntityType" (ngModelChange)="load(1)" class="form-select form-select-sm shadow-none" style="width: 170px;">
         <option value="all">All Audit Events</option>
         <option value="Priority">Priority Overrides</option>
         <option value="Rider">Rider Assignments</option>
@@ -109,7 +85,7 @@
           </tr>
         } @empty {
           <tr>
-            <td colspan="7" class="text-center py-4 text-muted">
+            <td colspan="7" class="text-center py-4 text-muted" [class.loading-text]="loading">
               {{ loading ? 'Loading audit logs…' : error || 'No audit log entries found matching criteria.' }}
             </td>
           </tr>
@@ -121,6 +97,12 @@
   <!-- Pagination -->
   <div class="p-3 bg-white border-top d-flex justify-content-between align-items-center">
     <small class="text-muted fs-12">Total Logs: {{ total }}</small>
+    <select class="form-select w-auto" aria-label="Rows per page" #rowsPerPage [value]="pageSize"
+            (change)="pageSize = +rowsPerPage.value; load(1)">
+      <option value="25">25 / page</option>
+      <option value="50">50 / page</option>
+      <option value="100">100 / page</option>
+    </select>
     @if (total > pageSize) {
       <ngb-pagination
         [page]="currentPage" (pageChange)="load($event)"

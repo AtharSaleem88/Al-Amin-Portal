@@ -18,7 +18,7 @@ describe('List', () => {
   const sampleProductId = '44444444-4444-4444-4444-444444444444';
 
   function flushList(categoryId: string | null = null) {
-    const req = httpMock.expectOne(r => r.url === '/api/Product/Admin' && r.method === 'GET');
+    const req = httpMock.expectOne(r => r.url === '/api/products' && r.method === 'GET');
     expect(req.request.params.get('categoryId')).toBe(categoryId);
     req.flush({
       data: [
@@ -97,10 +97,10 @@ describe('List', () => {
       return fixture.nativeElement.querySelector('.product-table .dtr-child-row > td').colSpan;
     };
 
-    expect(at(360)).toBe(3);
-    expect(at(820)).toBe(4);
-    expect(at(1342)).toBe(6);
-    expect(at(1440)).toBe(8);
+    expect(at(360)).toBe(2);
+    expect(at(820)).toBe(3);
+    expect(at(1342)).toBe(5);
+    expect(at(1440)).toBe(7);
   });
 
   it('filters by category via backend API', () => {
@@ -122,7 +122,7 @@ describe('List', () => {
     component.selectedInventoryFile = file;
     component.uploadInventoryExcel();
 
-    const uploadReq = httpMock.expectOne('/api/Product/updateinventory');
+    const uploadReq = httpMock.expectOne('/api/products/inventory/import');
     expect(uploadReq.request.method).toBe('POST');
     expect(uploadReq.request.body instanceof FormData).toBeTrue();
     uploadReq.flush({

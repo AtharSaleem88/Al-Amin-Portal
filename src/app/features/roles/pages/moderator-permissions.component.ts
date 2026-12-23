@@ -29,7 +29,7 @@ type PermissionState =
 
       @if (state(); as view) {
         @switch (view.status) {
-          @case ('loading') { <p role="status">Loading permissions…</p> }
+          @case ('loading') { <p class="loading-text" role="status">Loading permissions…</p> }
           @case ('error') { <p role="alert">Permissions could not be loaded. Check the staff ID.</p> }
           @case ('ready') {
             <h2 class="h6">Permissions for {{ view.staffId }}</h2>

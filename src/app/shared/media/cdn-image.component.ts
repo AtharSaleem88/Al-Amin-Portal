@@ -5,6 +5,11 @@ import { APP_CONFIG } from '@core/config/runtime-config';
   selector: 'app-cdn-image',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
+    :host(.compact-thumbnail) span {
+      font-size: 0;
+      vertical-align: middle;
+    }
+
     :host(.image-tile-content) img,
     :host(.image-tile-content) span {
       display: block;

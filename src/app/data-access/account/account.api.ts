@@ -9,6 +9,6 @@ export class AccountApi {
   private readonly config = inject(APP_CONFIG);
 
   signIn(request: SignInRequest) {
-    return this.http.post<ApplicationUserDetail>(this.config.apiBaseUrl + '/Account/Login', request);
+    return this.http.post<ApplicationUserDetail>(this.config.apiBaseUrl + '/auth/login', request);
   }
 }

@@ -14,6 +14,22 @@ import { NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap'
 export class TransactionHistory {
   transactionList = transactionHistory;
 
+  currentPage = 1;
+  pageSize = 25;
+
+  get visibleRows() {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return this.transactionList.slice(start, start + this.pageSize);
+  }
+
+  get firstRow(): number {
+    return this.transactionList.length ? (this.currentPage - 1) * this.pageSize + 1 : 0;
+  }
+
+  get lastRow(): number {
+    return Math.min(this.currentPage * this.pageSize, this.transactionList.length);
+  }
+
   // Responsive row expand state (mobile child rows)
   expandedRowIds = new Set<string | number>();
 

@@ -46,34 +46,16 @@
   <div class="p-2 p-sm-3 border-bottom bg-white">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
       
-      <!-- Left: Status Filter Segmented Control -->
-      <div class="filter-segmented-control">
-        <button type="button" class="segment-btn" [class.active]="statusFilter === 'all'" (click)="setStatusFilter('all')">
-          <span>All <span class="d-none d-sm-inline">Brands</span></span>
-          <span class="count-pill">{{ brandCounts.all }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="statusFilter === 'active'" (click)="setStatusFilter('active')">
-          <span>Active</span>
-          <span class="count-pill">{{ brandCounts.active }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="statusFilter === 'inactive'" (click)="setStatusFilter('inactive')">
-          <span>Inactive</span>
-          <span class="count-pill">{{ brandCounts.inactive }}</span>
-        </button>
-      </div>
-
-      <!-- Right: Category, Sort, Search, Page Size & Reset -->
+      <!-- Category, Sub Category, Search, Page Size & Reset -->
       <div class="d-flex flex-wrap align-items-center gap-2 toolbar-controls-group">
         <!-- Master Category Filter -->
         <div class="filter-control-wrap flex-grow-1 flex-sm-grow-0">
-          <span class="filter-title">Category:</span>
           <app-themed-select class="themed-filter" ariaLabel="Brand category filter" [options]="categoryFilterOptions" [(ngModel)]="selectedCategoryFilter" (ngModelChange)="onCategoryFilterChange()" />
         </div>
 
-        <!-- Sort By -->
+        <!-- Sub Category Filter -->
         <div class="filter-control-wrap flex-grow-1 flex-sm-grow-0">
-          <span class="filter-title">Sort:</span>
-          <app-themed-select class="themed-filter" ariaLabel="Sort brands" [options]="sortOptions" [(ngModel)]="sortBy" (ngModelChange)="onSortChange()" />
+          <app-themed-select class="themed-filter" ariaLabel="Brand subcategory filter" [options]="subCategoryFilterOptions" [(ngModel)]="selectedSubCategoryFilter" (ngModelChange)="onSubCategoryFilterChange()" />
         </div>
 
         <!-- Search Box & Page Size -->
@@ -112,14 +94,6 @@
           <!-- Expand/Collapse Control Column: Visible only on < 992px -->
           <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
 
-          <!-- Checkbox -->
-          <th style="width: 38px;" class="text-center">
-            <div class="form-check m-0 d-flex justify-content-center">
-              <input type="checkbox" class="form-check-input cursor-pointer" 
-                     [checked]="isAllSelected" 
-                     (change)="toggleSelectAll($event)">
-            </div>
-          </th>
 
           <!-- Brand (Always visible) -->
           <th style="min-width: 180px;">Brand</th>
@@ -134,7 +108,7 @@
       <tbody>
         @for(b of paginatedBrands; track b.id){
           <!-- Parent Row -->
-          <tr class="cat-row" [class.table-light]="isSelected(b.id)" [class.dtr-row-expanded]="isRowExpanded(b.id)">
+          <tr class="cat-row" [class.dtr-row-expanded]="isRowExpanded(b.id)">
             
             <!-- Mobile Expand Toggle (+) / (-) -->
             <td class="dtr-control-col d-lg-none text-center">
@@ -151,29 +125,8 @@
               </button>
             </td>
 
-            <!-- Checkbox -->
-            <td class="text-center">
-              <div class="form-check m-0 d-flex justify-content-center">
-                <input type="checkbox" class="form-check-input cursor-pointer"
-                       [checked]="isSelected(b.id)"
-                       (change)="toggleSelect(b.id)">
-              </div>
-            </td>
 
-            <!-- Brand Name & Description -->
-            <td>
-              <div class="brand-identity">
-                @let artwork = brandArtwork(b);
-                <div class="brand-logo-box" [style.background-color]="artwork?.background" aria-hidden="true">
-                  <span>{{ b.name.slice(0, 2).toUpperCase() }}</span>
-                  @if (artwork) {
-                    <img [src]="artwork.src" [style.background-color]="artwork.background"
-                      alt="" loading="lazy" decoding="async" (error)="onImageError($event)">
-                  }
-                </div>
-                <span class="fw-bold text-dark fs-13">{{ b.name }}</span>
-              </div>
-            </td>
+            <td class="brand-name fw-bold text-dark fs-13">{{ b.name }}</td>
 
             <!-- Category Association (Desktop only) -->
             <td class="d-none d-lg-table-cell">
@@ -302,14 +255,14 @@
           }
         } @empty {
           <tr>
-            <td colspan="7" class="text-center py-5">
+            <td colspan="6" class="text-center py-5">
               <div class="d-flex flex-column align-items-center justify-content-center">
                 <div class="rounded-circle p-3 bg-light text-muted mb-2">
                   <i  class="portal-icon ti ti-building-store fs-32" aria-hidden="true"></i>
                 </div>
                 <h6 class="fw-bold text-dark mb-1">No Brands Found</h6>
                 <button type="button" class="btn btn-sm btn-outline-primary fs-12 cursor-pointer" 
-                        (click)="clearSearch(); selectedCategoryFilter = 'all'; setStatusFilter('all')">
+                        (click)="resetFilters()">
                   Reset All Filters
                 </button>
               </div>

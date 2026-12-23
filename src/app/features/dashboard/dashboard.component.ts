@@ -1,15 +1,26 @@
+import { PortalTooltipModule } from '@shared/ui/portal-tooltip.module';
 import { CommonModule, DecimalPipe } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, ElementRef, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, ElementRef, ViewChild, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import type { ChartOptions } from '@common/apexchart.model';
-import { NgbDropdownModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgApexchartsModule } from 'ng-apexcharts';
-import { Branch, RAINBOW_BRANCHES } from './data';
-import { MASTER_CATEGORIES } from '../category/data';
-import { RAINBOW_ORDERS, RainbowOrder } from '../orders/data';
-import { AuthenticationService } from '@core/auth/auth.service';
-import { OrdersWorkflowService } from '@core/services/orders-workflow.service';
+import { EMPTY, Observable, Subject, catchError, expand, finalize, forkJoin, map, of, reduce, switchMap, tap } from 'rxjs';
+import { loaderMode } from '@core/http/loader-mode';
+import { CategoryApi } from '@data/categories/category.api';
+import { ProductApi } from '@data/products/product.api';
+import { OrderApi, isRiderAvailable } from '@data/orders/order.api';
+import { toConsoleOrder } from '@data/orders/order-console.adapter';
+import { PortalOrdersApi, type PortalOrder } from '@data/orders/portal-orders.api';
+import {
+  addDays, chartStart, orderHeatMap, orderStats, orderTrend, storeHour, storeToday, type DateRange, type OrderShare,
+} from '@data/dashboard/order-stats';
+import { OrderEventsService } from '@core/services/order-events.service';
+import { RainbowOrder } from '../orders/data';
+
+const chartColors = ['#F89C24', '#53174D', '#9F85BD', '#836999', '#D0C4DF'];
 
 @Component({
   selector: 'app-dashboard',
@@ -21,7 +32,7 @@ import { OrdersWorkflowService } from '@core/services/orders-workflow.service';
     RouterModule,
     NgApexchartsModule,
     NgbDropdownModule,
-    NgbTooltipModule,
+    PortalTooltipModule,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './dashboard.component.html',
@@ -245,13 +256,12 @@ import { OrdersWorkflowService } from '@core/services/orders-workflow.service';
       cursor: pointer;
 
       &:hover {
-        border-color: #F89C24;
+        border-color: var(--rh-control-border-hover);
         background: #FBFAFC;
       }
 
       &:focus-within {
-        border-color: #53174D;
-        box-shadow: 0 0 0 3px rgba(83, 23, 77, 0.1);
+        border-color: var(--rh-control-border-active);
         background: #ffffff;
       }
 
@@ -339,13 +349,17 @@ import { OrdersWorkflowService } from '@core/services/orders-workflow.service';
 
       &:hover:not(:disabled) {
         background: #ffffff;
-        border-color: #F89C24;
+        border-color: var(--rh-control-border-hover);
       }
 
-      &:focus, &.show {
+      &.show {
         background: #ffffff;
-        border-color: #53174D;
-        box-shadow: 0 0 0 3px rgba(83, 23, 77, 0.1);
+        border-color: var(--rh-control-border-hover);
+      }
+
+      &:focus-visible {
+        border-color: var(--rh-primary);
+        box-shadow: 0 0 0 3px rgba(83, 23, 77, 0.16);
       }
 
       &::after {
@@ -515,114 +529,61 @@ import { OrdersWorkflowService } from '@core/services/orders-workflow.service';
 export class DashboardComponent implements OnInit {
   title = 'OPERATIONS DASHBOARD';
 
-  authService = inject(AuthenticationService);
-  currentUser = this.authService.user;
-  ordersWorkflowService = inject(OrdersWorkflowService);
+  private readonly categories = inject(CategoryApi);
+  private readonly products = inject(ProductApi);
+  private readonly orderApi = inject(OrderApi);
+  private readonly ordersApi = inject(PortalOrdersApi);
+  private readonly events = inject(OrderEventsService);
+  private readonly destroy = inject(DestroyRef);
+  private readonly changes = inject(ChangeDetectorRef);
+  private readonly load = new Subject<boolean>();
 
-  priorityStats = {
-    urgentOrders: 18,
-    standardOrders: 124,
-    scheduledOrders: 64,
-    flaggedExceptions: 4,
-    p1Critical: 18,
-    p2High: 42,
-    p3Standard: 124,
-    p4Scheduled: 64,
-    pickComplianceRate: 94.2
-  };
-
-
-  branches: Branch[] = RAINBOW_BRANCHES;
-  selectedBranchId: string = 'all';
+  // Every order from `loadedFrom` until now; null until the first load succeeds.
+  private orders: PortalOrder[] | null = null;
+  private loadedFrom = '';
 
   // Date Filter State
   selectedDatePreset: 'today' | 'yesterday' | '7days' | '30days' | 'this_month' | 'custom' = 'today';
-  startDate: string = '2026-10-16';
-  endDate: string = '2026-10-16';
-  displayDateLabel: string = 'Today (16/Oct/2026)';
+  startDate = storeToday();
+  endDate = storeToday();
+  displayDateLabel = 'Today';
 
   // Chart Timeline State
   selectedChartPeriod: 'Day' | 'Month' | 'Year' = 'Day';
 
-  // Catalog Stats (Prominently requested by user)
+  // A null value has not loaded or has no backend source, and shows as a dash.
   catalogStats = {
-    totalCategories: MASTER_CATEGORIES.length,
-    activeCategories: MASTER_CATEGORIES.filter(c => c.status === 'Active').length,
-    totalSubCategories: MASTER_CATEGORIES.reduce((acc, cat) => acc + (cat.subCategoryCount || 0), 0),
-    totalProducts: MASTER_CATEGORIES.reduce((acc, cat) => acc + (cat.totalProducts || 0), 0),
-    branchAvailableProducts: 3120,
-    inStockProducts: 3280,
-    lowStockProducts: 165
+    totalProducts: null as number | null,
+    totalCategories: null as number | null,
+    totalSubCategories: null as number | null,
   };
-
-  // Operational KPI Stats
   kpiStats = {
-    orders: 248,
-    sales: 842500,
-    salesGrowth: '+8.4%',
-    avgOrderValue: 3397,
-    fulfillmentRate: '98.4%',
-    activeRiders: 46
+    orders: null as number | null,
+    sales: null as number | null,
+    fulfillmentRate: null as string | null,
+    activeRiders: null as number | null,
   };
-
-  // Operational Exceptions & Customer Health
+  // The backend has a cancelled status but no separate rejected status.
   exceptionStats = {
-    newCustomers: 68,
-    newCustomerGrowth: '+14.2%',
-    repeatRate: '74.2%',
-    rejectedOrders: 24,
-    rejectedRate: '1.8%',
-    rejectedTopReason: 'Out of Stock (14)',
-    cancelledOrders: 18,
-    cancelledRate: '1.2%',
-    cancelledTopReason: 'Customer Change / Delay',
-    avgDispatchMinutes: '22 mins'
+    newCustomers: null as number | null,
+    rejectedOrders: null as number | null,
+    cancelledOrders: null as number | null,
   };
-
-  // Abandoned Cart Metrics Console
+  // The backend has no cart analytics endpoint; only the order figures are available.
   abandonedStats = {
-    totalCarts: 317,
-    convertedCarts: 289,
-    convertedRate: 91.2,
-    abandonedCarts: 28,
-    abandonedRate: 8.8,
-    totalCartValue: 1372283,
-    convertedValue: 1325430,
-    abandonedValue: 46853
+    totalCarts: null as number | null,
+    convertedCarts: null as number | null,
+    convertedRate: null as number | null,
+    abandonedCarts: null as number | null,
+    abandonedRate: null as number | null,
+    totalCartValue: null as number | null,
+    convertedValue: null as number | null,
+    abandonedValue: null as number | null,
   };
-
-  // Channel & Payment Breakdowns
-  deviceStats = [
-    { name: 'Android App', percentage: 70.4, count: 175, color: '#F89C24', icon: 'solar:smartphone-linear' },
-    { name: 'iOS App', percentage: 18.2, count: 45, color: '#53174D', icon: 'solar:iphone-linear' },
-    { name: 'Web Portal', percentage: 11.4, count: 28, color: '#836999', icon: 'solar:laptop-minimalistic-linear' }
-  ];
-
-  paymentStats = [
-    { name: 'Cash on Delivery (COD)', percentage: 57.4, amount: 483595, color: '#53174D', badge: 'Standard' },
-    { name: 'Card on Delivery', percentage: 28.2, amount: 237585, color: '#F89C24', badge: 'POS Rider' },
-    { name: 'Online Paid (Card / JazzCash)', percentage: 14.4, amount: 121320, color: '#9F85BD', badge: 'Pre-Paid' }
-  ];
-
-  // Fulfillment Breakdown
-  fulfillmentStats = [
-    { label: 'Delivered', count: 178, percentage: 72, color: '#9F85BD' },
-    { label: 'Out for Delivery', count: 45, percentage: 18, color: '#F89C24' },
-    { label: 'Packing & Dispatch', count: 20, percentage: 8, color: '#F89C24' },
-    { label: 'Cancelled / Returned', count: 5, percentage: 2, color: '#53174D' }
-  ];
-
-  // Top Performing Departments
-  topCategories = [
-    { name: 'Dairy, Bread & Eggs', sales: 235900, percentage: 28, items: 342, icon: 'solar:cup-linear' },
-    { name: 'Fruits & Vegetables', sales: 185350, percentage: 22, items: 295, icon: 'solar:apple-linear' },
-    { name: 'Atta, Rice & Staples', sales: 151650, percentage: 18, items: 175, icon: 'solar:shop-linear' },
-    { name: 'Chicken, Meat & Fish', sales: 134800, percentage: 16, items: 130, icon: 'solar:bone-linear' },
-    { name: 'Snacks & Munchies', sales: 134800, percentage: 16, items: 260, icon: 'solar:box-minimalistic-linear' }
-  ];
-
-  // Recent Live Store Orders
-  recentOrders: RainbowOrder[] = RAINBOW_ORDERS.slice(0, 6);
+  deviceStats: (OrderShare & { color: string })[] = [];
+  paymentStats: (OrderShare & { color: string })[] = [];
+  fulfillmentStats: { label: string; count: number; percentage: number; color: string }[] = [];
+  recentOrders: (RainbowOrder & { itemCount: number })[] = [];
 
   isRefreshing = false;
 
@@ -669,105 +630,92 @@ export class DashboardComponent implements OnInit {
 
 
   ngOnInit(): void {
-    this.applyBranchScoping(this.authService.user);
-
-    this.authService.currentUser$.subscribe((user: any) => {
-      this.currentUser = user;
-      this.applyBranchScoping(user);
+    this.showStats();
+    this.load.pipe(
+      switchMap(full => this.fetch(full).pipe(
+        // Reading months of orders can take a while, so the other pages stay within reach.
+        loaderMode(this.isRefreshing ? 'corner' : 'none'), finalize(() => { this.isRefreshing = false; }))),
+      takeUntilDestroyed(this.destroy),
+    ).subscribe(() => {
+      this.showStats();
+      this.changes.markForCheck();
     });
-
-    this.ordersWorkflowService.orders$.subscribe(() => {
-      this.updateStats();
+    // An order event only needs the newest page; older orders are already loaded.
+    this.events.changed$.pipe(takeUntilDestroyed(this.destroy)).subscribe(() => {
+      if (!this.isRefreshing) this.load.next(this.orders === null);
     });
-
-    this.updateStats();
-    this.initAllCharts();
+    this.refreshStats();
   }
 
-  applyBranchScoping(user: any) {
-    if (user?.role === 'Branch Manager') {
-      this.selectedBranchId = user.branchCode || 'VAL-01';
-      this.updateStats();
-      this.initAllCharts();
-    } else {
-      if (!this.selectedBranchId || this.isBranchLocked) {
-        this.selectedBranchId = 'all';
-        this.updateStats();
-        this.initAllCharts();
+  private fetch(full: boolean): Observable<unknown> {
+    const from = [this.startDate || storeToday(), chartStart(storeToday())].sort()[0];
+    const optional = <T>(request: Observable<T>): Observable<T | null> => request.pipe(catchError(() => of(null)));
+    const orders = this.fetchOrders(full ? from : null).pipe(tap(rows => {
+      if (full) {
+        this.orders = rows;
+        this.loadedFrom = from;
+      } else {
+        const latest = new Map((this.orders ?? []).map(order => [order.id, order]));
+        rows.forEach(order => latest.set(order.id, order));
+        this.orders = [...latest.values()];
       }
-    }
+      this.orders.sort((a, b) => (b.orderDate ?? '').localeCompare(a.orderDate ?? ''));
+    }));
+    const riders = this.orderApi.riders().pipe(tap(rows => {
+      this.kpiStats.activeRiders = (rows ?? []).filter(isRiderAvailable).length;
+    }));
+    if (!full) return forkJoin([optional(orders), optional(riders)]);
+
+    return forkJoin([
+      optional(orders),
+      optional(riders),
+      optional(this.products.listAdmin({ page: 1, pageSize: 1 }).pipe(tap(page => {
+        this.catalogStats.totalProducts = page.summary.all;
+      }))),
+      optional(this.categories.listAdmin({ search: '', status: 'all', sort: 'name_asc', page: 1, pageSize: 1 }).pipe(tap(page => {
+        this.catalogStats.totalCategories = page.summary.all;
+        this.catalogStats.totalSubCategories = page.summary.totalSubCategories;
+      }))),
+    ]);
   }
 
-  get isBranchLocked(): boolean {
-    return false;
-  }
-
-  get currentBranchDisplayName(): string {
-    if (this.isBranchLocked) {
-      return this.currentUser?.branchName || 'Rainbow Cash & Carry - Valencia Branch';
-    }
-    const found = this.branches.find(b => b.id === this.selectedBranchId);
-    return found ? found.name : 'All Branches (Consolidated 10 Superstores)';
-  }
-
-  get currentSelectedBranch(): Branch {
-    if (this.isBranchLocked) {
-      return {
-        id: this.selectedBranchId,
-        name: this.currentUser?.branchName || 'Rainbow Cash & Carry - Valencia Branch',
-        city: 'Karachi',
-        address: 'Assigned Outlet',
-        activeOrders: 34
-      };
-    }
-    return this.branches.find(b => b.id === this.selectedBranchId) || this.branches[0];
-  }
-
-  selectBranch(branchId: string): void {
-    if (this.isBranchLocked) return;
-    this.selectedBranchId = branchId;
-    this.onBranchChange();
-  }
-
-  onBranchChange(): void {
-    this.updateStats();
-    this.initAllCharts();
+  /** Reads pages back to `from`, or only the newest page when it is null. */
+  private fetchOrders(from: string | null): Observable<PortalOrder[]> {
+    const request = (page: number) => this.ordersApi.list({ page, pageSize: 100, search: '', status: '' });
+    return request(1).pipe(
+      expand(page => {
+        if (from === null || !page.items.length || page.page * page.pageSize >= page.total) return EMPTY;
+        const first = storeHour(page.items[0].orderDate);
+        const last = storeHour(page.items[page.items.length - 1].orderDate);
+        return last && last <= first && last.slice(0, 10) < from ? EMPTY : request(page.page + 1);
+      }),
+      map(page => page.items),
+      reduce((rows, items) => rows.concat(items), [] as PortalOrder[]),
+    );
   }
 
   setDatePreset(preset: 'today' | 'yesterday' | '7days' | '30days' | 'this_month' | 'custom'): void {
     this.selectedDatePreset = preset;
-    if (preset === 'today') {
-      this.startDate = '2026-10-16';
-      this.endDate = '2026-10-16';
-      this.displayDateLabel = 'Today (16/Oct/2026)';
-    } else if (preset === 'yesterday') {
-      this.startDate = '2026-10-15';
-      this.endDate = '2026-10-15';
-      this.displayDateLabel = 'Yesterday (15/Oct/2026)';
-    } else if (preset === '7days') {
-      this.startDate = '2026-10-10';
-      this.endDate = '2026-10-16';
-      this.displayDateLabel = 'Last 7 Days (10/Oct - 16/Oct)';
-    } else if (preset === '30days') {
-      this.startDate = '2026-09-17';
-      this.endDate = '2026-10-16';
-      this.displayDateLabel = 'Last 30 Days';
-    } else if (preset === 'this_month') {
-      this.startDate = '2026-10-01';
-      this.endDate = '2026-10-16';
-      this.displayDateLabel = 'This Month (October 2026)';
+    const today = storeToday();
+    if (preset !== 'custom') {
+      this.endDate = preset === 'yesterday' ? addDays(today, -1) : today;
+      this.startDate = {
+        today, yesterday: addDays(today, -1), '7days': addDays(today, -6), '30days': addDays(today, -29),
+        this_month: today.slice(0, 8) + '01',
+      }[preset];
     }
-
-
-    this.updateStats();
-    this.initAllCharts();
+    this.onRangeChange();
   }
 
   onCustomDateChange(): void {
     this.selectedDatePreset = 'custom';
+    this.onRangeChange();
+  }
+
+  private onRangeChange(): void {
     this.displayDateLabel = `${this.startDate} to ${this.endDate}`;
-    this.updateStats();
-    this.initAllCharts();
+    if (this.startDate && this.startDate < this.loadedFrom) this.refreshStats();
+    else this.showStats();
   }
 
   setChartPeriod(period: 'Day' | 'Month' | 'Year'): void {
@@ -775,67 +723,31 @@ export class DashboardComponent implements OnInit {
     this.initPerformanceChart();
   }
 
-  updateStats(): void {
-    const isSingleBranch = this.selectedBranchId !== 'all';
-    const branchMultiplier = isSingleBranch ? 0.14 : 1.0;
+  private get range(): DateRange {
+    return { start: this.startDate, end: this.endDate };
+  }
 
-    // Time Multiplier according to selected Date preset
-    let dateMultiplier = 1.0;
-    if (this.selectedDatePreset === 'yesterday') dateMultiplier = 0.95;
-    else if (this.selectedDatePreset === '7days') dateMultiplier = 6.85;
-    else if (this.selectedDatePreset === '30days') dateMultiplier = 29.5;
-    else if (this.selectedDatePreset === 'this_month') dateMultiplier = 15.6;
-    else if (this.selectedDatePreset === 'custom') dateMultiplier = 3.2;
-
-    const baseOrders = Math.round(248 * branchMultiplier * dateMultiplier);
-    this.kpiStats.orders = baseOrders;
-    this.kpiStats.sales = Math.round(842500 * branchMultiplier * dateMultiplier);
-    this.kpiStats.avgOrderValue = isSingleBranch ? 3210 : 3397;
-    this.kpiStats.activeRiders = isSingleBranch ? 8 : 46;
-
-    // Exception Stats
-    this.exceptionStats.newCustomers = Math.round(68 * branchMultiplier * (dateMultiplier > 1 ? dateMultiplier * 0.8 : dateMultiplier));
-    this.exceptionStats.rejectedOrders = Math.round(24 * branchMultiplier * dateMultiplier);
-    this.exceptionStats.cancelledOrders = Math.round(18 * branchMultiplier * dateMultiplier);
-
-    // Abandoned Cart Stats
-    const baseCarts = Math.round(317 * branchMultiplier * dateMultiplier);
-    const converted = Math.round(baseCarts * 0.912);
-    const abandoned = Math.max(1, baseCarts - converted);
-    this.abandonedStats.totalCarts = baseCarts;
-    this.abandonedStats.convertedCarts = converted;
-    this.abandonedStats.abandonedCarts = abandoned;
-    this.abandonedStats.convertedRate = 91.2;
-    this.abandonedStats.abandonedRate = 8.8;
-    this.abandonedStats.totalCartValue = Math.round(1372283 * branchMultiplier * dateMultiplier);
-    this.abandonedStats.convertedValue = Math.round(1325430 * branchMultiplier * dateMultiplier);
-    this.abandonedStats.abandonedValue = Math.round(46853 * branchMultiplier * dateMultiplier);
-
-    // Catalog stock adjustment for single branch
-    this.catalogStats.branchAvailableProducts = isSingleBranch ? Math.round(3445 * 0.88) : 3445;
-
-    // Filter recent orders
-    const activeOrdersList = this.ordersWorkflowService.getScopedOrders(this.currentUser);
-    const scopedBranchOrders = (isSingleBranch)
-      ? activeOrdersList.filter(o => o.branchCode === this.selectedBranchId || o.branch.includes(this.selectedBranchId))
-      : activeOrdersList;
-
-    this.priorityStats.urgentOrders = scopedBranchOrders.filter(o => o.urgency === 'Urgent' || o.priorityTier === 'P1' || o.priorityTier === 'P2').length;
-    this.priorityStats.standardOrders = scopedBranchOrders.filter(o => o.urgency === 'Standard' || (!o.urgency && o.priorityTier === 'P3')).length;
-    this.priorityStats.scheduledOrders = scopedBranchOrders.filter(o => o.urgency === 'Scheduled' || o.priorityTier === 'P4').length;
-    this.priorityStats.flaggedExceptions = scopedBranchOrders.filter(o => o.hasException).length;
-    this.priorityStats.p1Critical = this.priorityStats.urgentOrders;
-    this.priorityStats.p3Standard = this.priorityStats.standardOrders;
-    this.priorityStats.p4Scheduled = this.priorityStats.scheduledOrders;
-
-    if (isSingleBranch) {
-      const branchObj = this.branches.find(b => b.id === this.selectedBranchId);
-      const nameMatch = branchObj ? branchObj.name : '';
-      const matched = activeOrdersList.filter(o => o.branch.toLowerCase().includes(nameMatch.toLowerCase()) || o.branchCode === this.selectedBranchId);
-      this.recentOrders = matched.length >= 3 ? matched.slice(0, 6) : activeOrdersList.slice(0, 6);
-    } else {
-      this.recentOrders = activeOrdersList.slice(0, 6);
-    }
+  private showStats(): void {
+    const stats = this.orders && orderStats(this.orders, this.range);
+    const percentage = (count: number) => stats?.orders ? Math.round(count / stats.orders * 1000) / 10 : 0;
+    this.kpiStats.orders = stats?.orders ?? null;
+    this.kpiStats.sales = stats?.sales ?? null;
+    this.kpiStats.fulfillmentRate = stats?.orders ? percentage(stats.completed) + '%' : null;
+    this.exceptionStats.newCustomers = stats?.newCustomers ?? null;
+    this.exceptionStats.cancelledOrders = stats?.cancelled ?? null;
+    this.abandonedStats.convertedCarts = stats?.orders ?? null;
+    this.abandonedStats.convertedValue = stats?.sales ?? null;
+    const colored = (rows: OrderShare[]) => rows.map((row, index) => ({ ...row, color: chartColors[index % chartColors.length] }));
+    this.deviceStats = colored(stats?.sources ?? []);
+    this.paymentStats = colored(stats?.payments ?? []);
+    this.fulfillmentStats = [
+      { label: 'Delivered', count: stats?.completed ?? 0, color: '#9F85BD' },
+      { label: 'Out for Delivery', count: stats?.dispatched ?? 0, color: '#F89C24' },
+      { label: 'Packing & Dispatch', count: stats?.preparing ?? 0, color: '#F89C24' },
+      { label: 'Cancelled', count: stats?.cancelled ?? 0, color: '#53174D' },
+    ].map(row => ({ ...row, percentage: percentage(row.count) }));
+    this.recentOrders = (this.orders ?? []).slice(0, 6).map(order => ({ ...toConsoleOrder(order), itemCount: order.itemCount }));
+    this.initAllCharts();
   }
 
   initAllCharts(): void {
@@ -846,26 +758,10 @@ export class DashboardComponent implements OnInit {
   }
 
   initPerformanceChart(): void {
-    const isSingle = this.selectedBranchId !== 'all';
-    const factor = isSingle ? 0.15 : 1.0;
-
-    let categories: string[];
-    let revenueData: number[];
-    let ordersData: number[];
-
-    if (this.selectedChartPeriod === 'Day') {
-      categories = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'];
-      revenueData = [620000, 580000, 710000, 680000, 640000, 790000, 842500].map(v => Math.round(v * factor));
-      ordersData = [195, 180, 225, 210, 205, 235, 248].map(v => Math.round(v * factor));
-    } else if (this.selectedChartPeriod === 'Month') {
-      categories = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
-      revenueData = [5400000, 5850000, 6100000, 6450000].map(v => Math.round(v * factor));
-      ordersData = [1620, 1740, 1810, 1920].map(v => Math.round(v * factor));
-    } else {
-      categories = ['August', 'September', 'October'];
-      revenueData = [22400000, 23800000, 24850000].map(v => Math.round(v * factor));
-      ordersData = [6800, 7150, 7420].map(v => Math.round(v * factor));
-    }
+    const trend = orderTrend(this.orders ?? [], this.selectedChartPeriod, storeToday());
+    const categories = trend.map(point => point.label);
+    const revenueData = trend.map(point => point.sales);
+    const ordersData = trend.map(point => point.orders);
 
     this.performanceChart = {
       series: [
@@ -965,21 +861,8 @@ export class DashboardComponent implements OnInit {
   }
 
   initHeatMapChart(): void {
-    const isSingle = this.selectedBranchId !== 'all';
-    const factor = isSingle ? 0.25 : 1.0;
-
-    const scale = (val: number) => Math.max(2, Math.round(val * factor));
-
     this.heatMapChart = {
-      series: [
-        { name: 'Sun', data: [ { x: '8 AM', y: scale(14) }, { x: '11 AM', y: scale(38) }, { x: '2 PM', y: scale(52) }, { x: '5 PM', y: scale(68) }, { x: '8 PM', y: scale(84) }, { x: '10 PM', y: scale(45) } ] },
-        { name: 'Sat', data: [ { x: '8 AM', y: scale(18) }, { x: '11 AM', y: scale(44) }, { x: '2 PM', y: scale(58) }, { x: '5 PM', y: scale(76) }, { x: '8 PM', y: scale(92) }, { x: '10 PM', y: scale(54) } ] },
-        { name: 'Fri', data: [ { x: '8 AM', y: scale(16) }, { x: '11 AM', y: scale(42) }, { x: '2 PM', y: scale(65) }, { x: '5 PM', y: scale(86) }, { x: '8 PM', y: scale(96) }, { x: '10 PM', y: scale(50) } ] },
-        { name: 'Thu', data: [ { x: '8 AM', y: scale(11) }, { x: '11 AM', y: scale(29) }, { x: '2 PM', y: scale(44) }, { x: '5 PM', y: scale(60) }, { x: '8 PM', y: scale(72) }, { x: '10 PM', y: scale(36) } ] },
-        { name: 'Wed', data: [ { x: '8 AM', y: scale(12) }, { x: '11 AM', y: scale(26) }, { x: '2 PM', y: scale(40) }, { x: '5 PM', y: scale(54) }, { x: '8 PM', y: scale(66) }, { x: '10 PM', y: scale(32) } ] },
-        { name: 'Tue', data: [ { x: '8 AM', y: scale(10) }, { x: '11 AM', y: scale(25) }, { x: '2 PM', y: scale(38) }, { x: '5 PM', y: scale(50) }, { x: '8 PM', y: scale(62) }, { x: '10 PM', y: scale(28) } ] },
-        { name: 'Mon', data: [ { x: '8 AM', y: scale(15) }, { x: '11 AM', y: scale(32) }, { x: '2 PM', y: scale(46) }, { x: '5 PM', y: scale(62) }, { x: '8 PM', y: scale(74) }, { x: '10 PM', y: scale(38) } ] },
-      ],
+      series: orderHeatMap(this.orders ?? [], this.range),
       chart: {
         height: 290,
         type: 'heatmap',
@@ -998,7 +881,7 @@ export class DashboardComponent implements OnInit {
               { from: 0, to: 20, color: '#F1EEF6', name: 'Low (0-20)' },
               { from: 21, to: 50, color: '#D0C4DF', name: 'Moderate (21-50)' },
               { from: 51, to: 75, color: '#F89C24', name: 'Busy (51-75)' },
-              { from: 76, to: 100, color: '#53174D', name: 'Peak Rush (76+)' }
+              { from: 76, to: 100000, color: '#53174D', name: 'Peak Rush (76+)' }
             ]
           }
         }
@@ -1012,21 +895,21 @@ export class DashboardComponent implements OnInit {
       },
       grid: { padding: { top: -10, right: 10, bottom: 0 } },
       tooltip: {
-        y: { formatter: (val: number) => `${val} Orders / hr` }
+        y: { formatter: (val: number) => `${val} Orders` }
       }
     };
   }
 
   initDeviceChart(): void {
     this.deviceChart = {
-      series: [70.4, 18.2, 11.4],
+      series: this.deviceStats.map(row => row.count),
       chart: {
         height: 180,
         type: 'donut',
         toolbar: { show: false }
       },
-      labels: ['Android App', 'iOS App', 'Web Browser'],
-      colors: ['#F89C24', '#53174D', '#AE98C8'],
+      labels: this.deviceStats.map(row => row.name),
+      colors: this.deviceStats.map(row => row.color),
       legend: { show: false },
       dataLabels: { enabled: false },
       plotOptions: {
@@ -1037,8 +920,8 @@ export class DashboardComponent implements OnInit {
               show: true,
               total: {
                 show: true,
-                label: 'Mobile',
-                formatter: () => '88.6%',
+                label: 'Orders',
+                formatter: () => String(this.kpiStats.orders ?? 0),
                 color: '#F89C24',
                 fontSize: '14px',
                 fontWeight: 700
@@ -1048,21 +931,21 @@ export class DashboardComponent implements OnInit {
         }
       },
       tooltip: {
-        y: { formatter: (val: number) => `${val}% of Total Orders` }
+        y: { formatter: (val: number) => `${val} orders` }
       }
     };
   }
 
   initPaymentChart(): void {
     this.paymentChart = {
-      series: [57.4, 28.2, 14.4],
+      series: this.paymentStats.map(row => row.count),
       chart: {
         height: 180,
         type: 'donut',
         toolbar: { show: false }
       },
-      labels: ['Cash on Delivery', 'Card on Delivery', 'Online Pre-Paid'],
-      colors: ['#53174D', '#F89C24', '#9F85BD'],
+      labels: this.paymentStats.map(row => row.name),
+      colors: this.paymentStats.map(row => row.color),
       legend: { show: false },
       dataLabels: { enabled: false },
       plotOptions: {
@@ -1073,8 +956,8 @@ export class DashboardComponent implements OnInit {
               show: true,
               total: {
                 show: true,
-                label: 'COD Share',
-                formatter: () => '57.4%',
+                label: 'Orders',
+                formatter: () => String(this.kpiStats.orders ?? 0),
                 color: '#53174D',
                 fontSize: '14px',
                 fontWeight: 700
@@ -1084,23 +967,14 @@ export class DashboardComponent implements OnInit {
         }
       },
       tooltip: {
-        y: { formatter: (val: number) => `${val}%` }
+        y: { formatter: (val: number) => `${val} orders` }
       }
     };
   }
 
   refreshStats(): void {
     this.isRefreshing = true;
-    this.updateStats();
-    this.initAllCharts();
-    setTimeout(() => {
-      this.isRefreshing = false;
-    }, 600);
-  }
-
-  getSelectedBranchShortName(): string {
-    const branch = this.branches.find(b => b.id === this.selectedBranchId);
-    return branch ? branch.name.replace(/^Branch \d+ - /, '') : 'All Stores';
+    this.load.next(true);
   }
 }
 

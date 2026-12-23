@@ -24,16 +24,16 @@ describe('ProductApi', () => {
 
   it('requests catalog images for the selected category only', () => {
     api.listImagesByCategory('c1').subscribe(products => expect(products[0].image).toBe('/legacy/milk.jpg'));
-    const request = http.expectOne('/api/Product/GetProductsByCategory/c1');
+    const request = http.expectOne('/api/products?search=&stock=all&sort=stock_desc&categoryId=c1&page=1&pageSize=100');
     expect(request.request.method).toBe('GET');
-    request.flush([{ id: 'p1', imageUrl: '/legacy/milk.jpg' }]);
+    request.flush({ data: [{ id: 'p1', image: '/legacy/milk.jpg' }], total: 1, page: 1, pageSize: 100 });
   });
 
   it('sends the actual product paging query', () => {
     api.search('Lemon', 2, 25).subscribe();
-    const request = http.expectOne('/api/Product/SearchProductsWithPagination?query=Lemon&page=2&pageSize=25');
+    const request = http.expectOne('/api/products?search=Lemon&stock=all&sort=stock_desc&page=2&pageSize=25');
     expect(request.request.method).toBe('GET');
-    request.flush({ data: [], total: 0, page: 2, pageSize: 25, totalPages: 0 });
+    request.flush({ data: [], total: 0, page: 2, pageSize: 25 });
   });
 
   it('sends the product write model without translating the SKU', () => {
@@ -42,10 +42,11 @@ describe('ProductApi', () => {
       categoryId: null, departmentId: null, brandId: null, productCode: '0001',
       quantity: 12, isActive: true, isTopSelling: false, isLandingPage: false, alternativeBarcodes: [],
     };
+    const { imageUrl: _imageUrl, ...fields } = product;
     api.create(product).subscribe();
-    const request = http.expectOne('/api/Product/CreateProduct');
+    const request = http.expectOne('/api/products');
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual(product);
+    expect(request.request.body).toEqual({ ...fields, image: null });
     request.flush({ id: 'p1' });
   });
 });

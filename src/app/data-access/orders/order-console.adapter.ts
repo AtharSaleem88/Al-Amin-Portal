@@ -2,6 +2,7 @@ import { RainbowOrder } from '@/app/features/orders/data';
 import { PortalOrder } from './portal-orders.api';
 
 export function toConsoleOrder(order: PortalOrder): RainbowOrder {
+  const customerName = order.customerName?.trim();
   const date = order.orderDate ? new Date(order.orderDate) : null;
   const dateParts = date && !isNaN(date.getTime()) ? {
     date: date.toLocaleDateString('en-GB'), time: date.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}),
@@ -14,7 +15,7 @@ export function toConsoleOrder(order: PortalOrder): RainbowOrder {
     paymentType: order.paymentMethod === 'CashOnDelivery' ? 'COD' : 'Online', paymentChannel: order.paymentMethod,
     paymentVerified: order.paymentStatus === 'Paid', branch:'Al-Amin Hypermart', branchCode:'AL-AMIN', deviceType:'Web Browser',
     status: states[order.status] || 'Pending',
-    customer: { name:order.customerName || 'Guest', phone:order.customerPhone || '', email:order.customerEmail || '',
+    customer: { name:customerName && customerName.toLowerCase() !== 'guest' ? customerName : 'Name unavailable', phone:order.customerPhone || '', email:order.customerEmail || '',
       deliveryAddress:order.deliveryAddress, tradeArea:'—', totalOrders:order.customerOrderCount || 0, isRepeatCustomer:(order.customerOrderCount || 0)>1 },
     assignedRider:order.riderId?{id:order.riderId,name:order.riderName||'—',phone:order.riderPhone||'',email:order.riderEmail||'',deliveryStatus:'Assigned'}:undefined,
     deliveryBy:'—', deliveryTimeType:'ASAP', deliveryEta:'—', trackingId:'—',

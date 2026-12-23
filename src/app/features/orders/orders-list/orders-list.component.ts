@@ -1,3 +1,4 @@
+import { PortalTooltipModule } from '@shared/ui/portal-tooltip.module';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CdnImageComponent } from '@shared/media/cdn-image.component';
 import { ActivatedRoute } from '@angular/router';
@@ -5,11 +6,11 @@ import { OrderCatalogProduct, OrderLineEdit, PortalOrdersApi } from '@data/order
 import { OrderApi, PortalRider, isRiderActive, isRiderAvailable } from '@data/orders/order.api';
 import { toConsoleOrder } from '@data/orders/order-console.adapter';
 import { OrderEventsService } from '@core/services/order-events.service';
-import { showFeedback } from '@shared/utils/save-alert';
+import { showFeedback, showFailure } from '@shared/utils/save-alert';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject, DestroyRef, ViewChild, TemplateRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgbDropdownModule, NgbModal, NgbModalModule, NgbModalRef, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDropdownModule, NgbModal, NgbModalModule, NgbModalRef, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
 import { RainbowOrder, RainbowOrderItem, SpecificReplacementChoice } from '../data';
 import { ProductList, ProductType } from '../../products/data';
 import Swal from 'sweetalert2';
@@ -25,14 +26,48 @@ import {
   OrderException,
   TimeLogRecord
 } from '@core/models/workflow.model';
+import { EMPTY, Observable, Subject, catchError, of, switchMap, timer } from 'rxjs';
+import { LoaderMode, loaderMode } from '@core/http/loader-mode';
+
+type OrderTab = 'Accepted' | 'AssignedToRider' | 'Completed' | 'Cancelled';
 
 @Component({
   selector: 'app-orders-list',
   standalone: true,
-  imports: [CdnImageComponent, CommonModule, FormsModule, DecimalPipe, NgbDropdownModule, NgbPaginationModule, NgbModalModule, NgbTooltipModule, ThemedNativeSelectDirective],
+  imports: [CdnImageComponent, CommonModule, FormsModule, DecimalPipe, NgbDropdownModule, NgbPaginationModule, NgbModalModule, PortalTooltipModule, ThemedNativeSelectDirective],
   templateUrl: './orders-list.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   styles: [`
+    .order-view-panel {
+      height: 100%;
+      padding: 1rem;
+      border: 1px solid #ebe5f1;
+      border-radius: .75rem;
+      background: #fbf9fc;
+    }
+
+    .order-view-totals {
+      width: min(100%, 23rem);
+      margin-inline-start: auto;
+      padding: 1rem;
+      border: 1px solid #ebe5f1;
+      border-radius: .75rem;
+    }
+
+    .order-view-totals dd { text-align: end; }
+
+    .order-detail-fields {
+      display: grid;
+      grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr);
+      gap: .35rem .75rem;
+      margin-bottom: 0;
+    }
+
+    .order-detail-fields dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
     .font-jost {
       font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
     }
@@ -406,34 +441,18 @@ import {
       }
     }
 
-    @media (max-width: 991.98px) {
-      .order-rider-row { grid-template-columns: minmax(0, 1fr) !important; }
-    }
-
-    .rider-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      max-height: 380px;
-      overflow-y: auto;
-    }
-
-    .rider-card { flex-shrink: 0; }
-
-    .rider-row {
+    .rider-initial {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 16px;
+      flex: 0 0 2.5rem;
+      height: 2.5rem;
+      place-items: center;
+      border: 1px solid #ebe5f1;
+      border-radius: .75rem;
+      background: #fbf9fc;
+      font-weight: 600;
     }
 
-    .rider-info {
-      min-width: 0;
-      > div:last-child { min-width: 0; }
-      h6 { line-height: 1.5; }
-    }
-
-    .rider-dispatch { white-space: nowrap; }
+    .rider-contact { min-width: 0; overflow-wrap: anywhere; }
 
     .rider-search {
       flex: 1 1 240px;
@@ -442,8 +461,6 @@ import {
     }
 
     @media (max-width: 575.98px) {
-      .rider-row { grid-template-columns: minmax(0, 1fr); }
-      .rider-dispatch { width: 100%; }
       .rider-search { max-width: none; min-width: 0; }
     }
 
@@ -658,23 +675,41 @@ export class OrdersListComponent implements OnInit {
   private readonly orderApi = inject(OrderApi);
   private readonly route = inject(ActivatedRoute);
   private readonly events = inject(OrderEventsService);
-  savingOrder = false;
+  /** True while the order editor is loading. */
+  loadingEditor = false;
   private orderDetailsRef?: NgbModalRef;
   lineDraft: (OrderLineEdit & { name: string; unitPrice: number; image?: string })[] = [];
-  lineOrderId = '';
+  private editedOrder: RainbowOrder | null = null;
+  private editOrderContent?: TemplateRef<unknown>;
   catalogQuery = '';
   catalogResults: OrderCatalogProduct[] = [];
   catalogLoading = false;
   catalogSearched = false;
+  catalogError = '';
+  /** The product added last in the order editor, and whether the order already had it. */
+  lastAdded: { productId: string; again: boolean } | null = null;
+  get lastAddedLine() { return this.lineDraft.find(line => line.productId === this.lastAdded?.productId); }
+  orderQuantity(productId: string): number {
+    return this.lineDraft.reduce((total, line) => total + (line.productId === productId ? Number(line.quantity) || 0 : 0), 0);
+  }
+  /** Each new search, or an empty one, drops the search before it. */
+  private readonly catalogSearches = new Subject<{ query: string; delay: number }>();
   searchedBarcode = '';
-  lineExtraCharges = 0;
+  lineOrderNo = '';
+  /** Why the last save of these items failed. */
+  lineError = '';
+  /** Saved with the order. Editing items never changes these; the API works out the total the same way. */
+  lineCharges = { delivery: 0, bag: 0, tip: 0, tax: 0, discount: 0 };
   get lineSubtotal(): number {
     return this.lineDraft.reduce((total, line) => total + (Number(line.quantity) || 0) * line.unitPrice, 0);
   }
-  get lineTotal(): number { return this.lineSubtotal + this.lineExtraCharges; }
+  get lineTotal(): number {
+    const { delivery, bag, tip, tax, discount } = this.lineCharges;
+    return Math.max(0, this.lineSubtotal + delivery + bag + tip + tax - discount);
+  }
   @ViewChild('orderDetailsModal', {static:true}) orderDetailsTemplate!:TemplateRef<unknown>;
   get totalMatching() { return this.workflowService.page()?.total || 0; }
-  loadOrders(){this.workflowService.loadPage({page:this.currentPage,pageSize:this.pageSize,search:this.searchTerm,status:this.selectedStatus==='all'?'':this.selectedStatus});}
+  loadOrders(loader:LoaderMode='screen'){this.workflowService.loadPage({page:this.currentPage,pageSize:this.pageSize,search:this.searchTerm,status:this.selectedStatus==='all'?'':this.selectedStatus},loader);}
   title = 'Customer Orders & Dispatch Console';
   orders: RainbowOrder[] = [];
 
@@ -709,7 +744,7 @@ export class OrdersListComponent implements OnInit {
   searchTerm: string = '';
 
   // Pagination
-  pageSize: number = 10;
+  pageSize: number = 25;
   currentPage: number = 1;
 
   // Active Selected Order for View Modal
@@ -747,13 +782,14 @@ export class OrdersListComponent implements OnInit {
   refundError: string | null = null;
   activeRefundModalRef: any = null;
 
+  targetOrderForCompletion: RainbowOrder | null = null;
+
   // Dedicated Cancellation with Mandatory Reason
   targetOrderForCancel: RainbowOrder | null = null;
   cancelReasonCategory: string = 'Item out of stock / Customer rejected substitution';
   cancelReasonNotes: string = '';
-  cancelNotifyCustomer: boolean = true;
   cancelError: string | null = null;
-  activeCancelModalRef: any = null;
+  private activeCancelModalRef?: NgbModalRef;
 
   cancellationCategories: string[] = [
     'Item out of stock / Customer rejected substitution',
@@ -783,13 +819,26 @@ export class OrdersListComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadOrders();
+    this.catalogSearches.pipe(
+      switchMap(({ query, delay }) => !query ? EMPTY : (delay ? timer(delay) : of(0)).pipe(
+        switchMap(() => this.api.searchCatalog(query).pipe(loaderMode('none'))),
+        catchError(() => of(null)),
+      )),
+      takeUntilDestroyed(this.destroy),
+    ).subscribe(result => {
+      this.catalogLoading = false;
+      this.catalogSearched = !!result;
+      this.catalogResults = result?.data ?? [];
+      this.catalogError = result ? '' : 'Unable to search the product catalog. Press Enter to try again.';
+      this.changes.markForCheck();
+    });
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy)).subscribe(params=>{
       const id=params.get('order');if(id&&/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id))
-        this.api.detail(id).pipe(takeUntilDestroyed(this.destroy)).subscribe({next:order=>{this.openOrderModal(toConsoleOrder(order),this.orderDetailsTemplate);this.changes.markForCheck();},error:()=>showFeedback('Unable to load this order.','error')});
+        this.api.detail(id).pipe(takeUntilDestroyed(this.destroy)).subscribe({next:order=>{const opened=toConsoleOrder(order);if(opened.status==='Placed'&&this.selectedStatus!=='Received')this.setStatusTab('Received');this.openOrderModal(opened,this.orderDetailsTemplate);this.changes.markForCheck();},error:()=>showFeedback('Unable to load this order.','error')});
     });
     this.events.changed$.pipe(takeUntilDestroyed(this.destroy)).subscribe(()=>{
       const selected=this.selectedOrder;if(!selected)return;
-      this.api.detail(selected.id).pipe(takeUntilDestroyed(this.destroy)).subscribe({next:order=>{this.selectedOrder=toConsoleOrder(order);this.changes.markForCheck();},error:()=>{}});
+      this.api.detail(selected.id).pipe(loaderMode('none'),takeUntilDestroyed(this.destroy)).subscribe({next:order=>{if(this.selectedOrder?.id===order.id)this.selectedOrder=this.workflowService.withPendingChange(toConsoleOrder(order));this.changes.markForCheck();},error:()=>{}});
     });
     this.applyRoleBranchScoping(this.authService.user);
 
@@ -834,7 +883,7 @@ export class OrdersListComponent implements OnInit {
     return found ? found.name : 'Consolidated (All Branches)';
   }
 
-  get statusCounts(){const p=this.workflowService.page();return {all:p?.totalOrders||0,received:p?.received||0,pending:p?.pending||0,modified:p?.modified||0,accepted:p?.accepted??p?.active??0,dispatch:p?.dispatched||0,delivered:p?.completed||0,rejected:p?.cancelled||0};}
+  get statusCounts(){const p=this.workflowService.page();return {all:p?.totalOrders||0,received:this.workflowService.placedCount()??p?.received??0,pending:p?.pending||0,modified:p?.modified||0,accepted:p?.accepted??p?.active??0,dispatch:p?.dispatched||0,delivered:p?.completed||0,rejected:p?.cancelled||0};}
 
   get currentStartIndex(){return this.totalMatching?(this.currentPage-1)*this.pageSize+1:0;}
 
@@ -842,7 +891,7 @@ export class OrdersListComponent implements OnInit {
 
   onPageSizeChange(size:any){this.pageSize=Number(size);this.currentPage=1;this.loadOrders();}
 
-  onSearchChange(){this.currentPage=1;this.loadOrders();}
+  onSearchChange(){this.currentPage=1;this.loadOrders('corner');}
 
   clearSearch(){this.searchTerm='';this.currentPage=1;this.loadOrders();}
 
@@ -850,9 +899,11 @@ export class OrdersListComponent implements OnInit {
 
   get paginatedOrders():RainbowOrder[]{return this.orders;}
 
-  setStatusTab(status:string){this.selectedStatus=status;this.currentPage=1;this.loadOrders();}
+  setStatusTab(status:string,loader:LoaderMode='screen'){this.selectedStatus=status;this.currentPage=1;this.loadOrders(loader);}
 
-  resetFilters(){this.selectedBranch='all';this.selectedStatus='all';this.searchTerm='';this.currentPage=1;this.loadOrders();}
+  resetFilters(){this.selectedBranch='all';this.selectedStatus='all';this.searchTerm='';this.currentPage=1;this.loadOrders();
+    // Without filters to clear, the same page is loaded again.
+    if(!this.workflowService.loading())this.workflowService.retry();}
 
   openOrderModal(order: RainbowOrder, content: any) {
     this.selectedOrder = order;
@@ -871,11 +922,65 @@ export class OrdersListComponent implements OnInit {
     return this.selectedStatus === tab || this.selectedStatus === 'Pending';
   }
 
-  updateStatus(order:RainbowOrder,status:any){
-  if(this.savingOrder)return;
-  if(!['Confirmed','Accepted'].includes(status)){showFeedback('This stage requires the corresponding backend fulfilment action.','info');return;}
-  this.savingOrder=true;this.orderApi.confirm(order.id).pipe(takeUntilDestroyed(this.destroy)).subscribe({next:()=>{this.savingOrder=false;if(this.selectedOrder?.id===order.id)this.orderDetailsRef?.close();this.refreshOrderStatus(order.id, 'Accepted');showFeedback('Order accepted.');},error:()=>{this.savingOrder=false;showFeedback('Unable to update this order. Check its current status and your permissions.','error');}});
- }
+  isChanging(order: RainbowOrder): boolean {
+    return this.workflowService.isChanging(order.id);
+  }
+
+  /**
+   * Closes the order's popups and shows its new status at once, then saves it. If the backend refuses, the old status
+   * comes back. The request is not cancelled when staff leave this page, because they have already seen it as done.
+   */
+  private changeOrder(order: RainbowOrder, change: Partial<RainbowOrder>, request: Observable<unknown>,
+    tab: OrderTab, failure: { title: string; shown?: (reason: string) => boolean }): void {
+    if (this.isChanging(order)) return;
+    const startedOn = this.selectedStatus;
+    if (this.selectedOrder?.id === order.id) {
+      this.orderDetailsRef?.close();
+      this.selectedOrder = null;
+    }
+    this.workflowService.beginChange(order.id, change);
+    // The loader covers the page only until the server answers. The list then updates behind it.
+    request.pipe(loaderMode('screen')).subscribe({
+      next: () => {
+        this.workflowService.finishChange(order.id, true);
+        this.afterOrderChange(order, startedOn, tab);
+      },
+      error: response => {
+        this.workflowService.finishChange(order.id, false);
+        this.afterOrderChange(order, startedOn);
+        const reason = response?.error?.message || response?.error?.title || 'The store server did not confirm the change. Check the order and try again.';
+        if (!failure.shown?.(reason)) showFailure(failure.title, reason);
+      },
+    });
+  }
+
+  /** Follows a saved order to its new tab, unless staff have moved to another tab or opened another order since. */
+  private afterOrderChange(order: RainbowOrder, startedOn: string, tab?: OrderTab): void {
+    if (this.destroy.destroyed) {
+      this.workflowService.refresh();
+      return;
+    }
+    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Karachi' });
+    const orderDay = order.orderDate?.slice(0, 10);
+    const destination = (tab === 'Accepted' || tab === 'AssignedToRider') && orderDay && orderDay < today ? 'Pending' : tab;
+    if (!destination || this.selectedStatus !== startedOn || this.modalService.hasOpenModals() ||
+        (this.selectedStatus === destination && this.currentPage === 1)) {
+      this.workflowService.refresh();
+    } else {
+      this.setStatusTab(destination, 'none');
+    }
+    this.loadSelectedOrder(order.id);
+    this.changes.markForCheck();
+  }
+
+  updateStatus(order: RainbowOrder, status: string): void {
+    if (!['Confirmed', 'Accepted'].includes(status)) {
+      showFeedback('This stage requires the corresponding backend fulfilment action.', 'info');
+      return;
+    }
+    this.changeOrder(order, { status: 'Accepted' }, this.orderApi.confirm(order.id), 'Accepted',
+      { title: `Order #${order.orderNo || order.id} was not accepted` });
+  }
 
   togglePaymentType(order:RainbowOrder){showFeedback('This action is not available from the connected backend yet.','info');}
 
@@ -942,11 +1047,10 @@ export class OrdersListComponent implements OnInit {
   // DEDICATED ORDER CANCELLATION MODAL METHODS
   // =========================================================================
   openCancelOrderModal(order: RainbowOrder, content: any) {
-    if (order.status !== 'Placed' || !this.showOrderActions('Received')) return;
+    if (order.status !== 'Placed' || this.isChanging(order)) return;
     this.targetOrderForCancel = order;
     this.cancelReasonNotes = '';
     this.cancelError = null;
-    this.cancelNotifyCustomer = true;
     if (order.hasOutOfStockItems || (order.hasException && order.exception?.type === 'item_out_of_stock')) {
       this.cancelReasonCategory = 'Item out of stock / Customer rejected substitution';
     } else {
@@ -955,104 +1059,126 @@ export class OrdersListComponent implements OnInit {
     this.activeCancelModalRef = this.modalService.open(content, { centered: true, size: 'md' });
   }
 
-  confirmOrderCancellation(){
-  const order=this.targetOrderForCancel;if(!order||this.savingOrder)return;
-  const reason=[this.cancelReasonCategory,this.cancelReasonNotes].filter(Boolean).join(': ');
-  if(!reason.trim()){this.cancelError='Enter a reason.';return;}
-  this.savingOrder=true;this.api.cancel(order.id,reason).pipe(takeUntilDestroyed(this.destroy)).subscribe({next:()=>{this.savingOrder=false;this.activeCancelModalRef?.close();this.refreshOrderStatus(order.id, 'Cancelled');showFeedback('Order cancelled.');},error:()=>{this.savingOrder=false;this.cancelError='Unable to cancel this order. Check your permissions.';this.changes.markForCheck();}});
- }
+  confirmOrderCancellation(): void {
+    const order = this.targetOrderForCancel;
+    if (!order) return;
+    const reason = [this.cancelReasonCategory.trim(), this.cancelReasonNotes.trim()].filter(Boolean).join(': ');
+    if (!reason) {
+      this.cancelError = 'Enter a reason.';
+      return;
+    }
+
+    this.cancelError = null;
+    this.activeCancelModalRef?.close();
+    this.activeCancelModalRef = undefined;
+    this.targetOrderForCancel = null;
+    this.changeOrder(order, { status: 'Cancelled', cancellationReason: reason }, this.api.cancel(order.id, reason), 'Cancelled',
+      { title: `Order #${order.orderNo || order.id} was not cancelled` });
+  }
 
   // =========================================================================
   // MODERATOR EDIT ORDER ITEMS & SUBSTITUTION METHODS
   // =========================================================================
   canEditOrder(order: RainbowOrder): boolean {
-    return !order.paymentVerified && order.status === 'Accepted';
+    return this.showOrderActions('Received') && !order.paymentVerified && order.status === 'Placed';
   }
 
   openEditOrderModal(order: RainbowOrder, content: TemplateRef<unknown>): void {
-    if (this.savingOrder || !this.canEditOrder(order)) return;
-    this.savingOrder = true;
+    if (this.loadingEditor || this.isChanging(order) || !this.canEditOrder(order)) return;
+    this.loadingEditor = true;
     this.api.detail(order.id).pipe(takeUntilDestroyed(this.destroy)).subscribe({
       next: detail => {
-        this.savingOrder = false;
+        this.loadingEditor = false;
         this.changes.markForCheck();
-        if (!this.canEditOrder(toConsoleOrder(detail))) {
+        if (!this.canEditOrder(toConsoleOrder(detail)) || detail.paymentStatus.toLowerCase() !== 'unpaid') {
           showFeedback('This order is no longer available to edit.', 'warning');
           return;
         }
-        this.lineOrderId = detail.id;
+        this.lineError = '';
+        this.editedOrder = toConsoleOrder(detail);
+        this.editOrderContent = content;
+        this.lineOrderNo = detail.orderNo ?? '';
         this.lineDraft = detail.items.map(item => ({
           lineId: item.id, productId: item.productId, name: item.name, quantity: item.quantity, unitPrice: item.unitPrice, image:item.image,
         }));
         this.catalogQuery = '';
         this.searchedBarcode = '';
-        this.lineExtraCharges = (detail.deliveryFee ?? 0) + (detail.bagFee ?? 0) + (detail.tipAmount ?? 0);
+        const delivery = detail.deliveryFee ?? 0, bag = detail.bagFee ?? 0;
+        const tax = detail.taxAmount ?? 0, discount = detail.discountAmount ?? 0;
+        // Older detail responses omit the tip. Recover it from the saved total.
+        const tip = detail.tipAmount ?? (detail.totalAmount == null ? 0
+          : Math.max(0, detail.totalAmount - (detail.subTotal ?? this.lineSubtotal) - delivery - bag - tax + discount));
+        this.lineCharges = { delivery, bag, tip, tax, discount };
         this.catalogResults = [];
         this.catalogLoading = false;
         this.catalogSearched = false;
+        this.catalogError = '';
+        this.lastAdded = null;
+        this.catalogSearches.next({ query: '', delay: 0 });
         this.modalService.open(content, { size: 'lg', centered: true, scrollable: true });
       },
       error: () => {
-        this.savingOrder = false;
+        this.loadingEditor = false;
         this.changes.markForCheck();
         showFeedback('Unable to load the order items.', 'error');
       },
     });
   }
 
-  findOrderProducts(): void {
+  /** Searches after `delay` ms. Typing waits for a pause; Enter, which scanners send, searches at once. */
+  findOrderProducts(delay = 0): void {
     const query = this.catalogQuery.trim();
-    if (!query || this.catalogLoading) return;
+    if (query === this.searchedBarcode && (this.catalogSearched || (delay && this.catalogLoading))) return;
     this.searchedBarcode = query;
-    this.catalogLoading = true;
+    this.catalogLoading = !!query;
     this.catalogSearched = false;
+    this.catalogError = '';
     this.catalogResults = [];
-    this.api.searchCatalog(query).pipe(takeUntilDestroyed(this.destroy)).subscribe({
-      next: result => {
-        this.catalogResults = result.data;
-        this.catalogSearched = true;
-        this.catalogLoading = false;
-        this.changes.markForCheck();
-      },
-      error: () => {
-        this.catalogLoading = false;
-        this.changes.markForCheck();
-        showFeedback('Unable to search the product catalog.', 'error');
-      },
-    });
+    this.catalogSearches.next({ query, delay });
   }
 
   addOrderProduct(product: OrderCatalogProduct): void {
     const line = this.lineDraft.find(item => item.productId === product.id);
     if (line) {
-      line.quantity = Math.min(999, line.quantity + 1);
+      if (line.quantity >= 999) {
+        showFeedback('An item can have a quantity of up to 999.', 'warning');
+        return;
+      }
+      line.quantity++;
+      this.lastAdded = { productId: product.id, again: true };
       return;
     }
-    this.lineDraft.push({ lineId: null, productId: product.id, name: product.title, quantity: 1, unitPrice: product.price, image:product.image });
+    if (this.lineDraft.length >= 100) {
+      showFeedback('An order can contain up to 100 lines.', 'warning');
+      return;
+    }
+    // New items go first, so they show without scrolling past the rest of the order.
+    this.lineDraft.unshift({ lineId: null, productId: product.id, name: product.title, quantity: 1, unitPrice: product.price, image:product.image });
+    this.lastAdded = { productId: product.id, again: false };
   }
 
   saveLiveOrderLines(modal: { close(): void }): void {
-    if (this.savingOrder || !this.lineDraft.length ||
+    const order = this.editedOrder;
+    if (!order || this.isChanging(order) || !this.lineDraft.length || this.lineDraft.length > 100 ||
         this.lineDraft.some(line => !Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 999)) {
-      if (!this.savingOrder) showFeedback('Keep at least one item and enter valid quantities.', 'warning');
+      if (order && !this.isChanging(order)) showFeedback('Keep at least one item and enter valid quantities.', 'warning');
       return;
     }
-    const id = this.lineOrderId;
-    const lines = this.lineDraft.map(({ lineId, productId, quantity }) => ({ lineId, productId, quantity }));
-    this.savingOrder = true;
-    this.api.editLines(id, lines).pipe(takeUntilDestroyed(this.destroy)).subscribe({
-      next: () => {
-        this.savingOrder = false;
-        modal.close();
-        this.refreshOrderStatus(id, 'Accepted');
-        showFeedback('Order items updated.');
-      },
-      error: response => {
-        this.savingOrder = false;
-        this.changes.markForCheck();
-        showFeedback(response.error?.message || 'Unable to update the order items.', 'error');
-      },
-    });
+    const draft = this.lineDraft;
+    const lines = draft.map(({ lineId, productId, quantity }) => ({ lineId, productId, quantity }));
+    this.lineError = '';
+    modal.close();
+    this.changeOrder(order, { status: 'Accepted', subtotal: this.lineSubtotal, totalAmount: this.lineTotal },
+      this.api.editLines(order.id, lines), 'Accepted', {
+        title: `The changes to order #${order.orderNo || order.id} were not saved`,
+        // Bring the edited items back, so they do not have to be entered again.
+        shown: reason => {
+          if (this.destroy.destroyed || this.lineDraft !== draft || !this.editOrderContent || this.modalService.hasOpenModals()) return false;
+          this.lineError = reason;
+          this.modalService.open(this.editOrderContent, { size: 'lg', centered: true, scrollable: true });
+          return true;
+        },
+      });
   }
 
   applySpecificReplacement(item: RainbowOrderItem, choice: SpecificReplacementChoice) {
@@ -1515,7 +1641,7 @@ export class OrdersListComponent implements OnInit {
   }
 
   assignRider(order: RainbowOrder, rider: PortalRider, modal?: any): void {
-    if (this.savingOrder) return;
+    if (this.isChanging(order)) return;
     if (!this.isRiderOnline(rider)) {
       showFeedback('Only online and active riders can be assigned.', 'warning');
       return;
@@ -1529,62 +1655,33 @@ export class OrdersListComponent implements OnInit {
       return;
     }
 
-    this.savingOrder = true;
-    const request$ = this.orderApi.assignRider(order.id, rider.id);
-
-    request$.pipe(takeUntilDestroyed(this.destroy)).subscribe({
-      next: () => {
-        this.savingOrder = false;
-        (modal ?? this.activeAssignModalRef)?.close();
-        this.refreshOrderStatus(order.id, 'AssignedToRider');
-        showFeedback(`Rider ${rider.name} assigned to Order #${order.orderNo || order.id}.`);
-      },
-      error: err => {
-        this.savingOrder = false;
-        const msg = err?.error?.message || err?.error?.title || 'Unable to assign rider. Check order status and rider availability.';
-        showFeedback(msg, 'error');
-        this.changes.markForCheck();
-      }
-    });
+    (modal ?? this.activeAssignModalRef)?.close();
+    this.changeOrder(order, { status: 'Rider assigned', assignedRider: {
+      id: rider.id, name: rider.name, phone: rider.phoneNumber, email: rider.email || '', deliveryStatus: 'Assigned',
+    } }, this.orderApi.assignRider(order.id, rider.id), 'AssignedToRider',
+      { title: `${rider.name} was not assigned to order #${order.orderNo || order.id}` });
   }
 
-  unassignRider(order: RainbowOrder): void {
-    if (!order.assignedRider || this.savingOrder) return;
-    this.savingOrder = true;
-    this.orderApi.unassignRider(order.id).pipe(takeUntilDestroyed(this.destroy)).subscribe({
-      next: () => {
-        this.savingOrder = false;
-        this.refreshOrderStatus(order.id, 'Accepted');
-        showFeedback(`Rider unassigned from Order #${order.orderNo || order.id}. Status restored to Accepted.`);
-      },
-      error: err => {
-        this.savingOrder = false;
-        const msg = err?.error?.message || err?.error?.title || 'Unable to unassign rider.';
-        showFeedback(msg, 'error');
-        this.changes.markForCheck();
-      }
-    });
+  openCompleteOrderModal(order: RainbowOrder, content: TemplateRef<unknown>): void {
+    if (order.status !== 'Rider assigned' || this.isChanging(order)) return;
+    this.targetOrderForCompletion = order;
+    this.modalService.open(content, { centered: true, size: 'md' });
   }
 
-  private refreshOrderStatus(orderId: string, tab: 'Accepted' | 'AssignedToRider' | 'Cancelled'): void {
-    const order = this.selectedOrder?.id === orderId ? this.selectedOrder : this.orders.find(row => row.id === orderId);
-    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Karachi' });
-    const orderDay = order?.orderDate?.slice(0, 10);
-    const destination = tab !== 'Cancelled' && orderDay && orderDay < today ? 'Pending' : tab;
-    if (this.selectedStatus === destination && this.currentPage === 1) {
-      this.workflowService.refresh();
-    } else {
-      this.setStatusTab(destination);
-    }
-    this.loadSelectedOrder(orderId);
+  confirmOrderCompletion(modal: { close(): void }): void {
+    const order = this.targetOrderForCompletion;
+    if (!order) return;
+    modal.close();
+    this.changeOrder(order, { status: 'Delivered', paymentVerified: true }, this.orderApi.complete(order.id), 'Completed',
+      { title: `Order #${order.orderNo || order.id} was not completed` });
   }
 
   private loadSelectedOrder(orderId: string): void {
     if (this.selectedOrder?.id === orderId) {
-      this.api.detail(orderId).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      this.api.detail(orderId).pipe(loaderMode('none'), takeUntilDestroyed(this.destroy)).subscribe({
         next: detail => {
           if (this.selectedOrder?.id === orderId) {
-            this.selectedOrder = toConsoleOrder(detail);
+            this.selectedOrder = this.workflowService.withPendingChange(toConsoleOrder(detail));
             this.changes.markForCheck();
           }
         },

@@ -1,13 +1,15 @@
+import { PortalTooltipModule } from '@shared/ui/portal-tooltip.module';
 import { showFeedback } from '@shared/utils/save-alert';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subscription, finalize, switchMap, timer } from 'rxjs';
+import { loaderMode } from '@core/http/loader-mode';
 import { Coupon, CouponApi, CouponSummary } from '@data/coupons/coupon.api';
 import { showSaveSuccess, showSaveValidation } from '@shared/utils/save-alert';
 import { confirmAction } from '@shared/utils/confirmation';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, TemplateRef, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgbDropdownModule, NgbModal, NgbModalRef, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDropdownModule, NgbModal, NgbModalRef, NgbModalModule, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
 import { CouponMetricsComponent } from './components/coupon-metrics/coupon-metrics.component';
 import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';
 
@@ -21,7 +23,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
     NgbDropdownModule,
     NgbPaginationModule,
     NgbModalModule,
-    NgbTooltipModule,
+    PortalTooltipModule,
     CouponMetricsComponent,
     ThemedNativeSelectDirective
   ],
@@ -40,9 +42,9 @@ export class CouponsListComponent implements OnInit {
   counts: CouponSummary = { all: 0, active: 0, scheduled: 0, expired: 0, paused: 0, totalRedemptions: null, totalSavings: null };
   total = 0;
   currentPage = 1;
-  pageSize = 8;
+  pageSize = 25;
   searchTerm = '';
-  selectedStatus = 'all';
+  readonly selectedStatus = 'all';
   selectedDiscountType = 'all';
   selectedSegment = 'all';
 
@@ -68,13 +70,12 @@ export class CouponsListComponent implements OnInit {
 
   isRowExpanded(id: string): boolean { return this.expandedRowIds.has(id); }
 
-  setStatusTab(status: string): void { this.selectedStatus = status; this.onPageChange(1); }
   onSearchChange(): void { this.onPageChange(1, 300); }
   clearSearch(): void { this.searchTerm = ''; this.onPageChange(1); }
   onPageSizeChange(size: number): void { this.pageSize = Number(size); this.onPageChange(1); }
 
   resetFilters(): void {
-    this.selectedStatus = this.selectedDiscountType = this.selectedSegment = 'all';
+    this.selectedDiscountType = this.selectedSegment = 'all';
     this.clearSearch();
   }
 
@@ -88,7 +89,7 @@ export class CouponsListComponent implements OnInit {
       segment: this.selectedSegment, page, pageSize: this.pageSize };
 
     this.listRequest = timer(delay).pipe(
-      switchMap(() => this.api.list(query)),
+      switchMap(() => this.api.list(query).pipe(loaderMode(delay ? 'corner' : 'screen'))),
       takeUntilDestroyed(this.destroy),
       finalize(() => { this.loading = false; }),
     ).subscribe({
@@ -158,7 +159,8 @@ export class CouponsListComponent implements OnInit {
     const { discountType, customerSegment } = form;
     const startDate = form.startDate || null;
     const endDate = form.endDate || null;
-    const discountValue = discountType === 'free_delivery' ? 0 : Number(form.discountValue);
+    const freeCharge = discountType === 'free_delivery' || discountType === 'free_bag';
+    const discountValue = freeCharge ? 0 : Number(form.discountValue);
     const minCartValue = Number(form.minCartValue ?? 0);
     const maxDiscountCap = discountType === 'percentage' ? form.maxDiscountCap ?? null : null;
     const usageLimitTotal = form.usageLimitTotal ?? null;
@@ -167,7 +169,7 @@ export class CouponsListComponent implements OnInit {
       limit !== null && (!Number.isInteger(limit) || limit < 1 || limit > 2_147_483_647));
 
     if (!code || !/^[A-Z0-9_-]{1,150}$/.test(code) || !discountType || !customerSegment ||
-        !Number.isFinite(discountValue) || (discountType !== 'free_delivery' && discountValue <= 0) ||
+        !Number.isFinite(discountValue) || (!freeCharge && discountValue <= 0) ||
         (discountType === 'percentage' && discountValue > 100) ||
         !Number.isFinite(minCartValue) || minCartValue < 0 ||
         (maxDiscountCap !== null && (!Number.isFinite(maxDiscountCap) || maxDiscountCap <= 0)) ||
@@ -208,9 +210,6 @@ export class CouponsListComponent implements OnInit {
     });
   }
 
-  getUsagePercent(used: number, total: number | null): number {
-    return total ? Math.min(100, Math.round(used / total * 100)) : 0;
-  }
 }
 
 export { CouponsListComponent as CouponsList };

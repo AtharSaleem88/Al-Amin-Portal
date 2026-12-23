@@ -43,7 +43,7 @@ export interface NotificationSummary {
 @Injectable({ providedIn: 'root' })
 export class NotificationCampaignApi {
   private readonly http = inject(HttpClient);
-  private readonly url = inject(APP_CONFIG).apiBaseUrl + '/Notification/Admin';
+  private readonly url = inject(APP_CONFIG).apiBaseUrl + '/push-campaigns';
 
   list(params: { search: string; status: string; audience: string; page: number; pageSize: number }) {
     return this.http.get<{ data: NotificationCampaign[]; total: number; page: number; pageSize: number; summary: NotificationSummary }>(
@@ -52,15 +52,15 @@ export class NotificationCampaignApi {
   }
 
   segments() {
-    return this.http.get<string[]>(this.url + '/Segments');
+    return this.http.get<string[]>(this.url + '/segments');
   }
 
   recipients(search: string) {
-    return this.http.get<{ data: NotificationRecipient[] }>(this.url + '/Recipients', { params: { search, pageSize: 20 } });
+    return this.http.get<{ data: NotificationRecipient[] }>(this.url + '/recipients', { params: { search, pageSize: 20 } });
   }
 
   estimate(target: CampaignTarget) {
-    return this.http.post<{ count: number }>(this.url + '/Estimate', target);
+    return this.http.post<{ count: number }>(this.url + '/estimate', target);
   }
 
   create(campaign: CampaignTarget & { title: string; message: string; scheduledAt: string | null }) {
@@ -68,6 +68,6 @@ export class NotificationCampaignApi {
   }
 
   cancel(id: string) {
-    return this.http.post<NotificationCampaign>(this.url + '/' + encodeURIComponent(id) + '/Cancel', null);
+    return this.http.post<NotificationCampaign>(this.url + '/' + encodeURIComponent(id) + '/cancel', null);
   }
 }

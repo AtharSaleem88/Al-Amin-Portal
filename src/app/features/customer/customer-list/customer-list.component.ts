@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
 import { EMPTY, Subject, catchError, expand, finalize, of, reduce, startWith, switchMap, timer } from 'rxjs';
+import { loaderMode } from '@core/http/loader-mode';
 import { CustomerApi, CustomerDirectoryQuery, CustomerDirectoryRow, CustomerSegment } from '@data/customers/customer.api';
 import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';
 
@@ -71,7 +72,7 @@ export class CustomerListComponent implements OnInit {
   total = 0;
   selectedSegment: CustomerSegment = 'all';
   searchTerm = '';
-  pageSize = 8;
+  pageSize = 25;
   currentPage = 1;
   expandedRowMap: Record<string, boolean> = {};
   loading = true;
@@ -88,7 +89,7 @@ export class CustomerListComponent implements OnInit {
         this.loadFailed = false;
         this.expandedRowMap = {};
         return (delay ? timer(delay) : of(0)).pipe(
-          switchMap(() => this.api.directory(query)),
+          switchMap(() => this.api.directory(query).pipe(loaderMode(delay ? 'corner' : 'screen'))),
           catchError(() => of(null)),
         );
       }),
@@ -108,7 +109,7 @@ export class CustomerListComponent implements OnInit {
 
     for (const { key } of this.smartSegments) {
       this.api.directory({ search: '', segment: key, page: 1, pageSize: 1 })
-        .pipe(takeUntilDestroyed(this.destroyRef))
+        .pipe(loaderMode('none'), takeUntilDestroyed(this.destroyRef))
         .subscribe({ next: result => { this.segmentCounts[key] ??= result.total; }, error: () => {} });
     }
   }

@@ -57,7 +57,7 @@ describe('CategoryEdit', () => {
 
     component.saveCategory();
 
-    const req = httpMock.expectOne('/api/Category/Admin/11111111-1111-1111-1111-111111111111');
+    const req = httpMock.expectOne('/api/categories/11111111-1111-1111-1111-111111111111');
     expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual({
       name: 'Fresh Produce',

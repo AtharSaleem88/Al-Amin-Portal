@@ -4,7 +4,7 @@
     <p class="text-danger" role="alert">{{ error() }}</p>
   }
   @if (loading()) {
-    <p role="status">Loading product…</p>
+    <p class="loading-text" role="status">Loading product…</p>
   }
   @if (loaded()) {
     <form [formGroup]="form" (ngSubmit)="save()">

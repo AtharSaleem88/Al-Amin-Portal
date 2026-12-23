@@ -1,13 +1,14 @@
+import { PortalTooltipModule } from '@shared/ui/portal-tooltip.module';
 import { showFeedback } from '@shared/utils/save-alert';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Observable, expand, finalize, map, of, reduce, switchMap } from 'rxjs';
-import { OperationsApi, StaffRow, TimeLog, downloadOperationsFile } from '@data/operations/operations.api';
+import { OperationsApi, StaffRow, downloadOperationsFile } from '@data/operations/operations.api';
 import { operationsQuery } from '../operations-query';
 import { confirmAction } from '@shared/utils/confirmation';
 import { Component, TemplateRef, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgbDropdownModule, NgbModal, NgbModalRef, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDropdownModule, NgbModal, NgbModalRef, NgbModalModule, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
 import { AuthenticationService } from '@core/auth/auth.service';
 import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';
 
@@ -20,7 +21,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
     NgbDropdownModule,
     NgbPaginationModule,
     NgbModalModule,
-    NgbTooltipModule,
+    PortalTooltipModule,
     ThemedNativeSelectDirective
   ],
   templateUrl: './role-list.component.html',
@@ -305,32 +306,18 @@ export class RoleListComponent implements OnInit {
   private readonly auth = inject(AuthenticationService);
   private readonly expanded = new Set<string>();
 
-  activeTab: 'directory' | 'timelogs' = 'directory';
   paginatedStaff: StaffRow[] = [];
   staffTotal = 0;
   counts = { all: 0, moderators: 0, riders: 0 };
-  pageSize = 8;
+  pageSize = 25;
   currentPage = 1;
   selectedRole = 'all';
-  selectedStatus = 'all';
+  readonly selectedStatus = 'all';
   searchTerm = '';
   loading = false;
   error = '';
   busy = false;
 
-  paginatedTimeLogs: TimeLog[] = [];
-  timeLogTotal = 0;
-  timeLogCurrentPage = 1;
-  timeLogPageSize = 10;
-  timeLogSearch = '';
-  timeLogFilterEvent = 'all';
-  timeLogLoading = false;
-  timeLogError = '';
-  selectedTimeLog: TimeLog | null = null;
-  correctionTimestamp = '';
-  correctionReason = '';
-  correctionNotes = '';
-  timeLogModalRef?: NgbModalRef;
   selectedStaff: StaffRow | null = null;
   formStaff = { name: '', email: '', phone: '', role: 'Staff', shift: 'General Full Day', status: 'Off Duty', cnic: '' };
   password = '';
@@ -343,16 +330,11 @@ export class RoleListComponent implements OnInit {
   constructor(private modalService: NgbModal) {}
 
   get isAdmin(): boolean { return this.auth.user?.role === 'Admin'; }
-  get canCorrectTimeLogs(): boolean { return !!this.auth.user; }
   get currentStartIndex(): number { return this.staffTotal ? (this.currentPage - 1) * this.pageSize + 1 : 0; }
   get currentEndIndex(): number { return Math.min(this.currentPage * this.pageSize, this.staffTotal); }
 
   private get staffFilters() {
     return { search: this.searchTerm.trim(), role: this.selectedRole, status: this.selectedStatus };
-  }
-
-  private get timeFilters() {
-    return { search: this.timeLogSearch.trim(), eventType: this.timeLogFilterEvent };
   }
 
   private readonly staffQuery = operationsQuery(
@@ -370,22 +352,7 @@ export class RoleListComponent implements OnInit {
     },
   );
 
-  private readonly timeQuery = operationsQuery(
-    () => this.api.logs<TimeLog>('TimeLogs', { ...this.timeFilters, page: this.timeLogCurrentPage, pageSize: this.timeLogPageSize }),
-    result => {
-      this.timeLogLoading = false;
-      this.timeLogError = result ? '' : 'Could not load time logs. Use Reload to try again.';
-      this.paginatedTimeLogs = result?.data ?? [];
-      this.timeLogTotal = result?.total ?? 0;
-    },
-  );
-
   ngOnInit(): void { this.loadStaff(1); }
-
-  selectTab(tab: 'directory' | 'timelogs'): void {
-    this.activeTab = tab;
-    if (tab === 'timelogs') this.loadTimeLogs(this.timeLogCurrentPage);
-  }
 
   loadStaff(page: number, delay = 0): void {
     this.currentPage = page;
@@ -393,13 +360,6 @@ export class RoleListComponent implements OnInit {
     this.error = '';
     this.expanded.clear();
     this.staffQuery(delay);
-  }
-
-  loadTimeLogs(page: number, delay = 0): void {
-    this.timeLogCurrentPage = page;
-    this.timeLogLoading = true;
-    this.timeLogError = '';
-    this.timeQuery(delay);
   }
 
   toggleRowExpand(id: string): void {
@@ -413,14 +373,7 @@ export class RoleListComponent implements OnInit {
   setRoleTab(role: string): void { this.selectedRole = role; this.loadStaff(1); }
 
   resetFilters(): void {
-    if (this.activeTab === 'timelogs') {
-      this.timeLogSearch = '';
-      this.timeLogFilterEvent = 'all';
-      this.loadTimeLogs(1);
-      return;
-    }
     this.selectedRole = 'all';
-    this.selectedStatus = 'all';
     this.clearSearch();
   }
 
@@ -534,13 +487,6 @@ export class RoleListComponent implements OnInit {
   }
 
   exportToCsv(): void {
-    if (this.activeTab === 'timelogs') {
-      this.api.exportLogs('TimeLogs', this.timeFilters).pipe(takeUntilDestroyed(this.destroy)).subscribe({
-        next: file => downloadOperationsFile(file, 'al-amin-time-logs'),
-        error: () => { this.timeLogError = 'Could not export time logs.'; },
-      });
-      return;
-    }
     const query = { ...this.staffFilters, page: 1, pageSize: 100 };
     this.api.directory(query).pipe(
       expand(result => result.data.length && result.page * result.pageSize < result.total
@@ -562,37 +508,6 @@ export class RoleListComponent implements OnInit {
     });
   }
 
-  openTimeLogCorrection(log: TimeLog, content: TemplateRef<unknown>): void {
-    this.selectedTimeLog = log;
-    this.correctionTimestamp = new Date(Date.parse(log.timestamp) - new Date(log.timestamp).getTimezoneOffset() * 60000)
-      .toISOString().slice(0, 19);
-    this.correctionReason = '';
-    this.correctionNotes = '';
-    this.formError = '';
-    this.timeLogModalRef = this.modalService.open(content, { centered: true, backdrop: 'static', beforeDismiss: () => !this.busy });
-  }
-
-  confirmTimeLogCorrection(): void {
-    const log = this.selectedTimeLog;
-    const correction = new Date(this.correctionTimestamp);
-    const reason = [this.correctionReason.trim(), this.correctionNotes.trim()].filter(Boolean).join(' - ');
-    if (!log || this.busy) return;
-    if (!Number.isFinite(correction.getTime()) || !reason || reason.length > 500) {
-      this.formError = 'Enter a valid timestamp and a correction reason of up to 500 characters.';
-      showFeedback(this.formError, 'warning');
-      return;
-    }
-    this.busy = true;
-    this.formError = '';
-    this.api.correct(log, correction.toISOString(), reason)
-      .pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; })).subscribe({
-        next: () => { this.timeLogModalRef?.close(); this.loadTimeLogs(this.timeLogCurrentPage); },
-        error: error => {
-          this.formError = error.error?.title || 'Could not save the correction.';
-          showFeedback(this.formError, 'error');
-        },
-      });
-  }
 }
 
 export { RoleListComponent as RoleList };

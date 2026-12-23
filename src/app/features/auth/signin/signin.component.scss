@@ -241,7 +241,7 @@
     transition: color 0.15s ease;
 
     &:hover {
-      color: #F89C24; /* Secondary color hover */
+      color: var(--rh-secondary-text);
     }
   }
 }
@@ -261,8 +261,8 @@
   }
 
   &:focus {
-    border-color: #F89C24 !important; /* Secondary color focus border */
-    box-shadow: 0 0 0 3.5px rgba(248, 156, 36, 0.18) !important; /* Secondary color focus glow */
+    border-color: var(--rh-control-border-active) !important;
+    box-shadow: none !important;
     outline: none !important;
 
     ~ .input-leading-icon {
@@ -293,7 +293,7 @@
       border-color: #53174D;
     }
 
-    &:focus {
+    &:focus-visible {
       box-shadow: 0 0 0 2px rgba(248, 156, 36, 0.25);
     }
   }
@@ -314,7 +314,7 @@
   transition: all 0.2s ease;
 
   &:hover {
-    color: #F89C24; /* Secondary color hover */
+    color: var(--rh-secondary-text);
     text-decoration: underline;
   }
 }

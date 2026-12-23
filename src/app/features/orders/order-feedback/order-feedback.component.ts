@@ -1,8 +1,9 @@
+import { PortalTooltipModule } from '@shared/ui/portal-tooltip.module';
 import { showFeedback } from '@shared/utils/save-alert';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
 import { RAINBOW_FEEDBACK, RainbowOrderFeedback } from '../data';
 import { AuthenticationService } from '@core/auth/auth.service';
 import { FeedbackMetricsComponent } from './components/feedback-metrics/feedback-metrics.component';
@@ -17,7 +18,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
     NgbDropdownModule,
     NgbPaginationModule,
     NgbModalModule,
-    NgbTooltipModule,
+    PortalTooltipModule,
     FeedbackMetricsComponent,
     ThemedNativeSelectDirective
   ],
@@ -54,7 +55,7 @@ export class OrderFeedbackComponent implements OnInit {
   searchTerm: string = '';
 
   // Pagination
-  pageSize: number = 8;
+  pageSize: number = 25;
   currentPage: number = 1;
 
   // Active Feedback for Modal

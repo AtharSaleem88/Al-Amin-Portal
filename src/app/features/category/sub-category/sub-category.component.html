@@ -34,34 +34,11 @@
   <div class="p-2 p-sm-3 border-bottom bg-white">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
       
-      <!-- Left: Status Filter Segmented Control -->
-      <div class="filter-segmented-control">
-        <button type="button" class="segment-btn" [class.active]="statusFilter === 'all'" (click)="setStatusFilter('all')">
-          <span>All <span class="d-none d-sm-inline">Subcategories</span></span>
-          <span class="count-pill">{{ subCategoryCounts.all }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="statusFilter === 'active'" (click)="setStatusFilter('active')">
-          <span>Active</span>
-          <span class="count-pill">{{ subCategoryCounts.active }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="statusFilter === 'inactive'" (click)="setStatusFilter('inactive')">
-          <span>Inactive</span>
-          <span class="count-pill">{{ subCategoryCounts.inactive }}</span>
-        </button>
-      </div>
-
-      <!-- Right: Category, Sort, Search, Page Size & Reset -->
+      <!-- Category, Search, Page Size & Reset -->
       <div class="d-flex flex-wrap align-items-center gap-2 toolbar-controls-group">
         <!-- Master Category Filter -->
         <div class="filter-control-wrap flex-grow-1 flex-sm-grow-0">
-          <span class="filter-title">Category:</span>
           <app-themed-select class="themed-filter" ariaLabel="Master category filter" [options]="categoryFilterOptions" [(ngModel)]="selectedCategoryId" (ngModelChange)="onCategoryFilterChange()" />
-        </div>
-
-        <!-- Sort By -->
-        <div class="filter-control-wrap flex-grow-1 flex-sm-grow-0">
-          <span class="filter-title">Sort:</span>
-          <app-themed-select class="themed-filter" ariaLabel="Sort subcategories" [options]="sortOptions" [(ngModel)]="sortBy" (ngModelChange)="onSortChange()" />
         </div>
 
         <!-- Search Box & Page Size -->
@@ -92,27 +69,6 @@
     </div>
   </div>
 
-  <!-- Bulk Action Bar (Appears when 1 or more rows selected) -->
-  @if (selectedCount > 0) {
-    <div class="bulk-action-bar d-flex flex-wrap align-items-center justify-content-between gap-2">
-      <div class="d-flex align-items-center gap-2">
-        <i class="portal-icon ti ti-square-check text-primary fs-18" aria-hidden="true"></i>
-        <span class="fs-12 fw-semibold text-dark">{{ selectedCount }} selected</span>
-      </div>
-      <div class="d-flex align-items-center gap-2">
-        <button type="button" class="bulk-btn bulk-btn-activate cursor-pointer" (click)="bulkActivate()">
-          Activate
-        </button>
-        <button type="button" class="bulk-btn bulk-btn-deactivate cursor-pointer" (click)="bulkDeactivate()">
-          Deactivate
-        </button>
-        <button type="button" class="bulk-btn bulk-btn-clear cursor-pointer" (click)="clearSelection()">
-          Clear
-        </button>
-      </div>
-    </div>
-  }
-
   <!-- Sub Categories Table (Responsive Child-Row Expand on Small Screens) -->
   <div class="table-responsive">
     <table class="table table-clean table-hover align-middle mb-0">
@@ -121,14 +77,6 @@
           <!-- Expand/Collapse Control Column: Visible only on < 992px -->
           <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
 
-          <!-- Checkbox -->
-          <th style="width: 38px;" class="text-center">
-            <div class="form-check m-0 d-flex justify-content-center">
-              <input type="checkbox" class="form-check-input cursor-pointer" 
-                     [checked]="isAllSelected" 
-                     (change)="toggleSelectAll($event)">
-            </div>
-          </th>
 
           <!-- Sub Category (Always visible) -->
           <th style="min-width: 180px;">Sub Category</th>
@@ -143,7 +91,7 @@
       <tbody>
         @for(sub of paginatedSubCategories; track sub.id){
           <!-- Parent Row -->
-          <tr class="cat-row" [class.table-light]="isSelected(sub.id)" [class.dtr-row-expanded]="isRowExpanded(sub.id)">
+          <tr class="cat-row" [class.dtr-row-expanded]="isRowExpanded(sub.id)">
             
             <!-- Mobile Expand Toggle (+) / (-) -->
             <td class="dtr-control-col d-lg-none text-center">
@@ -160,14 +108,6 @@
               </button>
             </td>
 
-            <!-- Checkbox -->
-            <td class="text-center">
-              <div class="form-check m-0 d-flex justify-content-center">
-                <input type="checkbox" class="form-check-input cursor-pointer"
-                       [checked]="isSelected(sub.id)"
-                       (change)="toggleSelect(sub.id)">
-              </div>
-            </td>
 
             <!-- Sub Category -->
             <td>
@@ -278,14 +218,14 @@
           }
         } @empty {
           <tr>
-            <td colspan="7" class="text-center py-5">
+            <td colspan="6" class="text-center py-5">
               <div class="d-flex flex-column align-items-center justify-content-center">
                 <div class="rounded-circle p-3 bg-light text-muted mb-2">
                   <i  class="portal-icon ti ti-package fs-32" aria-hidden="true"></i>
                 </div>
                 <h6 class="fw-bold text-dark mb-1">No Sub Categories Found</h6>
                 <button type="button" class="btn btn-sm btn-outline-primary fs-12 cursor-pointer" 
-                        (click)="clearSearch(); selectedCategoryId = 'all'; setStatusFilter('all')">
+                        (click)="resetFilters()">
                   Reset All Filters
                 </button>
               </div>

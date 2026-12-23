@@ -30,9 +30,10 @@ describe('BrandsComponent', () => {
     httpMock.verify();
   });
 
-  function flushList(categoryId: string | null = null) {
-    const req = httpMock.expectOne(r => r.url === '/api/Brand/Admin' && r.method === 'GET');
+  function flushList(categoryId: string | null = null, departmentId: string | null = null) {
+    const req = httpMock.expectOne(r => r.url === '/api/brands' && r.method === 'GET');
     expect(req.request.params.get('categoryId')).toBe(categoryId);
+    expect(req.request.params.get('departmentId')).toBe(departmentId);
     req.flush({
       data: [
         {
@@ -68,8 +69,35 @@ describe('BrandsComponent', () => {
     expect(component.paginatedBrands[0].categoryMappings[0].subCategoryNames).toEqual(['Fresh Milk']);
     expect(component.total).toBe(1);
     fixture.detectChanges();
-    const logo = fixture.nativeElement.querySelector('.brand-logo-box img') as HTMLImageElement;
-    expect(logo.getAttribute('src')).toBe('assets/brand-logos/olpers.png');
+    const brandName = fixture.nativeElement.querySelector('.brand-name');
+    expect(brandName.textContent.trim()).toBe(component.paginatedBrands[0].name);
+    expect(brandName.querySelector('img')).toBeNull();
+  });
+
+  it('filters by subcategory and clears one that is not in the chosen category', () => {
+    flushList();
+    const otherCategoryId = '55555555-5555-5555-5555-555555555555';
+    const otherDepartmentId = '66666666-6666-6666-6666-666666666666';
+    component.departments = [...component.departments, { id: otherDepartmentId, name: 'Shampoo', categoryId: otherCategoryId }];
+
+    component.selectedCategoryFilter = sampleCategoryId;
+    component.onCategoryFilterChange();
+    expect(component.subCategoryFilterOptions.map(option => option.label)).toEqual(['All Sub Categories', 'Fresh Milk']);
+    flushList(sampleCategoryId);
+
+    component.selectedSubCategoryFilter = sampleDepartmentId;
+    component.onSubCategoryFilterChange();
+    flushList(sampleCategoryId, sampleDepartmentId);
+
+    component.selectedCategoryFilter = otherCategoryId;
+    component.onCategoryFilterChange();
+    expect(component.selectedSubCategoryFilter).toBe('all');
+    flushList(otherCategoryId);
+
+    component.selectedSubCategoryFilter = sampleDepartmentId;
+    component.resetFilters();
+    expect(component.selectedSubCategoryFilter).toBe('all');
+    flushList();
   });
 
   it('should filter by category and save a brand via backend API', () => {
@@ -86,7 +114,7 @@ describe('BrandsComponent', () => {
     component.modalSelectedSubCategoryIds = [sampleDepartmentId];
     component.saveBrand(modalRef);
 
-    const postReq = httpMock.expectOne('/api/Brand/Admin');
+    const postReq = httpMock.expectOne('/api/brands');
     expect(postReq.request.method).toBe('POST');
     expect(postReq.request.body).toEqual({
       name: 'Nurpur',

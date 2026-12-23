@@ -36,7 +36,7 @@ describe('Order events', () => {
     await new Promise(resolve=>setTimeout(resolve,0));expect(updates).toBe(1);
     writer.enqueue(new TextEncoder().encode('data: changed\n\n'));
     await new Promise(resolve=>setTimeout(resolve,0));expect(updates).toBe(2);
-    expect(fetchStream.calls.first().args[0]).toBe('/api/OrderEvents');
+    expect(fetchStream.calls.first().args[0]).toBe('/api/orders/events');
     expect((fetchStream.calls.first().args[1]?.headers as Record<string,string>)['Authorization']).toBe('Bearer test-token');
     users.next(null);expect(fetchStream.calls.first().args[1]?.signal?.aborted).toBeTrue();
     writer.close();TestBed.resetTestingModule();

@@ -19,7 +19,7 @@ export class DashboardApi {
 
   kpis(start: string, end: string) {
     return this.http.get<AdminKpis>(
-      this.baseUrl + '/Admin/AdminKPIs/' + encodeURIComponent(start) + '/' + encodeURIComponent(end),
+      this.baseUrl + '/dashboard/kpis/' + encodeURIComponent(start) + '/' + encodeURIComponent(end),
     );
   }
 }

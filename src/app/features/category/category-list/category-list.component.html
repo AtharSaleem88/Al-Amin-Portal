@@ -4,22 +4,21 @@
 <div class="d-flex flex-wrap align-items-center justify-content-between justify-content-sm-end gap-2 mb-3">
   <div class="d-flex align-items-center gap-1.5 gap-sm-2 flex-wrap w-100 w-sm-auto justify-content-between justify-content-sm-end">
     <!-- Export CSV Button -->
-    <button type="button" class="btn btn-sm btn-outline-secondary category-header-action fs-12 cursor-pointer"
+    <button type="button" class="btn btn-sm btn-outline-secondary portal-action fs-12 cursor-pointer"
             (click)="exportCSV()" ngbTooltip="Export master departments to CSV">
       <i  class="portal-icon ti ti-download fs-15" aria-hidden="true"></i>
       <span><span class="d-none d-sm-inline">Export </span>CSV</span>
     </button>
 
     <!-- Sub Categories Link -->
-    <a routerLink="/category/sub-category" class="btn btn-sm btn-outline-primary category-header-action fs-12 cursor-pointer">
+    <a routerLink="/category/sub-category" class="btn btn-sm btn-outline-primary portal-action fs-12 cursor-pointer">
       <i  class="portal-icon ti ti-layers-subtract fs-15" aria-hidden="true"></i>
       <span>Sub Categories</span>
     </a>
 
     <!-- Add Category Action -->
-    <button type="button" (click)="openAddCategory()" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer shadow-sm ms-auto ms-sm-0"
-       style="background: #53174D; border-color: #53174D;">
-      <i  class="portal-icon ti ti-circle-plus fs-16" aria-hidden="true"></i>
+    <button type="button" (click)="openAddCategory()" class="btn btn-sm btn-primary portal-action fs-12 cursor-pointer">
+      <i  class="portal-icon ti ti-circle-plus fs-15" aria-hidden="true"></i>
       <span class="d-none d-sm-inline">Add Master Category</span>
       <span class="d-sm-none">Add Category</span>
     </button>
@@ -43,30 +42,8 @@
   <div class="p-2 p-sm-3 border-bottom bg-white">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
       
-      <!-- Left: Status Filter Segmented Control -->
-      <div class="filter-segmented-control">
-        <button type="button" class="segment-btn" [class.active]="statusFilter === 'all'" (click)="setStatusFilter('all')">
-          <span>All <span class="d-none d-sm-inline">Departments</span></span>
-          <span class="count-pill">{{ categoryCounts.all }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="statusFilter === 'active'" (click)="setStatusFilter('active')">
-          <span>Active</span>
-          <span class="count-pill">{{ categoryCounts.active }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="statusFilter === 'inactive'" (click)="setStatusFilter('inactive')">
-          <span>Inactive</span>
-          <span class="count-pill">{{ categoryCounts.inactive }}</span>
-        </button>
-      </div>
-
-      <!-- Right: Sort, Search, Page Size & Reset -->
+      <!-- Search & Page Size -->
       <div class="d-flex flex-wrap align-items-center gap-2 toolbar-controls-group">
-        <!-- Sort By -->
-        <div class="filter-control-wrap flex-grow-1 flex-sm-grow-0">
-          <span class="filter-title">Sort:</span>
-          <app-themed-select class="themed-filter" ariaLabel="Sort categories" [options]="sortOptions" [(ngModel)]="sortBy" (ngModelChange)="onSortChange()" />
-        </div>
-
         <div class="d-flex align-items-center gap-2 toolbar-search-group">
           <div class="search-box-wrapper flex-grow-1">
             <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
@@ -82,38 +59,10 @@
 
           <app-themed-select class="themed-page-size" ariaLabel="Categories per page" [options]="pageSizeOptions" [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)" />
         </div>
-
-        <!-- Reset Action Button -->
-        <button type="button" class="btn btn-sm btn-light border text-muted fs-12 d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer toolbar-reset-btn"
-                (click)="resetFilters()">
-          <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
-          <span>Reset Filters</span>
-        </button>
       </div>
 
     </div>
   </div>
-
-  <!-- Bulk Action Bar (Appears when 1 or more rows selected) -->
-  @if (selectedCount > 0) {
-    <div class="bulk-action-bar d-flex flex-wrap align-items-center justify-content-between gap-2">
-      <div class="d-flex align-items-center gap-2">
-        <i class="portal-icon ti ti-square-check text-primary fs-18" aria-hidden="true"></i>
-        <span class="fs-12 fw-semibold text-dark">{{ selectedCount }} selected</span>
-      </div>
-      <div class="d-flex align-items-center gap-2">
-        <button type="button" class="bulk-btn bulk-btn-activate cursor-pointer" (click)="bulkActivate()">
-          Activate
-        </button>
-        <button type="button" class="bulk-btn bulk-btn-deactivate cursor-pointer" (click)="bulkDeactivate()">
-          Deactivate
-        </button>
-        <button type="button" class="bulk-btn bulk-btn-clear cursor-pointer" (click)="clearSelection()">
-          Clear
-        </button>
-      </div>
-    </div>
-  }
 
   <!-- Master Categories Table (Responsive Child-Row Expand on Small Screens) -->
   <div class="table-responsive">
@@ -123,14 +72,6 @@
           <!-- Expand/Collapse Control Column: Visible only on < 992px -->
           <th class="dtr-control-col d-lg-none" style="width: 36px;"></th>
 
-          <!-- Checkbox -->
-          <th style="width: 38px;" class="text-center">
-            <div class="form-check m-0 d-flex justify-content-center">
-              <input type="checkbox" class="form-check-input cursor-pointer"
-                     [checked]="isAllSelected" 
-                     (change)="toggleSelectAll($event)">
-            </div>
-          </th>
 
           <!-- Master Category (Always visible) -->
           <th style="min-width: 180px;">Master Category</th>
@@ -144,7 +85,7 @@
       <tbody>
         @for(cat of paginatedCategories; track cat.id) {
           <!-- Parent Row -->
-          <tr class="cat-row" [class.table-light]="isSelected(cat.id)" [class.dtr-row-expanded]="isRowExpanded(cat.id)">
+          <tr class="cat-row" [class.dtr-row-expanded]="isRowExpanded(cat.id)">
             
             <!-- Mobile Expand Toggle (+) / (-) -->
             <td class="dtr-control-col d-lg-none text-center">
@@ -161,14 +102,6 @@
               </button>
             </td>
 
-            <!-- Checkbox -->
-            <td class="text-center">
-              <div class="form-check m-0 d-flex justify-content-center">
-                <input type="checkbox" class="form-check-input cursor-pointer"
-                       [checked]="isSelected(cat.id)"
-                       (change)="toggleSelect(cat.id)">
-              </div>
-            </td>
 
             <!-- Category Name + Description -->
             <td>
@@ -217,7 +150,7 @@
           <!-- Child Details Row (Mobile / Small Screens: Rendered when expanded) -->
           @if (isRowExpanded(cat.id)) {
             <tr class="dtr-child-row d-lg-none">
-              <td colspan="6" class="p-0 border-0">
+              <td colspan="5" class="p-0 border-0">
                 <div class="dtr-child-box">
                   <table class="table dtr-child-table mb-0">
                     <tbody>
@@ -275,15 +208,17 @@
           }
         } @empty {
           <tr>
-            <td colspan="6" class="text-center py-5">
+            <td colspan="5" class="text-center py-5">
               <div class="d-flex flex-column align-items-center justify-content-center">
                 <div class="rounded-circle p-3 bg-light text-muted mb-2">
                   <i  class="portal-icon ti ti-package fs-32" aria-hidden="true"></i>
                 </div>
                 <h6 class="fw-bold text-dark mb-1">No Categories Found</h6>
-                <button type="button" class="btn btn-sm btn-outline-primary fs-12 cursor-pointer" (click)="clearSearch(); setStatusFilter('all')">
-                  Reset Filters
-                </button>
+                @if (searchTerm) {
+                  <button type="button" class="btn btn-sm btn-outline-primary fs-12 cursor-pointer" (click)="clearSearch()">
+                    Clear search
+                  </button>
+                }
               </div>
             </td>
           </tr>

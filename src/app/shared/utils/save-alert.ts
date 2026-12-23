@@ -12,6 +12,18 @@ export function showFeedback(message: string, icon: 'success' | 'info' | 'warnin
   });
 }
 
+/** An error that stays until it is closed, for a change that already looked done. */
+export function showFailure(title: string, text: string): void {
+  void Swal.fire({
+    title,
+    text,
+    icon: 'error',
+    confirmButtonText: 'OK',
+    buttonsStyling: false,
+    customClass: { confirmButton: 'btn btn-primary px-4' },
+  });
+}
+
 export async function showSaveSuccess(text: string): Promise<void> {
   await Swal.fire({
     title: 'Saved successfully',

@@ -24,7 +24,7 @@ button:focus {
         vertical-align: middle;
     }
 
-    &:focus {
+    &:focus-visible {
         box-shadow: none;
     }
 

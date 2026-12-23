@@ -1,0 +1,29 @@
+:host { display: block; }
+.products-summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid #EFEBF4; color: #765C8A; font-size: 12px; }
+.products-summary strong { color: #53174D; }
+.toggle-button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #EBE5F1; border-radius: 8px; padding: 6px 12px; background: #fff; color: #53174D; font-size: 12px; font-weight: 600; }
+.toggle-button:hover:not(:disabled) { border-color: #CEC0DD; background: #F2EFF6; }
+.toggle-button:disabled { opacity: .5; }
+.products-editor { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding-top: 14px; }
+h4 { margin: 0 0 8px; color: #391E3D; font-size: 13px; font-weight: 700; }
+.form-control { min-height: 38px; margin-bottom: 8px; border-color: #E6E0EE; border-radius: 8px; color: #402646; font-size: 13px; }
+.form-control:focus { border-color: #9A7FB6; box-shadow: 0 0 0 3px rgba(83, 23, 77, .1); }
+.result-list { max-height: 320px; overflow-y: auto; }
+.product-row { display: flex; align-items: center; gap: 6px; min-height: 42px; margin-bottom: 6px; padding: 5px 8px; border: 1px solid #EFEBF4; border-radius: 8px; background: #fff; color: #402646; font-size: 13px; }
+.product-name { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+.product-name small { display: block; color: #8F74A8; font-size: 11px; }
+.product-name .note { color: #B4472F; }
+.position { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: 7px; background: #F3EFF7; color: #53174D; font-size: 11px; font-weight: 800; }
+.icon-button { display: grid; place-items: center; flex-shrink: 0; width: 26px; height: 28px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: #885E83; font-size: 15px; }
+.icon-button:hover:not(:disabled) { border-color: #E2DAEB; background: #F1EEF6; color: #53174D; }
+.icon-button:disabled { opacity: .35; }
+.drag { cursor: grab; }
+.add-button { flex-shrink: 0; min-width: 62px; border: 1px solid #53174D; border-radius: 7px; padding: 4px 10px; background: #fff; color: #53174D; font-size: 12px; font-weight: 600; }
+.add-button:disabled { border-color: #E2DBEB; color: #886D9F; }
+.message { margin: 0; padding: 8px 0; color: #8F74A8; font-size: 12px; }
+.cdk-drag-preview { box-shadow: 0 10px 25px rgba(41, 14, 40, .16); }
+.cdk-drag-placeholder { opacity: .35; }
+
+@media (max-width: 767.98px) {
+  .products-editor { grid-template-columns: 1fr; }
+}

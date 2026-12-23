@@ -1,6 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { APP_CONFIG } from '@core/config/runtime-config';
+import { ProductApi } from '@data/products/product.api';
+import { map, switchMap } from 'rxjs';
 
 export interface GalleryItem {
   id: string;
@@ -22,6 +24,7 @@ export function productCdnPreviewUrls(barcode: string): string[] {
 @Injectable({ providedIn: 'root' })
 export class ImageGalleryApi {
   private readonly http = inject(HttpClient);
+  private readonly productApi = inject(ProductApi);
   private readonly url = inject(APP_CONFIG).apiBaseUrl + '/image-gallery';
 
   categories() {
@@ -33,9 +36,21 @@ export class ImageGalleryApi {
   }
 
   products(search: string, page: number, pageSize: number) {
-    return this.http.get<{ items: GalleryItem[]; total: number; pages: number }>(this.url + '/products', {
-      params: { search, page, pageSize },
-    });
+    return this.productApi.listAdmin({ search, page, pageSize, sort: 'name_asc' }).pipe(
+      map(result => ({
+        items: result.data.map((product): GalleryItem => ({
+          id: product.id, name: product.name, productCode: product.productCode,
+          image: product.image, imageBasePath: product.imageBasePath,
+        })),
+        total: result.total,
+      })),
+    );
+  }
+
+  saveProductImageUrl(id: string, image: string) {
+    return this.productApi.getAdmin(id).pipe(
+      switchMap(product => this.productApi.updateAdmin(id, { ...product, image })),
+    );
   }
 
   replaceProduct(barcode: string, file: File) {

@@ -1,13 +1,15 @@
+import { PortalTooltipModule } from '@shared/ui/portal-tooltip.module';
 import { showFeedback } from '@shared/utils/save-alert';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject, Subscription, catchError, finalize, map, merge, of, switchMap, timer } from 'rxjs';
+import { loaderMode } from '@core/http/loader-mode';
 import { Promotion, PromotionApi, PromotionCounts, PromotionProduct, PromotionSave, PromotionTarget, PromotionTargets } from '@data/promotions/promotion.api';
 import { showSaveSuccess, showSaveValidation } from '@shared/utils/save-alert';
 import { confirmAction } from '@shared/utils/confirmation';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, TemplateRef, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgbDropdownModule, NgbModal, NgbModalRef, NgbModalModule, NgbPaginationModule, NgbTooltipModule, NgbTypeaheadModule, NgbTypeaheadSelectItemEvent } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDropdownModule, NgbModal, NgbModalRef, NgbModalModule, NgbPaginationModule, NgbTypeaheadModule, NgbTypeaheadSelectItemEvent } from '@ng-bootstrap/ng-bootstrap';
 import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';
 
 const PRICE_DROPS_TITLE = 'Price Drops';
@@ -15,7 +17,7 @@ const PRICE_DROPS_TITLE = 'Price Drops';
 @Component({
   selector: 'app-promotions-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, DecimalPipe, NgbDropdownModule, NgbPaginationModule, NgbModalModule, NgbTooltipModule, NgbTypeaheadModule, ThemedNativeSelectDirective],
+  imports: [CommonModule, FormsModule, DecimalPipe, NgbDropdownModule, NgbPaginationModule, NgbModalModule, PortalTooltipModule, NgbTypeaheadModule, ThemedNativeSelectDirective],
   templateUrl: './promotions-list.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   styles: [`
@@ -388,11 +390,11 @@ export class PromotionsListComponent implements OnInit {
   counts: PromotionCounts = { all: 0, active: 0, scheduled: 0, expired: 0, paused: 0, individual: 0, bulk: 0, totalSavingsGiven: null };
   paginatedPromotions: Promotion[] = [];
   total = 0;
-  selectedStatus = 'all';
+  readonly selectedStatus = 'all';
   selectedScope = 'all';
   selectedDiscountType = 'all';
   searchTerm = '';
-  pageSize = 8;
+  pageSize = 25;
   currentPage = 1;
   loading = false;
   error = '';
@@ -436,7 +438,6 @@ export class PromotionsListComponent implements OnInit {
 
   isRowExpanded(id: string): boolean { return this.expandedRowIds.has(id); }
 
-  setStatusTab(status: string): void { this.selectedStatus = status; this.onPageChange(1); }
   setScopeTab(scope: string): void { this.selectedScope = scope; this.onPageChange(1); }
   onSearchChange(): void { this.onPageChange(1, 300); }
   clearSearch(): void { this.searchTerm = ''; this.onPageChange(1); }
@@ -452,7 +453,7 @@ export class PromotionsListComponent implements OnInit {
       discountType: this.selectedDiscountType, page, pageSize: this.pageSize,
     };
     this.listRequest = timer(delay).pipe(
-      switchMap(() => this.api.list(query)),
+      switchMap(() => this.api.list(query).pipe(loaderMode(delay ? 'corner' : 'screen'))),
       takeUntilDestroyed(this.destroy),
       finalize(() => { this.loading = false; }),
     ).subscribe({
@@ -476,7 +477,7 @@ export class PromotionsListComponent implements OnInit {
   }
 
   resetFilters(): void {
-    this.selectedStatus = this.selectedScope = this.selectedDiscountType = 'all';
+    this.selectedScope = this.selectedDiscountType = 'all';
     this.clearSearch();
   }
 
@@ -541,7 +542,7 @@ export class PromotionsListComponent implements OnInit {
       this.productSearchError = '';
       const search = value.trim();
       return timer(delay).pipe(
-        switchMap(() => this.api.targets({ search, page: 1, pageSize: 8, includeCatalog: 'false' })),
+        switchMap(() => this.api.targets({ search, page: 1, pageSize: 8, includeCatalog: 'false' }).pipe(loaderMode('corner'))),
         map(result => result.products.data),
         catchError(() => {
           this.productSearchError = 'Could not search products. Try again.';
@@ -624,7 +625,7 @@ export class PromotionsListComponent implements OnInit {
     const type = this.formPromo.bulkTargetType;
     const id = this.bulkTargetId;
     if (!type || !id) return;
-    this.countRequest = this.api.count(type, id).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+    this.countRequest = this.api.count(type, id).pipe(loaderMode('corner'), takeUntilDestroyed(this.destroy)).subscribe({
       next: result => { this.formPromo.estimatedItemsCount = result.count; },
       error: () => { this.countError = 'SKU count unavailable.'; },
     });

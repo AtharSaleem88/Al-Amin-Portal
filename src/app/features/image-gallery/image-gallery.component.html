@@ -1,70 +1,59 @@
 <section class="cat-main-card p-3 p-md-4">
   <h1 class="h4 mb-3">Image Gallery</h1>
-  <div class="filter-segmented-control flex-wrap mb-3" role="group" aria-label="Image type">
-    <button class="segment-btn" type="button" [class.active]="ownerType() === ownerTypes.Category"
-      [attr.aria-pressed]="ownerType() === ownerTypes.Category" (click)="selectType(ownerTypes.Category)">Categories</button>
-    <button class="segment-btn" type="button" [class.active]="ownerType() === ownerTypes.Department"
-      [attr.aria-pressed]="ownerType() === ownerTypes.Department" (click)="selectType(ownerTypes.Department)">Subcategories</button>
-    <button class="segment-btn" type="button" [class.active]="ownerType() === ownerTypes.Product"
-      [attr.aria-pressed]="ownerType() === ownerTypes.Product" (click)="selectType(ownerTypes.Product)">Products</button>
-  </div>
-
-  @if (ownerType() === ownerTypes.Product) {
-    <div class="row g-3 mb-3">
-      <form class="col-12 col-md-7" (ngSubmit)="applySearch()">
-        <label class="form-label" for="gallery-barcode">Product barcode</label>
-        <div class="input-group">
-          <input id="gallery-barcode" class="form-control" type="search" [formControl]="search" autocomplete="off">
-          <button class="btn btn-primary" type="submit">Search</button>
-        </div>
-      </form>
+  <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    <div class="filter-segmented-control flex-wrap" role="group" aria-label="Image type">
+      <button class="segment-btn" type="button" [class.active]="ownerType() === ownerTypes.Category"
+        [attr.aria-pressed]="ownerType() === ownerTypes.Category" (click)="selectType(ownerTypes.Category)">Categories</button>
+      <button class="segment-btn" type="button" [class.active]="ownerType() === ownerTypes.Department"
+        [attr.aria-pressed]="ownerType() === ownerTypes.Department" (click)="selectType(ownerTypes.Department)">Subcategories</button>
+      <button class="segment-btn" type="button" [class.active]="ownerType() === ownerTypes.Product"
+        [attr.aria-pressed]="ownerType() === ownerTypes.Product" (click)="selectType(ownerTypes.Product)">Products</button>
     </div>
-  }
+    @if (ownerType() === ownerTypes.Product) {
+      <form class="gallery-search" (ngSubmit)="applySearch()">
+        <input id="gallery-barcode" class="form-control" type="search" [formControl]="search" autocomplete="off"
+          placeholder="Search barcode" aria-label="Search barcode">
+      </form>
+    }
+  </div>
 
   @if (state(); as view) {
     @switch (view.status) {
       @case ('loading') {
-        <p class="text-muted mb-0" role="status">Loading images…</p>
+        <p class="loading-text text-muted mb-0" role="status">Loading images…</p>
       }
       @case ('error') {
         <p role="alert">{{ view.message }}</p>
         <button class="btn btn-outline-primary" type="button" (click)="reload()">Try again</button>
       }
       @case ('ready') {
-        @if (view.directPreview) {
-          <p class="text-muted small" role="status">Direct CDN preview. Listing and replacement require the Product gallery API.</p>
-        } @else {
-          <p class="text-muted small" role="status">{{ view.total }} results</p>
-        }
+        <p class="text-muted small" role="status">{{ view.total }} results</p>
         <div class="image-grid">
           @for (item of visibleItems(); track item.id) {
             <article class="image-card">
               <div class="image-tile">
                 <app-cdn-image class="image-tile-content" [basePath]="displayPath(item)" [cdnBaseUrl]="mediaConfig()?.cdnBaseUrl ?? null"
-                  [fallbackUrl]="item.image ?? null" [fallbackUrls]="item.previewUrls ?? []"
+                  [fallbackUrl]="item.image ?? null"
                   [width]="300" [height]="300" [alt]="item.name" />
               </div>
               <div class="p-3">
                 <h2 class="h6 mb-1">{{ item.name }}</h2>
-                @if (!view.directPreview) {
-                  <button type="button" class="btn btn-sm btn-outline-primary mt-1" (click)="openImages(item, manageImages)">
-                    {{ ownerType() === ownerTypes.Product ? 'Replace image' : 'Manage images' }}
-                  </button>
+                @if (ownerType() === ownerTypes.Product && item.productCode) {
+                  <p class="text-muted small mb-1">{{ item.productCode }}</p>
                 }
+                <button type="button" class="btn btn-sm btn-outline-primary mt-1" (click)="openImages(item, manageImages)">
+                  {{ ownerType() === ownerTypes.Product ? 'Replace image' : 'Manage images' }}
+                </button>
               </div>
             </article>
           } @empty {
             <p class="text-muted mb-0">No matches found.</p>
           }
         </div>
-        @if (view.pages > 1) {
-          <nav class="d-flex flex-wrap align-items-center gap-2 mt-3" aria-label="Gallery pages">
-            <button type="button" class="btn btn-sm btn-outline-primary"
-              [disabled]="page() <= 1" (click)="page.set(page() - 1)">Previous</button>
-            <span>Page {{ page() }} of {{ view.pages }}</span>
-            <button type="button" class="btn btn-sm btn-outline-primary"
-              [disabled]="page() >= view.pages" (click)="page.set(page() + 1)">Next</button>
-          </nav>
+        @if (view.total > pageSize) {
+          <ngb-pagination class="d-flex justify-content-center mt-3" aria-label="Gallery pages" [page]="page()"
+            (pageChange)="page.set($event)" [pageSize]="pageSize" [collectionSize]="view.total"
+            [maxSize]="5" [rotate]="true" [ellipses]="true" [boundaryLinks]="true" />
         }
       }
     }
@@ -86,6 +75,9 @@
       <app-image-upload [ownerId]="selected.owner.id" [ownerType]="selected.type"
         [barcode]="selected.type === ownerTypes.Product ? (selected.owner.productCode ?? null) : null"
         (uploaded)="imageUploaded($event)" />
+      @if (linkError()) {
+        <p class="text-danger" role="alert">{{ linkError() }}</p>
+      }
     </div>
   }
 </ng-template>

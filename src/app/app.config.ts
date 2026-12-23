@@ -22,6 +22,7 @@ import { localStorageSyncReducer } from '@store/layout/layout-reducers'
 import { provideToastr } from 'ngx-toastr'
 import { routes } from './app.routes'
 import { authInterceptor } from '@core/http/auth.interceptor'
+import { loadingInterceptor } from '@core/http/loading.interceptor'
 import { rootReducer } from './store'
 
 export const appConfig: ApplicationConfig = {
@@ -33,7 +34,7 @@ export const appConfig: ApplicationConfig = {
     provideStoreDevtools({ maxAge: 25, logOnly: !isDevMode() }),
     provideEffects(CalendarEffects),
     importProvidersFrom(BrowserAnimationsModule, BrowserModule),
-    provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([loadingInterceptor, authInterceptor])),
     provideToastr({}),
   ],
 }

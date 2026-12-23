@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { APP_CONFIG } from '@core/config/runtime-config';
+import { allPages } from '../all-pages';
 
 // Fields consumed from Sparedy.Data/Entities/Brand.cs.
 export interface Brand {
@@ -69,14 +70,15 @@ export interface SaveAdminBrand {
 export class BrandApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(APP_CONFIG).apiBaseUrl;
-  private readonly adminUrl = this.baseUrl + '/Brand/Admin';
+  private readonly adminUrl = this.baseUrl + '/brands';
 
   list() {
-    return this.http.get<Brand[]>(this.baseUrl + '/Brand/GetBrands');
+    return allPages(page => this.listAdmin({ search: '', status: 'all', sort: 'name_asc', page, pageSize: 100 }));
   }
 
   listAdmin(query: {
     categoryId?: string | null;
+    departmentId?: string | null;
     search: string;
     status: AdminBrandStatusFilter;
     sort: AdminBrandSort;
@@ -91,11 +93,12 @@ export class BrandApi {
 
   exportAdmin(query: {
     categoryId?: string | null;
+    departmentId?: string | null;
     search: string;
     status: AdminBrandStatusFilter;
     sort: AdminBrandSort;
   }) {
-    return this.http.get<AdminBrandRow[]>(this.adminUrl + '/Export', {
+    return this.http.get<AdminBrandRow[]>(this.adminUrl + '/export', {
       params: this.buildFilterParams(query),
     });
   }
@@ -113,7 +116,7 @@ export class BrandApi {
   }
 
   updateStatusAdmin(id: string, isActive: boolean) {
-    return this.http.patch<AdminBrandRow>(this.adminUrl + '/' + encodeURIComponent(id) + '/Status', { isActive });
+    return this.http.patch<AdminBrandRow>(this.adminUrl + '/' + encodeURIComponent(id) + '/status', { isActive });
   }
 
   deleteAdmin(id: string) {
@@ -122,6 +125,7 @@ export class BrandApi {
 
   private buildFilterParams(query: {
     categoryId?: string | null;
+    departmentId?: string | null;
     search: string;
     status: AdminBrandStatusFilter;
     sort: AdminBrandSort;
@@ -133,6 +137,9 @@ export class BrandApi {
 
     if (query.categoryId) {
       params = params.set('categoryId', query.categoryId);
+    }
+    if (query.departmentId) {
+      params = params.set('departmentId', query.departmentId);
     }
 
     return params;

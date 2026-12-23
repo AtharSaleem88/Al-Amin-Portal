@@ -28,11 +28,11 @@ describe('CategoryList', () => {
   });
 
   it('should load master categories from the backend API', () => {
-    const req = httpMock.expectOne(r => r.url === '/api/Category/Admin' && r.method === 'GET');
+    const req = httpMock.expectOne(r => r.url === '/api/categories' && r.method === 'GET');
     expect(req.request.params.get('status')).toBe('all');
     expect(req.request.params.get('sort')).toBe('name_asc');
     expect(req.request.params.get('page')).toBe('1');
-    expect(req.request.params.get('pageSize')).toBe('10');
+    expect(req.request.params.get('pageSize')).toBe('25');
 
     req.flush({
       data: [
@@ -60,12 +60,15 @@ describe('CategoryList', () => {
     expect(component.paginatedCategories[0].priority).toBe(2);
     expect(component.categoryCounts).toEqual({ all: 1, active: 1, inactive: 0 });
     expect(component.total).toBe(1);
+
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain('Reset Filters');
   });
 
   it('shows a SweetAlert when a category status changes', () => {
     const fire = spyOn(Swal, 'fire').and.stub();
     const category = { id: 'baby-products', name: 'BABY PRODUCTS', isActive: true, status: 'Active' };
-    const flushList = () => httpMock.expectOne(r => r.url === '/api/Category/Admin' && r.method === 'GET').flush({
+    const flushList = () => httpMock.expectOne(r => r.url === '/api/categories' && r.method === 'GET').flush({
       data: [category],
       total: 1,
       page: 1,
@@ -75,7 +78,7 @@ describe('CategoryList', () => {
     flushList();
 
     component.toggleStatus(component.paginatedCategories[0], new Event('change'));
-    const update = httpMock.expectOne('/api/Category/Admin/baby-products/Status');
+    const update = httpMock.expectOne('/api/categories/baby-products/status');
     expect(update.request.body).toEqual({ isActive: false });
     update.flush({ ...category, isActive: false, status: 'Inactive' });
     flushList();

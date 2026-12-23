@@ -1,18 +1,20 @@
+import { PortalTooltipModule } from '@shared/ui/portal-tooltip.module';
 import { showFeedback } from '@shared/utils/save-alert';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription, finalize, switchMap, timer } from 'rxjs';
+import { loaderMode } from '@core/http/loader-mode';
 import { CampaignAudience, CampaignTarget, NotificationCampaign, NotificationCampaignApi, NotificationRecipient, NotificationSummary } from '@data/notifications/notification-campaign.api';
 import { confirmAction } from '@shared/utils/confirmation';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, ElementRef, HostListener, OnInit, TemplateRef, ViewChild, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDropdownModule, NgbModal, NgbModalModule, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
 import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';
 
 @Component({
   selector: 'app-push-notifications',
   standalone: true,
-  imports: [CommonModule, FormsModule, DecimalPipe, NgbDropdownModule, NgbModalModule, NgbPaginationModule, NgbTooltipModule, ThemedNativeSelectDirective],
+  imports: [CommonModule, FormsModule, DecimalPipe, NgbDropdownModule, NgbModalModule, NgbPaginationModule, PortalTooltipModule, ThemedNativeSelectDirective],
   templateUrl: './push-notifications.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   styles: [`
@@ -692,7 +694,7 @@ export class PushNotificationsComponent implements OnInit {
   filterStatus = 'all';
   searchTerm = '';
   currentPage = 1;
-  pageSize = 6;
+  pageSize = 25;
   loading = false;
   busy = false;
   loadError = '';
@@ -773,7 +775,7 @@ export class PushNotificationsComponent implements OnInit {
     this.expandedRowIds.clear();
     const query = { page, pageSize: this.pageSize, search: this.searchTerm.trim(), status: this.filterStatus, audience: this.filterAudience };
     this.listRequest = timer(delay).pipe(
-      switchMap(() => this.api.list(query)),
+      switchMap(() => this.api.list(query).pipe(loaderMode(delay ? 'corner' : 'screen'))),
       takeUntilDestroyed(this.destroy),
       finalize(() => { this.loading = false; }),
     ).subscribe({
@@ -860,7 +862,7 @@ export class PushNotificationsComponent implements OnInit {
     this.recipientRequest?.unsubscribe();
     this.customersLoading = true;
     this.recipientRequest = timer(delay).pipe(
-      switchMap(() => this.api.recipients(search.trim())),
+      switchMap(() => this.api.recipients(search.trim()).pipe(loaderMode('none'))),
       takeUntilDestroyed(this.destroy),
       finalize(() => { this.customersLoading = false; }),
     ).subscribe({
@@ -875,7 +877,7 @@ export class PushNotificationsComponent implements OnInit {
     const target = this.target;
     if (!target) return;
     this.audienceError = '';
-    this.estimateRequest = this.api.estimate(target).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+    this.estimateRequest = this.api.estimate(target).pipe(loaderMode('corner'), takeUntilDestroyed(this.destroy)).subscribe({
       next: result => { this.estimatedRecipientsCount = result.count; },
       error: () => { this.audienceError = 'Could not estimate audience reach.'; },
     });

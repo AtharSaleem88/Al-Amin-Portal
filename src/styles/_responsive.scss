@@ -243,6 +243,11 @@
   min-width: 0;
 }
 
+/* Keep the page size beside the search box. */
+@media (min-width: 360px) {
+  .d-flex.toolbar-search-group:has(> .search-box-wrapper) { flex-wrap: nowrap !important; }
+}
+
 .search-box-wrapper {
   flex: 1 1 15rem;
   width: min(100%, 20rem);

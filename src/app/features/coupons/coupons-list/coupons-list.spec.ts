@@ -1,10 +1,11 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { portalSmokeProviders } from '../../../../testing/portal-smoke-providers';
+import type { Coupon } from '@data/coupons/coupon.api';
 import { CouponsList } from './coupons-list.component';
 
 describe('CouponsList', () => {
-  const url = '/api/Coupan/Admin';
+  const url = '/api/coupons';
   const summary = { all: 0, active: 0, scheduled: 0, expired: 0, paused: 0, totalRedemptions: 0, totalSavings: null };
   let http: HttpTestingController;
 
@@ -35,6 +36,33 @@ describe('CouponsList', () => {
     expect(request.request.params.get('discountType')).toBe('percentage');
     request.flush({ data: [], total: 0, page: 1, pageSize: 8, summary });
     expect(component.loading).toBeFalse();
+  }));
+
+  it('saves an existing free-bag coupon through the coupons API and shows no redemption counts', fakeAsync(() => {
+    const fixture = TestBed.createComponent(CouponsList);
+    const component = fixture.componentInstance;
+    const coupon: Coupon = {
+      id: 'bag', code: 'FREEBAG', discountType: 'free_bag', discountValue: 55, maxDiscountCap: null, minCartValue: 3000,
+      customerSegment: 'All Customers', usageLimitTotal: 40, usageLimitPerCustomer: 1, startDate: null, endDate: null,
+      status: 'Active', usageCount: 17, totalSavingsAwarded: null,
+    };
+    const page = { data: [coupon], total: 1, page: 1, pageSize: 25, summary: { ...summary, totalRedemptions: 17 } };
+    fixture.detectChanges();
+    tick();
+    http.expectOne(request => request.url === url).flush(page);
+    fixture.detectChanges();
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('Free Bag');
+    expect(text).not.toMatch(/redemption|17/i);
+
+    component.formCoupon = { ...coupon };
+    component.saveCoupon();
+    const request = http.expectOne(url + '/bag');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual(jasmine.objectContaining({ code: 'FREEBAG', discountType: 'free_bag', discountValue: 0, usageLimitTotal: 40 }));
+    request.flush(null);
+    tick();
+    http.expectOne(request => request.url === url).flush(page);
   }));
 
   it('submits a free-delivery coupon and displays a duplicate-code conflict', () => {

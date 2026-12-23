@@ -4,6 +4,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subject, catchError, combineLatest, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
+import { loaderMode } from '@core/http/loader-mode';
 import { ProductApi, type ProductSearchResult } from '@data/products/product.api';
 import { CdnImageComponent } from '@shared/media/cdn-image.component';
 
@@ -39,6 +40,7 @@ export class ProductSearchComponent {
 
   readonly state = toSignal(combineLatest([this.currentQuery, this.reload.pipe(startWith(undefined))]).pipe(
     switchMap(([query]) => query.search ? this.api.search(query.search, query.page, this.pageSize).pipe(
+      loaderMode('corner'),
       map((result): SearchState => ({ status: 'ready', result })),
       startWith<SearchState>({ status: 'loading' }),
       catchError(() => of<SearchState>({ status: 'error' })),

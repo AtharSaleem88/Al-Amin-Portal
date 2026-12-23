@@ -30,7 +30,7 @@ describe('SubCategoryComponent', () => {
   });
 
   function flushList(categoryId: string | null = null) {
-    const req = httpMock.expectOne(r => r.url === '/api/Department/Admin' && r.method === 'GET');
+    const req = httpMock.expectOne(r => r.url === '/api/departments' && r.method === 'GET');
     expect(req.request.params.get('categoryId')).toBe(categoryId);
     req.flush({
       data: [
@@ -64,6 +64,7 @@ describe('SubCategoryComponent', () => {
     expect(component.paginatedSubCategories[0].parentCategoryName).toBe('Dairy, Bread & Eggs');
     expect(component.masterCategories.length).toBe(1);
     expect(component.total).toBe(1);
+    expect(component.categoryFilterOptions[0]).toEqual({ value: 'all', label: 'Select Category' });
   });
 
   it('should filter by master category and save new subcategory via backend API', () => {
@@ -83,7 +84,7 @@ describe('SubCategoryComponent', () => {
     };
     component.saveSubCategory(modalRef);
 
-    const postReq = httpMock.expectOne('/api/Department/Admin');
+    const postReq = httpMock.expectOne('/api/departments');
     expect(postReq.request.method).toBe('POST');
     expect(postReq.request.body).toEqual({
       name: 'Artisan Bread',
@@ -108,23 +109,10 @@ describe('SubCategoryComponent', () => {
     expect(modalRef.close).toHaveBeenCalled();
   });
 
-  it('should bulk activate selected subcategories via backend API', () => {
+  it('keeps the individual status switches without row-selection checkboxes', () => {
     flushList();
-
-    component.toggleSelect(sampleSubId);
-    expect(component.selectedCount).toBe(1);
-
-    component.bulkActivate();
-
-    const patchReq = httpMock.expectOne('/api/Department/Admin/BulkStatus');
-    expect(patchReq.request.method).toBe('PATCH');
-    expect(patchReq.request.body).toEqual({
-      ids: [sampleSubId],
-      isActive: true,
-    });
-    patchReq.flush({ updatedCount: 1 });
-
-    flushList();
-    expect(component.selectedCount).toBe(0);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('table input[type="checkbox"]:not([role="switch"])')).toBeNull();
+    expect(fixture.nativeElement.querySelector('table input[role="switch"]')).not.toBeNull();
   });
 });

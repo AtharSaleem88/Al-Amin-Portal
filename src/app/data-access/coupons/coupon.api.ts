@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { APP_CONFIG } from '@core/config/runtime-config';
 
-export type CouponDiscount = 'percentage' | 'fixed_amount' | 'free_delivery';
+export type CouponDiscount = 'percentage' | 'fixed_amount' | 'free_delivery' | 'free_bag';
 export type CouponSegment = 'All Customers' | 'New Customers (First Order)' | 'Repeat Customers (3+ Orders)';
 
 export interface CouponSave {
@@ -38,7 +38,7 @@ export interface CouponSummary {
 @Injectable({ providedIn: 'root' })
 export class CouponApi {
   private readonly http = inject(HttpClient);
-  private readonly url = inject(APP_CONFIG).apiBaseUrl + '/Coupan/Admin';
+  private readonly url = inject(APP_CONFIG).apiBaseUrl + '/coupons';
 
   list(params: { search: string; status: string; discountType: string; segment: string; page: number; pageSize: number }) {
     return this.http.get<{ data: Coupon[]; total: number; page: number; pageSize: number; summary: CouponSummary }>(this.url, { params });

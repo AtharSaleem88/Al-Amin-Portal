@@ -2,25 +2,24 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, TemplateRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
 import { BehaviorSubject, catchError, combineLatest, debounceTime, map, of, startWith, switchMap } from 'rxjs';
-import { GalleryItem, ImageGalleryApi, productCdnPreviewUrls } from '@data/media/image-gallery.api';
+import { loaderMode } from '@core/http/loader-mode';
+import { GalleryItem, ImageGalleryApi } from '@data/media/image-gallery.api';
 import { MediaApi, MediaOwnerType } from '@data/media/media.api';
 import { CdnImageComponent } from '@shared/media/cdn-image.component';
 import { ImageUploadComponent } from '@shared/media/image-upload.component';
 
 type GalleryOwnerType = MediaOwnerType.Category | MediaOwnerType.Department | MediaOwnerType.Product;
-type GalleryPreview = GalleryItem & { previewUrls?: string[] };
-
 
 type GalleryState =
   | { status: 'loading' }
   | { status: 'error'; message: string }
-  | { status: 'ready'; items: GalleryPreview[]; total: number; pages: number; directPreview?: boolean };
+  | { status: 'ready'; items: GalleryItem[]; total: number };
 
 @Component({
   selector: 'app-image-gallery',
-  imports: [ReactiveFormsModule, CdnImageComponent, ImageUploadComponent],
+  imports: [ReactiveFormsModule, NgbPaginationModule, CdnImageComponent, ImageUploadComponent],
   templateUrl: './image-gallery.component.html',
   styleUrl: './image-gallery.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,7 +31,7 @@ export class ImageGalleryComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly refresh = new BehaviorSubject(0);
   private readonly term = signal('');
-  private readonly directBarcode = signal('');
+  private typing = false;
   private readonly savedImages = signal<ReadonlyMap<string, string>>(new Map());
 
   readonly ownerTypes = MediaOwnerType;
@@ -40,29 +39,26 @@ export class ImageGalleryComponent {
   readonly page = signal(1);
   readonly search = new FormControl('', { nonNullable: true });
   readonly selection = signal<{ owner: GalleryItem; type: GalleryOwnerType } | null>(null);
-  readonly pageSize = 24;
+  readonly pageSize = 100;
+  readonly linkError = signal('');
 
-  readonly mediaConfig = toSignal(this.media.config().pipe(catchError(() => of(null))));
+  readonly mediaConfig = toSignal(this.media.config().pipe(loaderMode('none'), catchError(() => of(null))));
   private readonly browseRequest = computed(() => ({
     type: this.ownerType(),
     term: this.term(),
-    directBarcode: this.directBarcode(),
     page: this.ownerType() === MediaOwnerType.Product ? this.page() : 1,
   }));
 
   readonly state = toSignal(combineLatest([toObservable(this.browseRequest), this.refresh]).pipe(
     switchMap(([request]) => {
+      const loader = this.typing ? 'corner' : 'screen';
+      this.typing = false;
       if (request.type === MediaOwnerType.Product) {
         return this.gallery.products(request.term, request.page, this.pageSize).pipe(
-          map((result): GalleryState => result.total === 0 && request.directBarcode
-            ? this.previewBarcode(request.directBarcode)
-            : { status: 'ready', ...result }),
+          loaderMode(loader),
+          map((result): GalleryState => ({ status: 'ready', ...result })),
           startWith<GalleryState>({ status: 'loading' }),
-          catchError(error => of(
-            request.directBarcode && error instanceof HttpErrorResponse && [0, 404, 502, 503, 504].includes(error.status)
-              ? this.previewBarcode(request.directBarcode)
-              : this.loadError(error, 'Product images could not be loaded.'),
-          )),
+          catchError(error => of(this.loadError(error, 'Products could not be loaded.'))),
         );
       }
 
@@ -70,7 +66,7 @@ export class ImageGalleryComponent {
       const images = isCategory ? this.gallery.categories() : this.gallery.subcategories();
       return images.pipe(
         map((items): GalleryState => ({
-          status: 'ready', items, total: items.length, pages: Math.ceil(items.length / this.pageSize),
+          status: 'ready', items, total: items.length,
         })),
         startWith<GalleryState>({ status: 'loading' }),
         catchError(error => of(this.loadError(error,
@@ -78,17 +74,6 @@ export class ImageGalleryComponent {
       );
     }),
   ));
-
-  private previewBarcode(barcode: string): GalleryState {
-    const previewUrls = productCdnPreviewUrls(barcode);
-    return {
-      status: 'ready',
-      items: [{ id: barcode, name: barcode, productCode: barcode, previewUrls }],
-      total: 1,
-      pages: 1,
-      directPreview: true,
-    };
-  }
 
   private loadError(error: unknown, fallback: string): GalleryState {
     const title = error instanceof HttpErrorResponse ? error.error?.title : null;
@@ -111,7 +96,8 @@ export class ImageGalleryComponent {
       takeUntilDestroyed(),
     ).subscribe(value => {
       if (this.ownerType() === MediaOwnerType.Product && value === this.search.value.trim() && value !== this.term()) {
-        this.applySearch(value, false);
+        this.typing = true;
+        this.applySearch(value);
       }
     });
   }
@@ -123,13 +109,13 @@ export class ImageGalleryComponent {
     this.applySearch('');
   }
 
-  applySearch(value = this.search.value.trim(), allowDirect = true): void {
+  applySearch(value = this.search.value.trim()): void {
     this.page.set(1);
     this.term.set(value);
-    this.directBarcode.set(allowDirect && productCdnPreviewUrls(value).length ? value : '');
   }
 
   openImages(owner: GalleryItem, template: TemplateRef<unknown>): void {
+    this.linkError.set('');
     this.selection.set({ owner, type: this.ownerType() });
     const ref = this.modal.open(template, {
       size: 'lg', scrollable: true, centered: true, ariaLabelledBy: 'gallery-image-title',
@@ -147,12 +133,22 @@ export class ImageGalleryComponent {
     if (selected && url) {
       this.savedImages.update(images => new Map(images).set(selected.owner.id, url));
       this.selection.set({ ...selected, owner: this.withSavedImage(selected.owner, url) });
+      if (selected.type === MediaOwnerType.Product) this.linkProductImage(selected.owner, url);
       return;
     }
     this.reload();
   }
 
-  private withSavedImage(owner: GalleryPreview, url?: string): GalleryPreview {
+  // A replacement in another format gets a new filename, so the product must point to it.
+  private linkProductImage(product: GalleryItem, url: string): void {
+    if (url.split('?')[0] === product.image?.split('?')[0]) return;
+    this.linkError.set('');
+    this.gallery.saveProductImageUrl(product.id, url).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      error: () => this.linkError.set('The image was saved, but the product still uses the old image URL. Update it on the product page.'),
+    });
+  }
+
+  private withSavedImage(owner: GalleryItem, url?: string): GalleryItem {
     return url ? { ...owner, imageBasePath: null, image: url } : owner;
   }
 

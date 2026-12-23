@@ -1,0 +1,72 @@
+<div class="products-summary">
+  <span>
+    @if (products().length) {
+      <strong>{{ products().length }} of {{ maxProducts }}</strong> products chosen
+    } @else {
+      No products chosen. The first {{ maxProducts }} by name are shown.
+    }
+  </span>
+  <button type="button" class="toggle-button" (click)="toggle()" [disabled]="disabled() && !open" [attr.aria-expanded]="open"
+    [attr.aria-label]="(open ? 'Close products for ' : 'Choose products for ') + label()">
+    {{ open ? 'Close' : 'Choose products' }}
+    <i class="portal-icon ti" [class.ti-chevron-up]="open" [class.ti-chevron-down]="!open" aria-hidden="true"></i>
+  </button>
+</div>
+
+@if (open) {
+  <div class="products-editor">
+    <div>
+      <h4>Shown on the landing page</h4>
+      <div cdkDropList (cdkDropListDropped)="drop($event)" class="chosen-list">
+        @for (product of products(); track product.id; let index = $index) {
+          <div class="product-row" cdkDrag [cdkDragDisabled]="disabled()">
+            <button type="button" class="icon-button drag" cdkDragHandle [disabled]="disabled()" [attr.aria-label]="'Drag ' + product.name + ' to reorder'">
+              <i class="portal-icon ti ti-menu-2" aria-hidden="true"></i>
+            </button>
+            <span class="position">{{ index + 1 }}</span>
+            <span class="product-name">{{ product.name }}
+              @if (!product.isAvailable) { <small class="note">Hidden from customers</small> }
+              @else if (product.quantity <= 0) { <small class="note">Out of stock</small> }
+            </span>
+            <button type="button" class="icon-button" (click)="move(index, index - 1)" [disabled]="disabled() || index === 0"
+              [attr.aria-label]="'Move ' + product.name + ' up'"><i class="portal-icon ti ti-chevron-up" aria-hidden="true"></i></button>
+            <button type="button" class="icon-button" (click)="move(index, index + 1)" [disabled]="disabled() || index === products().length - 1"
+              [attr.aria-label]="'Move ' + product.name + ' down'"><i class="portal-icon ti ti-chevron-down" aria-hidden="true"></i></button>
+            <button type="button" class="icon-button" (click)="remove(product.id)" [disabled]="disabled()"
+              [attr.aria-label]="'Remove ' + product.name"><i class="portal-icon ti ti-trash" aria-hidden="true"></i></button>
+          </div>
+        } @empty {
+          <p class="message">Add products from the list. Number 1 shows first.</p>
+        }
+      </div>
+    </div>
+
+    <div>
+      <h4>Add products</h4>
+      <input type="search" class="form-control" [(ngModel)]="search" (ngModelChange)="find(300)" maxlength="100"
+        placeholder="Search by name, code or brand" [attr.aria-label]="'Search products for ' + label()">
+      @if (products().length >= maxProducts) { <p class="message">All {{ maxProducts }} places are filled. Remove a product to add another.</p> }
+      <div class="result-list" [attr.aria-busy]="searching">
+        @if (error) {
+          <p class="message" role="alert">{{ error }} <button type="button" class="btn btn-link btn-sm p-0" (click)="find()">Try again</button></p>
+        } @else {
+          @for (product of results; track product.id) {
+            <div class="product-row">
+              <span class="product-name">{{ product.name }}
+                <small>{{ product.productCode }} · Rs. {{ product.price | number }}
+                  @if (product.quantity <= 0) { · <span class="note">Out of stock</span> }
+                </small>
+              </span>
+              <button type="button" class="add-button" (click)="add(product)"
+                [disabled]="disabled() || isChosen(product.id) || products().length >= maxProducts" [attr.aria-label]="'Add ' + product.name">
+                {{ isChosen(product.id) ? 'Added' : 'Add' }}
+              </button>
+            </div>
+          } @empty {
+            <p class="message" role="status">{{ searching ? 'Loading products…' : 'No products found.' }}</p>
+          }
+        }
+      </div>
+    </div>
+  </div>
+}

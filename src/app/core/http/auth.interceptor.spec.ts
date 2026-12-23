@@ -33,8 +33,8 @@ describe('authInterceptor', () => {
 
   it('only sends the bearer token to authenticated backend requests', () => {
     for (const [url, bearer] of [
-      ['/api/Order', 'Bearer unit-test-token'],
-      ['/api/Account/Login', null],
+      ['/api/orders', 'Bearer unit-test-token'],
+      ['/api/auth/login', null],
       ['https://r2.example.test/upload', null],
       ['/api-cache/private', null],
     ] as const) {
@@ -47,9 +47,9 @@ describe('authInterceptor', () => {
 
   it('expires a session once when concurrent backend requests reject the same token', () => {
     const ignoreError = { error: () => undefined };
-    client.get('/api/Order').subscribe(ignoreError);
-    client.get('/api/Staff').subscribe(ignoreError);
-    for (const url of ['/api/Order', '/api/Staff']) {
+    client.get('/api/orders').subscribe(ignoreError);
+    client.get('/api/staff').subscribe(ignoreError);
+    for (const url of ['/api/orders', '/api/staff']) {
       http.expectOne(url).flush(null, { status: 401, statusText: 'Unauthorized' });
     }
 

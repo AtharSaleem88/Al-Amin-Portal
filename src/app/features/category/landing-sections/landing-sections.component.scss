@@ -16,7 +16,7 @@
 .sections-list { padding: 6px 14px 14px; }
 .section-row { position: relative; padding: 12px 22px; border: 1px solid #EFEBF4; border-radius: 11px; background: #FCFCFD; margin-bottom: 8px; transition: border-color .16s ease, box-shadow .16s ease, background .16s ease; }
 .section-row:last-child { margin-bottom: 0; }
-.section-row:hover, .section-row:focus-within { border-color: #D4C8E2; background: #fff; box-shadow: 0 5px 16px rgba(87, 29, 81, .065); }
+.section-row:hover, .section-row:has(:focus-visible) { border-color: #D4C8E2; background: #fff; box-shadow: 0 5px 16px rgba(87, 29, 81, .065); }
 .section-row .form-select, .section-row .form-control, .add-fields .form-select, .add-fields .form-control { min-height: 42px; border-color: #E6E0EE; border-radius: 8px; color: #402646; font-size: 13px; }
 .section-row .form-select:focus, .section-row .form-control:focus, .add-fields .form-select:focus, .add-fields .form-control:focus { border-color: #9A7FB6; box-shadow: 0 0 0 3px rgba(83, 23, 77, .1); }
 .order-cell { display: flex; align-items: center; gap: 7px; }
@@ -35,6 +35,7 @@
 .cdk-drag-preview { box-shadow: 0 10px 25px rgba(41, 14, 40, .16); border-radius: 10px; }
 .cdk-drag-placeholder { opacity: .35; }
 .cdk-drag-animating, .sections-list.cdk-drop-list-dragging .section-row:not(.cdk-drag-placeholder) { transition: transform 180ms ease; }
+.section-products { grid-column: 1 / -1; min-width: 0; }
 .source-fields { display: grid; gap: 8px; min-width: 0; }
 .empty-state { padding: 24px; color: #8F74A8; font-size: 13px; }
 .add-panel .panel-heading { padding-bottom: 12px; }

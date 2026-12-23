@@ -5,7 +5,7 @@ import { portalSmokeProviders } from '../../../../testing/portal-smoke-providers
 import { PromotionsListComponent } from './promotions-list.component';
 
 describe('PromotionsListComponent API integration', () => {
-  const url = '/api/Promotion/Admin';
+  const url = '/api/promotions';
   const summary = { all: 0, active: 0, scheduled: 0, expired: 0, paused: 0, individual: 0, bulk: 0, totalSavingsGiven: null };
   let http: HttpTestingController;
 
@@ -73,7 +73,7 @@ describe('PromotionsListComponent API integration', () => {
   it('loads bulk catalog without scanning products and skips catalog during product search', fakeAsync(() => {
     const component = TestBed.createComponent(PromotionsListComponent).componentInstance;
     component.loadTargets();
-    const targetsReq = http.expectOne(r => r.url === url + '/Targets' && r.params.get('includeProducts') === 'false');
+    const targetsReq = http.expectOne(r => r.url === url + '/targets' && r.params.get('includeProducts') === 'false');
     targetsReq.flush({
       categories: [{ id: 'cat-1', name: 'Dairy' }],
       subcategories: [{ id: 'sub-1', name: 'Milk', categoryId: 'cat-1' }],
@@ -87,7 +87,7 @@ describe('PromotionsListComponent API integration', () => {
     let results: unknown[] = [];
     component.searchProducts(of('milk')).subscribe(items => { results = items; });
     tick(250);
-    const searchReq = http.expectOne(r => r.url === url + '/Targets' && r.params.get('includeCatalog') === 'false' && r.params.get('search') === 'milk');
+    const searchReq = http.expectOne(r => r.url === url + '/targets' && r.params.get('includeCatalog') === 'false' && r.params.get('search') === 'milk');
     searchReq.flush({
       categories: [], subcategories: [], brands: [],
       products: { data: [{ id: 'p-1', name: 'Olpers Milk', price: 300 }], total: 1, page: 1, pageSize: 8 },

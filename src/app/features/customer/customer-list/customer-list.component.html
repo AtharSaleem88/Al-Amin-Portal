@@ -31,9 +31,9 @@
 
       <select appThemedDropdown [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)"
               class="form-select page-select-input shadow-none" aria-label="Customers per page">
-        <option [ngValue]="8">8 / page</option>
-        <option [ngValue]="16">16 / page</option>
-        <option [ngValue]="32">32 / page</option>
+        <option [ngValue]="25">25 / page</option>
+        <option [ngValue]="50">50 / page</option>
+        <option [ngValue]="100">100 / page</option>
       </select>
 
       <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
@@ -166,7 +166,7 @@
           <tr>
             <td colspan="4" class="text-center py-5">
               @if (loading) {
-                <span role="status">Loading customers…</span>
+                <span class="loading-text" role="status">Loading customers…</span>
               } @else if (loadFailed) {
                 <p role="alert">Could not load customers.</p>
                 <button class="btn btn-sm btn-outline-primary" (click)="retry()">Retry</button>

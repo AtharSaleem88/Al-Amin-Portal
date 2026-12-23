@@ -39,31 +39,30 @@ export function isRiderAvailable(rider: PortalRider): boolean {
 export class OrderApi {
   private readonly http = inject(HttpClient);
   private readonly apiBaseUrl = inject(APP_CONFIG).apiBaseUrl;
-  private readonly endpoint = this.apiBaseUrl + '/Order';
-  private readonly riderEndpoint = this.apiBaseUrl + '/Rider';
+  private readonly endpoint = this.apiBaseUrl + '/orders';
+  private readonly riderEndpoint = this.apiBaseUrl + '/riders';
 
   byOrderNumber(orderNo: string) {
-    return this.http.get<OrderSummary>(this.endpoint + '/OrderNo/' + encodeURIComponent(orderNo));
+    return this.http.get<OrderSummary>(this.endpoint + '/by-number/' + encodeURIComponent(orderNo));
   }
 
   confirm(id: string) {
-    return this.http.put<OrderSummary>(this.endpoint + '/confirmOrder/' + encodeURIComponent(id), null);
+    return this.http.put<OrderSummary>(this.endpoint + '/' + encodeURIComponent(id) + '/confirm', null);
   }
 
   riders() {
-    return this.http.get<PortalRider[]>(this.riderEndpoint + '/GetAllRiders');
+    return this.http.get<PortalRider[]>(this.riderEndpoint);
   }
 
   assignRider(orderId: string, riderId: string) {
-    return this.http.get<{ message: string }>(
-      `${this.endpoint}/AssignOrderToRider/${encodeURIComponent(orderId)}/${encodeURIComponent(riderId)}`
+    return this.http.put<{ message: string }>(
+      `${this.endpoint}/${encodeURIComponent(orderId)}/rider/${encodeURIComponent(riderId)}`,
+      null
     );
   }
 
-  unassignRider(orderId: string) {
-    return this.http.patch<OrderSummary>(
-      `${this.endpoint}/UnassignRider/${encodeURIComponent(orderId)}`,
-      null
-    );
+  /** Marks the order delivered and paid. The cash is recorded against its rider. */
+  complete(orderId: string) {
+    return this.http.post<{ orderId: string }>(`${this.endpoint}/${encodeURIComponent(orderId)}/complete`, null);
   }
 }

@@ -16,7 +16,7 @@
           </tr>
         </thead>
         <tbody>
-          @for(item of transactionList;track $index){
+          @for(item of visibleRows;track $index + (currentPage - 1) * pageSize){
           <tr>
             <td class="dtr-control-col d-lg-none text-center">
               <button type="button" 
@@ -67,11 +67,19 @@
   </div>
   <div class="p-2.5 p-sm-3 bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
     <div class="fs-11 fs-sm-12 text-muted">
-      Showing <span class="fw-semibold text-dark">1</span> to
-      <span class="fw-semibold text-dark">{{ transactionList.length }}</span> of
+      Showing <span class="fw-semibold text-dark">{{ firstRow }}</span> to
+      <span class="fw-semibold text-dark">{{ lastRow }}</span> of
       <span class="fw-semibold text-dark">{{ transactionList.length }}</span>
     </div>
-    <ngb-pagination [collectionSize]="transactionList.length" [page]="1" [pageSize]="10" [maxSize]="3" [rotate]="true" [boundaryLinks]="false" class="pagination-sm mb-0 cursor-pointer">
-    </ngb-pagination>
+    <select class="form-select w-auto" aria-label="Rows per page" #rowsPerPage [value]="pageSize"
+            (change)="pageSize = +rowsPerPage.value; currentPage = 1">
+      <option value="25">25 / page</option>
+      <option value="50">50 / page</option>
+      <option value="100">100 / page</option>
+    </select>
+    @if (transactionList.length > pageSize) {
+      <ngb-pagination [collectionSize]="transactionList.length" [(page)]="currentPage" [pageSize]="pageSize" [maxSize]="3" [rotate]="true" [boundaryLinks]="false" class="pagination-sm mb-0 cursor-pointer">
+      </ngb-pagination>
+    }
   </div>
 </div>

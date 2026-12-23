@@ -144,7 +144,7 @@
           </div>
         </div>
         <div class="kpi-value d-flex align-items-center gap-2 flex-wrap">
-          <h2 class="fs-26 fw-bold text-dark mb-0 font-jost">{{ catalogStats.totalProducts | number }}</h2>
+          <h2 class="fs-26 fw-bold text-dark mb-0 font-jost">{{ (catalogStats.totalProducts | number) ?? '—' }}</h2>
         </div>
       </a>
     </div>
@@ -159,7 +159,7 @@
           </div>
         </div>
         <div class="kpi-value d-flex align-items-center gap-2 flex-wrap">
-          <h2 class="fs-26 fw-bold text-dark mb-0 font-jost">{{ catalogStats.totalCategories }}</h2>
+          <h2 class="fs-26 fw-bold text-dark mb-0 font-jost">{{ catalogStats.totalCategories ?? '—' }}</h2>
         </div>
       </a>
     </div>
@@ -174,7 +174,7 @@
           </div>
         </div>
         <div class="kpi-value d-flex align-items-center gap-2 flex-wrap">
-          <h2 class="fs-26 fw-bold text-dark mb-0 font-jost">{{ catalogStats.totalSubCategories }}</h2>
+          <h2 class="fs-26 fw-bold text-dark mb-0 font-jost">{{ catalogStats.totalSubCategories ?? '—' }}</h2>
         </div>
       </a>
     </div>
@@ -189,7 +189,7 @@
           </div>
         </div>
         <div class="kpi-value d-flex align-items-center gap-2 flex-wrap">
-          <h2 class="fs-26 fw-bold text-dark mb-0 font-jost">PKR {{ kpiStats.sales | number }}</h2>
+          <h2 class="fs-26 fw-bold text-dark mb-0 font-jost">PKR {{ (kpiStats.sales | number) ?? '—' }}</h2>
         </div>
       </div>
     </div>
@@ -209,7 +209,7 @@
           </div>
         </div>
         <div class="kpi-value d-flex align-items-center gap-2 flex-wrap">
-          <h2 class="fs-26 fw-bold text-dark mb-0 font-jost">{{ exceptionStats.newCustomers | number }}</h2>
+          <h2 class="fs-26 fw-bold text-dark mb-0 font-jost">{{ (exceptionStats.newCustomers | number) ?? '—' }}</h2>
         </div>
       </div>
     </div>
@@ -224,7 +224,7 @@
           </div>
         </div>
         <div class="kpi-value d-flex align-items-center gap-2 flex-wrap">
-          <h2 class="fs-26 fw-bold text-dark mb-0 font-jost">{{ exceptionStats.rejectedOrders | number }}</h2>
+          <h2 class="fs-26 fw-bold text-dark mb-0 font-jost">{{ (exceptionStats.rejectedOrders | number) ?? '—' }}</h2>
         </div>
       </div>
     </div>
@@ -239,7 +239,7 @@
           </div>
         </div>
         <div class="kpi-value d-flex align-items-center gap-2 flex-wrap">
-          <h2 class="fs-26 fw-bold text-dark mb-0 font-jost">{{ exceptionStats.cancelledOrders | number }}</h2>
+          <h2 class="fs-26 fw-bold text-dark mb-0 font-jost">{{ (exceptionStats.cancelledOrders | number) ?? '—' }}</h2>
         </div>
       </div>
     </div>
@@ -254,7 +254,7 @@
           </div>
         </div>
         <div class="kpi-value d-flex align-items-center gap-2 flex-wrap">
-          <h2 class="fs-26 fw-bold text-dark mb-0 font-jost">{{ kpiStats.fulfillmentRate }}</h2>
+          <h2 class="fs-26 fw-bold text-dark mb-0 font-jost">{{ kpiStats.fulfillmentRate ?? '—' }}</h2>
         </div>
       </div>
     </div>
@@ -268,34 +268,34 @@
     <div class="dashboard-abandoned-metrics">
       <div class="dashboard-cart-metric">
         <span class="fs-11 text-muted fw-bold text-uppercase d-block mb-1">Total Carts</span>
-        <h4 class="fs-20 fw-bold text-dark mb-0 font-jost">{{ abandonedStats.totalCarts | number }}</h4>
+        <h4 class="fs-20 fw-bold text-dark mb-0 font-jost">{{ (abandonedStats.totalCarts | number) ?? '—' }}</h4>
       </div>
 
       <div class="dashboard-cart-metric">
         <span class="fs-11 text-success fw-bold text-uppercase d-block mb-1">Converted Orders</span>
-        <h4 class="fs-20 fw-bold text-success mb-0 font-jost">{{ abandonedStats.convertedCarts | number }}</h4>
-        <small class="fs-11 text-muted">{{ abandonedStats.convertedRate }}% Conversion</small>
+        <h4 class="fs-20 fw-bold text-success mb-0 font-jost">{{ (abandonedStats.convertedCarts | number) ?? '—' }}</h4>
+        <small class="fs-11 text-muted">{{ abandonedStats.convertedRate ?? '—' }}% Conversion</small>
       </div>
 
       <div class="dashboard-cart-metric">
         <span class="fs-11 text-danger fw-bold text-uppercase d-block mb-1">Abandoned carts</span>
-        <h4 class="fs-20 fw-bold text-danger mb-0 font-jost">{{ abandonedStats.abandonedCarts | number }}</h4>
-        <small class="fs-11 text-muted">{{ abandonedStats.abandonedRate }}% Abandonment</small>
+        <h4 class="fs-20 fw-bold text-danger mb-0 font-jost">{{ (abandonedStats.abandonedCarts | number) ?? '—' }}</h4>
+        <small class="fs-11 text-muted">{{ abandonedStats.abandonedRate ?? '—' }}% Abandonment</small>
       </div>
 
       <div class="dashboard-cart-metric">
         <span class="fs-11 text-muted fw-bold text-uppercase d-block mb-1">Total Cart Value</span>
-        <h4 class="fs-20 fw-bold text-dark mb-0 font-jost">PKR {{ abandonedStats.totalCartValue | number }}</h4>
+        <h4 class="fs-20 fw-bold text-dark mb-0 font-jost">PKR {{ (abandonedStats.totalCartValue | number) ?? '—' }}</h4>
       </div>
 
       <div class="dashboard-cart-metric">
         <span class="fs-11 text-primary fw-bold text-uppercase d-block mb-1">Order value</span>
-        <h4 class="fs-20 fw-bold text-primary mb-0 font-jost">PKR {{ abandonedStats.convertedValue | number }}</h4>
+        <h4 class="fs-20 fw-bold text-primary mb-0 font-jost">PKR {{ (abandonedStats.convertedValue | number) ?? '—' }}</h4>
       </div>
 
       <div class="dashboard-cart-metric">
         <span class="fs-11 text-danger fw-bold text-uppercase d-block mb-1">Unrecovered Value</span>
-        <h4 class="fs-20 fw-bold text-danger mb-0 font-jost">PKR {{ abandonedStats.abandonedValue | number }}</h4>
+        <h4 class="fs-20 fw-bold text-danger mb-0 font-jost">PKR {{ (abandonedStats.abandonedValue | number) ?? '—' }}</h4>
       </div>
     </div>
   </div>
@@ -491,7 +491,7 @@
         </div>
 
         <p class="mt-3 mb-0 pt-3 border-top border-light-subtle fs-12">
-          <strong>{{ kpiStats.activeRiders }}</strong> riders online
+          <strong>{{ kpiStats.activeRiders ?? '—' }}</strong> riders online
         </p>
       </div>
     </div>
@@ -551,7 +551,7 @@
               <!-- Customer & Items -->
               <td>
                 <div class="fw-semibold text-dark fs-13">{{ order.customer.name }}</div>
-                <small class="text-muted fs-11">{{ order.items.length }} Items &bull; {{ order.deliveryBy }} &bull; {{ order.deviceType }}</small>
+                <small class="text-muted fs-11">{{ order.itemCount }} Items &bull; {{ order.deliveryBy }} &bull; {{ order.deviceType }}</small>
               </td>
 
 
@@ -578,6 +578,8 @@
               <!-- Amount (Desktop) -->
               <td class="text-end d-none d-lg-table-cell">
                 <span class="fw-bold text-dark fs-13 font-monospace font-jost">PKR {{ order.totalAmount | number }}</span>
+                @if (order.deliveryFee) { <small class="text-muted fs-11 d-block">Delivery fee PKR {{ order.deliveryFee | number }}</small> }
+                @if (order.discount) { <small class="text-success fs-11 d-block">Discount − PKR {{ order.discount | number }}</small> }
               </td>
 
               <!-- Time (Desktop) -->
@@ -603,6 +605,8 @@
                           <th class="dtr-child-title">Amount</th>
                           <td class="dtr-child-data">
                             <span class="fw-bold text-dark fs-13 font-monospace font-jost">PKR {{ order.totalAmount | number }}</span>
+                            @if (order.deliveryFee) { <small class="text-muted fs-11 d-block">Delivery fee PKR {{ order.deliveryFee | number }}</small> }
+                            @if (order.discount) { <small class="text-success fs-11 d-block">Discount − PKR {{ order.discount | number }}</small> }
                           </td>
                         </tr>
                         <tr>

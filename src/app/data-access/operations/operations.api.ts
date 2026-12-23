@@ -41,11 +41,11 @@ export interface AccessProfile {
 export class OperationsApi {
   private readonly http = inject(HttpClient);
   private readonly base = inject(APP_CONFIG).apiBaseUrl;
-  private readonly staff = this.base + '/Staff';
-  private readonly roles = this.base + '/ApplicationRole';
+  private readonly staff = this.base + '/staff';
+  private readonly roles = this.base + '/roles';
 
   directory(query: StaffQuery) {
-    return this.http.get<Page<StaffRow> & { summary: StaffSummary }>(this.staff + '/Directory', { params: { ...query } });
+    return this.http.get<Page<StaffRow> & { summary: StaffSummary }>(this.staff, { params: { ...query } });
   }
 
   create(contact: StaffContact, password: string) {
@@ -57,32 +57,32 @@ export class OperationsApi {
   }
 
   duty(id: string, shift: string, isOnDuty: boolean) {
-    return this.http.put<void>(this.staff + '/' + encodeURIComponent(id) + '/Duty', { shift, isOnDuty });
+    return this.http.put<void>(this.staff + '/' + encodeURIComponent(id) + '/duty', { shift, isOnDuty });
   }
 
   status(id: string, isActive: boolean) {
-    return this.http.put<void>(this.staff + '/' + encodeURIComponent(id) + '/Status', { isActive });
+    return this.http.put<void>(this.staff + '/' + encodeURIComponent(id) + '/status', { isActive });
   }
 
   logs<T extends TimeLog | AuditLog>(type: 'TimeLogs' | 'AuditLogs', filters: Record<string, string | number>) {
-    return this.http.get<Page<T>>(this.staff + '/' + type, { params: filters });
+    return this.http.get<Page<T>>(this.logsUrl(type), { params: filters });
   }
 
   exportLogs(type: 'TimeLogs' | 'AuditLogs', filters: Record<string, string>) {
-    return this.http.get(this.staff + '/' + type + '/Export', { params: filters, responseType: 'blob' });
+    return this.http.get(this.logsUrl(type) + '/export', { params: filters, responseType: 'blob' });
   }
 
   correct(log: TimeLog, timestamp: string, reason: string) {
-    return this.http.put<TimeLog>(this.staff + '/TimeLogs/' + encodeURIComponent(log.id) + '/Correction',
+    return this.http.put<TimeLog>(this.staff + '/time-logs/' + encodeURIComponent(log.id) + '/correction',
       { timestamp, reason, version: log.version });
   }
 
   matrix() {
-    return this.http.get<{ modules: PermissionModule[]; roles: AccessRole[] }>(this.roles + '/PermissionMatrix');
+    return this.http.get<{ modules: PermissionModule[]; roles: AccessRole[] }>(this.roles + '/permission-matrix');
   }
 
   saveRole(id: string, allowedKeys: string[]) {
-    return this.http.put<void>(this.roles + '/' + encodeURIComponent(id) + '/Permissions', { allowedKeys });
+    return this.http.put<void>(this.roles + '/' + encodeURIComponent(id) + '/permissions', { allowedKeys });
   }
 
   profile(userId: string) {
@@ -98,11 +98,15 @@ export class OperationsApi {
   }
 
   preview(userId: string, overrides: Record<string, boolean>) {
-    return this.http.post<{ effectivePermissions: string[] }>(this.permissionsUrl(userId) + '/Preview', overrides);
+    return this.http.post<{ effectivePermissions: string[] }>(this.permissionsUrl(userId) + '/preview', overrides);
+  }
+
+  private logsUrl(type: 'TimeLogs' | 'AuditLogs'): string {
+    return this.staff + (type === 'TimeLogs' ? '/time-logs' : '/audit-logs');
   }
 
   private permissionsUrl(userId: string): string {
-    return this.roles + '/Users/' + encodeURIComponent(userId) + '/Permissions';
+    return this.base + '/users/' + encodeURIComponent(userId) + '/permissions';
   }
 }
 

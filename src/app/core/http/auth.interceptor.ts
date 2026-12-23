@@ -10,7 +10,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const api = new URL(config.apiBaseUrl + '/', document.baseURI);
   const target = new URL(request.url, document.baseURI);
   if (target.origin !== api.origin || !target.pathname.startsWith(api.pathname) ||
-      target.pathname.toLowerCase() === (api.pathname + 'Account/Login').toLowerCase()) {
+      target.pathname.toLowerCase() === (api.pathname + 'auth/login').toLowerCase()) {
     return next(request);
   }
 

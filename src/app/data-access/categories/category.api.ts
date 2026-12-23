@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { APP_CONFIG } from '@core/config/runtime-config';
+import { allPages } from '../all-pages';
 
 // Fields consumed from Sparedy.Data/Entities/Category.cs.
 export interface Category {
@@ -59,14 +60,16 @@ export interface SaveAdminCategory {
 export class CategoryApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(APP_CONFIG).apiBaseUrl;
-  private readonly adminUrl = this.baseUrl + '/Category/Admin';
+  private readonly adminUrl = this.baseUrl + '/categories';
 
   listCategories() {
-    return this.http.get<Category[]>(this.baseUrl + '/Category/GetCategories');
+    return allPages(page => this.listAdmin({ search: '', status: 'all', sort: 'name_asc', page, pageSize: 100 }));
   }
 
   listDepartments() {
-    return this.http.get<Department[]>(this.baseUrl + '/Department/GetDepartments');
+    return allPages(page => this.http.get<{ data: Department[]; total: number; page: number; pageSize: number }>(this.baseUrl + '/departments', {
+      params: { search: '', status: 'all', sort: 'name_asc', page, pageSize: 100 },
+    }));
   }
 
   listAdmin(params: {
@@ -92,11 +95,11 @@ export class CategoryApi {
   }
 
   updateStatusAdmin(id: string, isActive: boolean) {
-    return this.http.patch<AdminCategoryRow>(this.adminUrl + '/' + encodeURIComponent(id) + '/Status', { isActive });
+    return this.http.patch<AdminCategoryRow>(this.adminUrl + '/' + encodeURIComponent(id) + '/status', { isActive });
   }
 
   bulkUpdateStatusAdmin(ids: string[], isActive: boolean) {
-    return this.http.patch<{ updatedCount: number }>(this.adminUrl + '/BulkStatus', { ids, isActive });
+    return this.http.patch<{ updatedCount: number }>(this.adminUrl + '/bulk-status', { ids, isActive });
   }
 
   deleteAdmin(id: string) {
@@ -106,12 +109,12 @@ export class CategoryApi {
   replaceImage(id: string, file: File) {
     const body = new FormData();
     body.append('file', file);
-    return this.http.put<{ cdnImageUrl: string }>(this.baseUrl + '/Category/' + encodeURIComponent(id) + '/image', body, {
+    return this.http.put<{ cdnImageUrl: string }>(this.adminUrl + '/' + encodeURIComponent(id) + '/image', body, {
       params: { storage: 'cdn' },
     });
   }
 
   setImageUrl(id: string, url: string) {
-    return this.http.put<{ cdnImageUrl: string }>(this.baseUrl + '/Category/' + encodeURIComponent(id) + '/image-url', { url });
+    return this.http.put<{ cdnImageUrl: string }>(this.adminUrl + '/' + encodeURIComponent(id) + '/image-url', { url });
   }
 }

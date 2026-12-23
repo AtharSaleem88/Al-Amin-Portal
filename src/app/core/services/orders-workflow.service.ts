@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { BehaviorSubject, Observable, Subject, combineLatest, merge, of, switchMap, catchError, timeout, distinctUntilChanged } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, EMPTY, merge, of, switchMap, catchError, timeout, distinctUntilChanged, ignoreElements, map, tap } from 'rxjs';
+import { LoaderMode, loaderMode } from '@core/http/loader-mode';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PortalOrdersApi, PortalOrderPage, PortalOrderQuery } from '@data/orders/portal-orders.api';
 import { toConsoleOrder } from '@data/orders/order-console.adapter';
@@ -26,31 +27,79 @@ export class OrdersWorkflowService {
   private authService = inject(AuthenticationService);
   private readonly api = inject(PortalOrdersApi);
   private readonly events = inject(OrderEventsService);
-  private readonly query = new BehaviorSubject<PortalOrderQuery>({page:1,pageSize:10,search:'',status:''});
+  private readonly query = new BehaviorSubject<PortalOrderQuery>({page:1,pageSize:25,search:'',status:''});
   private readonly reload = new Subject<void>();
   readonly loading = signal(false);
   readonly loadError = signal('');
   readonly page = signal<PortalOrderPage | null>(null);
-  loadPage(query: PortalOrderQuery): void { this.query.next(query); }
+  /** Orders waiting to be accepted, whatever day they were placed. Null until it is known. */
+  readonly placedCount = signal<number | null>(null);
+  private pageLoader: LoaderMode = 'screen';
+  loadPage(query: PortalOrderQuery, loader: LoaderMode = 'screen'): void { this.pageLoader = loader; this.query.next(query); }
+  /** Updates the page in the background. */
   refresh(): void { this.reload.next(); }
+  /** Loads the page again, showing the loader. */
+  retry(): void { this.pageLoader = 'screen'; this.loading.set(true); this.reload.next(); }
 
   private readonly STORAGE_KEY = '_RAINBOW_ORDERS_STORE_';
 
   private ordersSubject = new BehaviorSubject<RainbowOrder[]>([]);
   public orders$: Observable<RainbowOrder[]> = this.ordersSubject.asObservable();
 
+  /** The rows as the backend last sent them, and the changes shown on top of them until it answers. */
+  private loadedOrders: RainbowOrder[] = [];
+  private readonly pendingChanges = new Map<string, Partial<RainbowOrder>>();
+
+  isChanging(orderId: string): boolean { return this.pendingChanges.has(orderId); }
+
+  /** Shows a change in the list at once. Every beginChange needs a finishChange, which keeps or drops it. */
+  beginChange(orderId: string, change: Partial<RainbowOrder>): void {
+    this.pendingChanges.set(orderId, change);
+    this.showOrders();
+  }
+
+  finishChange(orderId: string, saved: boolean): void {
+    if (saved) this.loadedOrders = this.loadedOrders.map(order => order.id === orderId ? this.withPendingChange(order) : order);
+    this.pendingChanges.delete(orderId);
+    this.showOrders();
+  }
+
+  withPendingChange(order: RainbowOrder): RainbowOrder {
+    const change = this.pendingChanges.get(order.id);
+    return change ? { ...order, ...change } : order;
+  }
+
+  private showOrders(): void {
+    this.ordersSubject.next(this.loadedOrders.map(order => this.withPendingChange(order)));
+  }
+
   constructor() {
     this.initOrders();
     combineLatest([this.authService.currentUser$,this.query.pipe(distinctUntilChanged((a,b)=>JSON.stringify(a)===JSON.stringify(b)))]).pipe(switchMap(([user,query])=>{
-      if(!user){this.ordersSubject.next([]);this.page.set(null);return of(null);}
+      if(!user){this.loadedOrders=[];this.pendingChanges.clear();this.ordersSubject.next([]);this.page.set(null);this.placedCount.set(null);return of(null);}
       this.loading.set(true);
-      return merge(of(null),this.events.changed$,this.reload).pipe(switchMap(()=>this.api.list(query).pipe(
-        timeout(15000),catchError(()=>{this.loadError.set('Unable to load orders. Please retry.');return of(null);})
-      )));
+      return merge(of(null),this.events.changed$,this.reload).pipe(switchMap(()=>this.fetchPage(query).pipe(loaderMode(this.loading() ? this.pageLoader : 'none'))));
     }),takeUntilDestroyed()).subscribe(page=>{
       this.loading.set(false);
-      if(page){this.page.set(page);this.loadError.set('');this.ordersSubject.next(page.items.map(toConsoleOrder));}
+      if(page){this.page.set(page);this.loadError.set('');this.loadedOrders=page.items.map(toConsoleOrder);this.showOrders();}
     });
+  }
+
+  private fetchPage(query: PortalOrderQuery): Observable<PortalOrderPage | null> {
+    const failed = catchError<PortalOrderPage, Observable<null>>(() => { this.loadError.set('Unable to load orders. Please retry.'); return of(null); });
+    const placed$ = this.api.placedOrders(query.search).pipe(
+      timeout(15000), tap(({ orders }) => this.placedCount.set(orders.length)),
+    );
+    if (query.status !== 'Received') {
+      // The count beside the Placed tab must not hold up, or fail, the list being viewed.
+      const count$ = placed$.pipe(loaderMode('none'), ignoreElements(), catchError(() => { this.placedCount.set(null); return EMPTY; }));
+      return merge(this.api.list(query).pipe(timeout(15000), failed), count$);
+    }
+    return placed$.pipe(map(({ summary, orders }): PortalOrderPage => {
+      const page = Math.min(query.page, Math.max(1, Math.ceil(orders.length / query.pageSize)));
+      return { ...summary, items: orders.slice((page - 1) * query.pageSize, page * query.pageSize),
+        total: orders.length, page, pageSize: query.pageSize };
+    }), failed);
   }
 
   get orders(): RainbowOrder[] {

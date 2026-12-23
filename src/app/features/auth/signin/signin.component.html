@@ -69,7 +69,7 @@
         <button type="submit" 
                 class="btn rainbow-submit-btn w-100 d-flex align-items-center justify-content-center gap-2"
                 [disabled]="isAuthenticating">
-          <span *ngIf="isAuthenticating" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+          <span *ngIf="isAuthenticating" class="loading-text spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
           <span *ngIf="!isAuthenticating" class="d-inline-flex align-items-center gap-2 btn-content-wrap">
             <span>Login</span>
             <i  class="portal-icon ti ti-arrow-right fs-18 btn-arrow-icon" aria-hidden="true"></i>

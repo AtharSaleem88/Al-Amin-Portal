@@ -1,9 +1,10 @@
+import { PortalTooltipModule } from '@shared/ui/portal-tooltip.module';
 import { showFeedback, showSaveValidation } from '@shared/utils/save-alert';
 import { showSaveSuccess } from '@shared/utils/save-alert';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalModule, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
 import {
   LoyaltyProgramConfig,
   CustomerLoyaltyRecord,
@@ -16,7 +17,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
 @Component({
   selector: 'app-loyalty-points',
   standalone: true,
-  imports: [CommonModule, FormsModule, DecimalPipe, NgbModalModule, NgbPaginationModule, NgbTooltipModule, ThemedNativeSelectDirective],
+  imports: [CommonModule, FormsModule, DecimalPipe, NgbModalModule, NgbPaginationModule, PortalTooltipModule, ThemedNativeSelectDirective],
   templateUrl: './loyalty-points.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   styles: [`
@@ -402,7 +403,7 @@ export class LoyaltyPointsComponent implements OnInit {
 
   // Pagination
   currentPage: number = 1;
-  pageSize: number = 6;
+  pageSize: number = 25;
 
   // Interactive Customer Redemption Simulator
   simCartTotal: number = 4500;

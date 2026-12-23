@@ -89,23 +89,7 @@
   <div class="p-2 p-sm-3 border-bottom bg-white">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
       
-      <!-- Left: Stock Status Filter Tabs -->
-      <div class="filter-segmented-control">
-        <button type="button" class="segment-btn" [class.active]="stockFilter === 'all'" (click)="setStockFilter('all')">
-          <span>All SKUs</span>
-          <span class="count-pill">{{ summary.all }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="stockFilter === 'in_stock'" (click)="setStockFilter('in_stock')">
-          <span>In Stock</span>
-          <span class="count-pill">{{ inStockCount }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="stockFilter === 'out_of_stock'" (click)="setStockFilter('out_of_stock')">
-          <span>Out of Stock</span>
-          <span class="count-pill">{{ outStockCount }}</span>
-        </button>
-      </div>
-
-      <!-- Right: Category, Sub Category, Brand, Sort, Search, Page Size & Reset -->
+      <!-- Category, Sub Category, Brand, Search, Page Size & Reset -->
       <div class="d-flex flex-wrap align-items-center gap-1.5 gap-xxl-2 toolbar-controls-group">
         <!-- Category Selector -->
         <div class="filter-control-wrap">
@@ -120,11 +104,6 @@
         <!-- Brand Selector -->
         <div class="filter-control-wrap">
           <app-themed-select ariaLabel="Brand" [options]="brandOptions" [(ngModel)]="selectedBrand" (ngModelChange)="onFilterChange()" />
-        </div>
-
-        <!-- Sort By Dropdown -->
-        <div class="filter-control-wrap">
-          <app-themed-select ariaLabel="Sort products" [options]="sortOptions" [(ngModel)]="sortBy" (ngModelChange)="onSortChange()" />
         </div>
 
         <!-- Search Bar & Page Size -->
@@ -149,7 +128,7 @@
               <i class="portal-icon ti ti-chevron-down"  aria-hidden="true"></i>
             </button>
             <div class="page-size-menu" ngbDropdownMenu aria-label="Products per page">
-              @for (size of [10, 20, 50]; track size) {
+              @for (size of [25, 50, 100]; track size) {
                 <button type="button" ngbDropdownItem class="page-size-option" [class.selected]="pageSize === size" (click)="onPageSizeChange(size)">
                   <span>{{ size }} / page</span>
                   @if (pageSize === size) { <i class="portal-icon ti ti-circle-check"  aria-hidden="true"></i> }
@@ -170,25 +149,6 @@
     </div>
   </div>
 
-  <!-- Bulk Action Bar (Appears when 1 or more rows selected) -->
-  @if (selectedCount > 0) {
-    <div class="p-2.5 px-3 bg-primary-subtle border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
-      <div class="d-flex align-items-center gap-2">
-        <i  class="portal-icon ti ti-square-check text-primary fs-18" aria-hidden="true"></i>
-        <span class="fs-12 fw-semibold text-primary">{{ selectedCount }} product(s) selected</span>
-      </div>
-      <div class="d-flex align-items-center gap-2">
-        <button type="button" class="btn btn-xs btn-outline-danger fs-11 py-1 px-2.5 cursor-pointer bg-white" (click)="bulkDelete()">
-          <i  class="portal-icon ti ti-trash align-middle me-1" aria-hidden="true"></i>
-          Delete Selected
-        </button>
-        <button type="button" class="btn btn-xs btn-link text-muted fs-11 text-decoration-none cursor-pointer" (click)="clearSelection()">
-          Clear Selection
-        </button>
-      </div>
-    </div>
-  }
-
   <!-- Products Table (Order: Product, Barcode, Category, Sub Category, Brand, Price, Stock, Actions) -->
   <div class="table-responsive">
     <table class="table table-clean product-table table-hover align-middle mb-0">
@@ -197,13 +157,6 @@
           <!-- Expand/Collapse Control Column: Visible below 1400px -->
           <th class="dtr-control-col d-xxl-none" style="width: 36px;"></th>
 
-          <th style="width: 38px;" class="text-center">
-            <div class="form-check m-0 d-flex justify-content-center">
-              <input type="checkbox" class="form-check-input cursor-pointer" aria-label="Select all products"
-                     [checked]="isAllSelected" 
-                     (change)="toggleSelectAll($event)">
-            </div>
-          </th>
           <th class="product-name-column">Product</th>
           <th class="d-none d-xxl-table-cell">Barcode</th>
           <th class="d-none d-lg-table-cell product-category-column">Category</th>
@@ -215,7 +168,7 @@
       </thead>
       <tbody>
         @for(item of paginatedProducts; track item.id) {
-          <tr class="cat-row" [class.table-light]="isSelected(item.id)" [class.dtr-row-expanded]="isRowExpanded(item.id)">
+          <tr class="cat-row" [class.dtr-row-expanded]="isRowExpanded(item.id)">
             
             <!-- Mobile Expand Toggle (+) / (-) -->
             <td class="dtr-control-col d-xxl-none text-center">
@@ -233,15 +186,6 @@
               </button>
             </td>
 
-            <!-- Checkbox -->
-            <td class="text-center">
-              <div class="form-check m-0 d-flex justify-content-center">
-                <input type="checkbox" class="form-check-input cursor-pointer"
-                       [attr.aria-label]="'Select ' + item.name"
-                       [checked]="isSelected(item.id)"
-                       (change)="toggleSelect(item.id)">
-              </div>
-            </td>
 
             <!-- 1. Product -->
             <td>

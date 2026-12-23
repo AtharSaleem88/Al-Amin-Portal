@@ -1,3 +1,4 @@
+import { PortalTooltipModule } from '@shared/ui/portal-tooltip.module';
 import { showFeedback } from '@shared/utils/save-alert';
 import { CatalogImagePreviewComponent } from '@shared/media/catalog-image-preview.component';
 import { showSaveSuccess, showSaveValidation } from '@shared/utils/save-alert';
@@ -7,8 +8,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { NgbModal, NgbModalRef, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalRef, NgbModalModule, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
 import { Subscription, finalize, of, switchMap, timer } from 'rxjs';
+import { loaderMode } from '@core/http/loader-mode';
 import {
   AdminDepartmentCategoryOption,
   AdminDepartmentPage,
@@ -53,7 +55,7 @@ function toSubCategory(row: AdminDepartmentRow): SubCategory {
     FormsModule,
     NgbModalModule,
     NgbPaginationModule,
-    NgbTooltipModule,
+    PortalTooltipModule,
     ThemedSelectComponent,
     CatalogImagePreviewComponent,
     SubCategoryMetricsComponent
@@ -63,10 +65,7 @@ function toSubCategory(row: AdminDepartmentRow): SubCategory {
   styleUrl: './sub-category.component.scss',
 })
 export class SubCategoryComponent implements OnInit {
-  pageSizeOptions: ThemedSelectOption[] = [10, 20, 50].map(size => ({ value: size, label: `${size} / pg` }));
-  sortOptions: ThemedSelectOption[] = [
-    { value: 'name_asc', label: 'Name: A to Z' },
-  ];
+  pageSizeOptions: ThemedSelectOption[] = [25, 50, 100].map(size => ({ value: size, label: `${size} / page` }));
   statusOptions: ThemedSelectOption[] = [
     { value: 'Active', label: 'Active' }, { value: 'Inactive', label: 'Inactive' },
   ];
@@ -75,7 +74,7 @@ export class SubCategoryComponent implements OnInit {
   }
   get categoryFilterOptions(): ThemedSelectOption[] {
     return [
-      { value: 'all', label: `All Master Categories (${this.masterCategories.length})` },
+      { value: 'all', label: 'Select Category' },
       ...this.masterCategories.map(category => ({
         value: category.id,
         label: `${category.name} (${category.subCategoryCount})`
@@ -120,15 +119,13 @@ export class SubCategoryComponent implements OnInit {
 
   selectedCategoryId: string = 'all';
   searchTerm: string = '';
-  statusFilter: AdminDepartmentStatusFilter = 'all';
-  sortBy: AdminDepartmentSort = 'name_asc';
+  readonly statusFilter: AdminDepartmentStatusFilter = 'all';
+  readonly sortBy: AdminDepartmentSort = 'name_asc';
 
   // Pagination
   currentPage: number = 1;
-  pageSize: number = 10;
+  pageSize: number = 25;
 
-  // Selection
-  selectedIds: Set<string> = new Set<string>();
 
   // Toast
 
@@ -179,16 +176,6 @@ export class SubCategoryComponent implements OnInit {
     return Math.ceil(this.total / this.pageSize) || 1;
   }
 
-  get isAllSelected(): boolean {
-    const visible = this.paginatedSubCategories;
-    if (visible.length === 0) return false;
-    return visible.every(s => this.selectedIds.has(s.id));
-  }
-
-  get selectedCount(): number {
-    return this.selectedIds.size;
-  }
-
   loadSubCategories(page: number, delay = 0): void {
     this.listRequest?.unsubscribe();
     this.currentPage = page;
@@ -205,7 +192,7 @@ export class SubCategoryComponent implements OnInit {
     };
 
     this.listRequest = (delay > 0 ? timer(delay) : of(0)).pipe(
-      switchMap(() => this.departmentApi.listAdmin(query)),
+      switchMap(() => this.departmentApi.listAdmin(query).pipe(loaderMode(delay ? 'corner' : 'screen'))),
       takeUntilDestroyed(this.destroyRef),
       finalize(() => { this.loading = false; }),
     ).subscribe({
@@ -233,11 +220,6 @@ export class SubCategoryComponent implements OnInit {
   }
 
   // Filter & Search Controls
-  setStatusFilter(status: AdminDepartmentStatusFilter) {
-    this.statusFilter = status;
-    this.loadSubCategories(1);
-  }
-
   onCategoryFilterChange() {
     this.loadSubCategories(1);
   }
@@ -253,13 +235,7 @@ export class SubCategoryComponent implements OnInit {
 
   resetFilters() {
     this.searchTerm = '';
-    this.statusFilter = 'all';
     this.selectedCategoryId = 'all';
-    this.sortBy = 'name_asc';
-    this.loadSubCategories(1);
-  }
-
-  onSortChange() {
     this.loadSubCategories(1);
   }
 
@@ -270,63 +246,6 @@ export class SubCategoryComponent implements OnInit {
   onPageSizeChange(size: number) {
     this.pageSize = Number(size);
     this.loadSubCategories(1);
-  }
-
-  // Selection Handlers
-  toggleSelectAll(event: Event) {
-    const checked = (event.target as HTMLInputElement).checked;
-    const visible = this.paginatedSubCategories;
-    if (checked) {
-      visible.forEach(s => this.selectedIds.add(s.id));
-    } else {
-      visible.forEach(s => this.selectedIds.delete(s.id));
-    }
-  }
-
-  toggleSelect(id: string) {
-    if (this.selectedIds.has(id)) {
-      this.selectedIds.delete(id);
-    } else {
-      this.selectedIds.add(id);
-    }
-  }
-
-  isSelected(id: string): boolean {
-    return this.selectedIds.has(id);
-  }
-
-  clearSelection() {
-    this.selectedIds.clear();
-  }
-
-  bulkActivate() {
-    this.applyBulkStatus(true);
-  }
-
-  bulkDeactivate() {
-    this.applyBulkStatus(false);
-  }
-
-  private applyBulkStatus(isActive: boolean) {
-    const ids = Array.from(this.selectedIds);
-    if (this.busy || ids.length === 0) return;
-
-    this.busy = true;
-    this.departmentApi.bulkUpdateStatusAdmin(ids, isActive).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => { this.busy = false; }),
-    ).subscribe({
-      next: ({ updatedCount }) => {
-        this.triggerToast(
-          isActive ? `${updatedCount} subcategories activated` : `${updatedCount} subcategories set to Inactive`
-        );
-        this.clearSelection();
-        this.loadSubCategories(this.currentPage);
-      },
-      error: err => {
-        void showSaveValidation(extractCategoryApiError(err, 'Could not update selected subcategories.'));
-      },
-    });
   }
 
   toggleStatus(sub: SubCategory, event?: Event) {
@@ -367,7 +286,6 @@ export class SubCategoryComponent implements OnInit {
       finalize(() => { this.busy = false; }),
     ).subscribe({
       next: () => {
-        this.selectedIds.delete(sub.id);
         this.triggerToast(`"${sub.name}" deleted successfully`);
         this.loadSubCategories(this.currentPage);
       },

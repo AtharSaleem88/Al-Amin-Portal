@@ -225,9 +225,10 @@
     .page-size-trigger::after { display: none; }
     .page-size-trigger :is(iconify-icon, .portal-icon) { color: #836999; font-size: 14px; transition: transform .15s ease; }
     .page-size-trigger.show :is(iconify-icon, .portal-icon) { transform: rotate(180deg); }
-    .page-size-trigger:hover, .page-size-trigger:focus-visible, .page-size-trigger.show {
-      border-color: #53174D;
-      box-shadow: 0 0 0 3px rgba(83, 23, 77, .09);
+    .page-size-trigger:hover, .page-size-trigger.show { border-color: var(--rh-control-border-hover); }
+    .page-size-trigger:focus-visible {
+      border-color: var(--rh-primary);
+      box-shadow: 0 0 0 3px rgba(83, 23, 77, .16);
       outline: none;
     }
     .page-size-menu {
@@ -253,8 +254,8 @@
       font-weight: 500;
       text-align: left;
     }
-    .page-size-option:hover, .page-size-option:focus-visible { background: #F6F3F9; color: #53174D; outline: none; }
     .page-size-option.selected { background: #F3EFF7; color: #53174D; font-weight: 700; }
+    .page-size-option:is(:hover, :focus-visible) { background: var(--rh-secondary); color: var(--rh-deep-plum); outline: 0; }
     .page-size-option :is(iconify-icon, .portal-icon) { font-size: 15px; }
 
     /* Unified Single-Row Toolbar Controls */
@@ -264,7 +265,7 @@
       justify-content: flex-end;
 
       .filter-control-wrap {
-        flex: 0 1 130px;
+        flex: 0 1 auto;
         min-width: 105px;
 
         app-themed-select {
@@ -281,20 +282,27 @@
       max-width: 100%;
 
       .search-box-wrapper {
-        flex: 1 1 135px;
-        width: 135px;
-        min-width: 0 !important;
-        max-width: 185px !important;
+        flex: 1 1 168px;
+        width: 168px;
+        min-width: 168px !important;
+        max-width: 200px !important;
       }
 
       .page-size-dropdown {
-        flex: 0 0 96px;
+        flex: 0 0 auto;
+        min-width: 104px;
       }
 
       .page-size-trigger {
         height: 34px;
         padding: 0 8px 0 10px;
       }
+    }
+
+    /* One row on desktop: the search box gives way first, then the filters. */
+    @media (min-width: 1200px) {
+      .toolbar-controls-group { flex-wrap: nowrap !important; max-width: 100%; }
+      .toolbar-reset-btn { flex-shrink: 0; }
     }
 
     @media (max-width: 767.98px) {
@@ -304,7 +312,7 @@
         justify-content: flex-start;
 
         .filter-control-wrap {
-          flex: 1 1 calc(50% - 6px);
+          flex: 1 1 auto;
           min-width: 140px;
         }
       }

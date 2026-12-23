@@ -83,48 +83,7 @@
      Main Promotions Console Card
      ======================================================== -->
 <div class="cat-main-card overflow-hidden mb-4">
-  
-  <!-- Header Toolbar: 2-Row Unified Layout -->
-  <div class="p-3 border-bottom bg-white">
-    <!-- Top Row: Status Tabs + Scope Tabs + Search -->
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-      
-      <!-- Left: Status Filter Segmented Control -->
-      <div class="filter-segmented-control">
-        <button type="button" class="segment-btn" [class.active]="selectedStatus === 'all'" (click)="setStatusTab('all')">
-          <span>All Deals</span>
-          <span class="count-pill">{{ counts.all }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="selectedStatus === 'Active'" (click)="setStatusTab('Active')">
-          <span>Active</span>
-          <span class="count-pill">{{ counts.active }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="selectedStatus === 'Scheduled'" (click)="setStatusTab('Scheduled')">
-          <span>Scheduled</span>
-          <span class="count-pill">{{ counts.scheduled }}</span>
-        </button>
-        <button type="button" class="segment-btn" [class.active]="selectedStatus === 'Expired'" (click)="setStatusTab('Expired')">
-          <span>Expired</span>
-          <span class="count-pill">{{ counts.expired }}</span>
-        </button>
-      </div>
-
-      <!-- Right: Scope Filter & Search Box -->
-      <div class="d-flex align-items-center gap-2 ms-auto flex-wrap" style="gap: 12px;">
-        <!-- Scope Pills -->
-        <div class="d-inline-flex align-items-center gap-1 bg-light p-1 rounded-2 border">
-          <button type="button" class="scope-pill-btn" [class.active]="selectedScope === 'all'" (click)="setScopeTab('all')">
-            All Scopes
-          </button>
-          <button type="button" class="scope-pill-btn" [class.active]="selectedScope === 'individual'" (click)="setScopeTab('individual')">
-            Individual SKU
-          </button>
-          <button type="button" class="scope-pill-btn" [class.active]="selectedScope === 'bulk'" (click)="setScopeTab('bulk')">
-            Bulk Category/Brand
-          </button>
-        </div>
-
-        <!-- Search Box with Clear Button -->
+  <div class="portal-list-toolbar p-3 border-bottom bg-white">
         <div class="search-box-wrapper">
           <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
           <input type="text" [(ngModel)]="searchTerm" maxlength="100" (ngModelChange)="onSearchChange()"
@@ -136,35 +95,39 @@
             </button>
           }
         </div>
-      </div>
-
-    </div>
-
-    <!-- Secondary Filter Strip: Discount Type & Reset -->
-    <div class="filter-bar-strip d-flex flex-wrap align-items-center gap-3 mt-3 rounded-2">
+        <div class="filter-control-wrap">
+          <select appThemedDropdown [ngModel]="selectedScope" (ngModelChange)="setScopeTab($event)"
+                  class="form-select filter-dropdown shadow-none" aria-label="Promotion scope">
+            <option value="all">All Scopes</option>
+            <option value="individual">Individual SKU</option>
+            <option value="bulk">Bulk Category/Brand</option>
+          </select>
+        </div>
       
       <!-- Discount Type Filter -->
       <div class="filter-control-wrap">
-        <span class="filter-title">Discount Type:</span>
-        <select appThemedDropdown [(ngModel)]="selectedDiscountType" (ngModelChange)="onPageChange(1)" class="form-select filter-dropdown shadow-none" style="min-width: 180px;">
+        <select appThemedDropdown aria-label="Discount type filter" [(ngModel)]="selectedDiscountType" (ngModelChange)="onPageChange(1)" class="form-select filter-dropdown shadow-none" style="min-width: 180px;">
           <option value="all">All Discount Types</option>
           <option value="percentage">Percentage</option>
           <option value="fixed_amount">Fixed Amount</option>
         </select>
       </div>
-
+      <select appThemedDropdown class="form-select page-select-input shadow-none" aria-label="Rows per page" #rowsPerPage [value]="pageSize"
+              (change)="pageSize = +rowsPerPage.value; onPageChange(1)">
+        <option value="25">25 / page</option>
+        <option value="50">50 / page</option>
+        <option value="100">100 / page</option>
+      </select>
       <!-- Reset Action Button -->
-      <button type="button" class="btn btn-sm btn-light border text-muted fs-12 ms-auto d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer"
+      <button type="button" class="btn btn-sm btn-light border text-muted fs-12 d-inline-flex align-items-center gap-1.5 px-2.5 py-1 cursor-pointer"
               (click)="resetFilters()">
         <i  class="portal-icon ti ti-refresh fs-14" aria-hidden="true"></i>
         <span>Reset Filters</span>
       </button>
-
-    </div>
   </div>
 
   @if (error || actionError) { <p class="alert alert-danger mx-3" role="alert">{{ actionError || error }}</p> }
-  @if (loading) { <p class="text-muted mx-3" role="status">Loading promotions…</p> }
+  @if (loading) { <p class="loading-text text-muted mx-3" role="status">Loading promotions…</p> }
   <!-- Promotions Table -->
   <div class="table-responsive">
     <table class="table table-clean align-middle mb-0">
@@ -344,7 +307,7 @@
                 <div class="rounded-circle p-3 bg-light text-muted mb-2">
                   <i  class="portal-icon ti ti-tag fs-32" aria-hidden="true"></i>
                 </div>
-                <h6 class="fw-bold text-dark mb-1">{{ loading ? 'Loading promotions…' : error ? 'Promotions unavailable' : 'No Promotions Found' }}</h6>
+                <h6 class="fw-bold text-dark mb-1" [class.loading-text]="loading">{{ loading ? 'Loading promotions…' : error ? 'Promotions unavailable' : 'No Promotions Found' }}</h6>
                 <button type="button" class="btn btn-sm btn-outline-primary fs-12 cursor-pointer" (click)="resetFilters()">
                   Reset All Filters
                 </button>
@@ -395,7 +358,7 @@
   <!-- Modal Body -->
   <div class="promotion-form modal-body p-4">
     @if (formError) { <p class="alert alert-danger" role="alert">{{ formError }}</p> }
-    @if (targetsLoading) { <p class="text-muted" role="status">Loading catalog…</p> }
+    @if (targetsLoading) { <p class="loading-text text-muted" role="status">Loading catalog…</p> }
     @if (targetsError) {
       <p class="text-danger" role="alert">{{ targetsError }}
         <button type="button" class="btn btn-sm btn-link" (click)="loadTargets(true)">Retry</button>

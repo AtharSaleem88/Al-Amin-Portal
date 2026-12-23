@@ -59,18 +59,18 @@ export interface PromotionTargets {
 @Injectable({ providedIn: 'root' })
 export class PromotionApi {
   private readonly http = inject(HttpClient);
-  private readonly url = inject(APP_CONFIG).apiBaseUrl + '/Promotion/Admin';
+  private readonly url = inject(APP_CONFIG).apiBaseUrl + '/promotions';
 
   list(params: { search: string; status: string; scope: string; discountType: string; page: number; pageSize: number }) {
     return this.http.get<Page<Promotion> & { summary: PromotionCounts }>(this.url, { params });
   }
 
   targets(params: Record<string, string | number>) {
-    return this.http.get<PromotionTargets>(this.url + '/Targets', { params });
+    return this.http.get<PromotionTargets>(this.url + '/targets', { params });
   }
 
   count(type: PromotionTarget, id: string) {
-    return this.http.get<{ count: number }>(this.url + '/TargetCount', { params: { type, id } });
+    return this.http.get<{ count: number }>(this.url + '/target-count', { params: { type, targetId: id } });
   }
 
   save(promotion: PromotionSave, id?: string) {

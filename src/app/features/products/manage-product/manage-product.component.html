@@ -1,19 +1,3 @@
-<!-- ========================================================
-     Executive Page Header & Actions
-     ======================================================== -->
-<div class="d-flex flex-wrap align-items-center justify-content-end gap-3 mb-4">
-  <div class="d-flex align-items-center gap-2">
-    <a routerLink="/product/list" class="btn btn-sm btn-outline-secondary fs-12 px-3 cursor-pointer">
-      Cancel
-    </a>
-    <button type="button" [disabled]="saving || loading" (click)="saveProduct()" class="btn btn-sm btn-primary fs-12 px-3 cursor-pointer shadow-sm d-flex align-items-center gap-1.5"
-            style="background: #53174D; border-color: #53174D;">
-      <i  class="portal-icon ti ti-circle-check fs-16" aria-hidden="true"></i>
-      <span>{{ isEditMode ? 'Update Product' : 'Save & Publish Product' }}</span>
-    </button>
-  </div>
-</div>
-
 <div class="row g-3">
   <div class="col-12">
     
@@ -59,7 +43,6 @@
           </div>
           <h5>Product Essentials</h5>
         </div>
-        <span class="header-desc">Core item details</span>
       </div>
       <div class="card-body-sleek">
         <div class="row g-3">
@@ -82,44 +65,28 @@
 
           <!-- Large Product Image Showcase & Upload Section -->
           <div class="col-12">
-            <label class="form-label fs-12 fw-semibold text-dark mb-2">Product Photo & Media</label>
-            <div class="product-media-wrapper p-3 p-md-4 rounded-3 border">
+            <label class="form-label fs-12 fw-semibold text-dark mb-2">Product Photo</label>
+            <div class="product-media-wrapper p-3 p-md-4 rounded-3 border"
+                 (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
+                 (drop)="onDropFile($event)" [class.dragover]="isDraggingOver">
               <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-4">
                 
-                <!-- Left: Large Product Image Preview Box (165x165px, clean cover fit, NO Ready badge) -->
                 <div class="product-image-preview-card flex-shrink-0" [class.has-image]="hasImagePreview">
                   @if (hasImagePreview) {
                     <app-catalog-image-preview class="w-100 h-100" [url]="filePreview || product.image"
                       [basePath]="imageBasePath" [fallbackUrls]="barcodeImageUrls" [size]="165" alt="Product image preview" />
-                    <div class="image-hover-actions">
-                      <button type="button" class="btn btn-sm btn-light shadow-sm text-dark px-2.5 py-1.5 d-inline-flex align-items-center gap-1.5 cursor-pointer"
-                              (click)="fileInput.click()" title="Change Image">
-                        <i  class="portal-icon ti ti-camera fs-14" aria-hidden="true"></i>
-                        <span class="fs-11 fw-semibold">Change</span>
-                      </button>
-                      @if (product.image || filePreview) {
-                        <button type="button" class="btn btn-sm btn-danger shadow-sm px-2.5 py-1.5 d-inline-flex align-items-center gap-1.5 cursor-pointer"
-                              (click)="removeImage()" title="Remove Image">
-                        <i  class="portal-icon ti ti-trash fs-14" aria-hidden="true"></i>
-                        <span class="fs-11 fw-semibold">Remove</span>
-                        </button>
-                      }
-                    </div>
                   } @else {
-                    <div class="no-image-placeholder text-center p-3 cursor-pointer" (click)="fileInput.click()">
+                    <div class="no-image-placeholder text-center p-3">
                       <div class="placeholder-icon mb-2">
                         <i  class="portal-icon ti ti-photo-plus fs-32 text-muted opacity-75" aria-hidden="true"></i>
                       </div>
                       <span class="fs-12 fw-semibold text-dark d-block">No Product Image</span>
-                      <span class="fs-11 text-muted d-block mt-0.5">Click to upload photo</span>
                     </div>
                   }
                 </div>
 
-                <!-- Right: Action Buttons, Drag & Drop Upload Zone & URL Input with generous spacing -->
                 <div class="flex-grow-1">
                   
-                  <!-- Top Row: Upload / Change & Remove Buttons + File Specs -->
                   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                     <div class="d-flex align-items-center gap-2">
                       <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1.5 px-3 py-1.5 cursor-pointer shadow-sm"
@@ -140,42 +107,18 @@
                       <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/png,image/jpeg,image/webp" class="d-none">
                     </div>
 
-                    <span class="text-muted fs-11">Recommended: 600&times;600 px &bull; PNG, JPG, WEBP (Max 5MB)</span>
                   </div>
 
-                  <!-- Middle: Drag & Drop Dropzone Box with comfortable breathing room -->
-                  <div class="image-dropzone-box py-3 px-3.5 mb-3 cursor-pointer"
-                       (click)="fileInput.click()"
-                       (dragover)="onDragOver($event)"
-                       (dragleave)="onDragLeave($event)"
-                       (drop)="onDropFile($event)"
-                       [class.dragover]="isDraggingOver">
-                    <div class="d-flex align-items-center gap-3">
-                      <div class="dropzone-icon-circle flex-shrink-0">
-                        <i  class="portal-icon ti ti-cloud-upload fs-22 text-primary" style="color: #53174D !important;" aria-hidden="true"></i>
-                      </div>
-                      <div class="flex-grow-1">
-                        <div class="fs-12 fw-semibold text-dark">
-                          Click to browse or drag & drop photo here
-                        </div>
-                        <div class="fs-11 text-muted">
-                          Upload high-resolution image from your computer
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Bottom: Direct Image URL Input (clearly separated with pt-3 and border-top) -->
                   <div class="url-input-section pt-3">
                     <label class="form-label fs-11 fw-semibold text-muted text-uppercase mb-2 d-flex align-items-center gap-1.5">
                       <i  class="portal-icon ti ti-link fs-13 text-primary" aria-hidden="true"></i>
-                      <span>Or specify direct image URL</span>
+                      <span>Image URL</span>
                     </label>
                     <div class="input-group input-group-sm">
                       <span class="input-group-text bg-light border-end-0 text-muted">
                         <i  class="portal-icon ti ti-link fs-14" aria-hidden="true"></i>
                       </span>
-                      <input type="url" [ngModel]="product.image" (ngModelChange)="changeImageUrl($event)"
+                      <input type="url" aria-label="Image URL" [ngModel]="product.image" (ngModelChange)="changeImageUrl($event)"
                              class="form-control form-control-sm form-control-sleek border-start-0"
                              placeholder="https://images.al-aminhypermart.com/...">
                     </div>
@@ -216,7 +159,6 @@
               <span class="input-group-text bg-light text-muted fw-semibold">PKR</span>
               <input type="number" [(ngModel)]="product.sellingPrice" class="form-control form-control-sleek fs-13 fw-bold text-dark font-jost" placeholder="e.g. 850">
             </div>
-            <small class="text-muted fs-11 mt-1 d-block">Regular customer selling price.</small>
           </div>
 
           <!-- Discount Price (if any) -->
@@ -226,7 +168,6 @@
               <span class="input-group-text bg-light text-muted fw-semibold">PKR</span>
               <input type="number" [(ngModel)]="product.discountPrice" class="form-control form-control-sleek fs-13 fw-bold text-danger font-jost" placeholder="e.g. 780 (leave blank if none)">
             </div>
-            <small class="text-muted fs-11 mt-1 d-block">Promotional discounted price if active on sale.</small>
           </div>
 
           <!-- Stock Quantity -->
@@ -236,7 +177,6 @@
               <span class="input-group-text bg-light text-muted fw-semibold">QTY</span>
               <input type="number" min="0" step="1" [(ngModel)]="product.items_left" class="form-control form-control-sleek fs-13 fw-bold text-dark font-jost" placeholder="e.g. 25">
             </div>
-            <small class="text-muted fs-11 mt-1 d-block">Available stock units in catalog.</small>
           </div>
         </div>
       </div>
@@ -252,7 +192,6 @@
           </div>
           <h5>Product Cart & Storefront Labels</h5>
         </div>
-        <span class="header-desc">Custom text labels shown in product card and cart</span>
       </div>
       <div class="card-body-sleek">
         <!-- Text Input to add new label -->
@@ -277,8 +216,6 @@
                 <i class="portal-icon ti ti-circle-x" aria-hidden="true"></i>
               </button>
             </span>
-          } @empty {
-            <div class="text-muted fs-12 fst-italic py-1">No custom badges added yet. Type a label above and press Enter or click Add Label.</div>
           }
         </div>
       </div>

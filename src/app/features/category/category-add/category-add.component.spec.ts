@@ -37,7 +37,7 @@ describe('CategoryAdd', () => {
 
     component.saveCategory();
 
-    const req = httpMock.expectOne('/api/Category/Admin');
+    const req = httpMock.expectOne('/api/categories');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({
       name: 'Snacks & Beverages',

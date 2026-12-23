@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { DOCUMENT } from '@angular/common';
 import { catchError, exhaustMap, filter, fromEvent, merge, of, switchMap, timer, timeout } from 'rxjs';
+import { loaderMode } from '@core/http/loader-mode';
 import { ToastrService } from 'ngx-toastr';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthenticationService } from '@core/auth/auth.service';
@@ -42,7 +43,8 @@ export class OrderNotificationsService {
       // One request at a time; switching accounts cancels the previous request and timer.
       const resumed = fromEvent(this.document, 'visibilitychange').pipe(filter(() => !this.document.hidden));
       return merge(of(null), this.events.changed$, resumed).pipe(switchMap(() =>
-        this.http.get<OrderNotification[]>(this.config.apiBaseUrl + '/OrderNotifications').pipe(
+        this.http.get<OrderNotification[]>(this.config.apiBaseUrl + '/orders/recent').pipe(
+          loaderMode('none'),
           timeout(15000),
           catchError(() => { this.unavailable.set(true); return of(null); }),
         )));

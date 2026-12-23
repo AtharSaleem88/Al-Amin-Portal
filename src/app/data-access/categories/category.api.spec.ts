@@ -23,7 +23,7 @@ describe('CategoryApi', () => {
     let saved: string | undefined;
 
     api.replaceImage('category-id', file).subscribe(response => { saved = response.cdnImageUrl; });
-    const request = http.expectOne({ method: 'PUT', url: apiBaseUrl + '/Category/category-id/image?storage=cdn' });
+    const request = http.expectOne({ method: 'PUT', url: apiBaseUrl + '/categories/category-id/image?storage=cdn' });
     expect(request.request.body.get('file')).toBe(file);
     expect(request.request.headers.get('Authorization')).toBe('Bearer test-token');
     request.flush({ cdnImageUrl: url });
@@ -39,7 +39,7 @@ describe('CategoryApi', () => {
     const http = TestBed.inject(HttpTestingController);
     const url = 'https://images.al-aminhypermart.com/Category/BEVERAGES.png';
     TestBed.inject(CategoryApi).setImageUrl('category-id', url).subscribe();
-    const request = http.expectOne({ method: 'PUT', url: '/api/Category/category-id/image-url' });
+    const request = http.expectOne({ method: 'PUT', url: '/api/categories/category-id/image-url' });
     expect(request.request.body).toEqual({ url });
     request.flush({ cdnImageUrl: url });
     http.verify();

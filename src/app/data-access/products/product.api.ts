@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { APP_CONFIG } from '@core/config/runtime-config';
+import { allPages } from '../all-pages';
 import { map } from 'rxjs';
 
 // SearchProductsWithPagination in ProductService.cs returns Product entities.
@@ -165,58 +166,58 @@ export class ProductApi {
   private readonly baseUrl = inject(APP_CONFIG).apiBaseUrl;
 
   listAdmin(query: AdminProductListQuery = {}) {
-    return this.http.get<AdminProductPage>(this.baseUrl + '/Product/Admin', {
+    return this.http.get<AdminProductPage>(this.baseUrl + '/products', {
       params: this.toAdminParams(query, true),
     });
   }
 
   getAdminLookups() {
-    return this.http.get<AdminProductLookups>(this.baseUrl + '/Product/Admin/Lookups');
+    return this.http.get<AdminProductLookups>(this.baseUrl + '/products/lookups');
   }
 
   exportAdmin(query: Omit<AdminProductListQuery, 'page' | 'pageSize'> = {}) {
-    return this.http.get<AdminProductRow[]>(this.baseUrl + '/Product/Admin/Export', {
+    return this.http.get<AdminProductRow[]>(this.baseUrl + '/products/export', {
       params: this.toAdminParams(query, false),
     });
   }
 
   getAdmin(id: string) {
-    return this.http.get<AdminProductRow>(this.baseUrl + '/Product/Admin/' + encodeURIComponent(id));
+    return this.http.get<AdminProductRow>(this.baseUrl + '/products/' + encodeURIComponent(id));
   }
 
   createAdmin(payload: SaveAdminProduct) {
-    return this.http.post<AdminProductRow>(this.baseUrl + '/Product/Admin', payload);
+    return this.http.post<AdminProductRow>(this.baseUrl + '/products', payload);
   }
 
   updateAdmin(id: string, payload: SaveAdminProduct) {
-    return this.http.put<AdminProductRow>(this.baseUrl + '/Product/Admin/' + encodeURIComponent(id), payload);
+    return this.http.put<AdminProductRow>(this.baseUrl + '/products/' + encodeURIComponent(id), payload);
   }
 
   updateStatusAdmin(id: string, isActive: boolean) {
-    return this.http.patch<AdminProductRow>(this.baseUrl + '/Product/Admin/' + encodeURIComponent(id) + '/Status', {
+    return this.http.patch<AdminProductRow>(this.baseUrl + '/products/' + encodeURIComponent(id) + '/status', {
       isActive,
     });
   }
 
   updateStockAdmin(id: string, quantity: number) {
-    return this.http.patch<AdminProductRow>(this.baseUrl + '/Product/Admin/' + encodeURIComponent(id) + '/Stock', {
+    return this.http.patch<AdminProductRow>(this.baseUrl + '/products/' + encodeURIComponent(id) + '/stock', {
       quantity,
     });
   }
 
   deleteAdmin(id: string) {
-    return this.http.delete<void>(this.baseUrl + '/Product/Admin/' + encodeURIComponent(id));
+    return this.http.delete<void>(this.baseUrl + '/products/' + encodeURIComponent(id));
   }
 
   bulkDeleteAdmin(ids: string[]) {
-    return this.http.post<BulkDeleteProductsResult>(this.baseUrl + '/Product/Admin/BulkDelete', { ids });
+    return this.http.post<BulkDeleteProductsResult>(this.baseUrl + '/products/bulk-delete', { ids });
   }
 
   updateInventoryFromExcel(file: File, type: 'Barcode' | 'Name' = 'Barcode') {
     const formData = new FormData();
     formData.append('File', file);
     formData.append('Type', type);
-    return this.http.post<InventoryExcelUpdateResult>(this.baseUrl + '/Product/updateinventory', formData);
+    return this.http.post<InventoryExcelUpdateResult>(this.baseUrl + '/products/inventory/import', formData);
   }
 
   private toAdminParams(query: AdminProductListQuery, includePaging: boolean): Record<string, string | number> {
@@ -236,31 +237,33 @@ export class ProductApi {
   }
 
   listImagesByCategory(categoryId: string) {
-    return this.http.get<(Omit<ProductSearchItem, 'image'> & { imageUrl: string | null })[]>(
-      this.baseUrl + '/Product/GetProductsByCategory/' + encodeURIComponent(categoryId),
-    ).pipe(map(products => products.map(({ imageUrl, ...product }) => ({ ...product, image: imageUrl }))));
+    return allPages(page => this.listAdmin({ categoryId, page, pageSize: 100 }));
   }
 
   search(query: string, page: number, pageSize: number) {
-    return this.http.get<ProductSearchResult>(this.baseUrl + '/Product/SearchProductsWithPagination', {
-      params: { query, page, pageSize },
-    });
+    return this.listAdmin({ search: query, page, pageSize }).pipe(
+      map((result): ProductSearchResult => ({ ...result, totalPages: Math.ceil(result.total / result.pageSize) })),
+    );
   }
 
   get(id: string) {
-    return this.http.get<ProductDetails | null>(this.baseUrl + '/Product/GetProductById/' + encodeURIComponent(id));
+    return this.getAdmin(id).pipe(map((product): ProductDetails => ({
+      ...product,
+      alternativeBarcodes: product.alternativeBarcodes.map(barcode => ({ id: barcode, productId: product.id, barcode })),
+      imageGallery: product.imageBasePath ? [product.imageBasePath] : null,
+    })));
   }
 
-  create(product: ProductWrite) {
-    return this.http.post<ProductDetails>(this.baseUrl + '/Product/CreateProduct', product);
+  create({ imageUrl, ...product }: ProductWrite) {
+    return this.createAdmin({ ...product, image: imageUrl });
   }
 
-  update(id: string, product: ProductWrite) {
-    return this.http.put<ProductDetails>(this.baseUrl + '/Product/UpdateProduct/' + encodeURIComponent(id), product);
+  update(id: string, { imageUrl, ...product }: ProductWrite) {
+    return this.updateAdmin(id, { ...product, image: imageUrl });
   }
 
   delete(id: string) {
-    return this.http.delete<void>(this.baseUrl + '/Product/DeleteProduct/' + encodeURIComponent(id));
+    return this.deleteAdmin(id);
   }
 }
 

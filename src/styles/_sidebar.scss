@@ -127,7 +127,7 @@ html[data-menu-size="sm-hover"] .wrapper .main-nav.rainbow-sidebar:not(:hover) {
 }
 
 html[data-menu-size="condensed"] .wrapper .main-nav.rainbow-sidebar {
-  .navbar-nav > .nav-item:is(:hover, :focus-within) {
+  .navbar-nav > .nav-item:is(:hover, :has(:focus-visible)) {
     > .nav-link > .nav-text,
     > .collapse,
     > .collapsing {

@@ -1,3 +1,4 @@
+import { PortalTooltipModule } from '@shared/ui/portal-tooltip.module';
 import { showFeedback } from '@shared/utils/save-alert';
 import { confirmAction } from '@shared/utils/confirmation';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, inject } from '@angular/core';
@@ -5,8 +6,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterModule } from '@angular/router';
-import { NgbDropdownModule, NgbModal, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDropdownModule, NgbModal, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
 import { EMPTY, Observable, Subscription, expand, finalize, map, of, reduce, switchMap, timer } from 'rxjs';
+import { loaderMode } from '@core/http/loader-mode';
 import {
   AdminCategoryPage,
   AdminCategorySort,
@@ -33,7 +35,7 @@ import { ThemedSelectComponent, ThemedSelectOption } from '../../products/themed
     Categories,
     NgbDropdownModule,
     NgbPaginationModule,
-    NgbTooltipModule,
+    PortalTooltipModule,
     ThemedSelectComponent,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -41,11 +43,7 @@ import { ThemedSelectComponent, ThemedSelectOption } from '../../products/themed
   styleUrl: './category-list.component.scss',
 })
 export class CategoryListComponent implements OnInit {
-  pageSizeOptions: ThemedSelectOption[] = [10, 20, 50].map(size => ({ value: size, label: `${size} / pg` }));
-  sortOptions: ThemedSelectOption[] = [
-    { value: 'name_asc', label: 'Name: A to Z' },
-    { value: 'subcats_desc', label: 'Subcategories Count' },
-  ];
+  pageSizeOptions: ThemedSelectOption[] = [25, 50, 100].map(size => ({ value: size, label: `${size} / page` }));
   title = 'MASTER CATEGORIES';
   private readonly modalService = inject(NgbModal);
   private readonly categoryApi = inject(CategoryApi);
@@ -108,15 +106,13 @@ export class CategoryListComponent implements OnInit {
 
   // Filter & Search
   searchTerm: string = '';
-  statusFilter: AdminCategoryStatusFilter = 'all';
-  sortBy: AdminCategorySort = 'name_asc';
+  readonly statusFilter: AdminCategoryStatusFilter = 'all';
+  readonly sortBy: AdminCategorySort = 'name_asc';
 
   // Pagination
   currentPage: number = 1;
-  pageSize: number = 10;
+  pageSize: number = 25;
 
-  // Selection
-  selectedIds: Set<string> = new Set<string>();
 
   // Feedback notifications
 
@@ -144,16 +140,6 @@ export class CategoryListComponent implements OnInit {
     return Math.ceil(this.total / this.pageSize) || 1;
   }
 
-  get isAllSelected(): boolean {
-    const visible = this.paginatedCategories;
-    if (visible.length === 0) return false;
-    return visible.every(c => this.selectedIds.has(c.id));
-  }
-
-  get selectedCount(): number {
-    return this.selectedIds.size;
-  }
-
   loadCategories(page: number, delay = 0): void {
     this.listRequest?.unsubscribe();
     this.currentPage = page;
@@ -169,7 +155,7 @@ export class CategoryListComponent implements OnInit {
     };
 
     this.listRequest = (delay > 0 ? timer(delay) : of(0)).pipe(
-      switchMap(() => this.categoryApi.listAdmin(query)),
+      switchMap(() => this.categoryApi.listAdmin(query).pipe(loaderMode(delay ? 'corner' : 'screen'))),
       takeUntilDestroyed(this.destroyRef),
       finalize(() => { this.loading = false; }),
     ).subscribe({
@@ -196,28 +182,12 @@ export class CategoryListComponent implements OnInit {
   }
 
   // Filter & Search Controls
-  setStatusFilter(status: AdminCategoryStatusFilter): void {
-    this.statusFilter = status;
-    this.loadCategories(1);
-  }
-
   onSearchChange(): void {
     this.loadCategories(1, 300);
   }
 
   clearSearch(): void {
     this.searchTerm = '';
-    this.loadCategories(1);
-  }
-
-  resetFilters(): void {
-    this.searchTerm = '';
-    this.statusFilter = 'all';
-    this.sortBy = 'name_asc';
-    this.loadCategories(1);
-  }
-
-  onSortChange(): void {
     this.loadCategories(1);
   }
 
@@ -228,64 +198,6 @@ export class CategoryListComponent implements OnInit {
   onPageSizeChange(size: number): void {
     this.pageSize = Number(size);
     this.loadCategories(1);
-  }
-
-  // Selection Handlers
-  toggleSelectAll(event: Event): void {
-    const checked = (event.target as HTMLInputElement).checked;
-    const visible = this.paginatedCategories;
-    if (checked) {
-      visible.forEach(c => this.selectedIds.add(c.id));
-    } else {
-      visible.forEach(c => this.selectedIds.delete(c.id));
-    }
-  }
-
-  toggleSelect(id: string): void {
-    if (this.selectedIds.has(id)) {
-      this.selectedIds.delete(id);
-    } else {
-      this.selectedIds.add(id);
-    }
-  }
-
-  isSelected(id: string): boolean {
-    return this.selectedIds.has(id);
-  }
-
-  clearSelection(): void {
-    this.selectedIds.clear();
-  }
-
-  bulkActivate(): void {
-    this.applyBulkStatus(true);
-  }
-
-  bulkDeactivate(): void {
-    this.applyBulkStatus(false);
-  }
-
-  private applyBulkStatus(isActive: boolean): void {
-    const ids = Array.from(this.selectedIds);
-    if (this.busy || ids.length === 0) return;
-
-    this.busy = true;
-    this.categoryApi.bulkUpdateStatusAdmin(ids, isActive).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => { this.busy = false; }),
-    ).subscribe({
-      next: ({ updatedCount }) => {
-        this.triggerToast(
-          isActive ? `${updatedCount} departments activated` : `${updatedCount} departments set to Inactive`,
-          isActive ? 'success' : 'warning'
-        );
-        this.clearSelection();
-        this.loadCategories(this.currentPage);
-      },
-      error: err => {
-        this.triggerToast(extractCategoryApiError(err, 'Could not update selected departments.'), 'warning');
-      },
-    });
   }
 
   // Status Toggle
@@ -401,7 +313,6 @@ export class CategoryListComponent implements OnInit {
       finalize(() => { this.busy = false; }),
     ).subscribe({
       next: () => {
-        this.selectedIds.delete(cat.id);
         this.triggerToast(`"${cat.name}" removed from master categories`, 'warning');
         this.loadCategories(this.currentPage);
       },

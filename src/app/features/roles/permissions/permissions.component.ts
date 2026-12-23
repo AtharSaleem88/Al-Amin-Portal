@@ -1,14 +1,14 @@
 import { showFeedback } from '@shared/utils/save-alert';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { EMPTY, expand, finalize, reduce, switchMap } from 'rxjs';
-import { AccessProfile, AccessRole, OperationsApi, StaffRow, downloadOperationsFile } from '@data/operations/operations.api';
+import { finalize } from 'rxjs';
+import { AccessProfile, AccessRole, OperationsApi, StaffRow } from '@data/operations/operations.api';
+import { AuthenticationService } from '@core/auth/auth.service';
 import { operationsQuery } from '../operations-query';
-import { Component, TemplateRef, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, TemplateRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgbDropdownModule, NgbActiveModal, NgbModal, NgbModalModule, NgbPaginationModule, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
-import { PermissionItem, PermissionModule } from './data';
-import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';
+import { NgbActiveModal, NgbModal, NgbModalModule, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
+import { PermissionModule } from './data';
 
 @Component({
   selector: 'app-permissions',
@@ -16,11 +16,8 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
   imports: [
     CommonModule,
     FormsModule,
-    NgbDropdownModule,
     NgbModalModule,
     NgbPaginationModule,
-    NgbTooltipModule,
-    ThemedNativeSelectDirective
   ],
   templateUrl: './permissions.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -329,48 +326,34 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
 export class PermissionsComponent implements OnInit {
   private readonly api = inject(OperationsApi);
   private readonly destroy = inject(DestroyRef);
-  private readonly expanded = new Set<string>();
-  private readonly profiles = new Map<string, AccessProfile>();
-
+  private readonly auth = inject(AuthenticationService);
+  private readonly modal = inject(NgbModal);
   modules: PermissionModule[] = [];
   roles: (AccessRole & { label: string; icon: string })[] = [];
   selectedRoleName = '';
   private roleDraft = new Set<string>();
-  activeTab: 'role-matrix' | 'user-overrides' | 'simulator' = 'role-matrix';
-  userProfiles: { staffId: string; userId: string | null; staffName: string; role: string; phone: string }[] = [];
-  selectedUserId = '';
-  simulatorKey = '';
-  preview: string[] | null = null;
-  previewError = '';
+  userProfiles: StaffRow[] = [];
   userSearchTerm = '';
-  userFilterRole = 'all';
   userCurrentPage = 1;
-  userPageSize = 8;
+  userPageSize = 25;
   userTotal = 0;
-  staffCount = 0;
   userLoading = false;
   userError = '';
   loading = false;
   busy = false;
   error = '';
-  modalSelectedUser: PermissionsComponent['userProfiles'][number] | null = null;
-  private modalProfile: AccessProfile | null = null;
-  private draftOverrides: Record<string, boolean> = {};
-
-  constructor(private modalService: NgbModal) {}
-
+  selectedStaff: StaffRow | null = null;
+  staffAccess: AccessProfile | null = null;
+  staffOverrides: Record<string, boolean> = {};
+  staffError = '';
+  staffBusy = false;
+  get isAdmin(): boolean { return this.auth.user?.role === 'Admin'; }
   get currentRoleDef() { return this.roles.find(item => item.role === this.selectedRoleName); }
   get canEditRole(): boolean { return !!this.currentRoleDef && !this.currentRoleDef.isProtected && !this.busy && !this.loading; }
-  get canEditUser(): boolean { return !!this.modalProfile && !this.modalProfile.isProtected && !this.busy; }
-  get currentUserProfile() { return this.userProfiles.find(user => user.staffId === this.selectedUserId); }
-  get totalPermissionsCount(): number { return this.modules.reduce((total, module) => total + module.permissions.length, 0); }
-  get supportedPermissions(): PermissionItem[] { return this.modules.flatMap(module => module.permissions).filter(item => item.isSupported); }
-  get userStartIndex(): number { return this.userTotal ? (this.userCurrentPage - 1) * this.userPageSize + 1 : 0; }
-  get userEndIndex(): number { return Math.min(this.userTotal, this.userCurrentPage * this.userPageSize); }
   get paginatedUsers() { return this.userLoading ? [] : this.userProfiles; }
 
   private get userFilters() {
-    return { search: this.userSearchTerm.trim(), role: this.userFilterRole, status: 'all' };
+    return { search: this.userSearchTerm.trim(), role: 'all', status: 'all' };
   }
 
   private readonly userQuery = operationsQuery(
@@ -378,25 +361,8 @@ export class PermissionsComponent implements OnInit {
     result => {
       this.userLoading = false;
       this.userError = result ? '' : 'Could not load personnel.';
-      this.userProfiles = (result?.data ?? []).map(row => ({
-        staffId: row.id, userId: row.userId, staffName: row.name, phone: row.phone ?? '', role: row.role,
-      }));
+      this.userProfiles = result?.data ?? [];
       this.userTotal = result?.total ?? 0;
-      this.staffCount = result?.summary.total ?? 0;
-      this.selectedUserId = this.currentUserProfile ? this.selectedUserId : this.userProfiles.find(user => user.userId)?.staffId ?? '';
-      if (this.activeTab === 'simulator') this.runPreview();
-    },
-  );
-
-  private readonly previewQuery = operationsQuery(
-    () => {
-      const user = this.currentUserProfile;
-      if (!user?.userId) return EMPTY;
-      return this.api.profile(user.userId).pipe(switchMap(profile => this.api.preview(profile.userId, profile.overrides)));
-    },
-    result => {
-      this.preview = result?.effectivePermissions ?? null;
-      this.previewError = result ? '' : 'Could not calculate effective permissions.';
     },
   );
 
@@ -409,17 +375,13 @@ export class PermissionsComponent implements OnInit {
     this.api.matrix().pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.loading = false; })).subscribe({
       next: result => {
         this.modules = result.modules;
-        this.roles = result.roles.map(role => ({ ...role, label: role.role, icon: 'solar:shield-linear' }));
+        this.roles = result.roles
+          .filter(role => !['customer', 'rider'].includes(role.role.trim().toLowerCase()))
+          .map(role => ({ ...role, label: role.role, icon: 'solar:shield-linear' }));
         this.selectRole(this.currentRoleDef?.role ?? this.roles[0]?.role ?? '');
-        this.simulatorKey = this.supportedPermissions[0]?.key ?? '';
       },
       error: () => { this.error = 'Could not load the permission matrix. Use Reload to try again.'; },
     });
-  }
-
-  selectTab(tab: PermissionsComponent['activeTab']): void {
-    this.activeTab = tab;
-    if (tab === 'simulator') this.runPreview();
   }
 
   selectRole(name: string): void {
@@ -431,50 +393,82 @@ export class PermissionsComponent implements OnInit {
     this.userCurrentPage = page;
     this.userLoading = true;
     this.userError = '';
-    this.expanded.clear();
     this.userQuery(delay);
   }
 
   onUserSearchChange(): void { this.loadUsers(1, 300); }
-  clearUserSearch(): void { this.userSearchTerm = ''; this.loadUsers(1); }
-  resetUserFilters(): void { this.userFilterRole = 'all'; this.clearUserSearch(); }
 
-  toggleUserExpand(id: string): void {
-    if (this.expanded.has(id)) this.expanded.delete(id);
-    else {
-      this.expanded.add(id);
-      const userId = this.userProfiles.find(user => user.staffId === id)?.userId;
-      if (userId && !this.profiles.has(id)) {
-        this.api.profile(userId).pipe(takeUntilDestroyed(this.destroy)).subscribe({
-          next: profile => this.profiles.set(id, profile),
-          error: () => { this.userError = 'Could not load personnel permissions.'; },
-        });
-      }
-    }
+  canEditUserPermissions(user: StaffRow): boolean {
+    return this.isAdmin && (user.kind === 'Staff' || user.kind === 'Rider') && !!user.userId
+      && ![user.role, ...(user.roles ?? [])].some(role => role.toLowerCase() === 'admin');
   }
 
-  isUserExpanded(id: string): boolean { return this.expanded.has(id); }
+  openStaffPermissions(user: StaffRow, content: TemplateRef<unknown>): void {
+    if (!user.userId || !this.canEditUserPermissions(user) || this.staffBusy) return;
+    this.staffBusy = true;
+    this.userError = '';
+    this.api.profile(user.userId).pipe(
+      takeUntilDestroyed(this.destroy),
+      finalize(() => { this.staffBusy = false; }),
+    ).subscribe({
+      next: profile => {
+        if (profile.isProtected) {
+          this.userError = 'Administrator permissions are protected.';
+          return;
+        }
+        this.selectedStaff = user;
+        this.staffAccess = profile;
+        this.staffOverrides = { ...profile.overrides };
+        this.staffError = '';
+        this.modal.open(content, { size: 'lg', scrollable: true, beforeDismiss: () => !this.staffBusy });
+      },
+      error: error => { this.userError = error.error?.title || 'Could not load account permissions.'; },
+    });
+  }
+
+  hasPermissionOverride(key: string): boolean {
+    return Object.hasOwn(this.staffOverrides, key);
+  }
+
+  isUserPermissionEnabled(key: string): boolean {
+    return this.hasPermissionOverride(key) ? this.staffOverrides[key] : this.inheritsPermission(key);
+  }
+
+  setStaffPermission(key: string, enabled: boolean): void {
+    this.staffOverrides[key] = enabled;
+  }
+
+  inheritUserPermission(key: string): void {
+    delete this.staffOverrides[key];
+  }
+
+  inheritsPermission(key: string): boolean {
+    return !!(this.staffAccess?.roleDefaults.includes(key) || this.staffAccess?.legacyGrants.includes(key));
+  }
+
+  saveStaffPermissions(modal: NgbActiveModal): void {
+    const user = this.selectedStaff;
+    if (!user?.userId || !this.canEditUserPermissions(user) || !this.staffAccess || this.staffAccess.isProtected || this.staffBusy) return;
+    this.staffBusy = true;
+    this.staffError = '';
+    this.api.saveOverrides(user.userId, { ...this.staffOverrides }).pipe(
+      takeUntilDestroyed(this.destroy),
+      finalize(() => { this.staffBusy = false; }),
+    ).subscribe({
+      next: () => {
+        modal.close();
+        showFeedback('Account permissions saved.');
+      },
+      error: error => { this.staffError = error.error?.title || 'Could not save account permissions.'; },
+    });
+  }
+
   isRolePermitted(key: string): boolean { return this.roleDraft.has(key); }
-  getRoleActiveCount(role: string): number {
-    return role === this.selectedRoleName ? this.roleDraft.size : this.roles.find(item => item.role === role)?.allowedKeys.length ?? 0;
-  }
-  getUserActiveCount(id: string): number | null { return this.profiles.get(id)?.effectivePermissions.length ?? null; }
-
   toggleRolePermission(key: string): void {
     if (!this.canEditRole) return;
     if (this.roleDraft.has(key)) this.roleDraft.delete(key);
     else this.roleDraft.add(key);
   }
-
-  toggleModuleForRole(module: PermissionModule, grant: boolean): void {
-    if (!this.canEditRole) return;
-    for (const key of module.permissions.filter(item => item.isSupported).map(item => item.key)) {
-      if (grant) this.roleDraft.add(key);
-      else this.roleDraft.delete(key);
-    }
-  }
-
-  resetRoleToDefaults(): void { this.selectRole(this.selectedRoleName); }
 
   saveRolePermissions(): void {
     const role = this.currentRoleDef;
@@ -485,105 +479,12 @@ export class PermissionsComponent implements OnInit {
     this.api.saveRole(role.id, keys).pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; })).subscribe({
       next: () => {
         role.allowedKeys = keys;
-        this.profiles.clear();
         showFeedback('Role permissions saved.');
       },
       error: error => { this.error = error.error?.title || 'Could not save role permissions.'; },
     });
   }
 
-  runPreview(): void {
-    this.preview = null;
-    this.previewError = '';
-    this.previewQuery();
-  }
-
-  isUserPermitted(id: string, key: string): boolean {
-    return this.draftOverrides[key] ?? this.profiles.get(id)?.effectivePermissions.includes(key) ?? false;
-  }
-
-  toggleUserPermission(id: string, key: string): void {
-    if (!this.canEditUser) return;
-    const original = this.modalProfile!;
-    const next = !this.isUserPermitted(id, key);
-    if (next !== original.effectivePermissions.includes(key)) this.draftOverrides[key] = next;
-    else if (Object.hasOwn(original.overrides, key)) this.draftOverrides[key] = original.overrides[key];
-    else delete this.draftOverrides[key];
-  }
-
-  openUserCustomModal(user: PermissionsComponent['userProfiles'][number], content: TemplateRef<unknown>): void {
-    if (!user.userId || this.busy) return;
-    this.busy = true;
-    this.error = '';
-    this.api.profile(user.userId).pipe(takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; })).subscribe({
-      next: profile => {
-        this.modalSelectedUser = user;
-        this.modalProfile = profile;
-        this.profiles.set(user.staffId, profile);
-        this.draftOverrides = { ...profile.overrides };
-        this.modalService.open(content, { size: 'xl', centered: true, backdrop: 'static', beforeDismiss: () => !this.busy });
-      },
-      error: () => { this.error = 'Could not load the selected user’s permissions.'; },
-    });
-  }
-
-  resetUserToRoleDefaults(user: PermissionsComponent['userProfiles'][number]): void {
-    if (!user.userId || this.busy) return;
-    this.busy = true;
-    this.error = '';
-    this.api.resetOverrides(user.userId).pipe(
-      switchMap(() => this.api.profile(user.userId!)),
-      takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; }),
-    ).subscribe({
-      next: profile => {
-        this.profiles.set(user.staffId, profile);
-        showFeedback('User overrides reset.');
-      },
-      error: error => { this.error = error.error?.title || 'Could not reset user overrides.'; },
-    });
-  }
-
-  saveUserPermissions(modal: NgbActiveModal): void {
-    const user = this.modalSelectedUser;
-    if (!user?.userId || !this.canEditUser) return;
-    this.busy = true;
-    this.error = '';
-    this.api.saveOverrides(user.userId, this.draftOverrides).pipe(
-      takeUntilDestroyed(this.destroy), finalize(() => { this.busy = false; }),
-    ).subscribe({
-      next: () => {
-        this.profiles.delete(user.staffId);
-        showFeedback('User permissions saved.');
-        modal.close();
-      },
-      error: error => { this.error = error.error?.title || 'Could not save user permissions.'; },
-    });
-  }
-
-  exportPermissionsToCsv(): void {
-    if (this.activeTab === 'role-matrix') {
-      this.exportRows(['Role', 'Permissions'], this.roles.map(role => [role.role, role.allowedKeys.join(', ')]));
-      return;
-    }
-    const query = { ...this.userFilters, page: 1, pageSize: 100 };
-    this.api.directory(query).pipe(
-      expand(result => result.data.length && result.page * result.pageSize < result.total
-        ? this.api.directory({ ...query, page: result.page + 1 }) : EMPTY),
-      reduce((rows, result) => rows.concat(result.data), [] as StaffRow[]),
-      takeUntilDestroyed(this.destroy),
-    ).subscribe({
-      next: rows => this.exportRows(['Staff ID', 'Name', 'Role'], rows.map(row => [row.id, row.name, row.role])),
-      error: () => { this.error = 'Could not export personnel.'; },
-    });
-  }
-
-  private exportRows(headers: string[], rows: string[][]): void {
-    const csv = [headers, ...rows].map(row => row.map(value => {
-      const safe = /^(?:\s*[=+@-]|[\t\r\n])/.test(value) ? "'" + value : value;
-      return '"' + safe.replace(/"/g, '""') + '"';
-    }).join(',')).join('\r\n');
-    downloadOperationsFile(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'al-amin-access');
-  }
 }
 
 export { PermissionsComponent as Permissions };
