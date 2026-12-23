@@ -1,4 +1,5 @@
 import { Route } from '@angular/router';
+import { roleGuard } from '@core/guards/role.guard';
 import { CategoryListComponent } from './category-list/category-list.component';
 import { CategoryEditComponent } from './category-edit/category-edit.component';
 import { CategoryAddComponent } from './category-add/category-add.component';
@@ -25,7 +26,8 @@ export const CATEGORY_ROUTES: Route[] = [
   {
     path: 'landing-sections',
     component: LandingSectionsComponent,
-    data: { title: 'Landing Page Sections' },
+    canActivate: [roleGuard],
+    data: { title: 'Landing Page Sections', roles: ['Admin'] },
   },
   {
     path: 'edit',

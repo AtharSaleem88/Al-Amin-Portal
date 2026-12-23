@@ -10,6 +10,8 @@ export type MenuItem = {
   parentKey?: string
   disabled?: boolean
   roles?: ('Admin' | 'Staff')[]
+  /** Staff also need this permission. */
+  permission?: string
 }
 
 export const MENU: MenuItem[] = [
@@ -25,26 +27,29 @@ export const MENU: MenuItem[] = [
     label: 'Dashboard',
     link: '/index',
     roles: ['Admin', 'Staff'],
+    permission: 'dashboard.read',
   },
   {
     key: 'store-settings',
     icon: 'ti-building-store',
     label: 'Store Configuration',
     link: '/store-settings',
-    roles: ['Admin'],
+    roles: ['Admin', 'Staff'],
+    permission: 'branch.view_settings',
   },
   {
     key: 'catalog-title',
     label: 'CATALOG',
     isTitle: true,
-    roles: ['Admin'],
+    roles: ['Admin', 'Staff'],
   },
   {
     key: 'category',
     icon: 'ti-layers-subtract',
     label: 'Categories',
     collapsed: false,
-    roles: ['Admin'],
+    roles: ['Admin', 'Staff'],
+    permission: 'products.manage_brands',
     subMenu: [
       {
         key: 'category-master',
@@ -52,7 +57,8 @@ export const MENU: MenuItem[] = [
         label: 'Master Categories',
         link: '/category/list',
         parentKey: 'category',
-        roles: ['Admin'],
+        roles: ['Admin', 'Staff'],
+        permission: 'products.manage_brands',
       },
       {
         key: 'category-sub',
@@ -60,7 +66,8 @@ export const MENU: MenuItem[] = [
         label: 'Sub Categories',
         link: '/category/sub-category',
         parentKey: 'category',
-        roles: ['Admin'],
+        roles: ['Admin', 'Staff'],
+        permission: 'products.manage_brands',
       },
     ],
   },
@@ -69,7 +76,8 @@ export const MENU: MenuItem[] = [
     icon: 'ti-rosette-discount-check',
     label: 'Brands',
     link: '/category/brands',
-    roles: ['Admin'],
+    roles: ['Admin', 'Staff'],
+    permission: 'products.manage_brands',
   },
   {
     key: 'landing-sections',
@@ -82,14 +90,15 @@ export const MENU: MenuItem[] = [
     key: 'products-title',
     label: 'PRODUCTS',
     isTitle: true,
-    roles: ['Admin'],
+    roles: ['Admin', 'Staff'],
   },
   {
     key: 'products',
     icon: 'ti-shopping-bag',
     label: 'Products',
     link: '/product/list',
-    roles: ['Admin'],
+    roles: ['Admin', 'Staff'],
+    permission: 'products.view',
   },
   {
     key: 'media-title',
@@ -108,34 +117,37 @@ export const MENU: MenuItem[] = [
     key: 'promotions-title',
     label: 'OFFERS',
     isTitle: true,
-    roles: ['Admin'],
+    roles: ['Admin', 'Staff'],
   },
   {
     key: 'product-promotions',
     icon: 'ti-tag',
     label: 'Promotions',
     link: '/promotions/list',
-    roles: ['Admin'],
+    roles: ['Admin', 'Staff'],
+    permission: 'promotions.view',
   },
   {
     key: 'customer-coupons',
     icon: 'ti-ticket',
     label: 'Coupons',
     link: '/coupons/list',
-    roles: ['Admin'],
+    roles: ['Admin', 'Staff'],
+    permission: 'promotions.view',
   },
   {
     key: 'marketing-title',
     label: 'MARKETING',
     isTitle: true,
-    roles: ['Admin'],
+    roles: ['Admin', 'Staff'],
   },
   {
     key: 'marketing',
     icon: 'ti-chart-pie',
     label: 'Marketing Hub',
     collapsed: false,
-    roles: ['Admin'],
+    roles: ['Admin', 'Staff'],
+    permission: 'marketing.push_send',
     subMenu: [
       {
         key: 'marketing-push',
@@ -143,7 +155,8 @@ export const MENU: MenuItem[] = [
         label: 'Push Notifications',
         link: '/marketing/push-notifications',
         parentKey: 'marketing',
-        roles: ['Admin'],
+        roles: ['Admin', 'Staff'],
+        permission: 'marketing.push_send',
       },
       {
         key: 'loyalty-points',
@@ -175,6 +188,7 @@ export const MENU: MenuItem[] = [
     label: 'Orders',
     collapsed: false,
     roles: ['Admin', 'Staff'],
+    permission: 'orders.view',
     subMenu: [
       {
         key: 'orders-list',
@@ -183,6 +197,7 @@ export const MENU: MenuItem[] = [
         link: '/orders/list',
         parentKey: 'orders',
         roles: ['Admin', 'Staff'],
+        permission: 'orders.view',
       },
       {
         key: 'orders-returns',
@@ -191,6 +206,7 @@ export const MENU: MenuItem[] = [
         link: '/orders/returns',
         parentKey: 'orders',
         roles: ['Admin', 'Staff'],
+        permission: 'orders.view',
       },
       {
         key: 'orders-feedback',
@@ -199,6 +215,7 @@ export const MENU: MenuItem[] = [
         link: '/orders/feedback',
         parentKey: 'orders',
         roles: ['Admin', 'Staff'],
+        permission: 'orders.view',
       },
     ],
   },
@@ -207,7 +224,8 @@ export const MENU: MenuItem[] = [
     icon: 'ti-users',
     label: 'Customers',
     link: '/customer/list',
-    roles: ['Admin'],
+    roles: ['Admin', 'Staff'],
+    permission: 'customers.view',
   },
   {
     key: 'admin-title',
@@ -229,6 +247,7 @@ export const MENU: MenuItem[] = [
         link: '/role/list',
         parentKey: 'role',
         roles: ['Admin', 'Staff'],
+        permission: 'staff.view',
       },
       {
         key: 'audit-logs',
@@ -237,6 +256,7 @@ export const MENU: MenuItem[] = [
         link: '/role/audit-logs',
         parentKey: 'role',
         roles: ['Admin', 'Staff'],
+        permission: 'staff.logs_read',
       },
       {
         key: 'permissions',

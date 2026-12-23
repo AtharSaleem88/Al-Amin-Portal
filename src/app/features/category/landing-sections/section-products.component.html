@@ -3,7 +3,7 @@
     @if (products().length) {
       <strong>{{ products().length }} of {{ maxProducts }}</strong> products chosen
     } @else {
-      No products chosen. The first {{ maxProducts }} by name are shown.
+      No products chosen. {{ ownBrand() ? 'Popular Al-Amin products' : 'The first ' + maxProducts + ' by name' }} are shown.
     }
   </span>
   <button type="button" class="toggle-button" (click)="toggle()" [disabled]="disabled() && !open" [attr.aria-expanded]="open"
@@ -44,7 +44,7 @@
     <div>
       <h4>Add products</h4>
       <input type="search" class="form-control" [(ngModel)]="search" (ngModelChange)="find(300)" maxlength="100"
-        placeholder="Search by name, code or brand" [attr.aria-label]="'Search products for ' + label()">
+        [placeholder]="ownBrand() ? 'Search by name or code' : 'Search by name, code or brand'" [attr.aria-label]="'Search products for ' + label()">
       @if (products().length >= maxProducts) { <p class="message">All {{ maxProducts }} places are filled. Remove a product to add another.</p> }
       <div class="result-list" [attr.aria-busy]="searching">
         @if (error) {

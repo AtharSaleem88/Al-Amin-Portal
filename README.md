@@ -43,7 +43,7 @@ In **Image Gallery → Categories → Manage images**, select a JPEG, PNG or Web
 
 ### Landing page sections
 
-The portal loads section settings and source options from `GET /api/landing-page/layout`. An administrator saves the ordered array with `PUT /api/landing-page/sections`. Each entry has a `title`, `categoryId`, nullable `subcategoryId`, and `productIds`: up to ten products from that source, in display order. The product picker searches `GET /api/landing-page/products`. Apply the `AddLandingPageLayout` migration before enabling the editor.
+The portal loads section settings and source options from `GET /api/landing-page/layout`. An administrator saves the ordered array with `PUT /api/landing-page/sections`. Each entry has a `title`, `categoryId`, nullable `subcategoryId`, and `productIds`: up to ten products from that source, in display order. The product picker searches `GET /api/landing-page/products`. The fixed Al-Amin Own Products section saves up to ten product IDs with `PUT /api/landing-page/own-products`, and the storefront reads them from `GET /api/landing-page/own-products`. Apply the `AddLandingPageLayout` migration before enabling the editor.
 
 The storefront reads `GET /api/landing-page/sections` for the saved titles, source IDs, and active products in display order. A section with chosen products shows only those that customers can currently see. A section with none left, or none chosen, shows the first products by name. The endpoint returns up to 24 products per section by default. The optional `productsPerSection` query parameter accepts 1 through 100.
 

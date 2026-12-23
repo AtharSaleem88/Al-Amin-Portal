@@ -6,6 +6,15 @@
       <button type="button" class="btn btn-outline-primary" (click)="load()">Try again</button>
     }
   } @else {
+    <section class="sections-panel" aria-labelledby="own-products-title">
+      <div class="panel-heading own-heading">
+        <h3 id="own-products-title">Al-Amin Own Products</h3>
+        <span class="section-count">Always on the landing page</span>
+      </div>
+      <app-section-products class="own-products" [ownBrand]="true" [products]="ownProducts" [disabled]="saving"
+        label="Al-Amin Own Products" (productsChange)="setOwnProducts($event)" />
+    </section>
+
     <section class="sections-panel" aria-label="Product sections">
       <div class="panel-heading">
         <h3>Product sections</h3>

@@ -9,7 +9,7 @@
       <span>Reset Filters</span>
     </button>
 
-    <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer shadow-sm"
+    <button *appIfAllowed="'promotions.create_branch'" type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer shadow-sm"
             style="background: #53174D; border-color: #53174D;"
             [disabled]="busy" (click)="openCreateModal(promoModal)">
       <i  class="portal-icon ti ti-circle-plus fs-16" aria-hidden="true"></i>
@@ -78,6 +78,9 @@
     </div>
   </div>
 </div>
+
+<app-excel-import-card *appIfAllowed="'promotions.create_branch'" class="mb-3" heading="Add Promotions from Excel" buttonText="Upload & Add"
+  templateName="PromotionsTemplate.xlsx" [template]="promotionTemplate" [upload]="importPromotions" (uploaded)="onPageChange(1)" />
 
 <!-- ========================================================
      Main Promotions Console Card
@@ -207,7 +210,7 @@
             <td class="d-none d-lg-table-cell text-end">
               <div class="d-flex align-items-center justify-content-end gap-1.5">
                 <!-- Edit Promotion -->
-                <button type="button" 
+                <button *appIfAllowed="'promotions.create_branch'" type="button" 
                         [disabled]="busy" (click)="openEditModal(promo, promoModal)"
                         class="cat-action-btn cursor-pointer"
                         ngbTooltip="Edit Promotion">
@@ -215,7 +218,7 @@
                 </button>
 
                 <!-- Delete Promotion -->
-                <button type="button" 
+                <button *appIfAllowed="'promotions.create_branch'" type="button" 
                         [disabled]="busy" (click)="deletePromotion(promo)"
                         class="cat-action-btn btn-delete cursor-pointer"
                         ngbTooltip="Delete Promotion">
@@ -279,13 +282,13 @@
                         <th class="dtr-child-title">Actions</th>
                         <td class="dtr-child-data">
                           <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                            <button type="button" 
+                            <button *appIfAllowed="'promotions.create_branch'" type="button" 
                                     [disabled]="busy" (click)="openEditModal(promo, promoModal)"
                                     class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1 cursor-pointer">
                               <i  class="portal-icon ti ti-pencil fs-14 text-primary" aria-hidden="true"></i>
                               <span>Edit</span>
                             </button>
-                            <button type="button" 
+                            <button *appIfAllowed="'promotions.create_branch'" type="button" 
                                     [disabled]="busy" (click)="deletePromotion(promo)"
                                     class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1 text-danger cursor-pointer">
                               <i  class="portal-icon ti ti-trash fs-14" aria-hidden="true"></i>

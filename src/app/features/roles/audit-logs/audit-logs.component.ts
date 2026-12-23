@@ -8,6 +8,18 @@ import { FormsModule } from '@angular/forms';
 import { NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
 import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';
 
+const TYPE_LABELS: Record<string, string> = { Refund: 'Order', PortalOrders: 'Order', OrderLine: 'Order' };
+const GUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** What an audit entry is about, in words. The stored ID is never shown. */
+export function auditTarget(entry: Pick<AuditLog, 'entityType' | 'entityId' | 'entityName'>) {
+  return {
+    type: TYPE_LABELS[entry.entityType] ?? entry.entityType.replace(/([a-z])([A-Z])/g, '$1 $2'),
+    name: entry.entityName || '',
+    missing: entry.entityName === null && GUID.test(entry.entityId),
+  };
+}
+
 @Component({
   selector: 'app-audit-logs',
   standalone: true,
@@ -94,6 +106,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
 export class AuditLogsComponent implements OnInit {
   private readonly api = inject(OperationsApi);
   private readonly destroy = inject(DestroyRef);
+  readonly targetOf = auditTarget;
   paginatedLogs: AuditLog[] = [];
   total = 0;
   selectedEntityType = 'all';

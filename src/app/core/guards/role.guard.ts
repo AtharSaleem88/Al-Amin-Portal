@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { Router, type CanActivateFn } from '@angular/router';
 import { AuthenticationService } from '@core/auth/auth.service';
+import { landingPage } from '@core/auth/landing-page';
 
 export const roleGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
@@ -14,18 +15,13 @@ export const roleGuard: CanActivateFn = (route, state) => {
   }
 
   const expectedRoles = route.data?.['roles'] as Array<string> | undefined;
+  const permission = route.data?.['permission'] as string | undefined;
 
-  // If no roles specified, any authenticated user can access
-  if (!expectedRoles || expectedRoles.length === 0) {
+  // A route without roles is open to both. Staff also need the route's permission, if it names one.
+  if ((!expectedRoles?.length || expectedRoles.includes(currentUser.role)) &&
+      (!permission || authService.can(permission))) {
     return true;
   }
 
-  const userRole = currentUser.role;
-
-  if (expectedRoles.includes(userRole)) {
-    return true;
-  }
-
-  // Not authorized: redirect to role's primary landing view
-  return router.createUrlTree([userRole === 'Staff' ? '/orders/list' : '/index']);
+  return router.createUrlTree([landingPage(authService)]);
 };

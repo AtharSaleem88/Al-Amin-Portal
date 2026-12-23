@@ -1,4 +1,6 @@
+import { IfAllowedDirective } from '@core/directive/if-allowed.directive';
 import { PortalTooltipModule } from '@shared/ui/portal-tooltip.module';
+import { ExcelImportCardComponent } from '@shared/ui/excel-import-card/excel-import-card.component';
 import { showFeedback } from '@shared/utils/save-alert';
 import { confirmAction } from '@shared/utils/confirmation';
 import { showSaveValidation } from '@shared/utils/save-alert';
@@ -21,7 +23,6 @@ import {
   AdminProductSort,
   AdminProductStockFilter,
   AdminProductSummary,
-  InventoryExcelUpdateResult,
   ProductApi,
   extractProductApiError,
 } from '@data/products/product.api';
@@ -52,6 +53,7 @@ function toProductViewModel(row: AdminProductRow): ProductType {
   standalone: true,
   imports: [
     CommonModule,
+    IfAllowedDirective,
     FormsModule,
     NgbPaginationModule,
     NgbDropdownModule,
@@ -59,6 +61,7 @@ function toProductViewModel(row: AdminProductRow): ProductType {
     RouterLink,
     ProductMetricsComponent,
     ThemedSelectComponent,
+    ExcelImportCardComponent,
   ],
   templateUrl: './product-list.component.html',
   styleUrl: './product-list.component.scss',
@@ -102,9 +105,10 @@ export class ProductListComponent implements OnInit {
   brandsList: AdminProductBrandOption[] = [];
   loading = false;
   busy = false;
-  selectedInventoryFile: File | null = null;
-  uploadingInventory = false;
-  inventoryUploadResult: InventoryExcelUpdateResult | null = null;
+  readonly productTemplate = () => this.productApi.productTemplate();
+  readonly importProducts = (file: File) => this.productApi.importProducts(file);
+  readonly inventoryTemplate = () => this.productApi.inventoryTemplate();
+  readonly importInventory = (file: File) => this.productApi.updateInventoryFromExcel(file, 'Barcode');
 
   selectedCategory = 'all';
   selectedSubCategory = 'all';
@@ -378,69 +382,6 @@ export class ProductListComponent implements OnInit {
 
   onImageError(event: Event): void {
     (event.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&auto=format&fit=crop&q=80';
-  }
-
-  onInventoryFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0] ?? null;
-    if (!file) {
-      this.selectedInventoryFile = null;
-      return;
-    }
-
-    const lower = file.name.toLowerCase();
-    if (!lower.endsWith('.xls') && !lower.endsWith('.xlsx')) {
-      this.selectedInventoryFile = null;
-      input.value = '';
-      void showSaveValidation('Only Excel files (.xls or .xlsx) are supported.');
-      return;
-    }
-
-    this.selectedInventoryFile = file;
-    this.inventoryUploadResult = null;
-  }
-
-  uploadInventoryExcel(input?: HTMLInputElement): void {
-    if (!this.selectedInventoryFile || this.uploadingInventory) return;
-
-    this.uploadingInventory = true;
-    this.productApi.updateInventoryFromExcel(this.selectedInventoryFile, 'Barcode').pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => { this.uploadingInventory = false; }),
-    ).subscribe({
-      next: result => {
-        this.inventoryUploadResult = result;
-        this.selectedInventoryFile = null;
-        if (input) input.value = '';
-        this.triggerToast(result.message || 'Inventory updated from Excel.', 'success');
-        this.loadProducts(1);
-      },
-      error: err => {
-        void showSaveValidation(extractProductApiError(err, 'Could not update inventory from Excel.'));
-      },
-    });
-  }
-
-  downloadNotFoundExcel(result: InventoryExcelUpdateResult): void {
-    if (!result.file) return;
-
-    const binary = atob(result.file);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
-    }
-
-    const blob = new Blob([bytes], {
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = result.fileName || 'NotFoundProducts.xlsx';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
   }
 }
 

@@ -9,6 +9,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbActiveModal, NgbModal, NgbModalModule, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
 import { PermissionModule } from './data';
+import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';
+
+/** Modules where every other permission needs the page to be visible. */
+const viewFirst = ['orders.view', 'promotions.view', 'branch.view_settings'];
 
 @Component({
   selector: 'app-permissions',
@@ -18,6 +22,7 @@ import { PermissionModule } from './data';
     FormsModule,
     NgbModalModule,
     NgbPaginationModule,
+    ThemedNativeSelectDirective,
   ],
   templateUrl: './permissions.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -378,7 +383,7 @@ export class PermissionsComponent implements OnInit {
         this.roles = result.roles
           .filter(role => !['customer', 'rider'].includes(role.role.trim().toLowerCase()))
           .map(role => ({ ...role, label: role.role, icon: 'solar:shield-linear' }));
-        this.selectRole(this.currentRoleDef?.role ?? this.roles[0]?.role ?? '');
+        this.selectRole((this.currentRoleDef ?? this.roles.find(role => !role.isProtected) ?? this.roles[0])?.role ?? '');
       },
       error: () => { this.error = 'Could not load the permission matrix. Use Reload to try again.'; },
     });
@@ -466,8 +471,16 @@ export class PermissionsComponent implements OnInit {
   isRolePermitted(key: string): boolean { return this.roleDraft.has(key); }
   toggleRolePermission(key: string): void {
     if (!this.canEditRole) return;
-    if (this.roleDraft.has(key)) this.roleDraft.delete(key);
-    else this.roleDraft.add(key);
+    const items = this.modules.find(module => module.permissions.some(item => item.key === key))?.permissions ?? [];
+    const view = items.find(item => item.isSupported && /\.view(_settings)?$/.test(item.key))?.key;
+    if (this.roleDraft.has(key)) {
+      this.roleDraft.delete(key);
+      // The other actions of these modules sit on the page this one opens.
+      if (key === view && viewFirst.includes(key)) items.forEach(item => this.roleDraft.delete(item.key));
+    } else {
+      this.roleDraft.add(key);
+      if (view && viewFirst.includes(view)) this.roleDraft.add(view);
+    }
   }
 
   saveRolePermissions(): void {

@@ -5,6 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthenticationService } from '@core/auth/auth.service';
+import { landingPage } from '@core/auth/landing-page';
 
 @Component({
   selector: 'app-signin',
@@ -51,9 +52,9 @@ export class SigninComponent {
       takeUntilDestroyed(this.destroyRef),
       finalize(() => { this.isAuthenticating = false; }),
     ).subscribe({
-      next: user => {
+      next: () => {
         const requestedUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-        const landingUrl = user.role === 'Staff' ? '/orders/list' : '/index';
+        const landingUrl = landingPage(this.auth);
         const safeReturnUrl = requestedUrl && /^\/(?![\/\\])/.test(requestedUrl) &&
           !requestedUrl.startsWith('/auth/');
         void this.router.navigateByUrl(safeReturnUrl ? requestedUrl : landingUrl);

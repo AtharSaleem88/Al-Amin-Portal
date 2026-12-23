@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, map } from 'rxjs';
+import { BehaviorSubject, catchError, map, of, switchMap, tap, throwError } from 'rxjs';
 import { AccountApi } from '@data/account/account.api';
 import { AuthSession } from './auth-session';
 import { OrderSoundService } from '@core/services/order-sound.service';
@@ -11,6 +11,7 @@ interface PortalUser {
   email: string;
   role: 'Admin' | 'Staff';
   avatar: null;
+  permissions: readonly string[];
   branchCode?: string;
   branchName?: string;
 }
@@ -31,18 +32,24 @@ export class AuthenticationService {
     return this.authSession.accessToken();
   }
 
+  /** Whether the signed-in account may use a permission. Pages behind the sign-in guard always have a user. */
+  can(permission: string): boolean {
+    const user = this.user;
+    return !user || user.role === 'Admin' || user.permissions.includes(permission);
+  }
+
   login(email: string, password: string) {
     if (this.orderSound.enabled()) void this.orderSound.unlock();
     return this.api.signIn({ email, password, rememberMe: false }).pipe(
-      map(details => {
+      switchMap(details => {
         const token = details.accessToken;
         const claims = token ? this.readClaims(token) : null;
         const role = claims?.['alamin_admin'] === 'true' || claims?.['alamin_admin'] === true
           ? 'Admin'
-          : details.userRole.some(role => ['staff', 'moderator'].includes(role.trim().toLowerCase())) ? 'Staff' : null;
+          : details.userRole.some(role => !['customer', 'rider'].includes(role.trim().toLowerCase())) ? 'Staff' : null;
 
         if (!token || !role) {
-          throw new Error('This account does not have portal access.');
+          return throwError(() => new Error('This account does not have portal access.'));
         }
 
         const user: PortalUser = {
@@ -52,10 +59,18 @@ export class AuthenticationService {
           email: details.userEmail,
           role,
           avatar: null,
+          permissions: [],
         };
         this.authSession.set(token);
-        this.currentUser.next(user);
-        return user;
+        const permissions = role === 'Admin' ? of<string[]>([]) : this.api.myPermissions();
+        return permissions.pipe(
+          map(granted => ({ ...user, permissions: granted })),
+          tap(signedIn => this.currentUser.next(signedIn)),
+          catchError(error => {
+            this.authSession.set(null);
+            return throwError(() => error);
+          }),
+        );
       }),
     );
   }

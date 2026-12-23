@@ -74,12 +74,15 @@ export class SidebarComponent {
   filterMenuByRole(role?: string): MenuItem[] {
     const currentRole = role || 'Admin';
     const filtered: MenuItem[] = [];
+    const visible = (item: MenuItem): boolean => (!item.roles || item.roles.includes(currentRole as any)) &&
+      (!item.permission || currentRole === 'Admin' || this.authService.can(item.permission)) &&
+      (!item.subMenu?.length || item.subMenu.some(visible));
 
     for (let i = 0; i < MENU.length; i++) {
       const item = MENU[i];
 
       // Check role restriction
-      if (item.roles && !item.roles.includes(currentRole as any)) {
+      if (!visible(item)) {
         continue;
       }
 
@@ -88,7 +91,7 @@ export class SidebarComponent {
         let hasVisibleChild = false;
         for (let j = i + 1; j < MENU.length; j++) {
           if (MENU[j].isTitle) break;
-          if (!MENU[j].roles || MENU[j].roles?.includes(currentRole as any)) {
+          if (visible(MENU[j])) {
             hasVisibleChild = true;
             break;
           }
@@ -98,9 +101,7 @@ export class SidebarComponent {
         }
       } else {
         if (item.subMenu && item.subMenu.length > 0) {
-          const visibleSub = item.subMenu.filter((sub: MenuItem) =>
-            !sub.roles || sub.roles.includes(currentRole as any)
-          );
+          const visibleSub = item.subMenu.filter(visible);
           if (visibleSub.length > 0) {
             filtered.push({ ...item, subMenu: visibleSub });
           }

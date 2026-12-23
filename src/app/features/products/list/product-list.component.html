@@ -11,7 +11,7 @@
     </button>
 
     <!-- Add Product Action -->
-    <a routerLink="/product/manage" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer shadow-sm"
+    <a *appIfAllowed="'admin'" routerLink="/product/manage" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer shadow-sm"
        style="background: #53174D; border-color: #53174D;">
       <i  class="portal-icon ti ti-circle-plus fs-16" aria-hidden="true"></i>
       <span>Add New Product</span>
@@ -31,52 +31,16 @@
      Toast / Operational Feedback Alert
      ======================================================== -->
 <!-- ========================================================
-     Update Inventory from Excel Card
+     Excel Uploads: New Products & Inventory
      ======================================================== -->
-<div class="cat-main-card excel-inventory-card mb-3">
-  <div class="excel-card-header">
-    <i class="portal-icon ti ti-cloud-upload fs-18 excel-card-icon" aria-hidden="true"></i>
-    <h6 class="mb-0 fw-bold text-dark fs-14">Update Inventory from Excel</h6>
+<div class="row g-3 mb-3">
+  <div class="col-12 col-xl-6">
+    <app-excel-import-card *appIfAllowed="'admin'" class="h-100" heading="Add Products from Excel" buttonText="Upload & Add"
+      templateName="ProductsTemplate.xlsx" [template]="productTemplate" [upload]="importProducts" (uploaded)="loadProducts(1)" />
   </div>
-
-  <div class="excel-card-body">
-    <label for="inventory-excel-input" class="form-label fs-12 fw-semibold text-muted d-inline-flex align-items-center gap-1.5 mb-2">
-      <i class="portal-icon ti ti-table fs-14 text-primary" aria-hidden="true"></i>
-      <span>Select File</span>
-    </label>
-
-    <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2 gap-sm-3">
-      <input id="inventory-excel-input" #inventoryFileInput type="file" accept=".xls,.xlsx"
-             (change)="onInventoryFileSelected($event)"
-             class="form-control excel-file-input shadow-none flex-grow-1">
-
-      <button type="button" class="btn excel-upload-btn cursor-pointer"
-              [disabled]="!selectedInventoryFile || uploadingInventory"
-              (click)="uploadInventoryExcel(inventoryFileInput)">
-        <i class="portal-icon ti ti-upload fs-16" aria-hidden="true"></i>
-        <span>{{ uploadingInventory ? 'Updating...' : 'Upload & Update' }}</span>
-      </button>
-    </div>
-
-    @if (inventoryUploadResult; as result) {
-      <div class="alert alert-light border mt-3 mb-0 py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2 fs-12">
-        <div class="d-flex align-items-center gap-2">
-          <i class="portal-icon ti ti-circle-check text-success fs-16" aria-hidden="true"></i>
-          <span class="fw-medium text-dark">{{ result.message }}</span>
-        </div>
-
-        <div class="d-flex align-items-center gap-2">
-          @if (result.file) {
-            <button type="button" class="btn btn-xs btn-outline-primary fs-11 py-1 px-2 cursor-pointer"
-                    (click)="downloadNotFoundExcel(result)">
-              <i class="portal-icon ti ti-download fs-13 me-1" aria-hidden="true"></i>
-              <span>Download {{ result.fileName || 'NotFoundProducts.xlsx' }}</span>
-            </button>
-          }
-          <button type="button" class="btn-close fs-10" aria-label="Dismiss result" (click)="inventoryUploadResult = null"></button>
-        </div>
-      </div>
-    }
+  <div class="col-12 col-xl-6">
+    <app-excel-import-card *appIfAllowed="'admin'" class="h-100" heading="Update Inventory from Excel" buttonText="Upload & Update"
+      templateName="InventoryTemplate.xlsx" [template]="inventoryTemplate" [upload]="importInventory" (uploaded)="loadProducts(1)" />
   </div>
 </div>
 
@@ -234,12 +198,12 @@
             <!-- 8. Action Buttons (Desktop) -->
             <td class="text-end d-none d-lg-table-cell">
               <div class="d-flex align-items-center justify-content-end gap-1.5 product-row-actions">
-                <a [routerLink]="['/product/manage']" [queryParams]="{ id: item.id }"
+                <a *appIfAllowed="'admin'" [routerLink]="['/product/manage']" [queryParams]="{ id: item.id }"
                    class="cat-action-btn cursor-pointer" aria-label="Edit product" ngbTooltip="Edit Product">
                   <i  class="portal-icon ti ti-pencil fs-16" aria-hidden="true"></i>
                 </a>
 
-                <button type="button" class="cat-action-btn btn-delete cursor-pointer" 
+                <button *appIfAllowed="'admin'" type="button" class="cat-action-btn btn-delete cursor-pointer" 
                         (click)="deleteProduct(item)" aria-label="Delete product" ngbTooltip="Delete SKU">
                   <i  class="portal-icon ti ti-trash fs-16" aria-hidden="true"></i>
                 </button>
@@ -285,12 +249,12 @@
                         <th class="dtr-child-title">Action</th>
                         <td class="dtr-child-data">
                           <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                            <a [routerLink]="['/product/manage']" [queryParams]="{ id: item.id }"
+                            <a *appIfAllowed="'admin'" [routerLink]="['/product/manage']" [queryParams]="{ id: item.id }"
                                class="btn btn-xs btn-primary-subtle d-inline-flex align-items-center gap-1 py-1 px-2 fs-11 cursor-pointer text-decoration-none">
                               <i  class="portal-icon ti ti-pencil fs-13" aria-hidden="true"></i>
                               <span>Edit</span>
                             </a>
-                            <button type="button" (click)="deleteProduct(item)"
+                            <button *appIfAllowed="'admin'" type="button" (click)="deleteProduct(item)"
                                     class="btn btn-xs btn-danger-subtle d-inline-flex align-items-center gap-1 py-1 px-2 fs-11 cursor-pointer">
                               <i  class="portal-icon ti ti-trash fs-13" aria-hidden="true"></i>
                               <span>Delete</span>

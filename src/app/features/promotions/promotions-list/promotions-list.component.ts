@@ -1,3 +1,4 @@
+import { IfAllowedDirective } from '@core/directive/if-allowed.directive';
 import { PortalTooltipModule } from '@shared/ui/portal-tooltip.module';
 import { showFeedback } from '@shared/utils/save-alert';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -5,6 +6,7 @@ import { Observable, Subject, Subscription, catchError, finalize, map, merge, of
 import { loaderMode } from '@core/http/loader-mode';
 import { Promotion, PromotionApi, PromotionCounts, PromotionProduct, PromotionSave, PromotionTarget, PromotionTargets } from '@data/promotions/promotion.api';
 import { showSaveSuccess, showSaveValidation } from '@shared/utils/save-alert';
+import { ExcelImportCardComponent } from '@shared/ui/excel-import-card/excel-import-card.component';
 import { confirmAction } from '@shared/utils/confirmation';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnInit, TemplateRef, inject } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
@@ -17,7 +19,7 @@ const PRICE_DROPS_TITLE = 'Price Drops';
 @Component({
   selector: 'app-promotions-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, DecimalPipe, NgbDropdownModule, NgbPaginationModule, NgbModalModule, PortalTooltipModule, NgbTypeaheadModule, ThemedNativeSelectDirective],
+  imports: [CommonModule, IfAllowedDirective, FormsModule, DecimalPipe, NgbDropdownModule, NgbPaginationModule, NgbModalModule, PortalTooltipModule, NgbTypeaheadModule, ThemedNativeSelectDirective, ExcelImportCardComponent],
   templateUrl: './promotions-list.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   styles: [`
@@ -386,6 +388,8 @@ export class PromotionsListComponent implements OnInit {
   private targetsRequest?: Subscription;
   private countRequest?: Subscription;
   readonly expandedRowIds = new Set<string>();
+  readonly promotionTemplate = () => this.api.template();
+  readonly importPromotions = (file: File) => this.api.import(file);
 
   counts: PromotionCounts = { all: 0, active: 0, scheduled: 0, expired: 0, paused: 0, individual: 0, bulk: 0, totalSavingsGiven: null };
   paginatedPromotions: Promotion[] = [];

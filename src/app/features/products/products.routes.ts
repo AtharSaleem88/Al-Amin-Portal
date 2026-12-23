@@ -1,4 +1,5 @@
 import { Route } from '@angular/router';
+import { roleGuard } from '@core/guards/role.guard';
 import { ProductListComponent } from './list/product-list.component';
 import { ManageProductComponent } from './manage-product/manage-product.component';
 
@@ -11,7 +12,8 @@ export const PRODUCT_ROUTES: Route[] = [
   {
     path: 'manage',
     component: ManageProductComponent,
-    data: { title: 'Manage Product' },
+    canActivate: [roleGuard],
+    data: { title: 'Manage Product', roles: ['Admin'] },
   },
   {
     path: 'images',
@@ -21,12 +23,14 @@ export const PRODUCT_ROUTES: Route[] = [
   {
     path: 'add',
     component: ManageProductComponent,
-    data: { title: 'Add Product' },
+    canActivate: [roleGuard],
+    data: { title: 'Add Product', roles: ['Admin'] },
   },
   {
     path: 'edit',
     component: ManageProductComponent,
-    data: { title: 'Edit Product' },
+    canActivate: [roleGuard],
+    data: { title: 'Edit Product', roles: ['Admin'] },
   },
   {
     path: 'details',

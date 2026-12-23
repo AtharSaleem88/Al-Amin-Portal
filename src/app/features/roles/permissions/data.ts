@@ -4,6 +4,8 @@ export interface PermissionItem {
   description: string;
   isDangerous?: boolean;
   isSupported?: boolean;
+  /** Why the permission has no switch, such as "Not built yet". */
+  unavailableReason?: string | null;
 }
 
 export interface PermissionModule {

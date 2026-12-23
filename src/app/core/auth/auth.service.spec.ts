@@ -8,6 +8,7 @@ describe('Portal sign-in roles', () => {
     ['Admin', true, 'Admin'],
     ['Staff', false, 'Staff'],
     ['Moderator', false, 'Staff'],
+    ['Dispatcher', false, 'Staff'],
     ['Rider', false, null],
     ['Customer', false, null],
   ] as const) {
@@ -19,7 +20,7 @@ describe('Portal sign-in roles', () => {
           useValue: { signIn: () => of({
             userId: 'account', userName: 'Test account', userEmail: 'test@example.test',
             userRole: [backendRole], accessToken: `header.${payload}.signature`,
-          }) },
+          }), myPermissions: () => of(['orders.view']) },
         }],
       });
 
@@ -30,6 +31,8 @@ describe('Portal sign-in roles', () => {
         expect(auth.session).toBeNull();
       } else {
         expect((await login).role).toBe(portalRole);
+        expect(auth.can('orders.view')).toBeTrue();
+        expect(auth.can('orders.cancel')).toBe(portalRole === 'Admin');
       }
     });
   }

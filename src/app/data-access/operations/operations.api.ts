@@ -29,7 +29,7 @@ export interface TimeLog {
 }
 export interface AuditLog {
   id: string; timestamp: string; actorName: string; actorRole: string; action: string;
-  entityType: string; entityId: string; oldValue: string | null; newValue: string | null; reason: string | null;
+  entityType: string; entityId: string; entityName?: string | null; oldValue: string | null; newValue: string | null; reason: string | null;
 }
 export interface AccessRole { id: string; role: string; roleType: string; allowedKeys: string[]; isProtected: boolean }
 export interface AccessProfile {

@@ -1,11 +1,12 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { AttributeData } from './data';
 import { NgbDropdownModule, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap'
+import { ThemedNativeSelectDirective } from '../../products/themed-select/themed-native-select.directive';
 
 @Component({
   selector: 'app-attributes-list',
   standalone: true,
-  imports: [NgbDropdownModule,NgbPaginationModule],
+  imports: [NgbDropdownModule, NgbPaginationModule, ThemedNativeSelectDirective],
   templateUrl: './attributes-list.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

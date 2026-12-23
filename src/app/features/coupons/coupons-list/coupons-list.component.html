@@ -10,7 +10,7 @@
       <span>Reset Filters</span>
     </button>
 
-    <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer shadow-sm"
+    <button *appIfAllowed="'promotions.create_coupons'" type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-2 py-1.5 px-3 fs-12 cursor-pointer shadow-sm"
             style="background: #53174D; border-color: #53174D;"
             (click)="openCreateModal(couponModal)">
       <i  class="portal-icon ti ti-circle-plus fs-16" aria-hidden="true"></i>
@@ -212,7 +212,7 @@
             <td class="d-none d-lg-table-cell text-end">
               <div class="d-flex align-items-center justify-content-end gap-1.5">
                 <!-- Edit Coupon -->
-                <button type="button" 
+                <button *appIfAllowed="'promotions.create_coupons'" type="button" 
                         (click)="openEditModal(coupon, couponModal)" 
                         class="cat-action-btn cursor-pointer"
                         ngbTooltip="Edit Coupon">
@@ -220,7 +220,7 @@
                 </button>
 
                 <!-- Retire Coupon -->
-                <button type="button" 
+                <button *appIfAllowed="'promotions.create_coupons'" type="button" 
                         [disabled]="busy" (click)="deleteCoupon(coupon)"
                         class="cat-action-btn btn-delete cursor-pointer"
                         ngbTooltip="Retire Coupon">
@@ -285,13 +285,13 @@
                         <th class="dtr-child-title">Actions</th>
                         <td class="dtr-child-data">
                           <div class="d-flex align-items-center gap-2">
-                            <button type="button" 
+                            <button *appIfAllowed="'promotions.create_coupons'" type="button" 
                                     (click)="openEditModal(coupon, couponModal)" 
                                     class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1">
                               <i  class="portal-icon ti ti-pencil fs-14 text-primary" aria-hidden="true"></i>
                               <span>Edit</span>
                             </button>
-                            <button type="button" 
+                            <button *appIfAllowed="'promotions.create_coupons'" type="button" 
                                     [disabled]="busy" (click)="deleteCoupon(coupon)"
                                     class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fs-12 px-2 py-1 text-danger">
                               <i  class="portal-icon ti ti-trash fs-14" aria-hidden="true"></i>

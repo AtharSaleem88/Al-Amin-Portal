@@ -19,7 +19,9 @@ export class SectionProductsComponent implements OnChanges {
   private readonly api = inject(LandingPageApi);
   private readonly searches = new Subject<number>();
 
-  readonly categoryId = input.required<string>();
+  /** Offers the store's own brand instead of a category. */
+  readonly ownBrand = input(false);
+  readonly categoryId = input('');
   readonly subcategoryId = input<string | null>(null);
   readonly products = input.required<LandingPageProduct[]>();
   readonly disabled = input(false);
@@ -36,8 +38,10 @@ export class SectionProductsComponent implements OnChanges {
   constructor() {
     this.searches.pipe(
       switchMap(delay => timer(delay).pipe(
-        switchMap(() => this.api.searchProducts(this.categoryId(), this.subcategoryId(), this.search.trim())
-          .pipe(loaderMode('none'))),
+        switchMap(() => (this.ownBrand()
+          ? this.api.searchOwnProducts(this.search.trim())
+          : this.api.searchProducts(this.categoryId(), this.subcategoryId(), this.search.trim())
+        ).pipe(loaderMode('none'))),
         map(results => ({ results, error: '' })),
         catchError(error => of({ results: [], error: extractCategoryApiError(error, 'Could not load products.') })),
       )),

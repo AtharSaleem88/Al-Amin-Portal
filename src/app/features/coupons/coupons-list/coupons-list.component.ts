@@ -1,3 +1,4 @@
+import { IfAllowedDirective } from '@core/directive/if-allowed.directive';
 import { PortalTooltipModule } from '@shared/ui/portal-tooltip.module';
 import { showFeedback } from '@shared/utils/save-alert';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -18,6 +19,7 @@ import { ThemedNativeSelectDirective } from '../../products/themed-select/themed
   standalone: true,
   imports: [
     CommonModule,
+    IfAllowedDirective,
     FormsModule,
     DecimalPipe,
     NgbDropdownModule,

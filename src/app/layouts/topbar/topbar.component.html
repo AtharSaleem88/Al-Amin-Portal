@@ -83,27 +83,32 @@
               <small class="text-muted text-truncate d-block">{{ currentUser?.email }}</small>
             </div>
             
-            @if(currentUser?.role === 'Admin' || currentUser?.role === 'Staff'){
+            @if(authService.can('dashboard.read')){
             <a ngbDropdownItem class="py-2" routerLink="/index">
               <i class="bx bx-tachometer text-muted fs-18 align-middle me-2"></i><span class="align-middle">Dashboard & Operations</span>
             </a>
             }
+            @if(authService.can('orders.view')){
             <a ngbDropdownItem class="py-2" routerLink="/orders/list">
               <i class="bx bx-cart text-muted fs-18 align-middle me-2"></i><span class="align-middle">Orders Control</span>
             </a>
-            @if(currentUser?.role === 'Admin'){
+            }
+            @if(authService.can('products.view')){
             <a ngbDropdownItem class="py-2" routerLink="/product/list">
               <i class="bx bx-package text-muted fs-18 align-middle me-2"></i><span class="align-middle">Manage Products</span>
-            </a>            <a ngbDropdownItem class="py-2" routerLink="/role/permissions">
+            </a>
+            }
+            @if(currentUser?.role === 'Admin'){
+            <a ngbDropdownItem class="py-2" routerLink="/role/permissions">
               <i class="bx bx-shield-quarter text-muted fs-18 align-middle me-2"></i><span class="align-middle">Roles & Permissions</span>
             </a>
             }
-            @if(currentUser?.role === 'Admin' || currentUser?.role === 'Staff'){
+            @if(authService.can('staff.logs_read')){
             <a ngbDropdownItem class="py-2" routerLink="/role/audit-logs">
               <i class="bx bx-history text-muted fs-18 align-middle me-2"></i><span class="align-middle">Operational Audit Trail</span>
             </a>
             }
-            @if(currentUser?.role === 'Admin'){
+            @if(authService.can('staff.view')){
             <a ngbDropdownItem class="py-2" routerLink="/role/list">
               <i class="bx bx-user-pin text-muted fs-18 align-middle me-2"></i><span class="align-middle">Branch Staff & Riders</span>
             </a>

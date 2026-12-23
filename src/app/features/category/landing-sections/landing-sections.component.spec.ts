@@ -72,4 +72,45 @@ describe('LandingSectionsComponent', () => {
     expect(component.sections[0].products.map(row => row.id)).toEqual(['c', 'a']);
     http.verify();
   });
+
+  it('saves the Al-Amin products on their own and keeps failed sections unsaved', () => {
+    const alert = spyOn(Swal, 'fire').and.resolveTo({ isConfirmed: true, isDenied: false, isDismissed: false });
+    TestBed.configureTestingModule({ imports: [LandingSectionsComponent], providers: portalSmokeProviders });
+    const fixture = TestBed.createComponent(LandingSectionsComponent);
+    const component = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+    const product = (id: string) => ({
+      id, name: 'Product ' + id, productCode: id, price: 100, quantity: 5, categoryId: 'c1', subcategoryId: null, isAvailable: true, image: '',
+    });
+    fixture.detectChanges();
+    http.expectOne('/api/landing-page/layout').flush({
+      sections: [{ title: 'Dairy', categoryId: 'c1', subcategoryId: null, productIds: [] }],
+      categories: [{ id: 'c1', name: 'Dairy' }], subcategories: [], products: [product('a'), product('b')], ownProductIds: ['b', 'a'],
+    });
+    fixture.detectChanges();
+    expect(component.ownProducts.map(row => row.id)).toEqual(['b', 'a']);
+    expect(component.isDirty).toBeFalse();
+
+    component.setOwnProducts([product('c'), product('a')]);
+    component.save();
+    const own = http.expectOne('/api/landing-page/own-products');
+    expect(own.request.body).toEqual(['c', 'a']);
+    own.flush(['c', 'a']);
+    http.expectNone('/api/landing-page/sections');
+    expect(component.isDirty).toBeFalse();
+
+    component.setOwnProducts([product('a')]);
+    component.sections[0].title = 'Milk';
+    component.save();
+    http.expectOne('/api/landing-page/own-products').flush(['a']);
+    http.expectOne('/api/landing-page/sections').flush('', { status: 500, statusText: 'Error' });
+    expect(alert).toHaveBeenCalledWith(jasmine.objectContaining({ icon: 'error' }));
+    expect(component.saving).toBeFalse();
+    expect(component.isDirty).toBeTrue();
+    component.save();
+    http.expectNone('/api/landing-page/own-products');
+    http.expectOne('/api/landing-page/sections').flush([{ title: 'Milk', categoryId: 'c1', subcategoryId: null, productIds: [] }]);
+    expect(component.isDirty).toBeFalse();
+    http.verify();
+  });
 });

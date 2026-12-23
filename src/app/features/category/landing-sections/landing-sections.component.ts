@@ -2,7 +2,7 @@ import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { FormsModule } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { concat, defer, finalize, tap } from 'rxjs';
 import Swal from 'sweetalert2';
 import { LandingPageApi, LandingPageCategory, LandingPageProduct, LandingPageSection, LandingPageSubcategory } from '@data/categories/landing-page.api';
 import { confirmAction } from '@shared/utils/confirmation';
@@ -29,17 +29,27 @@ export class LandingSectionsComponent implements OnInit {
   private readonly children = new Map<string, LandingPageSubcategory[]>();
   private readonly known = new Map<string, LandingPageProduct>();
   private saved: SectionRow[] = [];
+  private savedOwn: LandingPageProduct[] = [];
   private nextId = 1;
 
   readonly maxSections = 8;
   categories: LandingPageCategory[] = [];
   sections: SectionRow[] = [];
+  ownProducts: LandingPageProduct[] = [];
   draft: SectionSource = { title: '', categoryId: '', subcategoryId: null };
   loading = false;
   loaded = false;
   saving = false;
 
   get isDirty(): boolean {
+    return this.sectionsDirty || this.ownDirty;
+  }
+
+  private get ownDirty(): boolean {
+    return this.ids(this.ownProducts).join() !== this.ids(this.savedOwn).join();
+  }
+
+  private get sectionsDirty(): boolean {
     return JSON.stringify(this.payload(this.sections)) !== JSON.stringify(this.payload(this.saved));
   }
 
@@ -62,8 +72,9 @@ export class LandingSectionsComponent implements OnInit {
           siblings.push(subcategory);
           this.children.set(subcategory.categoryId, siblings);
         }
-        for (const product of layout.products ?? []) this.known.set(product.id, product);
+        this.remember(layout.products ?? []);
         this.setSaved(layout.sections);
+        this.setSavedOwn(layout.ownProductIds ?? []);
         this.loaded = true;
         this.notify(layout.sections.length ? 'Landing page sections loaded.' : 'No sections saved yet.', 'info');
       },
@@ -100,7 +111,12 @@ export class LandingSectionsComponent implements OnInit {
 
   setProducts(section: SectionRow, products: LandingPageProduct[]): void {
     section.products = products;
-    for (const product of products) this.known.set(product.id, product);
+    this.remember(products);
+  }
+
+  setOwnProducts(products: LandingPageProduct[]): void {
+    this.ownProducts = products;
+    this.remember(products);
   }
 
   addSection(): void {
@@ -144,6 +160,7 @@ export class LandingSectionsComponent implements OnInit {
     if (this.saving || !this.isDirty || !await confirmAction('Restore the last saved landing page sections?',
       'Discard unsaved changes?', 'Discard changes') || this.destroy.destroyed || this.saving) return;
     this.sections = this.saved.map(section => ({ ...section }));
+    this.ownProducts = this.savedOwn;
     this.notify('Last saved sections restored.', 'info');
   }
 
@@ -161,14 +178,14 @@ export class LandingSectionsComponent implements OnInit {
       }
     }
     this.saving = true;
-    this.api.save(this.payload(this.sections)).pipe(
+    // Each part is marked as saved on its own, so a failure leaves only the unsaved part to retry.
+    const own = defer(() => this.api.saveOwnProducts(this.ids(this.ownProducts))).pipe(tap(ids => { this.setSavedOwn(ids); }));
+    const sections = defer(() => this.api.save(this.payload(this.sections))).pipe(tap(rows => { this.setSaved(rows); }));
+    concat(...(this.ownDirty ? [own] : []), ...(this.sectionsDirty ? [sections] : [])).pipe(
       takeUntilDestroyed(this.destroy),
       finalize(() => { this.saving = false; }),
     ).subscribe({
-      next: sections => {
-        this.setSaved(sections);
-        void showSaveSuccess('Landing page sections published.');
-      },
+      complete: () => { void showSaveSuccess('Landing page sections published.'); },
       error: error => { this.showApiError(error, 'Could not save landing page sections.'); },
     });
   }
@@ -208,18 +225,34 @@ export class LandingSectionsComponent implements OnInit {
     });
   }
 
+  private remember(products: LandingPageProduct[]): void {
+    for (const product of products) this.known.set(product.id, product);
+  }
+
+  private fromIds(ids: string[]): LandingPageProduct[] {
+    return ids.map(id => this.known.get(id)).filter(product => product !== undefined);
+  }
+
+  private ids(products: LandingPageProduct[]): string[] {
+    return products.map(product => product.id);
+  }
+
+  private setSavedOwn(ids: string[]): void {
+    this.ownProducts = this.savedOwn = this.fromIds(ids);
+  }
+
   private setSaved(sections: LandingPageSection[]): void {
     this.sections = sections.map(({ productIds, ...section }) => ({
       ...section,
       id: this.nextId++,
-      products: (productIds ?? []).map(id => this.known.get(id)).filter(product => product !== undefined),
+      products: this.fromIds(productIds ?? []),
     }));
     this.saved = this.sections.map(section => ({ ...section }));
   }
 
   private payload(rows: SectionRow[]): LandingPageSection[] {
     return rows.map(({ title, categoryId, subcategoryId, products }) => ({
-      title: title.trim(), categoryId, subcategoryId, productIds: products.map(product => product.id),
+      title: title.trim(), categoryId, subcategoryId, productIds: this.ids(products),
     }));
   }
 }

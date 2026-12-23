@@ -1,6 +1,12 @@
 <div class="card">
-  <div class="card-header">
-    <h4 class="card-title">Transaction History</h4>
+  <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <h4 class="card-title mb-0">Transaction History</h4>
+    <select appThemedDropdown class="form-select page-select-input shadow-none" aria-label="Rows per page" #rowsPerPage [value]="pageSize"
+            (change)="pageSize = +rowsPerPage.value; currentPage = 1">
+      <option value="25">25 / page</option>
+      <option value="50">50 / page</option>
+      <option value="100">100 / page</option>
+    </select>
   </div>
   <div class="card-body">
     <div class="table-responsive">
@@ -71,12 +77,6 @@
       <span class="fw-semibold text-dark">{{ lastRow }}</span> of
       <span class="fw-semibold text-dark">{{ transactionList.length }}</span>
     </div>
-    <select class="form-select w-auto" aria-label="Rows per page" #rowsPerPage [value]="pageSize"
-            (change)="pageSize = +rowsPerPage.value; currentPage = 1">
-      <option value="25">25 / page</option>
-      <option value="50">50 / page</option>
-      <option value="100">100 / page</option>
-    </select>
     @if (transactionList.length > pageSize) {
       <ngb-pagination [collectionSize]="transactionList.length" [(page)]="currentPage" [pageSize]="pageSize" [maxSize]="3" [rotate]="true" [boundaryLinks]="false" class="pagination-sm mb-0 cursor-pointer">
       </ngb-pagination>

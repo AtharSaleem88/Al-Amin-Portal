@@ -1,6 +1,7 @@
 import { portalSmokeProviders } from '../../../testing/portal-smoke-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { AuthenticationService } from '@core/auth/auth.service';
 import { Sidebar } from './sidebar.component';
 
 describe('Sidebar', () => {
@@ -32,6 +33,13 @@ describe('Sidebar', () => {
       '/marketing/loyalty-points',
       '/marketing/wallets',
     ]);
-    expect(component.filterMenuByRole('Staff').some(item => item.key === 'marketing')).toBeFalse();
+  });
+
+  it('shows staff only the pages their permissions open', () => {
+    spyOn(TestBed.inject(AuthenticationService), 'can').and.callFake(key => ['products.view', 'marketing.push_send'].includes(key));
+    const menu = component.filterMenuByRole('Staff');
+
+    expect(menu.map(item => item.key)).toEqual(['products-title', 'products', 'marketing-title', 'marketing']);
+    expect(menu.at(-1)?.subMenu.map((item: { key: string }) => item.key)).toEqual(['marketing-push']);
   });
 });

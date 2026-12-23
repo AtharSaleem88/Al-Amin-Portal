@@ -25,7 +25,7 @@ describe('Topbar', () => {
 
   it('shows the first two initials and keeps the account menu open while the pointer moves into it', () => {
     spyOnProperty(component, 'currentUser').and.returnValue({
-      id: 'admin', name: 'Athar  Saleem Khan', username: 'athar', email: '', role: 'Admin', avatar: null,
+      id: 'admin', name: 'Athar  Saleem Khan', username: 'athar', email: '', role: 'Admin', avatar: null, permissions: [],
     });
     fixture.detectChanges();
     const toggle = fixture.nativeElement.querySelector('#page-header-user-dropdown') as HTMLButtonElement;
@@ -42,7 +42,7 @@ describe('Topbar', () => {
   for (const role of ['Admin', 'Staff'] as const) {
     it(`shows the ${role} name and role in the menu only where the top bar hides them`, () => {
       spyOnProperty(component, 'currentUser').and.returnValue({
-        id: 'user', name: 'Ayyaz', username: 'ayyaz', email: 'user@example.com', role, avatar: null,
+        id: 'user', name: 'Ayyaz', username: 'ayyaz', email: 'user@example.com', role, avatar: null, permissions: [],
       });
       fixture.detectChanges();
       const toggle = fixture.nativeElement.querySelector('#page-header-user-dropdown') as HTMLButtonElement;

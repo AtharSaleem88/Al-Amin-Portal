@@ -247,6 +247,10 @@
 @media (min-width: 360px) {
   .d-flex.toolbar-search-group:has(> .search-box-wrapper) { flex-wrap: nowrap !important; }
 }
+@media (max-width: 575.98px) {
+  .d-flex.toolbar-search-group > .search-box-wrapper { flex-basis: 0; min-width: 0 !important; }
+  .d-flex.toolbar-search-group > .search-box-wrapper > .search-input { padding-right: 24px !important; }
+}
 
 .search-box-wrapper {
   flex: 1 1 15rem;

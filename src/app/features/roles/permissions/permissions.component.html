@@ -29,6 +29,9 @@
 
     <!-- Modules Permission Accordion/Cards Container -->
     <div class="p-3">
+      @if (currentRoleDef?.isProtected) {
+        <p class="alert alert-light border mb-3" role="note">{{ currentRoleDef?.label }} always has every permission, so nobody can be locked out of the portal. Select another role to change its permissions.</p>
+      }
       <div class="row g-3">
         @for (mod of modules; track mod.id) {
           <div class="col-12">
@@ -52,12 +55,14 @@
                 @for (perm of mod.permissions; track perm.key) {
                   <div class="permission-item-row d-flex align-items-center justify-content-between gap-3">
                     <div class="d-flex align-items-start gap-2.5">
-                      <div class="form-check form-switch fs-14 pt-0.5">
-                        <input class="form-check-input" type="checkbox"
-                               [id]="'perm-' + mod.id + '-' + perm.key"
-                               [checked]="isRolePermitted(perm.key)"
-                               [disabled]="!canEditRole || !perm.isSupported" (change)="toggleRolePermission(perm.key)">
-                      </div>
+                      @if (perm.isSupported) {
+                        <div class="form-check form-switch fs-14 pt-0.5">
+                          <input class="form-check-input" type="checkbox" role="switch"
+                                 [id]="'perm-' + mod.id + '-' + perm.key"
+                                 [checked]="isRolePermitted(perm.key)"
+                                 [disabled]="!canEditRole" (change)="toggleRolePermission(perm.key)">
+                        </div>
+                      }
                       <div>
                         <label class="fs-12 fw-semibold text-dark mb-0 cursor-pointer" [for]="'perm-' + mod.id + '-' + perm.key">
                           {{ perm.label }}
@@ -67,14 +72,14 @@
                             CRITICAL
                           </span>
                         }
-                        <small class="text-muted fs-11 d-block">{{ perm.description }}{{ perm.isSupported ? '' : ' · Unavailable' }}</small>
+                        <small class="text-muted fs-11 d-block">{{ perm.description }}</small>
                       </div>
                     </div>
 
                     <div class="text-end">
                       <span class="badge font-monospace fs-10 px-2 py-0.5"
                             [ngClass]="isRolePermitted(perm.key) ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-light text-muted border'">
-                        {{ isRolePermitted(perm.key) ? 'AUTHORIZED' : 'RESTRICTED' }}
+                        {{ !perm.isSupported ? (perm.unavailableReason || 'Unavailable').toUpperCase() : isRolePermitted(perm.key) ? 'AUTHORIZED' : 'RESTRICTED' }}
                       </span>
                     </div>
                   </div>
@@ -98,10 +103,19 @@
 <section class="cat-main-card overflow-hidden mb-4" aria-labelledby="user-roles-title">
   <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
     <h2 id="user-roles-title" class="h6 mb-0">User Roles</h2>
-    <div class="search-box-wrapper">
-      <i class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
-      <input type="search" class="form-control search-input shadow-none" placeholder="Search users"
-             aria-label="Search users" maxlength="100" [(ngModel)]="userSearchTerm" (ngModelChange)="onUserSearchChange()">
+    <div class="d-flex align-items-center gap-2 toolbar-search-group">
+      <div class="search-box-wrapper">
+        <i class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
+        <input type="search" class="form-control search-input shadow-none" placeholder="Search users"
+               aria-label="Search users" maxlength="100" [(ngModel)]="userSearchTerm" (ngModelChange)="onUserSearchChange()">
+      </div>
+
+      <select appThemedDropdown class="form-select page-select-input shadow-none" aria-label="Rows per page" #rowsPerPage [value]="userPageSize"
+              (change)="userPageSize = +rowsPerPage.value; loadUsers(1)">
+        <option value="25">25 / page</option>
+        <option value="50">50 / page</option>
+        <option value="100">100 / page</option>
+      </select>
     </div>
   </div>
   @if (userError && userProfiles.length) {
@@ -130,18 +144,12 @@
       </tbody>
     </table>
   </div>
-  <div class="d-flex flex-wrap justify-content-end align-items-center gap-2 p-3 border-top">
-    <select class="form-select w-auto" aria-label="Rows per page" #rowsPerPage [value]="userPageSize"
-            (change)="userPageSize = +rowsPerPage.value; loadUsers(1)">
-      <option value="25">25 / page</option>
-      <option value="50">50 / page</option>
-      <option value="100">100 / page</option>
-    </select>
-    @if (userTotal > userPageSize) {
+  @if (userTotal > userPageSize) {
+    <div class="d-flex flex-wrap justify-content-end align-items-center gap-2 p-3 border-top">
       <ngb-pagination [page]="userCurrentPage" [pageSize]="userPageSize" [collectionSize]="userTotal"
                       (pageChange)="loadUsers($event)" [maxSize]="3" class="pagination-sm mb-0"></ngb-pagination>
-    }
-  </div>
+    </div>
+  }
 </section>
 
 <ng-template #staffPermissions let-modal>

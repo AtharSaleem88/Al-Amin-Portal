@@ -302,8 +302,8 @@
         </div>
       </div>
 
-      <!-- Search Box with Clear Button -->
-      <div class="d-flex align-items-center gap-2 ms-auto">
+      <!-- Search Box & Page Size -->
+      <div class="d-flex align-items-center gap-2 ms-auto toolbar-search-group">
         <div class="search-box-wrapper">
           <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
           <input type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()"
@@ -315,6 +315,13 @@
             </button>
           }
         </div>
+
+        <select appThemedDropdown class="form-select page-select-input shadow-none" aria-label="Rows per page" #rowsPerPage [value]="pageSize"
+                (change)="pageSize = +rowsPerPage.value; currentPage = 1">
+          <option value="25">25 / page</option>
+          <option value="50">50 / page</option>
+          <option value="100">100 / page</option>
+        </select>
       </div>
     </div>
   </div>
@@ -481,12 +488,6 @@
       <span class="fw-semibold text-dark">{{ currentEndIndex }}</span> of
       <span class="fw-semibold text-dark">{{ filteredCustomers.length }}</span>
     </div>
-    <select class="form-select w-auto" aria-label="Rows per page" #rowsPerPage [value]="pageSize"
-            (change)="pageSize = +rowsPerPage.value; currentPage = 1">
-      <option value="25">25 / page</option>
-      <option value="50">50 / page</option>
-      <option value="100">100 / page</option>
-    </select>
     @if (filteredCustomers.length > pageSize) {
       <ngb-pagination [collectionSize]="filteredCustomers.length" [(page)]="currentPage" [pageSize]="pageSize" [maxSize]="3" [rotate]="true" [boundaryLinks]="false" class="pagination-sm mb-0 cursor-pointer">
       </ngb-pagination>

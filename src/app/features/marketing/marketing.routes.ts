@@ -1,4 +1,5 @@
 import { Route } from '@angular/router';
+import { roleGuard } from '@core/guards/role.guard';
 import { PushNotificationsComponent } from './push-notifications/push-notifications.component';
 import { LoyaltyPointsComponent } from './loyalty-points/loyalty-points.component';
 import { CustomerWalletsComponent } from './wallets/wallets.component';
@@ -17,12 +18,14 @@ export const MARKETING_ROUTES: Route[] = [
   {
     path: 'loyalty-points',
     component: LoyaltyPointsComponent,
-    data: { title: 'Loyalty Points' },
+    canActivate: [roleGuard],
+    data: { title: 'Loyalty Points', roles: ['Admin'] },
   },
   {
     path: 'wallets',
     component: CustomerWalletsComponent,
-    data: { title: 'Customer Wallets' },
+    canActivate: [roleGuard],
+    data: { title: 'Customer Wallets', roles: ['Admin'] },
   },
 ];
 

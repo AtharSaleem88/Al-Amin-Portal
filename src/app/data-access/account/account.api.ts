@@ -11,4 +11,8 @@ export class AccountApi {
   signIn(request: SignInRequest) {
     return this.http.post<ApplicationUserDetail>(this.config.apiBaseUrl + '/auth/login', request);
   }
+
+  myPermissions() {
+    return this.http.get<string[]>(this.config.apiBaseUrl + '/users/me/permissions');
+  }
 }

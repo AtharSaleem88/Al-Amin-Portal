@@ -5,6 +5,13 @@
         <div>
           <h4 class="card-title">All Attribute List</h4>
         </div>
+        <div class="d-flex align-items-center gap-2">
+        <select appThemedDropdown class="form-select page-select-input shadow-none" aria-label="Rows per page" #rowsPerPage [value]="pageSize"
+                (change)="pageSize = +rowsPerPage.value; currentPage = 1">
+          <option value="25">25 / page</option>
+          <option value="50">50 / page</option>
+          <option value="100">100 / page</option>
+        </select>
         <div ngbDropdown class="dropdown">
           <a ngbDropdownToggle href="javascript:void(0);" class="dropdown-toggle btn btn-sm btn-outline-light rounded">
             This Month
@@ -14,6 +21,7 @@
             <a href="javascript:void(0);" class="dropdown-item">Export</a>
             <a href="javascript:void(0);" class="dropdown-item">Import</a>
           </div>
+        </div>
         </div>
       </div>
       <div>
@@ -125,12 +133,6 @@
           <span class="fw-semibold text-dark">{{ lastRow }}</span> of
           <span class="fw-semibold text-dark">{{ attributes.length }}</span>
         </div>
-        <select class="form-select w-auto" aria-label="Rows per page" #rowsPerPage [value]="pageSize"
-                (change)="pageSize = +rowsPerPage.value; currentPage = 1">
-          <option value="25">25 / page</option>
-          <option value="50">50 / page</option>
-          <option value="100">100 / page</option>
-        </select>
         @if (attributes.length > pageSize) {
           <ngb-pagination [collectionSize]="attributes.length" [(page)]="currentPage" [pageSize]="pageSize" [maxSize]="3" [rotate]="true" [boundaryLinks]="false" class="pagination-sm mb-0 cursor-pointer">
           </ngb-pagination>

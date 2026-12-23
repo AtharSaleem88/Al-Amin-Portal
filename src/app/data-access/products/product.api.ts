@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { APP_CONFIG } from '@core/config/runtime-config';
 import { allPages } from '../all-pages';
 import { map } from 'rxjs';
+import { ExcelImportResult } from '@shared/ui/excel-import-card/excel-import';
 
 // SearchProductsWithPagination in ProductService.cs returns Product entities.
 export interface ProductSearchItem {
@@ -140,13 +141,12 @@ export interface BulkDeleteProductsResult {
   deletedCount: number;
 }
 
-export interface InventoryExcelUpdateResult {
+export interface InventoryExcelUpdateResult extends ExcelImportResult {
   updatedCount: number;
   unchangedCount: number;
   skippedCount: number;
-  message: string;
-  file: string | null;
-  fileName: string;
+  /** Rows left out because their barcode, quantity or price cannot be used. */
+  invalidCount: number;
 }
 
 export interface AdminProductListQuery {
@@ -211,6 +211,20 @@ export class ProductApi {
 
   bulkDeleteAdmin(ids: string[]) {
     return this.http.post<BulkDeleteProductsResult>(this.baseUrl + '/products/bulk-delete', { ids });
+  }
+
+  productTemplate() {
+    return this.http.get(this.baseUrl + '/products/import/template', { responseType: 'blob' });
+  }
+
+  importProducts(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<ExcelImportResult>(this.baseUrl + '/products/import', formData);
+  }
+
+  inventoryTemplate() {
+    return this.http.get(this.baseUrl + '/products/inventory/import/template', { responseType: 'blob' });
   }
 
   updateInventoryFromExcel(file: File, type: 'Barcode' | 'Name' = 'Barcode') {

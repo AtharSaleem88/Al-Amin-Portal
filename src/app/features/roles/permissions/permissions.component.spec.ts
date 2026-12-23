@@ -21,6 +21,42 @@ describe('Permissions', () => {
     fixture.detectChanges();
   });
 
+  it('opens on a role that can be changed and saves its switches', () => {
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/roles/permission-matrix').flush({
+      modules: [{ id: 'orders', name: 'Orders', permissions: [
+        { key: 'orders.view', label: 'View', isSupported: true },
+        { key: 'orders.cancel', label: 'Cancel', isSupported: true },
+        { key: 'orders.returns_approve', label: 'Returns', isSupported: false, unavailableReason: 'Not built yet' },
+      ] }],
+      roles: [
+        { id: 'admin', role: 'Admin', allowedKeys: ['orders.view', 'orders.cancel'], isProtected: true },
+        { id: 'staff', role: 'Staff', allowedKeys: [], isProtected: false },
+      ],
+    });
+    http.expectOne(request => request.url === '/api/staff').flush({ data: [], total: 0, page: 1, pageSize: 25 });
+    fixture.detectChanges();
+    const switches = (): HTMLInputElement[] => [...fixture.nativeElement.querySelectorAll('input[role="switch"]')];
+
+    expect(component.selectedRoleName).toBe('Staff');
+    expect(switches().map(input => input.disabled)).toEqual([false, false]);
+    expect(fixture.nativeElement.textContent).toContain('NOT BUILT YET');
+    switches()[1].click();
+    fixture.detectChanges();
+    expect(switches().map(input => input.checked)).toEqual([true, true]);
+    component.saveRolePermissions();
+    const save = http.expectOne('/api/roles/staff/permissions');
+    expect(save.request.body.allowedKeys.sort()).toEqual(['orders.cancel', 'orders.view']);
+    save.flush(null);
+
+    component.toggleRolePermission('orders.view');
+    expect(component.isRolePermitted('orders.cancel')).toBeFalse();
+    component.selectRole('Admin');
+    fixture.detectChanges();
+    expect(switches().every(input => input.disabled)).toBeTrue();
+    expect(fixture.nativeElement.textContent).toContain('Select another role');
+  });
+
   it('keeps built-in roles read-only and saves the custom role’s matrix', () => {
     const http = TestBed.inject(HttpTestingController);
     http.expectOne('/api/roles/permission-matrix').flush({
@@ -35,6 +71,7 @@ describe('Permissions', () => {
     http.expectOne(request => request.url === '/api/staff').flush({
       data: [], total: 0, page: 1, pageSize: 8, summary: { total: 0, staff: 0, riders: 0 },
     });
+    component.selectRole('Admin');
     component.saveRolePermissions();
     http.expectNone('/api/roles/protected/permissions');
     fixture.detectChanges();

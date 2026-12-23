@@ -1,7 +1,9 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BreakpointObserver, type BreakpointState } from '@angular/cdk/layout';
+import { By } from '@angular/platform-browser';
 import { BehaviorSubject } from 'rxjs';
+import { ExcelImportCardComponent } from '@shared/ui/excel-import-card/excel-import-card.component';
 import { portalSmokeProviders } from '../../../../testing/portal-smoke-providers';
 
 import { List } from './product-list.component';
@@ -113,29 +115,29 @@ describe('List', () => {
     expect(component.selectedSubCategory).toBe('all');
   });
 
-  it('uploads an inventory Excel file and reloads products from backend API', () => {
+  it('offers both Excel uploads and reloads the list after one', () => {
     flushList();
+    fixture.detectChanges();
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('Add Products from Excel');
+    expect(text).toContain('Update Inventory from Excel');
 
-    const file = new File(['dummy'], 'inventory.xlsx', {
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    });
-    component.selectedInventoryFile = file;
-    component.uploadInventoryExcel();
+    const cards = fixture.debugElement.queryAll(By.directive(ExcelImportCardComponent));
+    const picker = document.createElement('input');
+    for (const [index, url] of ['/api/products/import', '/api/products/inventory/import'].entries()) {
+      const card: ExcelImportCardComponent = cards[index].componentInstance;
+      card.file.set(new File(['dummy'], 'filled.xlsx'));
+      card.uploadFile(picker);
+      const request = httpMock.expectOne(url);
+      expect(request.request.method).toBe('POST');
+      expect((request.request.body as FormData).has(index ? 'File' : 'file')).toBeTrue();
+      request.flush({ message: 'done', file: null, fileName: null });
+      flushList();
 
-    const uploadReq = httpMock.expectOne('/api/products/inventory/import');
-    expect(uploadReq.request.method).toBe('POST');
-    expect(uploadReq.request.body instanceof FormData).toBeTrue();
-    uploadReq.flush({
-      updatedCount: 2,
-      unchangedCount: 1,
-      skippedCount: 0,
-      message: '2 updated | 1 unchanged | 0 not found',
-      file: null,
-      fileName: 'NotFoundProducts.xlsx',
-    });
-
-    flushList();
-    expect(component.inventoryUploadResult?.updatedCount).toBe(2);
-    expect(component.selectedInventoryFile).toBeNull();
+      card.downloadTemplate();
+      const template = httpMock.expectOne(url + '/template');
+      expect(template.request.responseType).toBe('blob');
+      template.flush(null, { status: 500, statusText: 'Failed' });
+    }
   });
 });

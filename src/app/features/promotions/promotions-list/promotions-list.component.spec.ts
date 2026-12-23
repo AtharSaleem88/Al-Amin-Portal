@@ -2,6 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { portalSmokeProviders } from '../../../../testing/portal-smoke-providers';
+import { PromotionApi } from '@data/promotions/promotion.api';
 import { PromotionsListComponent } from './promotions-list.component';
 
 describe('PromotionsListComponent API integration', () => {
@@ -35,6 +36,14 @@ describe('PromotionsListComponent API integration', () => {
       .flush({ data: [], total: 0, page: 1, pageSize: 8, summary });
     expect(component.loading).toBeFalse();
   }));
+
+  it('uploads promotions from Excel', () => {
+    TestBed.inject(PromotionApi).import(new File(['x'], 'promotions.xlsx')).subscribe();
+    const upload = http.expectOne(url + '/import');
+    expect(upload.request.method).toBe('POST');
+    expect((upload.request.body as FormData).has('file')).toBeTrue();
+    upload.flush({ message: '1 added | 0 skipped', file: null, fileName: null });
+  });
 
   it('saves a bulk campaign using its target ID and shows a backend conflict', () => {
     const component = TestBed.createComponent(PromotionsListComponent).componentInstance;

@@ -2,11 +2,12 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { transactionHistory } from '../../data';
 import { CommonModule, DecimalPipe } from '@angular/common'
 import { NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap'
+import { ThemedNativeSelectDirective } from '../../../../products/themed-select/themed-native-select.directive';
 
 @Component({
   selector: 'customer-transaction-history',
   standalone: true,
-  imports: [DecimalPipe, CommonModule, NgbPaginationModule],
+  imports: [DecimalPipe, CommonModule, NgbPaginationModule, ThemedNativeSelectDirective],
   templateUrl: './transaction-history.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   styles: ``,

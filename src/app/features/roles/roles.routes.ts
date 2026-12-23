@@ -15,7 +15,8 @@ export const ROLE_ROUTES: Route[] = [
   {
     path: 'list',
     component: RoleListComponent,
-    data: { title: 'Staff', roles: ['Admin', 'Staff'] },
+    canActivate: [roleGuard],
+    data: { title: 'Staff', roles: ['Admin', 'Staff'], permission: 'staff.view' },
   },
   {
     path: 'permissions',
@@ -26,7 +27,8 @@ export const ROLE_ROUTES: Route[] = [
   {
     path: 'audit-logs',
     component: AuditLogsComponent,
-    data: { title: 'Audit Log', roles: ['Admin', 'Staff'] },
+    canActivate: [roleGuard],
+    data: { title: 'Audit Log', roles: ['Admin', 'Staff'], permission: 'staff.logs_read' },
   },
   {
     path: 'edit',

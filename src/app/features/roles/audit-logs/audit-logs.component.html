@@ -27,9 +27,18 @@
       </select>
     </div>
 
-    <div class="search-box-wrapper">
-      <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
-      <input type="text" [(ngModel)]="searchTerm" maxlength="100" (ngModelChange)="load(1, 300)" class="form-control search-input shadow-none" placeholder="Search audit logs" aria-label="Search audit logs">
+    <div class="d-flex align-items-center gap-2 toolbar-search-group">
+      <div class="search-box-wrapper">
+        <i  class="portal-icon ti ti-search search-icon" aria-hidden="true"></i>
+        <input type="text" [(ngModel)]="searchTerm" maxlength="100" (ngModelChange)="load(1, 300)" class="form-control search-input shadow-none" placeholder="Search audit logs" aria-label="Search audit logs">
+      </div>
+
+      <select appThemedDropdown class="form-select page-select-input shadow-none" aria-label="Rows per page" #rowsPerPage [value]="pageSize"
+              (change)="pageSize = +rowsPerPage.value; load(1)">
+        <option value="25">25 / page</option>
+        <option value="50">50 / page</option>
+        <option value="100">100 / page</option>
+      </select>
     </div>
   </div>
 
@@ -39,19 +48,16 @@
     <table class="table table-clean align-middle mb-0">
       <thead>
         <tr>
-          <th>Log ID</th>
           <th>Timestamp</th>
           <th>Actor &amp; Role</th>
           <th>Action Type</th>
           <th>Entity / Target</th>
           <th>Before &rarr; After</th>
-          <th>Mandatory Justification</th>
         </tr>
       </thead>
       <tbody>
         @for (entry of (loading ? [] : paginatedLogs); track entry.id) {
           <tr>
-            <td><span class="fw-bold text-dark font-monospace fs-12">{{ entry.id }}</span></td>
             <td><small class="text-muted font-monospace fs-11">{{ entry.timestamp | date:'medium' }}</small></td>
             <td>
               <strong class="text-dark fs-12 d-block">{{ entry.actorName }}</strong>
@@ -67,8 +73,13 @@
               </span>
             </td>
             <td>
-              <span class="fw-semibold text-dark">{{ entry.entityType }}:</span>
-              <span class="font-monospace text-primary ms-1">#{{ entry.entityId }}</span>
+              @let target = targetOf(entry);
+              <span class="fw-semibold text-dark">{{ target.type }}{{ target.name || target.missing ? ':' : '' }}</span>
+              @if (target.name) {
+                <span class="text-primary ms-1">{{ target.name }}</span>
+              } @else if (target.missing) {
+                <span class="text-muted ms-1">No longer available</span>
+              }
             </td>
             <td>
               <div class="fs-11">
@@ -79,13 +90,10 @@
                 <strong class="text-success">{{ entry.newValue }}</strong>
               </div>
             </td>
-            <td>
-              <p class="mb-0 text-dark fs-12" style="max-width: 280px;">{{ entry.reason || 'Standard system action' }}</p>
-            </td>
           </tr>
         } @empty {
           <tr>
-            <td colspan="7" class="text-center py-4 text-muted" [class.loading-text]="loading">
+            <td colspan="5" class="text-center py-4 text-muted" [class.loading-text]="loading">
               {{ loading ? 'Loading audit logs…' : error || 'No audit log entries found matching criteria.' }}
             </td>
           </tr>
@@ -97,12 +105,6 @@
   <!-- Pagination -->
   <div class="p-3 bg-white border-top d-flex justify-content-between align-items-center">
     <small class="text-muted fs-12">Total Logs: {{ total }}</small>
-    <select class="form-select w-auto" aria-label="Rows per page" #rowsPerPage [value]="pageSize"
-            (change)="pageSize = +rowsPerPage.value; load(1)">
-      <option value="25">25 / page</option>
-      <option value="50">50 / page</option>
-      <option value="100">100 / page</option>
-    </select>
     @if (total > pageSize) {
       <ngb-pagination
         [page]="currentPage" (pageChange)="load($event)"

@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { APP_CONFIG } from '@core/config/runtime-config';
+import { ExcelImportResult } from '@shared/ui/excel-import-card/excel-import';
 
 export type PromotionTarget = 'category' | 'subcategory' | 'brand';
 
@@ -77,6 +78,16 @@ export class PromotionApi {
     return id
       ? this.http.put<Promotion | null>(this.url + '/' + encodeURIComponent(id), promotion)
       : this.http.post<Promotion>(this.url, promotion);
+  }
+
+  template() {
+    return this.http.get(this.url + '/import/template', { responseType: 'blob' });
+  }
+
+  import(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<ExcelImportResult>(this.url + '/import', formData);
   }
 
   delete(id: string) {

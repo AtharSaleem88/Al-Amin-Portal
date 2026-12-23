@@ -37,6 +37,8 @@ interface LandingPageAdmin {
   categories: LandingPageCategory[];
   subcategories: LandingPageSubcategory[];
   products: LandingPageProduct[];
+  /** Chosen Al-Amin own-brand products in display order. */
+  ownProductIds: string[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -52,6 +54,14 @@ export class LandingPageApi {
     const params: Record<string, string> = { categoryId, search };
     if (subcategoryId) params['subcategoryId'] = subcategoryId;
     return this.http.get<LandingPageProduct[]>(this.url + '/products', { params });
+  }
+
+  searchOwnProducts(search: string) {
+    return this.http.get<LandingPageProduct[]>(this.url + '/own-products/options', { params: { search } });
+  }
+
+  saveOwnProducts(productIds: string[]) {
+    return this.http.put<string[]>(this.url + '/own-products', productIds);
   }
 
   save(sections: LandingPageSection[]) {

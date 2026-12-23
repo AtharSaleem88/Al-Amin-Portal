@@ -330,6 +330,7 @@ export class RoleListComponent implements OnInit {
   constructor(private modalService: NgbModal) {}
 
   get isAdmin(): boolean { return this.auth.user?.role === 'Admin'; }
+  get canManage(): boolean { return this.auth.can('staff.manage'); }
   get currentStartIndex(): number { return this.staffTotal ? (this.currentPage - 1) * this.pageSize + 1 : 0; }
   get currentEndIndex(): number { return Math.min(this.currentPage * this.pageSize, this.staffTotal); }
 
