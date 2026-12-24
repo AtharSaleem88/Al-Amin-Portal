@@ -1,0 +1,54 @@
+
+> al-amin-portal@0.0.0 build
+> ng build
+
+> Building...
+√ Building...
+Initial chunk files   | Names                    |  Raw size | Estimated transfer size
+styles-WU45PGVL.css   | styles                   | 911.21 kB |               101.29 kB
+main-HOHL7YZF.js      | main                     | 233.54 kB |                59.59 kB
+chunk-42GO7M3M.js     | -                        | 191.68 kB |                56.35 kB
+chunk-D56UK5KR.js     | -                        | 135.31 kB |                43.07 kB
+chunk-B2JNMPQ6.js     | -                        |  95.62 kB |                23.99 kB
+chunk-ZEHCMSSA.js     | -                        |  38.73 kB |                11.06 kB
+polyfills-EGYKKR57.js | polyfills                |  36.18 kB |                11.77 kB
+scripts-B7FDYNWM.js   | scripts                  |  31.59 kB |                 8.76 kB
+chunk-U5UGBKCS.js     | -                        |  29.61 kB |                10.05 kB
+chunk-P5PNWKES.js     | -                        |  22.86 kB |                 6.63 kB
+chunk-ZD5I5XHQ.js     | -                        |   9.66 kB |                 2.44 kB
+chunk-NUTDAAU3.js     | -                        |   4.05 kB |                 1.35 kB
+chunk-7G54TUIA.js     | -                        |   4.04 kB |                 1.62 kB
+chunk-FP42TA3Y.js     | -                        |   1.63 kB |               813 bytes
+chunk-TSRGIXR5.js     | -                        |   1.53 kB |               662 bytes
+chunk-RKZCT5AD.js     | -                        |   1.26 kB |               596 bytes
+chunk-CDW5EHWI.js     | -                        | 329 bytes |               329 bytes
+chunk-4UDUQ5VT.js     | -                        | 249 bytes |               249 bytes
+chunk-IZYDMS5U.js     | -                        | 144 bytes |               144 bytes
+
+                      | Initial total            |   1.75 MB |               340.75 kB
+
+Lazy chunk files      | Names                    |  Raw size | Estimated transfer size
+chunk-JGA2BV47.js     | -                        | 472.51 kB |               105.95 kB
+chunk-SIXOZLX6.js     | charts-routes            | 265.69 kB |                47.46 kB
+chunk-ILTTZROR.js     | orders-routes            | 212.66 kB |                34.71 kB
+chunk-4QXTSL5G.js     | category-routes          | 207.75 kB |                35.69 kB
+chunk-5S7VYNQW.js     | marketing-routes         | 158.22 kB |                26.46 kB
+chunk-SFJ3CABP.js     | -                        |  80.36 kB |                18.93 kB
+chunk-R5XSH634.js     | -                        |  77.63 kB |                19.05 kB
+chunk-M2QJBVZM.js     | roles-routes             |  71.69 kB |                14.03 kB
+chunk-I3JEU2F2.js     | products-routes          |  64.15 kB |                13.72 kB
+chunk-LPTWZ4ZJ.js     | promotions-routes        |  60.65 kB |                13.58 kB
+chunk-OUMIOBC5.js     | -                        |  51.74 kB |                10.10 kB
+chunk-IC2I6JEB.js     | dashboard-component      |  46.06 kB |                10.91 kB
+chunk-PRTGNQJW.js     | coupons-routes           |  36.90 kB |                 8.61 kB
+chunk-3RCDSNSW.js     | -                        |  27.10 kB |                 3.18 kB
+chunk-FIG5A4KZ.js     | store-settings-component |  26.66 kB |                 7.32 kB
+...and 25 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [27.661 seconds] - 2026-12-24T09:05:42.535Z
+
+▲ [WARNING] angular:styles/component:scss;73e92125f4b16b6c8245c064f128d834a8d55cad06dde040383b367294a667ae;D:/Office Stuff/Projects/Ecommerce/Al-Amin/Al-Amin Portal/src/app/features/marketing/push-notifications/push-notifications.component.ts exceeded maximum budget. Budget 10.00 kB was not met by 1.27 kB with a total of 11.27 kB.
+
+
+Output location: D:\Office Stuff\Projects\Ecommerce\Al-Amin\Al-Amin Portal\dist\al-amin-portal
+
