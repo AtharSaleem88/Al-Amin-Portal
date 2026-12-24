@@ -48,8 +48,8 @@ export class OperationsApi {
     return this.http.get<Page<StaffRow> & { summary: StaffSummary }>(this.staff, { params: { ...query } });
   }
 
-  create(contact: StaffContact, password: string) {
-    return this.http.post<{ id: string; userId: string }>(this.staff, { ...contact, password });
+  create(contact: StaffContact, password: string, role: string = 'Staff') {
+    return this.http.post<{ id: string; userId: string }>(this.staff, { ...contact, password, role });
   }
 
   update(id: string, contact: StaffContact) {

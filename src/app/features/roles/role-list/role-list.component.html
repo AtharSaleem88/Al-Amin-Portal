@@ -299,8 +299,8 @@
       <!-- Staff Role -->
       <div class="col-md-6">
         <label class="form-label fs-12 fw-semibold text-dark mb-1">Staff Role <span class="text-danger">*</span></label>
-        <select appThemedDropdown [(ngModel)]="formStaff.role" disabled class="form-select form-select-sm shadow-none">
-          <option [value]="formStaff.role">{{ formStaff.role }}</option>
+        <select appThemedDropdown [(ngModel)]="formStaff.role" [disabled]="isEditing || !isAdmin || busy" class="form-select form-select-sm shadow-none">
+          @if (isEditing) { <option [value]="formStaff.role">{{ formStaff.role }}</option> } @else { <option value="Staff">Staff</option><option value="Rider">Rider</option> }
         </select>
       </div>
 
@@ -326,7 +326,7 @@
       <!-- Shift Timing -->
       <div class="col-md-6">
         <label class="form-label fs-12 fw-semibold text-dark mb-1">Operating Shift</label>
-        <select appThemedDropdown [(ngModel)]="formStaff.shift" class="form-select form-select-sm shadow-none">
+        <select appThemedDropdown [(ngModel)]="formStaff.shift" [disabled]="formStaff.role === 'Rider'" class="form-select form-select-sm shadow-none">
           <option value="Morning (08:00 AM - 04:00 PM)">Morning (08:00 AM - 04:00 PM)</option>
           <option value="Evening (04:00 PM - 12:00 AM)">Evening (04:00 PM - 12:00 AM)</option>
           <option value="Night (12:00 AM - 08:00 AM)">Night (12:00 AM - 08:00 AM)</option>
@@ -337,7 +337,7 @@
       <!-- Duty Status -->
       <div class="col-md-6">
         <label class="form-label fs-12 fw-semibold text-dark mb-1">Duty Status</label>
-        <select appThemedDropdown [(ngModel)]="formStaff.status" class="form-select form-select-sm shadow-none">
+        <select appThemedDropdown [(ngModel)]="formStaff.status" [disabled]="formStaff.role === 'Rider'" class="form-select form-select-sm shadow-none">
           <option value="Active">Active / On Duty</option>
           <option value="Off Duty">Off Duty</option>
         </select>

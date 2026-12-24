@@ -440,7 +440,7 @@ export class RoleListComponent implements OnInit {
     this.formError = '';
     const existing = this.editing?.id ?? this.createdId;
     const account = existing ? this.api.update(existing, contact).pipe(map(() => existing))
-      : this.api.create(contact, this.password).pipe(map(result => {
+      : this.api.create(contact, this.password, this.formStaff.role).pipe(map(result => {
         this.createdId = result.id;
         this.password = '';
         return result.id;
@@ -448,7 +448,7 @@ export class RoleListComponent implements OnInit {
     const isOnDuty = this.formStaff.status === 'Active';
     const shift = this.formStaff.shift;
     account.pipe(
-      switchMap(id => this.editing?.shift === shift && this.editing.isOnDuty === isOnDuty
+      switchMap(id => this.formStaff.role === 'Rider' || (this.editing?.shift === shift && this.editing.isOnDuty === isOnDuty)
         ? of(undefined) : this.api.duty(id, shift, isOnDuty)),
       takeUntilDestroyed(this.destroy),
       finalize(() => { this.busy = false; }),
